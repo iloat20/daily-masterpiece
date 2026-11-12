@@ -47,6 +47,8 @@ class DailyRepository(
 ) {
     fun todayEpochDay(): Long = LocalDate.now(ZoneOffset.UTC).toEpochDay()
 
+    suspend fun hasData(): Boolean = paintings.all().isNotEmpty()
+
     suspend fun pickFor(epochDay: Long): DailyPick {
         val all = paintings.all()
         val n = all.size
