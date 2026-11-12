@@ -53,5 +53,6 @@ data class ExploreCache(
     val artist: String,
     val imageUrl: String,
     val printUrl: String,
+    val category: String,
     val fetchedAt: Long
 )

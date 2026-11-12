@@ -3,8 +3,11 @@ package com.dailymasterpiece.app
 import android.content.Context
 import com.dailymasterpiece.app.data.db.AppDatabase
 import com.dailymasterpiece.app.data.download.MediaStoreSaver
+import com.dailymasterpiece.app.data.net.NetModule
 import com.dailymasterpiece.app.data.repo.ArtworkRepository
 import com.dailymasterpiece.app.data.repo.DailyRepository
+import com.dailymasterpiece.app.data.repo.Downloader
+import com.dailymasterpiece.app.data.repo.ExploreRepository
 import com.dailymasterpiece.app.data.repo.FlowQualitySource
 import com.dailymasterpiece.app.data.repo.RoomHistorySource
 import com.dailymasterpiece.app.data.repo.RoomPaintingSource
@@ -26,4 +29,8 @@ class AppContainer(app: Application) {
     val artworkRepository: ArtworkRepository by lazy {
         ArtworkRepository(paintingSource, FlowQualitySource(settings), MediaStoreSaver(applicationContext))
     }
+    val exploreRepository: ExploreRepository by lazy {
+        ExploreRepository(NetModule.clevelandApi, db.exploreDao())
+    }
+    val mediaStoreDownloader: Downloader by lazy { MediaStoreSaver(applicationContext) }
 }

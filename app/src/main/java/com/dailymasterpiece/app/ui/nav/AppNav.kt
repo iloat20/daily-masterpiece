@@ -15,6 +15,7 @@ import com.dailymasterpiece.app.ui.today.TodayViewModel
 import com.dailymasterpiece.app.ui.detail.DetailScreen
 import com.dailymasterpiece.app.ui.timeline.TimelineScreen
 import com.dailymasterpiece.app.ui.explore.ExploreScreen
+import com.dailymasterpiece.app.ui.explore.ExploreDetailScreen
 import com.dailymasterpiece.app.ui.settings.SettingsScreen
 @Composable
 fun AppNav() {
@@ -37,7 +38,8 @@ fun AppNav() {
             composable(Routes.TODAY) { TodayScreen(vm = todayVm, onOpenDetail = { nav.navigate(Routes.detail(it)) }) }
             composable(Routes.DETAIL) { DetailScreen(id = it.arguments?.getString("id")?.toIntOrNull() ?: 0, onBack = { nav.popBackStack() }) }
             composable(Routes.TIMELINE) { TimelineScreen(todayVm = todayVm, onJump = { nav.navigate(Routes.TODAY) }) }
-            composable(Routes.EXPLORE) { ExploreScreen(onOpenDetail = { nav.navigate(Routes.detail(it)) }) }
+            composable(Routes.EXPLORE) { ExploreScreen(onOpenDetail = { nav.navigate(Routes.exploreDetail(it)) }) }
+            composable(Routes.EXPLORE_DETAIL) { ExploreDetailScreen(sourceId = it.arguments?.getString("sourceId") ?: "", onBack = { nav.popBackStack() }) }
             composable(Routes.SETTINGS) { SettingsScreen() }
         }
     }
