@@ -24,6 +24,7 @@ object NetModule {
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .retryOnConnectionFailure(true)
+        .addInterceptor(RetryInterceptor())
         .build()
 
     val clevelandApi: ClevelandApi by lazy {

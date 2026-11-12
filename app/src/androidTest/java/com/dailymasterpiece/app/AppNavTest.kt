@@ -16,6 +16,6 @@ class AppNavTest {
     @Test fun navigateToSettings() {
         rule.setContent { AppNav() }
         rule.onNodeWithText("设置").performClick()
-        rule.onNodeWithText("设置占位").assertExists()
+        rule.onNodeWithText("每日推送").assertExists()
     }
 }
