@@ -36,7 +36,7 @@ fun AppNav() {
         NavHost(nav, startDestination = Routes.TODAY, modifier = Modifier.padding(padding)) {
             composable(Routes.TODAY) { TodayScreen(vm = todayVm, onOpenDetail = { nav.navigate(Routes.detail(it)) }) }
             composable(Routes.DETAIL) { DetailScreen(id = it.arguments?.getString("id")?.toIntOrNull() ?: 0, onBack = { nav.popBackStack() }) }
-            composable(Routes.TIMELINE) { TimelineScreen(onJump = { nav.navigate(Routes.TODAY) }) }
+            composable(Routes.TIMELINE) { TimelineScreen(todayVm = todayVm, onJump = { nav.navigate(Routes.TODAY) }) }
             composable(Routes.EXPLORE) { ExploreScreen(onOpenDetail = { nav.navigate(Routes.detail(it)) }) }
             composable(Routes.SETTINGS) { SettingsScreen() }
         }
