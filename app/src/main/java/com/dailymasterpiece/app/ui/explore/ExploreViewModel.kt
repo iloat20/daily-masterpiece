@@ -31,7 +31,19 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
             ExploreUiState(ExploreFilter.apply(items, cat, q), cat, q, ld.first, ld.second)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ExploreUiState())
 
-    init { refresh() }
+    init {
+        // Cache-first: show previously loaded paintings instantly, only hit the
+        // network when there is nothing cached. Avoids a reload on every visit.
+        viewModelScope.launch {
+            val cached = repo.cached()
+            if (cached.isNotEmpty()) {
+                all.value = cached
+                flags.value = false to true
+            } else {
+                refresh()
+            }
+        }
+    }
 
     fun refresh() = viewModelScope.launch {
         flags.value = true to flags.value.second

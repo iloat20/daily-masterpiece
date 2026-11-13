@@ -14,7 +14,8 @@ interface ClevelandApi {
     suspend fun list(
         @Query("has_image") hasImage: Int = 1,
         @Query("limit") limit: Int = 24,
-        @Query("skip") skip: Int = 0
+        @Query("skip") skip: Int = 0,
+        @Query("department") department: String? = null
     ): ClevelandResponse
 }
 
@@ -24,6 +25,7 @@ object NetModule {
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .retryOnConnectionFailure(true)
+        .addInterceptor(UserAgentInterceptor())
         .addInterceptor(RetryInterceptor())
         .build()
 

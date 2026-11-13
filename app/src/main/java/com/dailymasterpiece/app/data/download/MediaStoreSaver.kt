@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import com.dailymasterpiece.app.data.net.RetryInterceptor
+import com.dailymasterpiece.app.data.net.UserAgentInterceptor
 import com.dailymasterpiece.app.data.repo.Downloader
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -17,6 +18,8 @@ class MediaStoreSaver(private val context: Context) : Downloader {
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(90, TimeUnit.SECONDS)
         .followRedirects(true)
+        .followSslRedirects(true)
+        .addInterceptor(UserAgentInterceptor())
         .addInterceptor(RetryInterceptor())
         .build()
 

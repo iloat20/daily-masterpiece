@@ -47,10 +47,11 @@ class ExploreRepository(
     private val api: ClevelandApi,
     private val dao: ExploreDao
 ) {
-    suspend fun refresh(): List<ExploreItem> {
+    // Restrict to actual paintings — a bare has_image query returns masks, combs, folios, etc.
+    suspend fun refresh(department: String = PAINTINGS_DEPARTMENT): List<ExploreItem> {
         return try {
-            val skip = Random.nextInt(0, 20000)
-            val resp = api.list(limit = 24, skip = skip)
+            val skip = Random.nextInt(0, 8000)
+            val resp = api.list(limit = 24, skip = skip, department = department)
             val items = resp.data.filter { it.images?.web?.url != null }.map { it.toItem() }
             if (items.isEmpty()) return cached()
             val now = System.currentTimeMillis()
@@ -69,5 +70,9 @@ class ExploreRepository(
     suspend fun byId(sourceId: String): ExploreItem? {
         val c = dao.byId(sourceId) ?: return null
         return ExploreItem(c.sourceId, c.title, c.artist, c.imageUrl, c.printUrl, c.category)
+    }
+
+    companion object {
+        const val PAINTINGS_DEPARTMENT = "European Painting and Sculpture"
     }
 }

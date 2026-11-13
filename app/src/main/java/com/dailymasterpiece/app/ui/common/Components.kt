@@ -34,7 +34,7 @@ fun PaintingFrame(url: String, modifier: Modifier = Modifier, height: Int = 200)
             .background(c.frame)
     ) {
         AsyncImage(
-            model = CommonsImage.displayUrl(url, 1080),
+            model = CommonsImage.displayUrl(url, 800),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().padding(4.dp)
