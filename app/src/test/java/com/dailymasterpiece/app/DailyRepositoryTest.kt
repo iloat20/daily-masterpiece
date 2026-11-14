@@ -52,7 +52,9 @@ class DailyRepositoryTest {
         // Which painting a day lands on is decided by DailySchedule, but the
         // poem must always be the one paired with that painting.
         assertEquals(pick.painting.id, pick.poem.pairIndex)
-        assertEquals(66, pick.issue)
+        // Anchored at 2026-01-01: epoch 65 is 52 days before the anchor, so
+        // the label is (65 - 20454) mod 365 + 1 = 52.
+        assertEquals(52, pick.issue)
         assertEquals(pick.painting, repo.pickFor(65).painting)
     }
 

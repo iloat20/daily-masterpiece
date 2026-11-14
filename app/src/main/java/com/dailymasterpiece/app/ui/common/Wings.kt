@@ -21,6 +21,7 @@ object Wings {
         add(Wing(ExploreRepository.SOURCE_GETTY, "盖蒂"))
         add(Wing(ExploreRepository.SOURCE_SMK, "丹麦 SMK"))
         add(Wing(ExploreRepository.SOURCE_TRETYAKOV, "特列季亚科夫", searchable = false))
+        add(Wing(ExploreRepository.SOURCE_YALE, "耶鲁"))
         add(Wing(ExploreRepository.SOURCE_DPM, "故宫"))
         add(Wing(ExploreRepository.SOURCE_NGA, "国家美术馆"))
         add(Wing(ExploreRepository.SOURCE_MIA, "明尼阿波利斯"))

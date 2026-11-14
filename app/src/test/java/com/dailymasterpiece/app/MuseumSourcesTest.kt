@@ -14,6 +14,19 @@ import com.dailymasterpiece.app.data.net.MiaHits
 import com.dailymasterpiece.app.data.net.MiaObject
 import com.dailymasterpiece.app.data.net.MiaSearchResponse
 import com.dailymasterpiece.app.data.net.MiaTotal
+import com.dailymasterpiece.app.data.net.LuxAccessPoint
+import com.dailymasterpiece.app.data.net.LuxAgent
+import com.dailymasterpiece.app.data.net.LuxApi
+import com.dailymasterpiece.app.data.net.LuxConcept
+import com.dailymasterpiece.app.data.net.LuxDigitalObject
+import com.dailymasterpiece.app.data.net.LuxObject
+import com.dailymasterpiece.app.data.net.LuxPartOf
+import com.dailymasterpiece.app.data.net.LuxProduction
+import com.dailymasterpiece.app.data.net.LuxProductionPart
+import com.dailymasterpiece.app.data.net.LuxRef
+import com.dailymasterpiece.app.data.net.LuxRepresentation
+import com.dailymasterpiece.app.data.net.LuxSearchResponse
+import com.dailymasterpiece.app.data.net.LuxTimespan
 import com.dailymasterpiece.app.data.net.TretyakovApi
 import com.dailymasterpiece.app.data.net.TretyakovAuthor
 import com.dailymasterpiece.app.data.net.TretyakovItem
@@ -50,6 +63,12 @@ import com.dailymasterpiece.app.data.repo.siQuery
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -600,6 +619,100 @@ class MuseumSourcesTest {
         val hit = repo.search(ExploreRepository.SOURCE_TRETYAKOV, "shishkin")
         assertEquals(1, hit.items.size)
     }
+
+    // Yale Lux fixtures: the search returns bare references; the object detail
+    // carries the maker inline and the media thumbnail URL that names the
+    // institution; the manifest carries rights and the IIIF service.
+    private val luxObject = LuxObject(
+        id = "https://lux.collections.yale.edu/data/object/1111",
+        _label = "Dort, or Dordrecht",
+        classified_as = listOf(LuxConcept(_label = "painting")),
+        representation = listOf(
+            LuxRepresentation(
+                digitally_shown_by = listOf(
+                    LuxDigitalObject(
+                        access_point = listOf(
+                            LuxAccessPoint(id = "https://media.collections.yale.edu/thumbnail/ycba/obj/34")
+                        )
+                    )
+                )
+            )
+        ),
+        produced_by = LuxProduction(
+            part = listOf(
+                LuxProductionPart(carried_out_by = listOf(LuxAgent(_label = "Joseph Mallord William Turner")))
+            ),
+            timespan = LuxTimespan(begin_of_the_begin = "1817")
+        )
+    )
+
+    private fun luxRepo(rights: String?, thumbnailUnit: String = "ycba"): FakeLuxApi {
+        val obj = if (thumbnailUnit == "ycba") luxObject else luxObject.copy(
+            representation = listOf(
+                LuxRepresentation(
+                    digitally_shown_by = listOf(
+                        LuxDigitalObject(
+                            access_point = listOf(
+                                LuxAccessPoint(id = "https://media.collections.yale.edu/thumbnail/$thumbnailUnit/obj/9")
+                            )
+                        )
+                    )
+                )
+            )
+        )
+        return FakeLuxApi(
+            refs = listOf(LuxRef(id = "https://lux.collections.yale.edu/data/object/1111", type = "HumanMadeObject")),
+            objects = mapOf("1111" to obj),
+            manifests = mapOf(
+                "https://manifests.collections.yale.edu/ycba/obj/34" to
+                    luxManifestJson("https://images.collections.yale.edu/iiif/2/ycba:4f227f08", rights),
+                "https://manifests.collections.yale.edu/ylc/obj/9" to
+                    luxManifestJson("https://images.collections.yale.edu/iiif/2/ylc:x", rights)
+            )
+        )
+    }
+
+    @Test
+    fun luxBrowseResolvesRightsAndIiifImages() = runBlocking {
+        val items = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao(), luxApi = luxRepo("No Copyright - United States"))
+            .browse(ExploreRepository.SOURCE_YALE).items
+
+        assertEquals(1, items.size)
+        val turner = items.single()
+        assertEquals("yale-1111", turner.id)
+        assertEquals("Dort, or Dordrecht", turner.title)
+        assertEquals("Joseph Mallord William Turner", turner.artist)
+        assertEquals("油画", turner.category)
+        assertEquals(
+            "https://images.collections.yale.edu/iiif/2/ycba:4f227f08/full/!800,800/0/default.jpg",
+            turner.imageUrl
+        )
+        assertTrue(turner.printUrl.endsWith("/full/!2400,2400/0/default.jpg"))
+    }
+
+    @Test
+    fun luxSkipsWorksWithoutAnOpenRightsStatement() = runBlocking {
+        val items = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao(), luxApi = luxRepo("Copyright Yale University"))
+            .browse(ExploreRepository.SOURCE_YALE).items
+        assertTrue(items.isEmpty())
+    }
+
+    @Test
+    fun luxSkipsNonMuseumUnits() = runBlocking {
+        val items = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao(), luxApi = luxRepo("No Copyright - United States", thumbnailUnit = "ylc"))
+            .browse(ExploreRepository.SOURCE_YALE).items
+        assertTrue(items.isEmpty())
+    }
+
+    @Test
+    fun luxSearchPassesTheCleanedTerm() = runBlocking {
+        val api = luxRepo("No Copyright - United States")
+        val res = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao(), luxApi = api)
+            .search(ExploreRepository.SOURCE_YALE, "turner!!")
+
+        assertEquals(1, res.items.size)
+        assertEquals("turner", api.queries.single())
+    }
 }
 
 class FakeMiaApi(
@@ -622,4 +735,32 @@ class FakeTretyakovApi(private val pages: Map<Int, List<TretyakovItem>>) : Trety
         val items = pages[pageNum] ?: emptyList()
         return TretyakovResponse(true, TretyakovPage(items, pageCount = pages.size, count = pages.values.sumOf { it.size }))
     }
+}
+
+class FakeLuxApi(
+    private val refs: List<LuxRef>,
+    private val objects: Map<String, LuxObject>,
+    private val manifests: Map<String, JsonObject>
+) : LuxApi {
+    val queries = mutableListOf<String>()
+    override suspend fun search(q: String, page: Int): LuxSearchResponse {
+        queries.add(q)
+        return LuxSearchResponse(partOf = listOf(LuxPartOf(refs.size)), orderedItems = refs)
+    }
+
+    override suspend fun objectById(uuid: String): LuxObject = objects[uuid] ?: LuxObject()
+    override suspend fun manifest(url: String): JsonObject = manifests[url] ?: JsonObject(emptyMap())
+}
+
+private fun luxManifestJson(iiifId: String, rights: String?): JsonObject = buildJsonObject {
+    put("id", JsonPrimitive(iiifId))
+    val md = buildJsonArray {
+        if (rights != null) {
+            add(buildJsonObject {
+                put("label", buildJsonObject { putJsonArray("en") { add(JsonPrimitive("Image Use Rights")) } })
+                put("value", buildJsonObject { putJsonArray("en") { add(JsonPrimitive(rights)) } })
+            })
+        }
+    }
+    put("metadata", md)
 }

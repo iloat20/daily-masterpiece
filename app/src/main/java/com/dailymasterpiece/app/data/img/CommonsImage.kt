@@ -12,17 +12,28 @@ object CommonsImage {
     // so a width always has to be asked for.
     fun isSmithsonianUrl(url: String): Boolean = url.contains("ids.si.edu")
 
+    // Mia serves two fixed tiers: a 400px `_400` and the unbounded `_full`.
+    fun isArtsmiaUrl(url: String): Boolean = url.contains("img.artsmia.org")
+
+    // 故宫 images live on a Tencent COS bucket; the query string is the resizer.
+    fun isDpmUrl(url: String): Boolean = url.contains("digicol.dpm.org.cn")
+
     private fun withMax(url: String, width: Int): String = when {
         url.contains(Regex("[?&]max=\\d+")) -> url.replace(Regex("([?&])max=\\d+"), "$1max=$width")
         url.contains("?") -> "$url&max=$width"
         else -> "$url?max=$width"
     }
 
-    // V&A and Rijksmuseum serve IIIF images: the stored URL is the 800px
-    // display variant and the same identifier can be requested larger.
+    private fun dpmResized(url: String, width: Int): String =
+        "${url.substringBefore('?')}?imageMogr2/thumbnail/${width}x/format/jpg"
+
+    // V&A, Rijksmuseum, Getty, NGA, SMK and Yale all serve IIIF images: the
+    // stored URL is an 800px display variant and the same identifier can be
+    // requested larger.
     fun isIiifUrl(url: String): Boolean =
         url.contains("framemark.vam.ac.uk") || url.contains("iiif.micr.io") ||
-            url.contains("media.getty.edu") || url.contains("api.nga.gov")
+            url.contains("media.getty.edu") || url.contains("api.nga.gov") ||
+            url.contains("iip.smk.dk") || url.contains("images.collections.yale.edu")
 
     fun fileName(originalUrl: String): String = originalUrl.substringAfterLast('/')
 
@@ -38,6 +49,8 @@ object CommonsImage {
     fun highResUrl(originalUrl: String): String = when {
         isCommonsUrl(originalUrl) -> originalUrl // Commons original is already full size
         isSmithsonianUrl(originalUrl) -> withMax(originalUrl, 2400)
+        isArtsmiaUrl(originalUrl) -> originalUrl.replace("_400.jpg", "_full.jpg")
+        isDpmUrl(originalUrl) -> originalUrl.substringBefore('?') // COS original
         isIiifUrl(originalUrl) -> originalUrl.replace(Regex("/full/!\\d+,\\d+/"), "/full/!2400,2400/")
         else -> originalUrl.replace("_web.jpg", "_print.jpg") // Cleveland web -> print
     }
@@ -53,6 +66,9 @@ object CommonsImage {
     fun sizedUrl(originalUrl: String, width: Int = 1080): String = when {
         isCommonsUrl(originalUrl) -> displayUrl(originalUrl, width)
         isSmithsonianUrl(originalUrl) -> withMax(originalUrl, width)
+        isArtsmiaUrl(originalUrl) ->
+            if (width <= 420) originalUrl.replace("_full.jpg", "_400.jpg") else originalUrl
+        isDpmUrl(originalUrl) -> dpmResized(originalUrl, width)
         isIiifUrl(originalUrl) -> originalUrl.replace(Regex("/full/[^/]+/"), "/full/!$width,$width/")
         else -> originalUrl
     }

@@ -5,6 +5,7 @@ import com.dailymasterpiece.app.data.db.AppDatabase
 import com.dailymasterpiece.app.data.download.MediaStoreSaver
 import com.dailymasterpiece.app.data.net.DpmModule
 import com.dailymasterpiece.app.data.net.GettyModule
+import com.dailymasterpiece.app.data.net.LuxModule
 import com.dailymasterpiece.app.data.net.MetModule
 import com.dailymasterpiece.app.data.net.MiaModule
 import com.dailymasterpiece.app.data.net.NetModule
@@ -57,7 +58,8 @@ class AppContainer(app: Application) {
             NgaIndex.fromAssets(applicationContext),
             SmithsonianModule.api,
             MiaModule.api,
-            TretyakovModule.api
+            TretyakovModule.api,
+            LuxModule.api
         )
     }
     val collections: CollectionIndex by lazy { CollectionIndex.fromAssets(applicationContext) }

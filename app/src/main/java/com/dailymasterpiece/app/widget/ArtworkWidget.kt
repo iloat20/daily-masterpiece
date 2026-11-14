@@ -30,11 +30,13 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.text.FontFamily
 import androidx.glance.text.FontWeight
+import androidx.glance.text.TextAlign
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.dailymasterpiece.app.MainActivity
@@ -108,9 +110,12 @@ class ArtworkWidget : GlanceAppWidget() {
 
         val title = pick?.painting?.title?.let(WidgetCopy::quoted).orEmpty()
         val titleSp = WidgetType.fit(title, captionWidth, frame.density, 14f, 10f, 2, bold = true)
+        val artist = pick?.painting?.artist.orEmpty()
         val museum = pick?.painting?.museum.orEmpty()
         val museumSp = WidgetType.fit(museum, captionWidth, frame.density, 8.5f, 7f, 2, bold = false)
         val year = pick?.painting?.year.orEmpty()
+        // Museum and year share one line — the 4x2 panel has no room for both.
+        val provenance = listOf(museum, year).filter { it.isNotBlank() }.joinToString(" · ")
         val dateText = WidgetCopy.date(today)
         val weekdayText = WidgetCopy.weekday(today)
 
@@ -128,77 +133,60 @@ class ArtworkWidget : GlanceAppWidget() {
                 GlanceModifier.fillMaxSize()
                     .clickable(actionStartActivity(MainActivity::class.java))
             ) {
-                Box(GlanceModifier.width(photoDp).fillMaxHeight(), Alignment.BottomStart) {
+                Box(GlanceModifier.width(photoDp).fillMaxHeight()) {
                     Image(
                         provider = ImageProvider(photo),
                         contentDescription = pick?.painting?.title,
                         contentScale = ContentScale.Crop,
                         modifier = GlanceModifier.fillMaxSize()
                     )
-                    Column(
-                        GlanceModifier.padding(start = 12.dp, bottom = 9.dp)
-                    ) {
-                        Text(
-                            dateText,
-                            style = TextStyle(
-                                color = ColorProvider(Color.White, Color.White),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Serif
-                            )
-                        )
-                        Text(
-                            weekdayText,
-                            style = TextStyle(
-                                color = ColorProvider(Color.White, Color.White),
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Serif
-                            )
-                        )
-                    }
                 }
-                Box(GlanceModifier.width(wallDp).fillMaxHeight()) {
-                    Image(
-                        provider = ImageProvider(wall),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = GlanceModifier.fillMaxSize()
-                    )
-                    Column(
-                        GlanceModifier.fillMaxHeight()
-                            .padding(start = 13.dp, end = 11.dp, top = 11.dp, bottom = 10.dp)
-                    ) {
-                        Text(
-                            title,
-                            maxLines = 2,
-                            style = TextStyle(
-                                color = ColorProvider(Color.White, Color.White),
-                                fontSize = titleSp.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Serif
-                            )
+                Box(GlanceModifier.width(wallDp).fillMaxHeight(), contentAlignment = Alignment.BottomEnd) {
+                    // Layer 1 fills the panel: brick wall, then the caption stack.
+                    Box(GlanceModifier.fillMaxSize()) {
+                        Image(
+                            provider = ImageProvider(wall),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = GlanceModifier.fillMaxSize()
                         )
-                        Box(
-                            GlanceModifier.padding(vertical = 8.dp)
-                                .height(1.dp)
-                                .background(ColorProvider(Color(0xFF4A463F), Color(0xFF4A463F)))
-                        ) {}
-                        if (museum.isNotBlank()) {
+                        Column(
+                            GlanceModifier.fillMaxWidth()
+                                .padding(start = 13.dp, end = 11.dp, top = 11.dp)
+                        ) {
                             Text(
-                                museum,
+                                title,
                                 maxLines = 2,
                                 style = TextStyle(
-                                    color = ColorProvider(Color(0xFFB8B2A6), Color(0xFFB8B2A6)),
+                                    color = ColorProvider(Color.White, Color.White),
+                                    fontSize = titleSp.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontFamily.Serif
+                                )
+                            )
+                            Box(
+                                GlanceModifier.padding(vertical = 11.dp)
+                                    .height(1.dp)
+                                    .background(ColorProvider(Color(0xFF4A463F), Color(0xFF4A463F)))
+                            ) {}
+                        if (artist.isNotBlank()) {
+                            Text(
+                                artist,
+                                maxLines = 1,
+
+                                style = TextStyle(
+                                    color = ColorProvider(Color(0xFFDDD7C9), Color(0xFFDDD7C9)),
                                     fontSize = museumSp.sp,
                                     fontFamily = FontFamily.Serif
                                 )
                             )
-                            Spacer(GlanceModifier.height(2.dp))
+                            Spacer(GlanceModifier.height(5.dp))
                         }
-                        if (year.isNotBlank()) {
+                        if (provenance.isNotBlank()) {
                             Text(
-                                year,
+                                provenance,
+                                maxLines = 1,
+
                                 style = TextStyle(
                                     color = ColorProvider(Color(0xFFB8B2A6), Color(0xFFB8B2A6)),
                                     fontSize = 9.sp,
@@ -206,6 +194,32 @@ class ArtworkWidget : GlanceAppWidget() {
                                 )
                             )
                         }
+                        }
+                    }
+                    // The date signs the bottom-right corner of the mount.
+                    Column(
+                        GlanceModifier.padding(end = 11.dp, bottom = 9.dp)
+                    ) {
+                        Text(
+                            dateText,
+                            style = TextStyle(
+                                color = ColorProvider(Color.White, Color.White),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Serif,
+                                textAlign = TextAlign.End
+                            )
+                        )
+                        Text(
+                            weekdayText,
+                            style = TextStyle(
+                                color = ColorProvider(Color.White, Color.White),
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Serif,
+                                textAlign = TextAlign.End
+                            )
+                        )
                     }
                 }
             }

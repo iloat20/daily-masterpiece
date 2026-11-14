@@ -44,6 +44,7 @@ object Discovery {
         museum.contains("国家美术馆") -> ExploreRepository.SOURCE_NGA
         museum.contains("明尼阿波利斯") -> ExploreRepository.SOURCE_MIA
         museum.contains("特列季亚科夫") -> ExploreRepository.SOURCE_TRETYAKOV
+        museum.contains("耶鲁") -> ExploreRepository.SOURCE_YALE
         else -> null
     }
 }

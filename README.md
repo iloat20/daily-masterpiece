@@ -19,15 +19,22 @@
 
 ## 数据来源
 
-每日推荐共 365 幅，来自五家机构（全部为公共领域 / CC0）：
+每日推荐共 365 幅，来自十家机构（全部为公共领域 / CC0），按馆别配额重建（`scripts/build_v3_seed.mjs`，每年重跑一次）：
 
 | 机构 | 数量 | 接口 |
 |---|---|---|
-| 克利夫兰艺术博物馆 | 140 | `openaccess-api.clevelandart.org`（CC0） |
-| 维多利亚与阿尔伯特博物馆 | 90 | `api.vam.ac.uk/v2`（1930 年前作品） |
-| 荷兰国立博物馆 | 78 | `data.rijksmuseum.nl` Linked Art（仅公有领域绘画） |
-| 盖蒂博物馆 | 50 | `getty.edu/art/collection/api` + IIIF manifest |
-| 大都会艺术博物馆 | 7 | `collectionapi.metmuseum.org` + Wikimedia Commons 镜像图 |
+| 克利夫兰艺术博物馆 | 98 | `openaccess-api.clevelandart.org`（CC0） |
+| 维多利亚与阿尔伯特博物馆 | 66 | `api.vam.ac.uk/v2`（1930 年前作品） |
+| 荷兰国立博物馆 | 56 | `data.rijksmuseum.nl` Linked Art（仅公有领域绘画） |
+| 华盛顿国家美术馆 | 40 | GitHub `NationalGalleryOfArt/opendata`（CC0）离线索引 |
+| 盖蒂博物馆 | 38 | `getty.edu/art/collection/api` + IIIF manifest |
+| 丹麦国家美术馆 | 20 | `api.smk.dk`（匿名，公有领域） |
+| 特列季亚科夫画廊 | 12 | `my.tretyakov.ru`（非正式接口，英文子集） |
+| 明尼阿波利斯艺术学院 | 18 | `search.artsmia.org`（匿名 Elasticsearch，CC0 过滤） |
+| 故宫博物院 | 10 | `digicol.dpm.org.cn` `POST /cultural/queryList`（绘画类目） |
+| 大都会艺术博物馆 | 7 | Wikimedia Commons 策展名作 |
+
+每日期号锚定 **2026-01-01**：当天为第 1 期，此后每天 +1，365 天后回到第 1 期开始新一年——数据集每年由脚本重建一次，`DailySelector.ANCHOR_EPOCH_DAY` 是唯一的时间锚点。
 
 探索页共九个展厅（配置史密森尼 Key 后为十个）：上述克利夫兰 / V&A / 荷兰国立 / 盖蒂四家（大都会已撤下），再加以下六家：
 
@@ -110,7 +117,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 130 项单元测试
+./gradlew :app:testDebugUnitTest          # 137 项单元测试
 ./gradlew :app:compileDebugAndroidTestKotlin
 ```
 

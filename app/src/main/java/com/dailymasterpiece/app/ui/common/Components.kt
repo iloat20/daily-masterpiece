@@ -20,11 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -54,31 +56,19 @@ fun institutionShortName(museum: String): String = when {
     museum.contains("盖蒂") -> "GETTY"
     museum.contains("明尼阿波利斯") -> "MIA"
     museum.contains("特列季亚科夫") -> "TRETYAKOV"
+    museum.contains("耶鲁") -> "YALE"
     else -> "OPEN ACCESS"
 }
 
 @Composable
-fun Wordmark(issue: Int, modifier: Modifier = Modifier) {
+fun Wordmark(modifier: Modifier = Modifier) {
     val c = LocalThemeColors.current
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                "每日名画", color = c.ink, fontSize = 25.sp,
-                fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, letterSpacing = 3.sp
-            )
-            Text("DAILY MASTERPIECE", color = c.muted, fontSize = 8.sp, letterSpacing = 2.5.sp)
-        }
-        Column(
-            Modifier.size(48.dp).clip(RoundedCornerShape(6.dp))
-                .background(c.seal.copy(alpha = 0.12f))
-                .border(1.dp, c.seal.copy(alpha = 0.65f), RoundedCornerShape(6.dp)),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text("第", color = c.seal, fontSize = 8.sp)
-            Text("$issue", color = c.seal, fontSize = 15.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
-            Text("期", color = c.seal, fontSize = 8.sp)
-        }
+    Column(modifier) {
+        Text(
+            "每日名画", color = c.ink, fontSize = 25.sp,
+            fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, letterSpacing = 3.sp
+        )
+        Text("DAILY MASTERPIECE", color = c.muted, fontSize = 8.sp, letterSpacing = 2.5.sp)
     }
 }
 
@@ -114,8 +104,12 @@ fun SourceBadge(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Gallery mounting: a deep wood moulding, a paper passe-partout, then the
- *  painting itself. No gold — real frames read through layering, not colour. */
+/**
+ * Gallery mounting, built to read as a physical object on the wall:
+ * a lit moulding (top-lit bevel via gradient + highlight edge) casts a real
+ * drop shadow; inside, the paper mat is cut as a window whose inner edges
+ * shade the painting — the depth cue real frames live on.
+ */
 @Composable
 fun PaintingFrame(
     url: String,
@@ -136,86 +130,94 @@ fun PaintingFrame(
     )
     val request = remember(url) { CommonsImage.sizedUrl(url, CommonsImage.SCREEN_WIDTH) }
 
-    // Deep moulding, hairline outer edge, then the paper mat doing the work.
     Box(
         modifier.fillMaxWidth().height(height.dp)
+            .shadow(elevation = 12.dp, shape = RoundedCornerShape(3.dp), ambientColor = Color.Black, spotColor = Color.Black)
             .clip(RoundedCornerShape(3.dp))
-            .background(c.frame)
-            .border(1.dp, c.ink.copy(alpha = 0.30f), RoundedCornerShape(3.dp))
+            .background(
+                // Moulding bevel: light falls from above the wall.
+                Brush.verticalGradient(
+                    listOf(lerp(c.frame, Color.White, 0.08f), c.frame, lerp(c.frame, Color.Black, 0.24f))
+                )
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.07f), RoundedCornerShape(3.dp))
     ) {
-        // Passe-partout: the mat leaves the picture breathing room, exactly
-        // like a mounted work on a gallery wall.
-        Box(Modifier.matchParentSize().padding(12.dp).background(c.matBoard)) {
-            Box(Modifier.matchParentSize().padding(9.dp)) {
-                Box(
-                    Modifier.matchParentSize()
-                        .border(1.dp, c.frame.copy(alpha = 0.55f), RectangleShape)
-                ) {
-                    onWall?.let { bitmap ->
-                        Image(
-                            bitmap = bitmap,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.matchParentSize()
-                        )
-                    }
-                    AsyncImage(
-                        model = request,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.matchParentSize().alpha(fade),
-                        onLoading = { loading = true; error = false },
-                        onSuccess = {
-                            loading = false
-                            error = false
-                            loaded = true
-                            // Cache the decoded bitmap so the frame keeps its picture
-                            // on the next url change instead of falling back to a spinner.
-                            (it.result.image as? coil3.BitmapImage)?.bitmap?.asImageBitmap()?.let { bmp -> onWall = bmp }
-                        },
-                        onError = {
-                            loading = false
-                            error = true
-                            Log.e("PaintingFrame", "load failed $request", it.result.throwable)
-                        }
-                    )
-                    // Spotlight: soft top light + gentle bottom vignette.
-                    Box(
-                        Modifier.matchParentSize().background(
-                            Brush.verticalGradient(
-                                listOf(Color.White.copy(alpha = 0.10f), Color.Transparent, Color.Black.copy(alpha = 0.22f))
+        // Moulding depth: the inner edge sits in shadow before the mat begins.
+        Box(Modifier.matchParentSize().padding(1.dp).border(1.dp, Color.Black.copy(alpha = 0.28f), RectangleShape))
+        Box(Modifier.matchParentSize().padding(14.dp)) {
+            // The mat: paper breathing room, its own inner edge shaded.
+            Box(Modifier.matchParentSize().background(c.matBoard).border(1.dp, Color.Black.copy(alpha = 0.14f), RectangleShape)) {
+                Box(Modifier.matchParentSize().padding(9.dp)) {
+                    // Mat window: two soft rims shade the painting inward.
+                    Box(Modifier.matchParentSize().border(2.dp, Color.Black.copy(alpha = 0.08f), RectangleShape)) {
+                        Box(Modifier.matchParentSize().border(1.dp, Color.Black.copy(alpha = 0.18f), RectangleShape)) {
+                            onWall?.let { bitmap ->
+                                Image(
+                                    bitmap = bitmap,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.matchParentSize()
+                                )
+                            }
+                            AsyncImage(
+                                model = request,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.matchParentSize().alpha(fade),
+                                onLoading = { loading = true; error = false },
+                                onSuccess = {
+                                    loading = false
+                                    error = false
+                                    loaded = true
+                                    // Cache the decoded bitmap so the frame keeps its picture
+                                    // on the next url change instead of falling back to a spinner.
+                                    (it.result.image as? coil3.BitmapImage)?.bitmap?.asImageBitmap()?.let { bmp -> onWall = bmp }
+                                },
+                                onError = {
+                                    loading = false
+                                    error = true
+                                    Log.e("PaintingFrame", "load failed $request", it.result.throwable)
+                                }
                             )
-                        )
-                    )
-                    if (loading && onWall == null) {
-                        Box(
-                            Modifier.matchParentSize().background(
-                                Brush.verticalGradient(listOf(c.surface.copy(alpha = 0.75f), c.frame.copy(alpha = 0.9f)))
-                            ),
-                            contentAlignment = Alignment.Center
-                        ) { CircularProgressIndicator(color = c.accent, modifier = Modifier.size(26.dp), strokeWidth = 2.dp) }
-                    }
-                    if (error && onWall == null) {
-                        Box(Modifier.matchParentSize().background(c.wall.copy(alpha = 0.88f)), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("图像暂时无法载入", color = c.ink, fontSize = 12.sp, fontFamily = FontFamily.Serif)
-                                Spacer(Modifier.height(4.dp))
-                                Text("请检查网络后返回重试", color = c.muted, fontSize = 10.sp)
+                            // Spotlight: soft top light + gentle bottom vignette.
+                            Box(
+                                Modifier.matchParentSize().background(
+                                    Brush.verticalGradient(
+                                        listOf(Color.White.copy(alpha = 0.10f), Color.Transparent, Color.Black.copy(alpha = 0.22f))
+                                    )
+                                )
+                            )
+                            if (loading && onWall == null) {
+                                Box(
+                                    Modifier.matchParentSize().background(
+                                        Brush.verticalGradient(listOf(c.surface.copy(alpha = 0.75f), c.frame.copy(alpha = 0.9f)))
+                                    ),
+                                    contentAlignment = Alignment.Center
+                                ) { CircularProgressIndicator(color = c.accent, modifier = Modifier.size(26.dp), strokeWidth = 2.dp) }
+                            }
+                            if (error && onWall == null) {
+                                Box(Modifier.matchParentSize().background(c.wall.copy(alpha = 0.88f)), contentAlignment = Alignment.Center) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("图像暂时无法载入", color = c.ink, fontSize = 12.sp, fontFamily = FontFamily.Serif)
+                                        Spacer(Modifier.height(4.dp))
+                                        Text("请检查网络后返回重试", color = c.muted, fontSize = 10.sp)
+                                    }
+                                }
+                            } else if (error) {
+                                // A stale picture is better than a blank wall, but it must not
+                                // pass itself off as the painting of the day.
+                                Text(
+                                    "图像暂时无法载入",
+                                    color = c.ink,
+                                    fontSize = 9.sp,
+                                    modifier = Modifier.align(Alignment.BottomCenter)
+                                        .padding(bottom = 8.dp)
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(c.wall.copy(alpha = 0.72f))
+                                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
                             }
                         }
-                    } else if (error) {
-                        // A stale picture is better than a blank wall, but it must not
-                        // pass itself off as the painting of the day.
-                        Text(
-                            "图像暂时无法载入",
-                            color = c.ink,
-                            fontSize = 9.sp,
-                            modifier = Modifier.align(Alignment.BottomCenter)
-                                .padding(bottom = 8.dp)
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(c.wall.copy(alpha = 0.72f))
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
                     }
                 }
             }
@@ -260,8 +262,8 @@ fun DateNavigator(
 
 /**
  * Wall label, the way a gallery prints it: maker first, then title, then the
- * physical facts — no category chips, no badge row. One hairline separates the
- * tombstone from the reading, the way label copy does.
+ * physical facts — one hairline separates the tombstone from the reading, and
+ * the completion date closes the label instead of leading it.
  */
 @Composable
 fun MuseumLabel(p: Painting, modifier: Modifier = Modifier, onOpenDetail: () -> Unit) {
@@ -272,16 +274,7 @@ fun MuseumLabel(p: Painting, modifier: Modifier = Modifier, onOpenDetail: () -> 
             .background(c.surface)
             .padding(horizontal = 18.dp, vertical = 16.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-            Text(
-                p.artist, color = c.ink, fontSize = 14.sp,
-                fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f, fill = false)
-            )
-            Text(
-                p.year, color = c.muted, fontSize = 10.sp,
-                modifier = Modifier.padding(start = 12.dp)
-            )
-        }
+        Text(p.artist, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.height(6.dp))
         Text(p.title, color = c.ink, fontSize = 21.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, lineHeight = 27.sp)
         if (p.titleEn.isNotBlank() && p.titleEn != p.title) {
@@ -298,6 +291,8 @@ fun MuseumLabel(p: Painting, modifier: Modifier = Modifier, onOpenDetail: () -> 
         Spacer(Modifier.height(12.dp))
         Text(p.description, color = c.muted, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = 18.sp)
         Spacer(Modifier.height(10.dp))
+        Text(p.year, color = c.muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "${p.museum} 藏", color = c.muted, fontSize = 10.sp,

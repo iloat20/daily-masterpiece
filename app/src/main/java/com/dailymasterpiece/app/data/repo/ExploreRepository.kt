@@ -15,6 +15,8 @@ import com.dailymasterpiece.app.data.net.MiaApi
 import com.dailymasterpiece.app.data.net.MiaObject
 import com.dailymasterpiece.app.data.net.TretyakovApi
 import com.dailymasterpiece.app.data.net.TretyakovItem
+import com.dailymasterpiece.app.data.net.LuxApi
+import com.dailymasterpiece.app.data.net.LuxObject
 import com.dailymasterpiece.app.data.net.RijksApi
 import com.dailymasterpiece.app.data.net.SmkApi
 import com.dailymasterpiece.app.data.net.SmkItem
@@ -431,6 +433,46 @@ private fun TretyakovItem.toItem(): ExploreItem? {
     )
 }
 
+// ---------------------------------------------------------------------------
+// Yale Lux (ycba + yuag) — Linked Art catalogue; pixels and rights in manifests
+// ---------------------------------------------------------------------------
+/** The IIIF image service inside a Yale manifest (with scheme — the service
+ *  id is joined with size suffixes, so a bare host would break every URL). */
+private val YALE_IIIF_RE = Regex("""https://images\.collections\.yale\.edu/iiif/2/[a-z0-9:.-]+""")
+
+/** `media.../thumbnail/{unit}/obj/{id}` → the manifest `{unit}/obj/{id}`. */
+private val YALE_THUMB_RE = Regex("""/thumbnail/(ycba|yuag|ypm|ylc)/obj/([0-9]+)""")
+
+/** Only these Yale units hang paintings; libraries and archives do not. */
+private val YALE_UNITS = setOf("ycba", "yuag")
+
+/** Only rights statements this open pass the public-domain bar. */
+private val YALE_OPEN_RIGHTS = listOf("No Copyright", "CC0", "Public Domain")
+
+private fun classifyLux(labels: List<String>): String {
+    val s = labels.joinToString(" ").lowercase()
+    return when {
+        s.contains("painting") -> "油画"
+        s.contains("drawing") || s.contains("print") -> "版画"
+        else -> "其他"
+    }
+}
+
+private fun LuxObject.toItem(iiifBase: String): ExploreItem? {
+    if (_label.isBlank()) return null
+    val artist = produced_by.part.firstOrNull()?.carried_out_by
+        ?.firstOrNull { it._label.isNotBlank() }?._label.orEmpty()
+    val year = produced_by.timespan.begin_of_the_begin.take(4)
+    return ExploreItem(
+        id = "${ExploreRepository.SOURCE_YALE}-${id.substringAfterLast('/')}",
+        title = _label,
+        artist = artist,
+        imageUrl = "$iiifBase/full/!800,800/0/default.jpg",
+        printUrl = "$iiifBase/full/!2400,2400/0/default.jpg",
+        category = classifyLux(classified_as.map { it._label })
+    )
+}
+
 class ExploreRepository(
     private val api: ClevelandApi,
     private val dao: ExploreDao,
@@ -444,7 +486,8 @@ class ExploreRepository(
     private val ngaIndex: NgaIndex? = null,
     private val siApi: SmithsonianApi? = null,
     private val miaApi: MiaApi? = null,
-    private val tretyakovApi: TretyakovApi? = null
+    private val tretyakovApi: TretyakovApi? = null,
+    private val luxApi: LuxApi? = null
 ) {
     /** Cache key: the same source can hold browse results and per-query results. */
     fun sourceKey(source: String, query: String = ""): String =
@@ -463,6 +506,7 @@ class ExploreRepository(
             SOURCE_SI -> refreshSi(limit)
             SOURCE_MIA -> refreshMia(limit)
             SOURCE_TRETYAKOV -> refreshTretyakov(limit)
+            SOURCE_YALE -> refreshYale(limit)
             else -> refresh(limit)
         }
         return ExploreResult(items, degraded = items.isEmpty())
@@ -488,6 +532,7 @@ class ExploreRepository(
                 SOURCE_SI -> searchSi(q)
                 SOURCE_MIA -> searchMia(q)
                 SOURCE_TRETYAKOV -> searchTretyakov(q)
+                SOURCE_YALE -> searchYale(q)
                 else -> searchCleveland(q)
             }
             if (items.isEmpty()) {
@@ -918,6 +963,81 @@ class ExploreRepository(
         return ExploreFilter.apply(pool, "全部", query)
     }
 
+    /**
+     * Yale: a random page of a museum-strong artist name, then two hops per
+     * work — object detail (label, maker, painting classification) and the
+     * IIIF manifest (rights + image service). Works whose "Image Use Rights"
+     * is not one of the open statements are skipped, like Whitney would have
+     * been.
+     */
+    suspend fun refreshYale(limit: Int = 24): List<ExploreItem> {
+        val lux = luxApi ?: return cached(sourceKey(SOURCE_YALE))
+        return try {
+            val term = YALE_BROWSE_ARTISTS.random()
+            // Lux pages from 1; the probe also counts the result set.
+            val probe = lux.search(miaQuery(term), page = 1)
+            val total = probe.partOf.firstOrNull()?.totalItems ?: 0
+            val pages = ((total / 20).coerceAtLeast(1)).coerceAtMost(YALE_MAX_PAGE)
+            val page = Random.nextInt(1, pages + 1)
+            val refs = (if (page == 1) probe else lux.search(miaQuery(term), page = page))
+                .orderedItems
+                .filter { it.type == "HumanMadeObject" }
+            val items = mapCapped(refs, DETAIL_CONCURRENCY) { ref ->
+                luxWorkToItem(lux, ref.id)
+            }.take(limit)
+            if (items.isEmpty()) {
+                cached(sourceKey(SOURCE_YALE))
+            } else {
+                store(items, sourceKey(SOURCE_YALE))
+                items
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            cached(sourceKey(SOURCE_YALE))
+        }
+    }
+
+    private suspend fun searchYale(query: String): List<ExploreItem> {
+        val lux = luxApi ?: return emptyList()
+        val q = miaQuery(query)
+        if (q.isBlank()) return emptyList()
+        val refs = lux.search(q, page = 1).orderedItems
+            .filter { it.type == "HumanMadeObject" }
+        return mapCapped(refs, DETAIL_CONCURRENCY) { ref ->
+            luxWorkToItem(lux, ref.id)
+        }.take(SEARCH_LIMIT)
+    }
+
+    /** Detail → institution check → manifest → rights → IIIF service → item. */
+    private suspend fun luxWorkToItem(lux: LuxApi, refId: String): ExploreItem? {
+        val obj = lux.objectById(refId.substringAfterLast('/'))
+        val thumb = obj.representation.firstOrNull()?.digitally_shown_by
+            ?.firstOrNull()?.access_point?.firstOrNull()?.id.orEmpty()
+        val m = YALE_THUMB_RE.find(thumb) ?: return null
+        if (m.groupValues[1] !in YALE_UNITS) return null
+        val manifest = lux.manifest(
+            "https://manifests.collections.yale.edu/${m.groupValues[1]}/obj/${m.groupValues[2]}"
+        )
+        val rights = yaleRights(manifest) ?: return null
+        if (YALE_OPEN_RIGHTS.none { rights.contains(it, true) }) return null
+        val iiif = YALE_IIIF_RE.find(manifest.toString())?.value ?: return null
+        return obj.toItem(iiif)
+    }
+
+    /** The manifest metadata's "Image Use Rights" value, or null when absent. */
+    private fun yaleRights(manifest: JsonObject): String? {
+        val md = manifest["metadata"] as? JsonArray ?: return null
+        for (e in md) {
+            val o = e as? JsonObject ?: continue
+            val label = gettyStrings((o["label"] as? JsonObject)?.get("en")).joinToString(" ")
+            if (label.contains("Image Use Rights", true)) {
+                return gettyStrings((o["value"] as? JsonObject)?.get("en")).joinToString(" ")
+            }
+        }
+        return null
+    }
+
     private suspend fun gettyItems(
         getty: GettyApi,
         records: List<GettyRecord>,
@@ -1039,6 +1159,7 @@ class ExploreRepository(
         const val SOURCE_SI = "si"
         const val SOURCE_MIA = "mia"
         const val SOURCE_TRETYAKOV = "tretyakov"
+        const val SOURCE_YALE = "yale"
         val PICTORIAL_TYPES = listOf("Painting", "Print", "Drawing")
 
         /** Deepest page a random V&A browse may land on (60 × 24 ≈ 1.4k works). */
@@ -1055,5 +1176,9 @@ class ExploreRepository(
         /** Mia browse terms: painting-shaped queries with real keyword hits. */
         private val MIA_BROWSE_QUERIES =
             listOf("painting", "portrait", "landscape", "oil painting", "still life", "watercolor")
+        /** Yale browse terms: the joint catalogue is strongest on these makers. */
+        private val YALE_BROWSE_ARTISTS =
+            listOf("turner", "constable", "monet", "whistler", "manet", "degas", "homer")
+        private const val YALE_MAX_PAGE = 40
     }
 }

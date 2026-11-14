@@ -66,7 +66,7 @@ fun TodayScreen(vm: TodayViewModel, onOpenDetail: (Int) -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp, vertical = 22.dp)
     ) {
-        Wordmark(s.issue)
+        Wordmark()
         Spacer(Modifier.height(14.dp))
         DateNavigator(
             dateLabel = s.dateLabel,

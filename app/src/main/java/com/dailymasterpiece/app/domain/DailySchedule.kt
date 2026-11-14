@@ -44,6 +44,7 @@ object DailySchedule {
         val credit = mutableMapOf<String, Double>()
         var lastMuseum: String? = null
         var lastArtist: String? = null
+        var lastDepartment: String? = null
         val order = ArrayList<Int>(paintings.size)
 
         repeat(paintings.size) {
@@ -62,13 +63,20 @@ object DailySchedule {
             credit[museum] = credit.getValue(museum) - 1.0
 
             val queue = queues.getValue(museum)
-            val index = queue.indexOfFirst { paintings[it].artist != lastArtist }
-                .takeIf { it >= 0 } ?: 0
+            // "佚名" is not one person: a print-shop hand and a draftswoman at
+            // the same museum are different makers, so a repeat needs the same
+            // artist AND museum AND department to count as one.
+            val index = queue.indexOfFirst {
+                paintings[it].artist != lastArtist ||
+                    paintings[it].museum != lastMuseum ||
+                    paintings[it].department != lastDepartment
+            }.takeIf { it >= 0 } ?: 0
             val painting = queue.removeAt(index)
 
             order += painting
-            lastMuseum = museum
+            lastMuseum = paintings[painting].museum
             lastArtist = paintings[painting].artist
+            lastDepartment = paintings[painting].department
         }
         return order
     }

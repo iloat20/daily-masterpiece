@@ -105,6 +105,7 @@ fun ExploreDetailScreen(sourceId: String, onBack: () -> Unit) {
                 "si" -> "史密森尼美国艺术博物馆"
                 "mia" -> "明尼阿波利斯艺术学院"
                 "tretyakov" -> "特列季亚科夫画廊"
+                "yale" -> "耶鲁大学博物馆"
                 else -> "克利夫兰艺术博物馆"
             }
             ArtworkViewer(item.imageUrl, height = 300, contentDescription = item.title)
