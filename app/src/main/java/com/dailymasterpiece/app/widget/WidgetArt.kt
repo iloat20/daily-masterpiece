@@ -30,7 +30,7 @@ internal object WidgetArt {
             size > WALL_CACHE_LIMIT
     }
 
-    /** Photo panel: centre-cropped painting, bottom scrim for the date, seam shadow. */
+    /** Photo panel: centre-cropped painting with a soft seam shadow — no text over the art. */
     fun photo(source: Bitmap, width: Int, height: Int): Bitmap {
         val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
@@ -44,16 +44,8 @@ internal object WidgetArt {
         val top = (height - drawnH) / 2f
         canvas.drawBitmap(source, null, RectF(left, top, left + drawnW, top + drawnH), paint)
 
-        // Scrim: white 16sp type over a pale sky is unreadable without it.
-        val scrim = Paint(Paint.DITHER_FLAG).apply {
-            shader = LinearGradient(
-                0f, height * 0.40f, 0f, height.toFloat(),
-                intArrayOf(0x00000000, 0x66000000, 0xB3000000.toInt()),
-                floatArrayOf(0f, 0.60f, 1f),
-                Shader.TileMode.CLAMP
-            )
-        }
-        canvas.drawRect(0f, height * 0.40f, width.toFloat(), height.toFloat(), scrim)
+        // No bottom scrim: the date/weekday line lives on the wall label now,
+        // so darkening the lower half of every painting has no purpose.
 
         // Soft shadow along the seam so the photo reads as a separate panel.
         val seamWidth = width * 0.14f

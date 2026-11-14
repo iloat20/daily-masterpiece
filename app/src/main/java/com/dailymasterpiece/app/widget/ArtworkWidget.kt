@@ -24,7 +24,6 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
-import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.ContentScale
@@ -84,7 +83,10 @@ class ArtworkWidget : GlanceAppWidget() {
         // bitmaps for nothing: skip the network when the day and size are the
         // same, and lean on the on-disk crop cache instead.
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val signature = "${today.toEpochDay()}|${frame.width}x${frame.height}"
+        // Bump RENDER_VERSION whenever WidgetArt changes: the on-disk crop is
+        // keyed by painting+size only, so a same-day upgrade would otherwise
+        // keep showing a bitmap baked with the old panel treatment.
+        val signature = "$RENDER_VERSION|${today.toEpochDay()}|${frame.width}x${frame.height}"
         // One global signature made two differently sized widgets invalidate
         // each other on every refresh, defeating the crop cache entirely.
         val signatureKey = "${KEY_SIGNATURE}_$appWidgetId"
@@ -165,32 +167,18 @@ class ArtworkWidget : GlanceAppWidget() {
                 GlanceModifier.fillMaxSize()
                     .clickable(actionStartActivity(openToday))
             ) {
-                // Bottom signature line: the date at the far left (over the
-                // photo's scrim) and the weekday at the far right (over the
-                // wall) share one baseline instead of stacking up.
-                Box(
-                    GlanceModifier.width(photoDp).fillMaxHeight(),
-                    contentAlignment = Alignment.BottomStart
-                ) {
+                // The painting stands alone: no date or caption is laid over it.
+                Box(GlanceModifier.width(photoDp).fillMaxHeight()) {
                     Image(
                         provider = ImageProvider(photo),
                         contentDescription = pick?.painting?.title,
                         contentScale = ContentScale.Crop,
                         modifier = GlanceModifier.fillMaxSize()
                     )
-                    Text(
-                        dateText,
-                        modifier = GlanceModifier.padding(start = 13.dp, bottom = 9.dp),
-                        style = TextStyle(
-                            color = ColorProvider(Color.White, Color.White),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif
-                        )
-                    )
                 }
-                Box(GlanceModifier.width(wallDp).fillMaxHeight(), contentAlignment = Alignment.BottomEnd) {
-                    // Layer 1 fills the panel: brick wall, then the caption stack.
+                // The wall carries the whole label. Its last row sits directly
+                // under the artwork's year: date flush left, weekday flush right.
+                Box(GlanceModifier.width(wallDp).fillMaxHeight()) {
                     Box(GlanceModifier.fillMaxSize()) {
                         Image(
                             provider = ImageProvider(wall),
@@ -200,7 +188,7 @@ class ArtworkWidget : GlanceAppWidget() {
                         )
                         Column(
                             GlanceModifier.fillMaxWidth()
-                                .padding(start = 13.dp, end = 11.dp, top = 9.dp, bottom = 26.dp)
+                                .padding(start = 13.dp, end = 11.dp, top = 9.dp, bottom = 7.dp)
                         ) {
                             Text(
                                 title,
@@ -213,7 +201,7 @@ class ArtworkWidget : GlanceAppWidget() {
                                 )
                             )
                             Box(
-                                GlanceModifier.padding(vertical = 6.dp)
+                                GlanceModifier.padding(vertical = 5.dp)
                                     .height(1.dp)
                                     .background(ColorProvider(Color(0xFF4A463F), Color(0xFF4A463F)))
                             ) {}
@@ -251,18 +239,32 @@ class ArtworkWidget : GlanceAppWidget() {
                                     )
                                 )
                             }
+                            Spacer(GlanceModifier.height(5.dp))
+                            Row(GlanceModifier.fillMaxWidth()) {
+                                Text(
+                                    dateText,
+                                    maxLines = 1,
+                                    modifier = GlanceModifier.defaultWeight(),
+                                    style = TextStyle(
+                                        color = ColorProvider(Color.White, Color.White),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = FontFamily.Serif
+                                    )
+                                )
+                                Text(
+                                    weekdayText,
+                                    maxLines = 1,
+                                    style = TextStyle(
+                                        color = ColorProvider(Color.White, Color.White),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = FontFamily.Serif
+                                    )
+                                )
+                            }
                         }
                     }
-                    Text(
-                        weekdayText,
-                        modifier = GlanceModifier.padding(end = 11.dp, bottom = 9.dp),
-                        style = TextStyle(
-                            color = ColorProvider(Color.White, Color.White),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif
-                        )
-                    )
                 }
             }
         }
@@ -335,13 +337,16 @@ class ArtworkWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 private fun cacheFile(context: Context, painting: Painting, width: Int, height: Int): File =
-    File(File(context.cacheDir, "widget").apply { mkdirs() }, "${painting.id}_${width}x$height.jpg")
+    File(File(context.cacheDir, "widget").apply { mkdirs() }, "${painting.id}_${width}x${height}_v$RENDER_VERSION.jpg")
 
 private data class Frame(val width: Int, val height: Int, val density: Float)
 
 private val TAG = "ArtworkWidget"
 private const val PREFS = "artwork_widget"
 private const val KEY_SIGNATURE = "rendered_signature"
+
+/** Change when WidgetArt.photo/wall output changes, to invalidate stored crops. */
+private const val RENDER_VERSION = 2
 
 /** The photo panel is 1.5 of 2.5 columns — the old layout's 3:5 weight. */
 private const val PHOTO_WEIGHT_NUM = 3
