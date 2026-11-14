@@ -1,33 +1,35 @@
 # 每日名画 · 集成冒烟清单
 
-> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.2 (versionCode 4)**，最新状态以下面「自动化状态」和「2.2 每月特展与图片预缓存」为准。
+> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.2 (versionCode 4)**，最新状态以下面「自动化状态」和「2.2 主题特展与图片预缓存」为准。
 
-无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 150 项单元测试、数据校验脚本均已通过（见下）。
+无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 152 项单元测试、数据校验脚本均已通过（见下）。
 
 ## 自动化状态（当前）
 - `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleRelease`：BUILD SUCCESSFUL
-- `testDebugUnitTest`：**150 tests / 0 failures / 0 errors / 0 skipped**（CommonsImage CDN 缩略图构造、宽度归一、幂等与回退链；新增 `ExhibitionImageCacheTest` 5 项：key 稳定性、封面取样、预热优先级、计费网络策略、魔数识别；`CollectionDatasetTest` 增补 `tagline` 校验）
-- `collections.json` 校验：12 展 / **207 幅**（1–6、10、12 月各 20 幅；7 月 10、8 月 18、9 月 12、11 月 7）、全局 207 个图片 URL 唯一、每展按创作年代有序、10 月仍为 `cleveland-paper` 替代展
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2,890,446 bytes）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中四个类均保持原名未混淆
+- `testDebugUnitTest`：**152 tests / 0 failures / 0 errors / 0 skipped**（`CollectionDatasetTest` 6 项：每月一题、每展恰好 30 件、题名/作者/图片/年代、360 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`CollectionIndexTest` 增补 `tagline/credit/yearFrom/yearTo` 断言；`ExhibitionImageCacheTest` 预热计划改为 12×30=360 幅）
+- `collections.json` 校验：**12 个主题展 / 每展 30 件 / 共 360 幅**；图片 URL、work id、作者+题名三项各 360 个全局唯一；无匿名/泛称作者；每展 10–21 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
+- `node scripts/build_thematic_collections.mjs --dry-run`：12 展全部 picked 30，`OK: 12 themes × 30 works = 360 unique, signed works`；重复运行写出的文件字节一致（确定性/幂等）
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2,900,322 bytes）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中四个类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 × 30 件 = 360 幅
 - `apksigner verify --verbose`：V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `423020be…6ab8754519d3b3092f579b8515e4b`
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**10 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留
-- `node scripts/expand_collections.mjs --dry-run`：纯离线、幂等，冻结展名与导语只补作品，不会把 10 月换回透纳展
 
-## 2.2 每月特展与图片预缓存
-- 探索页顶部是 **12 个每月特展**卡片，不再是 5 个专题：本月大卡 4 幅错落挂画 + 朱红罗马月份印章 + 馆名展签 + 策展短句；其余 11 个小卡各挂 2 幅
-- 专题详情页首项是一整排 4 幅挂画，下方才是按年代排列的作品网格；三种挂画构图按月轮换
-- `ExhibitionImageCache` 在 Application 启动后预热到 `cacheDir/exhibitions/v1/`：先「本月整展 + 12 组封面」，非计费网络再补全年其余作品；计费网络只下第一批。原子写、按魔数识别 `.jpg/.png/.gif/.webp`、CDN 错误页不入缓存、96MB / 260 文件封顶
+## 2.2 主题特展与图片预缓存
+- 用户决定改为「一题一展」：12 个明确艺术史主题（文艺复兴 / 北方文艺复兴 / 巴洛克 / 荷兰黄金时代 / 洛可可 / 浪漫主义 / 现实主义 / 印象派 / 后印象派 / 英国绘画 / 美国绘画 / 东亚绘画），旧「一馆一展」与 10 月克利夫兰替代展已退役
+- 探索页顶部 12 张卡片：本月大卡 4 幅错落挂画 + 朱红罗马月份印章 + 展签 + 策展短句；其余 11 个小卡各挂 2 幅；展签署名为「N 位名家 · M 家开放馆藏」
+- 专题详情页首项是一整排 4 幅挂画，下方才是按年代排列的 30 幅作品网格；三种挂画构图按月轮换
+- `ExhibitionImageCache` 在 Application 启动后预热到 `cacheDir/exhibitions/v2/`：先「本月整展 30 幅 + 12 组封面 48 幅」，非计费网络再补全年其余 282 幅；计费网络只下第一批。原子写、按魔数识别 `.jpg/.png/.gif/.webp`、CDN 错误页不入缓存、180MB / 420 文件封顶（容量按 360 幅设定）
 - `CachedArtworkImage` 把本地 `File` 放在 Coil 候选链首位，缓存落盘经 `revision` 流触发重绘；网络候选链兜底
 - 手动冒烟（逐项）：
   - [ ] 杀进程后首次冷启动（Wi-Fi）：等待数秒再进探索页，本月大卡 4 幅、其余卡片 2 幅均**直接出图**，无转圈 / 无占位闪烁
   - [ ] 清缓存后冷启动（Wi-Fi）：`ExhibitionImageCache` 后台落盘期间已在探索页，图片应从占位自动变为墙上实图（验证 `revision` 重绘）
-  - [ ] 计费网络（或 unknown 网络状态）：只预热本月整展与 12 组封面，切到其他月份的专题页时深行按需补下，不出现整墙空白
+  - [ ] 计费网络（或 unknown 网络状态）：只预热约 78 幅，切到其他月份的专题页时深行按需补下，不出现整墙空白
   - [ ] 断网 + 已有缓存：进探索页与任一专题页仍能出图（本地 `File` 解码链路在 R8 release 上有效）
   - [ ] 断网 + 无缓存：显示占位而非崩溃，不出现重复无限重试
   - [ ] 三主题（Nocturne / Archive / Mineral）下展签底板为深色、白字可读；窄屏 360dp 挂画不重叠、印章不压画
-  - [ ] 12 个月卡片各显不同构图与短句；10 月显示「纸上作品 / 线条的手稿」而非透纳展
-  - [ ] 专题页作品按创作年代递增，点任意一件进入详情可下载高清
+  - [ ] 12 个月卡片各显不同主题、短句与借展署名；10 月为「英国绘画：从庚斯博罗到透纳」、11 月为「美国绘画：新大陆的目光」
+  - [ ] 每个专题页恰好 30 件、无重复画作、作者均为可考人名；作品按创作年代递增，点任意一件进入详情可下载高清
+  - [ ] 12 月东亚展：故宫十件显示还原后的作者与题名（韩滉 / 五牛图卷…），图片从 COS 正常出图
 
 ## M2 阶段构建记录（历史）
 - `./gradlew clean :app:assembleDebug :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin`：BUILD SUCCESSFUL，零编译警告
@@ -87,9 +89,9 @@
 - [ ] 详情页链接：点「作者」进入该馆展厅并自动检索（检索框显示英文名）；点「馆藏」进入该馆浏览；点「油画」按分类过滤
 - [ ] 详情页链接边界：大都会作品三处标签都不可点；荷兰国立作品只有「馆藏」「分类」可点，作者为普通文字
 - [ ] 从标签进入探索后按返回键回到原详情页；底栏「探索」仍高亮；再次点「探索」不丢失已应用的筛选
-- [ ] 探索页特展条：**12 个每月特展**卡片（本月大卡 4 幅 + 其余 11 卡各 2 幅）、件数与策展短句齐全；随墙滚动消失；搜索或选分类时自动隐藏
-- [ ] 打开「印象派的光影」：顶部 4 幅画廊墙、导语可读、作品按年代递增、点任意一件进入详情页并能下载
-- [ ] 专题作品一馆一展（不再跨馆混排）：作者名与馆方英文署名一致、图片均可加载；10 月为克利夫兰「纸上作品」替代展
+- [ ] 探索页特展条：**12 个主题特展**卡片（本月大卡 4 幅 + 其余 11 卡各 2 幅）、每展 30 件、策展短句与借展署名齐全；随墙滚动消失；搜索或选分类时自动隐藏
+- [ ] 打开「印象派：追着光走」：顶部 4 幅画廊墙、导语可读、30 幅作品按年代递增、点任意一件进入详情页并能下载
+- [ ] 专题作品跨馆借展：作者均为可考人名、展签显示「N 位名家 · M 家开放馆藏」、图片均可加载；全年 12 展无重复画作
 - [ ] 史密森尼展厅：首屏 24 件有图有作者（SAAM/NPG/赫希洪）；检索 `whistler` 命中、`山水` 为空态不回退；点详情可下载 `&max=2400` 原图
 - [ ] 无 Key 构建：`local.properties` 删掉 `SI_API_KEY` 后，探索页只剩 7 个胶囊，应用正常启动
 

@@ -16,6 +16,8 @@ data class ArtCollection(
     val month: Int = 0,
     /** A short curatorial line that gives each hang its own character. */
     val tagline: String = "",
+    /** Cross-collection credit shown on the wall label, e.g. "14 位名家 · 3 家开放馆藏". */
+    val credit: String = "",
     /** Earliest and latest creation year, for the wall label. */
     val yearFrom: Int = 0,
     val yearTo: Int = 0,
@@ -23,15 +25,17 @@ data class ArtCollection(
 )
 
 /**
- * Monthly exhibitions shipped with the app (see `scripts/build_collections_v3.mjs`).
+ * Monthly *thematic* exhibitions shipped with the app (see
+ * `scripts/build_thematic_collections.mjs`). Each month hangs one clearly
+ * named art-historical subject — Renaissance, Baroque, Impressionism… — with
+ * exactly thirty signed masterworks borrowed across the open-access collections.
+ * The list order IS the calendar: `month = 1` opens in January, `month = 12` in
+ * December, then the cycle restarts — the same yearly anchor as the daily
+ * selector (2026-01-01).
  *
- * Every connected museum hangs one show, and the list order IS the calendar:
- * collection `month = 1` opens in January, `month = 12` in December, then the
- * cycle restarts — the same yearly anchor as the daily selector (2026-01-01).
- *
- * They are built offline from the dataset the app already carries — the 365-day
- * seed — so a collection can show works the reader has never opened and still
- * have a reachable image.
+ * They are built offline from the datasets the app already carries (the 365-day
+ * seed and the NGA open-data index), so every image URL is reachable from the
+ * same CDNs the rest of the app uses.
  */
 class CollectionIndex internal constructor(private val collections: List<ArtCollection>) {
 
@@ -59,6 +63,7 @@ class CollectionIndex internal constructor(private val collections: List<ArtColl
                         note = collection.note,
                         month = if (collection.month > 0) collection.month else index + 1,
                         tagline = collection.tagline,
+                        credit = collection.credit,
                         yearFrom = collection.works.minOfOrNull { it.year } ?: 0,
                         yearTo = collection.works.maxOfOrNull { it.year } ?: 0,
                         works = collection.works.map { it.toItem() }
@@ -94,6 +99,7 @@ class CollectionIndex internal constructor(private val collections: List<ArtColl
         val note: String,
         val month: Int = 0,
         val tagline: String = "",
+        val credit: String = "",
         val works: List<Work>
     )
 

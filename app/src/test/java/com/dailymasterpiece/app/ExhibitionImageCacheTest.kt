@@ -48,7 +48,7 @@ class ExhibitionImageCacheTest {
 
     @Test
     fun planPutsThisMonthAndEveryCoverFirst() {
-        val shows = (1..12).map { show(it, 20) }
+        val shows = (1..12).map { show(it, 30) }
         val plan = ExhibitionImageCache.plan(shows, 11, metered = false)
 
         val currentUrls = shows[10].works.map { it.imageUrl }
@@ -63,16 +63,19 @@ class ExhibitionImageCacheTest {
         }
         assertEquals(plan.priority, plan.priority.distinct())
         assertTrue(plan.priority.none { it in plan.rest })
-        assertEquals(12 * 20, (plan.priority + plan.rest).distinct().size)
+        // The thematic dataset hangs 12 x 30 = 360 distinct pictures; an
+        // unmetered warm-up must eventually cover every one of them.
+        assertEquals(12 * 30, (plan.priority + plan.rest).distinct().size)
+        assertTrue(plan.priority.size < 12 * 30)
     }
 
     @Test
     fun meteredPlanStillCoversEveryCardButSkipsTheDeepRows() {
-        val shows = (1..12).map { show(it, 20) }
+        val shows = (1..12).map { show(it, 30) }
         val plan = ExhibitionImageCache.plan(shows, 5, metered = true)
         assertTrue(plan.rest.isEmpty())
         assertTrue(plan.priority.containsAll(shows[4].works.map { it.imageUrl }))
-        assertTrue(plan.priority.size < 12 * 20)
+        assertTrue(plan.priority.size < 12 * 30)
     }
 
     @Test

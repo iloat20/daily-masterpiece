@@ -400,7 +400,7 @@ private fun CollectionStrip(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                "EXHIBITIONS · 每月一馆", color = c.muted, fontSize = 8.sp, letterSpacing = 1.2.sp
+                "EXHIBITIONS · 每月一题", color = c.muted, fontSize = 8.sp, letterSpacing = 1.2.sp
             )
             Spacer(Modifier.weight(1f))
             Text(
@@ -458,7 +458,7 @@ private fun CurrentShowCard(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    exhibitionMuseum(collection.id), color = Color.White.copy(alpha = 0.82f),
+                    exhibitionCredit(collection), color = Color.White.copy(alpha = 0.82f),
                     fontSize = 9.sp, letterSpacing = 0.8.sp, maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

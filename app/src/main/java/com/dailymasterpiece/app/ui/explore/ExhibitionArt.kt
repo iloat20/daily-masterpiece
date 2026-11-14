@@ -43,21 +43,13 @@ fun exhibitionWallBrush(dark: Color, light: Color): Brush =
         Brush.verticalGradient(listOf(light, dark))
     }
 
-/** A short institutional credit derived from the show's id. */
-fun exhibitionMuseum(id: String): String = when {
-    id.startsWith("cleveland") -> "CLEVELAND MUSEUM OF ART"
-    id.startsWith("va-") -> "VICTORIA & ALBERT MUSEUM"
-    id.startsWith("rijks") -> "RIJKSMUSEUM"
-    id.startsWith("nga") -> "NATIONAL GALLERY OF ART"
-    id.startsWith("getty") -> "THE GETTY"
-    id.startsWith("smk") -> "STATENS MUSEUM FOR KUNST"
-    id.startsWith("dpm") -> "PALACE MUSEUM"
-    id.startsWith("mia") -> "MINNEAPOLIS INSTITUTE OF ART"
-    id.startsWith("tretyakov") -> "TRETYAKOV GALLERY"
-    id.startsWith("met") -> "THE MET"
-    id.startsWith("yale") -> "YALE CENTER FOR BRITISH ART"
-    else -> "OPEN ACCESS"
-}
+/**
+ * Thematic shows borrow across collections, so the wall label carries a
+ * data-driven credit ("14 位名家 · 3 家开放馆藏") instead of a single museum's
+ * name. Old assets without a credit still read as a plain open-access hang.
+ */
+fun exhibitionCredit(collection: ArtCollection): String =
+    collection.credit.ifBlank { "OPEN ACCESS · CROSS-COLLECTION" }
 
 /** Roman month numerals read as a museum's catalogue numbers. */
 private val ROMAN = listOf(
@@ -235,7 +227,7 @@ fun ExhibitionLabel(
         Spacer(Modifier.height(5.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                exhibitionMuseum(collection.id), color = Color.White.copy(alpha = 0.52f),
+                exhibitionCredit(collection), color = Color.White.copy(alpha = 0.52f),
                 fontSize = 7.5.sp, letterSpacing = 0.8.sp, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
             )

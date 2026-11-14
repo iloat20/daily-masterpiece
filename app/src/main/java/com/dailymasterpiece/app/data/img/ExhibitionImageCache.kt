@@ -85,7 +85,7 @@ class ExhibitionImageCache(
         val first = priority.distinct()
         val later = (rest - first.toSet()).distinct()
         if (first.isEmpty() && later.isEmpty()) return
-        // The plan can hold 200+ URLs: every `cached()` is a filesystem stat,
+        // The plan can hold 360 URLs: every `cached()` is a filesystem stat,
         // so the whole scan belongs on IO, never on the calling (main) thread.
         scope.launch(io) {
             // Only schedule URLs that are neither cached nor already queued.
@@ -221,15 +221,20 @@ class ExhibitionImageCache(
     data class WarmPlan(val priority: List<String>, val rest: List<String>)
 
     companion object {
-        const val CACHE_VERSION = 1
+        // v2: the thematic rebuild ships 12 x 30 = 360 works with entirely new
+        // image URLs. A fresh directory leaves the retired v1 files out of the
+        // budget rather than making trim() evict the new hang to make room.
+        const val CACHE_VERSION = 2
         const val CACHE_WIDTH = 1024
         /** Real extensions only: Coil derives the MIME type from the name. */
         private val EXTENSIONS = listOf(".jpg", ".png", ".webp", ".gif")
         private const val PARALLEL = 3
         private const val MIN_IMAGE_BYTES = 2048L
         private const val MAX_SINGLE_BYTES = 12L * 1024 * 1024
-        private const val MAX_TOTAL_BYTES = 96L * 1024 * 1024
-        private const val MAX_FILES = 260
+        // Twelve themed shows x thirty 1024px renditions plus headroom. A
+        // smaller cap would evict this month's hang during the deep-row warm-up.
+        private const val MAX_TOTAL_BYTES = 180L * 1024 * 1024
+        private const val MAX_FILES = 420
         private const val REVISION_DEBOUNCE_MS = 300L
         private const val COVERS_PER_SHOW = 4
 
@@ -278,7 +283,7 @@ class ExhibitionImageCache(
         ): WarmPlan {
             val current = collections.firstOrNull { it.month == month }
             // Covers use a spread of works, so every card shows several
-            // periods of its museum instead of four near-identical thumbnails.
+            // periods of its theme instead of four near-identical thumbnails.
             val covers = collections.flatMap { coverUrls(it.works.map { w -> w.imageUrl }) }
             val priority = ((current?.works?.map { it.imageUrl } ?: emptyList()) + covers).distinct()
             if (metered) return WarmPlan(priority, emptyList())
@@ -286,7 +291,7 @@ class ExhibitionImageCache(
             return WarmPlan(priority, all - priority.toSet())
         }
 
-        /** Deterministic spread across the hang; works for 7 works or 20. */
+        /** Deterministic spread across the hang; every themed show has 30 works. */
         fun coverUrls(urls: List<String>, count: Int = COVERS_PER_SHOW): List<String> {
             if (urls.isEmpty()) return emptyList()
             if (urls.size <= count) return urls

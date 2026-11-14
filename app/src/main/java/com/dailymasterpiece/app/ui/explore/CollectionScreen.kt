@@ -101,7 +101,7 @@ fun CollectionScreen(id: String, onBack: () -> Unit, onOpenDetail: (String) -> U
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        exhibitionMuseum(collection.id), color = c.muted,
+                                        exhibitionCredit(collection), color = c.muted,
                                         fontSize = 8.sp, letterSpacing = 1.sp, maxLines = 1
                                     )
                                     Spacer(Modifier.height(3.dp))

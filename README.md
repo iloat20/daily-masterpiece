@@ -12,7 +12,7 @@
 | 今日 | 按日期取当日画作与配对诗句；‹ › 可回溯任意一天，「回到今天」复位；显示期号 1–365 与来源机构 |
 | 详情 | 可缩放高清大图（双指缩放至 4×、双击切换、松手不越界）、元数据（作者 / 年代 / 材质 / 尺寸 / 馆藏号）、两段式解读（墙签 + 观看入口）、诗句赏析；**作者 / 馆藏 / 分类可直接跳进对应展厅**，可下载原图到相册 |
 | 时间线 | 近 7 天日历 chip + 历史卡片，已读打点，点任意一格跳回该日 |
-| 探索 | 九家馆藏的挂画墙：**12 个每月特展**（一馆一展、多图画廊墙、图片预先缓存）、关键词检索、分类筛选、查询级缓存与离线降级 |
+| 探索 | 九家馆藏的挂画墙：**12 个每月主题特展**（每展 30 幅名家作品、全年 360 幅不重复、多图画廊墙、图片预先缓存）、关键词检索、分类筛选、查询级缓存与离线降级 |
 | 桌面小组件 | 4×2：左侧当日画作（画面不压任何文字），右侧砖墙展签依次为标题 / 画家 / 馆名（可换行显示全文）/ 年代 / **紧接年代下方的一行日期**：左端 `11/14`、右端 `星期六`；点按进入今日页 |
 | 通知 | 每日定时推送当日画名与诗句（时间可改，Android 13+ 首次启动申请权限） |
 | 设置 | 三套主题（Nocturne / Archive / Mineral）、推送开关与时间、下载画质 |
@@ -58,35 +58,37 @@
 
 ## 每月特展
 
-**一馆一展，一展一月**：与每日轮播共用 2026-01-01 的年历锚点，1 月到 12 月各挂一家馆藏，翌年循环。`app/src/main/assets/collections.json` 是随包的 12 个展，共 **207 幅作品**（每展 7–20 幅，受各馆 seed 存量限制），全部按创作年代排列。
+**一题一展，一展一月**：与每日轮播共用 2026-01-01 的年历锚点，1 月到 12 月各挂一个明确的艺术史主题，翌年循环。`app/src/main/assets/collections.json` 是随包的 12 个展，**每展恰好 30 幅、全年 360 幅互不重复**，全部出自署名可考的画家，并按创作年代排列。
 
-| 月 | 展名 | 策展短句 | 馆藏 |
+| 月 | 主题 | 策展短句 | 年代跨度 |
 |---|---|---|---|
-| 1 | 欧陆到美洲 | 从祭坛到街市 | 克利夫兰 |
-| 2 | 纹样与装饰 | 被使用过的美 | V&A |
-| 3 | 荷兰黄金时代 | 光落在日常之物上 | 荷兰国立 |
-| 4 | 文艺复兴之光 | 人回到画面中央 | 华盛顿国家美术馆 |
-| 5 | 印象派的光影 | 追着光走 | 盖蒂 |
-| 6 | 北欧的晨昏 | 漫长的黄昏 | 丹麦 SMK |
-| 7 | 紫禁城的笔墨 | 笔意与留白 | 故宫 |
-| 8 | 亚洲与印象派之间 | 漂过太平洋的构图 | 明尼阿波利斯 |
-| 9 | 巡回展览画派 | 故事藏在细节里 | 特列季亚科夫 |
-| 10 | 纸上作品 | 线条的手稿 | 克利夫兰（替代展） |
-| 11 | 名作的源头 | 七幅值得单开的画 | 大都会 |
-| 12 | 巴洛克与洛可可 | 戏剧性如何发生 | 华盛顿国家美术馆 |
+| 1 | 文艺复兴：人回到画面中央 | 人，第一次成为尺度 | 1308—1514 |
+| 2 | 北方文艺复兴：细节里的世界 | 每一寸都在说话 | 1432—1574 |
+| 3 | 巴洛克：光与戏剧 | 一束光就是舞台 | 1590—1645 |
+| 4 | 荷兰黄金时代：日常的光 | 光落在普通的一天 | 1625—1669 |
+| 5 | 洛可可与启蒙：优雅的世纪 | 轻，也是一种重量 | 1717—1787 |
+| 6 | 浪漫主义：自然的崇高 | 人站在风暴之前 | 1813—1850 |
+| 7 | 现实主义：人间与土地 | 不美化，也不转开脸 | 1837—1907 |
+| 8 | 印象派：追着光走 | 同一处风景，不同的时刻 | 1855—1892 |
+| 9 | 后印象派：色彩的结构 | 颜色开始自己承重 | 1876—1917 |
+| 10 | 英国绘画：从庚斯博罗到透纳 | 雾里的光与体面 | 1728—1863 |
+| 11 | 美国绘画：新大陆的目光 | 从建国肖像到西部荒野 | 1756—1895 |
+| 12 | 东亚绘画：线条与留白 | 不画满，才看得远 | 780—1899 |
 
-**10 月目前是克利夫兰「纸上作品」替代展**：耶鲁 Lux 的 `Image Use Rights` 藏在画布图片层，构建机曾静默丢弃全部候选。解析器已在 `scripts/yale_lux.mjs` 修好，但按约定保留替代展——`id / title / note / works` 是一起换的，不会出现题文错配。想换回透纳展，先 `node scripts/build_collections_v3.mjs --dry-run` 确认 12/12，再去掉 `--dry-run` 重建。
+**为什么改成主题展**：旧的「一馆一展」受各馆随包存量限制（故宫 10 幅、大都会 7 幅、特列季亚科夫 12 幅），凑不出 30 件；机械补足会把佚名习作挂上墙，题文也容易与作品错配。现在按「名家白名单 + 主题画家名单 + 年代区间」从两份随包数据里选片：每位画家每展最多 3 幅（候选池浅的展自动放宽到 4–6 幅）、全年最多 12 幅；排除 `Unknown / 佚名 / after … / Style of …` 等泛称，同画家同题名只留一幅，优先完整独立题名而非祭坛画的某一块板。故宫十件名作的作者原本写在中文题名里、年代只标朝代，脚本会把「韩滉五牛图卷」还原为 `韩滉 / 五牛图卷 / 780`。
+
+**图片全部可达**：只用 `api.nga.gov`（IIIF）、Cleveland、V&A、Rijks、Getty、SMK、Mia 与故宫 COS 八个实测 200/206 的域。旧的 11 月大都会展依赖 `upload.wikimedia.org`，该域在构建机与部分手机网络被阻断，因此新数据集**完全不含 Commons URL**；10 月克利夫兰「纸上作品」替代展与 11 月七幅 Met 名作都随主题重建一并退役。展签上的署名也由单一馆名改为「N 位名家 · M 家开放馆藏」的跨馆借展说明。
 
 ### 展示与预缓存
 
-特展不再是一张裁切封面：探索页的本月大卡是 **4 幅作品错落挂置的画廊墙**（画框 + 卡纸边 + 月份朱红印章 + 馆名展签），其余 11 个小卡各挂 2 幅；点进专题页顶部是一整排 4 幅挂画，下面才是按年代排列的作品网格。三种挂画构图按月轮换，每展另有自己的策展短句、馆藏英文署名和年代跨度，因此 12 个展各有辨识度。
+特展不再是一张裁切封面：探索页的本月大卡是 **4 幅作品错落挂置的画廊墙**（画框 + 卡纸边 + 月份朱红印章 + 展签），其余 11 个小卡各挂 2 幅；点进专题页顶部是一整排 4 幅挂画，下面才是按年代排列的 30 幅作品网格。三种挂画构图按月轮换，每展另有自己的策展短句、跨馆借展署名与年代跨度，因此 12 个展各有辨识度。
 
-图片**先缓存再看**：`ExhibitionImageCache` 在应用启动后用共享 OkHttp 客户端把图片下载到 `cacheDir/exhibitions/v1/`（原子写、按魔数识别真实格式并据此命名、CDN 错误页不入缓存、单文件 12MB / 总量 96MB 上限）。预热分两批——先「本月整展 + 12 个展的封面组」，再补全年其余作品；计费网络只下第一批。UI 通过 `CachedArtworkImage` 把本地文件放在候选链首位，缓存落盘后经 `revision` 流触发重绘，因此进入探索页或任一专题页时图片已经在墙上；网络候选链仍在后面兜底，本地文件解码失败会自动回退。
+图片**先缓存再看**：`ExhibitionImageCache` 在应用启动后用共享 OkHttp 客户端把图片下载到 `cacheDir/exhibitions/v2/`（原子写、按魔数识别真实格式并据此命名、CDN 错误页不入缓存、单文件 12MB / 总量 180MB / 420 文件上限）。预热分两批——先「本月整展 30 幅 + 12 个展的封面组 48 幅」，再补全年其余作品；计费网络只下第一批。UI 通过 `CachedArtworkImage` 把本地文件放在候选链首位，缓存落盘后经 `revision` 流触发重绘，因此进入探索页或任一专题页时图片已经在墙上；网络候选链仍在后面兜底，本地文件解码失败会自动回退。数据换成主题展后缓存版本从 v1 升到 v2，旧文件不再占用新展的额度。
 
 数据管道：
-- `scripts/expand_collections.mjs`：从 seed 为现有 12 个展补足作品，**冻结 id / title / note / month / tagline**，全局去重、按年代排序、纸上展优先补版画与素描；纯离线，不触发耶鲁线上抓取，也不会把 10 月换回透纳展。重复运行幂等。
-- `scripts/build_collections_v3.mjs`：完整重建（会调 Lux API），仅在需要换展时使用。
-- `CollectionDatasetTest` 守住每月一展、件数下限、年代有序、题文齐全与图片 URL 唯一。
+- `scripts/build_thematic_collections.mjs`：**唯一**的特展构建入口。纯离线、确定性、幂等，输入 `seed_paintings.json` + `nga_paintings.json`，输出裸数组 `collections.json`；`--dry-run` 只试算不写文件。任一展不足 30 件、出现重复作品或不可达 URL 都会直接构建失败，不会静默凑数。
+- `scripts/expand_collections.mjs` / `scripts/build_collections_v3.mjs`：旧「一馆一展」时代的历史脚本，**不要再用于生成 `collections.json`**（后者会调 Yale Lux）。
+- `CollectionDatasetTest` 守住每月一题、每展恰好 30 件、全年 360 幅全局唯一（图片 / id / 作者+题名三重去重）、无匿名作者、题文与借展署名齐全、年代有序、图片域可达。
 
 ## 从标签继续
 
@@ -123,7 +125,7 @@ app/src/main/java/com/dailymasterpiece/app/
   notify/           每日推送与调度
   widget/           4×2 桌面小组件（Provider / 位图绘制 / 排版 / 调度）
 app/src/main/assets/  seed_paintings.json、seed_poems.json、met_mirror.json、nga_paintings.json、collections.json
-scripts/             数据集构建、扩充与校验脚本
+scripts/             数据集构建与校验（build_thematic_collections.mjs 生成 12×30 主题特展）
 ```
 
 ## 构建
@@ -139,12 +141,12 @@ adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 150 项单元测试
+./gradlew :app:testDebugUnitTest          # 152 项单元测试
 ./gradlew :app:compileDebugAndroidTestKotlin
 ./gradlew :app:assembleRelease            # 一并验证 R8 全模式下的本地文件解码链路
 ```
 
-覆盖：每日选片与期号、图片 URL 规则、仓库缓存与降级、各馆响应解析、NGA 索引与数据完整性、小组件文案格式，以及特展数据集不变量（12 展 / 年代有序 / 题文齐全 / 图片 URL 唯一）与预缓存的预热计划、封面取样、魔数校验。
+覆盖：每日选片与期号、图片 URL 规则、仓库缓存与降级、各馆响应解析、NGA 索引与数据完整性、小组件文案格式，以及特展数据集不变量（12 主题 / 每展 30 件 / 360 幅三重去重 / 无匿名作者 / 题文与借展署名齐全 / 年代有序 / 图片域可达）与预缓存的 360 幅预热计划、封面取样、魔数校验。
 
 ## 数据管线
 
@@ -152,12 +154,12 @@ adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 node scripts/build_v3_seed.mjs            # 按馆别配额重建 365 幅每日轮播数据集
 node scripts/refresh_descriptions.mjs     # 由 copywriter 重写 365 段解读文案
 node scripts/verify_seed.mjs              # 校验结构不变量并抽样检查图片
-node scripts/expand_collections.mjs       # 从 seed 为现有 12 个特展补足作品（纯离线、幂等）
-node scripts/build_collections_v3.mjs --dry-run   # 完整重建特展（会调 Yale Lux，仅在需要换展时跑）
+node scripts/build_thematic_collections.mjs --dry-run  # 试算 12 个主题展，不写文件
+node scripts/build_thematic_collections.mjs            # 重建 collections.json（纯离线、幂等）
 python scripts/build_nga_index.py nga.zip # 由 NGA 开放数据生成随包索引
 ```
 
-`expand_collections.mjs` 与 `build_collections_v3.mjs` 的区别见上文「每月特展 · 数据管道」：前者冻结 `id / title / note / month / tagline` 只补作品，后者会整体重建并把 10 月换回透纳展。
+特展构建细节见上文「每月特展 · 数据管道」：`build_thematic_collections.mjs` 是唯一入口，输入两份随包数据、输出 12×30 的裸数组；旧的 `expand_collections.mjs` / `build_collections_v3.mjs` 只作历史留存，不再生成 `collections.json`。
 
 `build_nga_index.py` 的输入取自 `github.com/NationalGalleryOfArt/opendata`（CC0）：
 
@@ -177,9 +179,10 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - **明尼阿波利斯（Mia）**：`search.artsmia.org/{query}` 匿名 Elasticsearch，查询词是路径段；响应不带图片链接，需用 `Cache_Location` + `Primary_RenditionNumber` 拼 `img.artsmia.org/web_objects_cache/...`（`_400.jpg` 网格 / `_full.jpg` 原图，实测可达）。每条查询客户端过滤 `public_access=1 + image=valid + rights_type="Public Domain"`（`painting` 检索前 200 条里仅约 138 条满足）。
 - **普希金博物馆（可选后续）**：官方 `pushkinmuseum.art/json/masterpieces.json` 可用（97 件杰作、55 幅绘画、双语字段、图片实测 200），量小，可按 NGA 模式做随包离线索引；文化部平台 opendata.mkrf.ru 直连超时，izi.Travel（导览）、PRO.Культура（活动，需 apiKey）、rusmuseumvrm（无 API）、冬宫（无公开 API）均不符合馆藏图片需求。
 - NGA 展厅是随包快照（2,916 幅），不是实时馆藏；新增作品需重跑脚本并重新打包。4,455 件绘画中仅 2,916 件有开放主图，标题与作者保留英文原文。
-- **耶鲁展（2026 年 10 月）**：月展「英国水彩与透纳」暂由克利夫兰「纸上作品」替代展顶替，`id / 标题 / 导语 / 作品`四者同步替换，不会题文错配（`collections.json` 中 `month=10, id=cleveland-paper`）。根因不是构建机 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement: Public Domain`，旧解析器只查顶层，于是把全部候选静默丢弃。`scripts/yale_lux.mjs` 已改为全文查找（并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。构建机可达 Lux 后执行 `node scripts/build_collections_v3.mjs` 即自动换回透纳展，加 `--dry-run` 可只预览不写文件。应用内耶鲁展厅走运行时 Lux 请求，与 seed 构建是两条独立链路。
-- **Wikimedia Commons 图源（11 月「名作的源头」）**：该展 7 幅 Met 名作与每日 seed 里同样的 7 幅都依赖 Commons。旧实现把 URL 转成 `commons.wikimedia.org/wiki/Special:FilePath?width=N`，它只是到 `upload.wikimedia.org` 的 302；Commons 主站被阻断时重定向根本拿不到，于是整展图片全黑（`图像暂时无法载入`），而其余 11 个月展的馆方 CDN 实测全部 200。现改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图（宽度归一到预生成档位），并由 `CommonsImage.candidates()` 给出「CDN 缩略图 → FilePath → 原图」回退链；特展封面 / 网格 / 详情 / 今日页 / 缩放查看器在加载失败时逐级切换。若某网络连 `upload.wikimedia.org` 也阻断，这 7 幅仍无法显示，可参照 10 月先例把 11 月换成可达馆的替代展（题文同换）。
-- **特展预缓存不是随包图片**：`collections.json` 只有 URL，207 幅 1024px 缩略图首次启动后用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v1/`。首次冷启动、清过缓存或完全离线时，本地文件尚未落盘，UI 会立即回退到网络候选链（仍不可达则显示占位），因此"一进去就能看到"依赖至少一次成功的后台预热；计费网络只预热本月整展与 12 组封面，全年深行等连上非计费网络后再补。缓存总量 96MB / 260 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。
+- **耶鲁 Lux 的版权解析（历史问题，仍在应用内生效）**：旧的 10 月「英国水彩与透纳」月展曾因构建机静默丢弃全部候选，改用克利夫兰「纸上作品」替代展。根因不是 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement`，旧解析器只查顶层。`scripts/yale_lux.mjs` 已改为全文查找（并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。主题展重建后 `collections.json` 不再依赖 Lux，10 月已是「英国绘画：从庚斯博罗到透纳」；应用内耶鲁展厅走运行时 Lux 请求，与特展数据是两条独立链路。
+- **Wikimedia Commons 图源**：旧 11 月「名作的源头」七幅 Met 名作曾因 `commons.wikimedia.org/wiki/Special:FilePath?width=N` 只是到 `upload.wikimedia.org` 的 302、Commons 主站被阻断时重定向拿不到而整展全黑。现改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图（宽度归一到预生成档位），并由 `CommonsImage.candidates()` 给出「CDN 缩略图 → FilePath → 原图」回退链。**主题特展已完全不含 Commons URL**，但每日轮播里同样的 7 幅 Met 名作仍依赖 Commons；若某网络连 `upload.wikimedia.org` 也阻断，那 7 天的每日画作仍无法显示。
+- **特展预缓存不是随包图片**：`collections.json` 只有 URL，360 幅 1024px 缩略图首次启动后用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v2/`。首次冷启动、清过缓存或完全离线时，本地文件尚未落盘，UI 会立即回退到网络候选链（仍不可达则显示占位），因此"一进去就能看到"依赖至少一次成功的后台预热；计费网络只预热本月整展与 12 组封面（约 78 幅），全年深行等连上非计费网络后再补。缓存总量 180MB / 420 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。
+- **主题特展是随包快照**：12×30 幅全部来自随包的 365 幅每日 seed 与 NGA 2,916 幅开放数据索引（其中 291 幅来自 NGA），不是实时馆藏；「知名」由脚本内的名家白名单与主题画家名单决定，未接入外部权威名作榜单。新增或替换作品需重跑 `build_thematic_collections.mjs` 并重新打包。
 - 每日推送与小组件换日都由 `PeriodicWorkRequest` 驱动（小组件为 00:05），Doze 下可能延后到维护窗口。
 - 小组件圆角由启动器裁切（Android 12+），Android 11 及以下为直角。
 

@@ -10,7 +10,8 @@ import org.junit.Test
 class CollectionIndexTest {
 
     private val sample = """
-        [{"id":"impressionism","title":"印象派的光影","note":"这一组把画架搬到了户外。","works":[
+        [{"id":"impressionism","title":"印象派的光影","note":"这一组把画架搬到了户外。",
+          "tagline":"追着光走","credit":"10 位名家 · 3 家开放馆藏","works":[
           {"id":"seed-1","title":"A","artist":"莫奈","image":"https://openaccess-cdn.clevelandart.org/1/1_web.jpg","category":"油画","year":1870},
           {"id":"nga-2","title":"B","artist":"Monet","image":"https://api.nga.gov/iiif/abc-123/full/!800,800/0/default.jpg","category":"油画","year":1880}
         ]}]
@@ -23,6 +24,11 @@ class CollectionIndexTest {
         assertEquals(listOf("seed-1", "nga-2"), collection.works.map { it.id })
         // No month in the fixture: the list position fills in as the calendar.
         assertEquals(1, collection.month)
+        // Thematic shows carry a curatorial line and a cross-collection credit.
+        assertEquals("追着光走", collection.tagline)
+        assertEquals("10 位名家 · 3 家开放馆藏", collection.credit)
+        assertEquals(1870, collection.yearFrom)
+        assertEquals(1880, collection.yearTo)
     }
 
     @Test
