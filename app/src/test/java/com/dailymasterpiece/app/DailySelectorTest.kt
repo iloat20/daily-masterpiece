@@ -8,4 +8,8 @@ class DailySelectorTest {
     @Test fun poemPairsPainting() { assertEquals(DailySelector.paintingIndex(12345, 60), DailySelector.poemIndex(12345, 60)) }
     @Test fun issueLabelInRange() { for (d in -400L..400L) assertTrue(DailySelector.issueLabel(d) in 1..365) }
     @Test fun issueLabelKnown() { assertEquals(1, DailySelector.issueLabel(0)); assertEquals(365, DailySelector.issueLabel(364)) }
+    @Test fun emptyDatasetIsRejectedInsteadOfDivideByZero() {
+        assertThrows(IllegalArgumentException::class.java) { DailySelector.paintingIndex(65, 0) }
+        assertThrows(IllegalArgumentException::class.java) { DailySelector.paintingIndex(65, -1) }
+    }
 }

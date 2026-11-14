@@ -53,4 +53,17 @@ class ArtworkRepositoryTest {
         val result = repo.download(99) { }
         assertTrue(result.isFailure)
     }
+
+    @Test
+    fun downloadSanitizesFileName() = runBlocking {
+        val url = "https://upload.wikimedia.org/wikipedia/commons/x.jpg"
+        val fake = FakeDownloader()
+        val p = painting(0, url).copy(title = "神奈川/冲浪:里*?")
+        val repo = ArtworkRepository(FakePaintings(listOf(p)), FakeSettings(Quality.ORIGINAL), fake)
+        repo.download(0) {}
+        assertTrue(fake.lastName!!.endsWith(".jpg"))
+        org.junit.Assert.assertFalse(fake.lastName!!.contains("/"))
+        org.junit.Assert.assertFalse(fake.lastName!!.contains(":"))
+        org.junit.Assert.assertFalse(fake.lastName!!.contains("*"))
+    }
 }

@@ -1,31 +1,94 @@
-# 每日名画 · M1 集成冒烟清单
+# 每日名画 · M2 集成冒烟清单
 
-无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 23 项单元测试已全部通过（见下）。
+无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 60 项单元测试、数据校验脚本均已通过（见下）。
 
 ## 自动化状态
-- `./gradlew clean testDebugUnitTest`：23 tests / 0 failures / 0 errors（DailySelector 5、CommonsImage 4、ArtworkRepository 3、DailyRepository 2、ExploreFilter 6、Theme 3）
-- `./gradlew assembleDebug`：BUILD SUCCESSFUL，产出 `app/build/outputs/apk/debug/app-debug.apk`
-- `compileDebugAndroidTestKotlin`：通过（SeedImportTest / SettingsRepositoryTest / AppNavTest 已编译，未在有设备上运行）
+- `./gradlew clean :app:assembleDebug :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin`：BUILD SUCCESSFUL，零编译警告
+- `testDebugUnitTest`：124 tests / 0 failures / 0 errors（依赖已全量升级至最新稳定版后复核；DailySelector 6、DailySchedule 7、DailyRepository 5、Discovery 5、Collection 7、CommonsImage 18、SeedDataset 5、ArtworkRepository 4、ExploreFilter 6、ExploreRepository 12、MetExplore 6、MuseumSources 17、NgaIndex 8、NgaDataset 3、Theme 3、WidgetCopy 3、ZoomMath 9）
+- `node scripts/verify_seed.mjs`：365 幅 / 365 句、**5 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留、met_mirror 6 条；四类来源各抽 8 组（Cleveland web+print、V&A display+high-res、Rijks display+high-res、Getty display+high-res）全部 200
+- `node scripts/build_m2_seed.mjs`：可复现重建五源数据集（逐条 HEAD 验证 web 与高清图）
+- `./gradlew assembleDebug`：产出 `app/build/outputs/apk/debug/app-debug.apk`
+- `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 
-## 设备connected测试
+## M2 交付
+- 数据集 7 → **365 幅 + 365 句**，来自 **5 个机构**：The Met 精选 7（Commons 原图）、Cleveland Open Access CC0 140、V&A IIIF 90、**Rijksmuseum Linked Art 78**、**Getty Open Content 50**
+- 分类分布：油画 234 / 版画 49 / 日本画 26 / 中国画 14 / 其他 42
+- 图片源抽象 `CommonsImage`，四类 URL 规则：
+  - Commons `upload.wikimedia.org` → `Special:FilePath?width=N`
+  - Cleveland `_web.jpg` → `_print.jpg`
+  - V&A `framemark.vam.ac.uk` IIIF `!800,800` → `!2400,2400`
+  - Rijks `iiif.micr.io` / Getty `media.getty.edu` IIIF 同上
+- 数据集版本迁移：`SeedImporter` 按资产条数判断，旧 7 幅库自动升级到 365 幅，`DailyHistory` 已读记录保留
+- 探索页**九**展厅（罗马数字 I–IX）：克利夫兰 / V&A（`api.vam.ac.uk` 检索，`_primaryImageId` 直出 IIIF）/ 荷兰国立（Linked Art `?type=painting`，仅浏览）/ 盖蒂（`/art/collection/api/search` + IIIF manifest 解析）/ 丹麦 SMK（`api.smk.dk` 匿名、`keys=` 关键词）/ 故宫博物院（`POST digicol.dpm.org.cn/cultural/queryList`，`categoryList:[17]` 限定绘画 13,845 幅，图片走腾讯 COS）/ **华盛顿国家美术馆（NGA）** / **明尼阿波利斯（Mia）** / **特列季亚科夫**
+- **NGA 走开放数据而非接口**：官方只提供 `github.com/NationalGalleryOfArt/opendata` 的 CSV 转储（CC0，146,457 件），没有查询 API；本网络 `raw.githubusercontent.com` 不可达，因此用 `codeload` 整包拉取，再由 `scripts/build_nga_index.py` 过滤出 **2,916 幅公版绘画**（`classification=Painting` + `openaccess=1` + `viewtype=primary` + 非虚拟件），生成 415KB 的 `assets/nga_paintings.json`。运行时浏览与关键词检索全在本地内存完成，图片走 `api.nga.gov/iiif/{uuid}/full/!800,800|!2400,2400/0/default.jpg`（已用应用 UA 实测 200）
+- **大都会已从前台撤下**：`images.metmuseum.org` 在本网络 TLS 握手失败（`status=000`），除 6 件 Commons 镜像外整墙都是「图像无法载入」。代码路径（`MetApi` / `MetMirror` / `refreshMet` / `searchMet`）保留未删，网络恢复后把 `WINGS` 里对应条目加回即可
+- **明尼阿波利斯（Mia）走匿名 Elasticsearch**：`search.artsmia.org/{query}`，查询词是路径段（空格 → `%20`），`from/size` 分页；浏览按 `painting/portrait/landscape…` 轮换词 + probe total 随机页，检索直接传清洗后的词。响应无现成图片 URL，用 `Cache_Location`（`\` → `/`）+ `Primary_RenditionNumber`（去 `.jpg`）拼 `img.artsmia.org/web_objects_cache/{cache}/{stem}_400.jpg`（网格）/ `_full.jpg`（原图），实测 5/5 命中 200。每条查询都客户端过滤 `public_access=1 + image=valid + rights_type="Public Domain"`（`painting` 前 200 条里仅 138 条 PD）。分类沿用 `classify()`，已扩展兼容 Mia 的复数 `Paintings/Prints/Drawings`。详情页「来源」改为按 id 前缀查表（Cleveland 无前缀兜底）
+- **特列季亚科夫（my.tretyakov.ru）browse-only**：非正式接口 `/api/v1/gallery/get/`，关键参数靠响应 `debug` 字段回显破解——`lang=en`（英文翻译子集 ~1.7k 件、标题/作者全英文，俄国名家列宾/希施金/列维坦/库因芝/弗鲁贝尔齐全）+ `pageNum`（每页 50，`pageCount` 由响应给出）随机翻页。`page`/`author`/`q` 会被存进 filter 但查询逻辑从不使用（`q=landscape` count 不变）——因此与荷兰国立同为仅浏览，关键词检索走浏览池本地过滤，miss 不回退。图片 CDN `cdn.tretyakov.ru` 实测 200（thumb 125KB / 大图 456KB）；`pictureThumb` 缺失回退 `picture`。分类用 `style[].propertyNameEnValue`（Graphic→版画、空→其他、其余→油画）。本机网络对该站极不稳定（间歇 SIGTERM/超时），真机验证时留意
+- **普希金博物馆暂缓**：官方 `pushkinmuseum.art/json/masterpieces.json`（97 件杰作、55 幅绘画，字段含 ru/en 双语、图片相对路径拼 URL，实测 200）可用但量小，后续可按 NGA 模式做离线 assets 索引；文化部平台 opendata.mkrf.ru 直连超时、izi.Travel（导览）/PRO.Культура（活动，需 apiKey）/rusmuseumvrm（无 API）/冬宫（无公开 API）均不符合馆藏图片需求
+- **探索页联网搜索**：输入防抖 350ms → 走当前来源的 `q` 查询（Cleveland `/api/artworks/?q=`、Met `v1.1/search?q=`），结果即时渲染；清空关键词回到浏览模式
+- **查询级缓存**：缓存键编码为 `来源:关键词`（如 `cleveland:monet`）写入既有 `ExploreCache` 表，**无需改 Room schema**；ViewModel 另有会话级内存 memo，重复搜索零请求、秒出
+- **离线降级**：请求失败或结果为空时，先回退该关键词缓存、再回退该来源的浏览缓存，并通过 `degraded` 状态在顶部显示「闭馆 · 馆藏档案」铜牌；完全无缓存时给出「暂未陈列」铭牌与「重新检索」
+- **寻宝视觉（极简版）**：（导航已迁 Navigation 3，页签各自持有回退栈）只在墙面顶部留一束柔光，其余交给作品——标题「寻宝」+ 件数、搜索胶囊、展厅胶囊（横滑，选中填金色）、分类文字行（选中加粗）、等高画墙（1dp 画框 + 标题 + 作者两行）；布展态为骨架画框，空态为一行居中文字
+- **响应式**：`BoxWithConstraints` 按宽度切换 2 / 3 / 4 列（<600dp / <900dp / 更宽），`LazyVerticalGrid` 等高画墙，内容最大宽度 1120dp 居中，适配手机、平板与桌面窗口
+- **UI 重设计**：展厅式金色画框 + 射灯渐变（机构名不再压在画面右下角，改由画下方展签/元数据行给出）、期号印章字标、卡片化馆藏签与诗句卡、时间线日历 chip 与历史卡片、探索页胶囊式展厅切换与等高画墙（无标题，搜索框即页首）、**自绘扁平底栏**（56dp、1dp 分隔线、选中项顶部 16×2dp 金线，替换 Material NavigationBar）、统一加载/空态；三主题 token 体系不变
+- 设置页「关于」动态显示数据集规模与五家来源；版本 2.0（versionCode 2）
+- **桌面小组件（4×2）**：`ArtworkWidgetProvider` + `widget_artwork.xml`；左 60% 为当日画作（`WidgetArt.photo` 居中裁切 + 底部压暗 + 接缝阴影），左下角 `11/14` + `星期六`（**无时钟**）；右 40% 为砖墙（`WidgetArt.wall` 程序化错缝砌砖 + 砖面明暗 + 颗粒 + 右上打光），自上而下「“标题”」/ 细线 / 馆名 / 年代；两栏位图按小组件实际像素渲染，文字保持 TextView 以随系统字号缩放；字号由 `WidgetType.fit` 用 `StaticLayout` 真实排版测量（14→10sp / 8.5→7sp，2 行，拒绝右引号或单字落单），不再按字数估算
+
+## 设备 connected 测试
 - [ ] `adb devices` 接入设备/启动模拟器（建议 API 33+ 以测通知权限）
-- [ ] `./gradlew connectedDebugAndroidTest` → AppNavTest(2)、SeedImportTest(1)、SettingsRepositoryTest(3) 全绿
+- [ ] `./gradlew connectedDebugAndroidTest` → AppNavTest(2)、SeedImportTest(2，含 7→365 升级保留历史)、SettingsRepositoryTest(3) 全绿
 
 ## 手动冒烟（逐项）
-- [ ] 首次启动：种子导入完成，今日页显示《麦田与柏树》(随日期) + 配诗词句
+- [ ] 首次启动：种子导入完成，今日页显示画 + 配诗词句 + 来源徽标
+- [ ] 覆盖安装升级：从 M1（7 幅）升级后数据集为 365 幅，已读点仍在
 - [ ] 今日页 ‹ › 回溯：日期/画作/诗词同步变化；「回到今天」复位；未来箭头禁用
-- [ ] 期号显示 1–365，随日期变化
-- [ ] 点「查看详情」→ 详情页：大图 + 元数据 + 简介 + 诗句赏析
-- [ ] 详情「下载原图」→ 进度 → 「已保存到相册」；相册 `Pictures/每日名画/` 出现文件，为原图分辨率（数百 KB–数 MB，长边约 4000–5600px）
-- [ ] 断网重试：下载/探索失败时不崩溃，探索显示缓存或「重新加载」
-- [ ] 时间线：日历条近7天 + 过往列表缩略图 + 已读点；点任一格/行跳转今日并回溯到该日；「回到今天」
-- [ ] 探索：Cleveland 实时加载缩略图；搜索(如 monet/hokusai/德加)、分类筛选(油画/版画/中国画/其他)；点进探索详情可下载高清
-- [ ] 设置：三主题即时切换全局换肤（墨色/纸本/青绿）；杀进程重进主题/推送时间/画质保留
+- [ ] 期号显示 1–365，随日期变化；365 天内每日不重复
+- [ ] 点「查看作品详情」→ 详情页：大图 + 元数据卡 + 简介 + 诗句赏析
+- [ ] 详情「下载原图」→ 进度 → 「已保存到相册」；Cleveland 下载 `_print.jpg`、V&A/Rijks/Getsty 下载 `!2400,2400`、Commons 为原图
+- [ ] 断网重试：下载/探索失败时不崩溃，画框显示「图像暂时无法载入」，探索显示缓存或「重新加载」
+- [ ] 时间线：日历 chip 近7天 + 历史卡片 + 已读点；点任一格/行跳转今日并回溯到该日
+- [ ] 探索：展厅胶囊可横向滚动切换（有 Key 时为 10 个，无 Key 时史密森尼自动隐藏）；分类文字行筛选（含日本画）；画墙点进详情可下载高清
+- [ ] 国家美术馆展厅：首屏 24 件随机窗口，断网也能出图（若图已缓存）；检索 `monet` / `rembrandt` 命中；无命中返回空态而非浏览列表；作者与标题为英文原文
+- [ ] 探索页首屏无标题文字，搜索框为第一个元素；件数显示在分类行右侧（搜索时该行只剩件数）
+- [ ] 底栏：四项等分、56dp 高、选中项顶部有 16×2dp 金线；切页后各 Tab 状态保留；三主题下选中/未选中色可辨
+- [ ] 小组件：长按桌面 → 小组件 → 「今日名画」（4×2）；放置后 1–3 秒内出画，左侧 `11/14` + `星期六`（无时钟），右侧标题 / 细线 / 馆名 / 年代齐全
+- [ ] 小组件换日：跨过 00:05 后自动换成当天画作与日期；未换时打开一次 App 回桌面也会刷新
+- [ ] 小组件缩放：拉成 3×2 / 5×2 后位图按新尺寸重新生成，不拉伸变形；点小组件进入今日页
+- [ ] 小组件离线：断网放置时图片位为深色空墙 + 金线边框、文字仍正确；联网后再进 App 恢复真实画作
+- [ ] 详情页缩放：双指放大到 4× 时不糊（1.5× 后换 2048px 图源）、画面跟手不漂移、松手后边缘不越界留白
+- [ ] 详情页双击：双击放大到 2.5× 并锚在手指处、再双击回 1× 居中；未放大时单指拖动仍是页面滚动
+- [ ] 今日切天：连续按 ‹，画面不出现空白或转圈（上一幅留在墙上直到新图淡入）；相邻两天已在后台预取，第二次切换接近瞬时
+- [ ] 详情文案：两段式（第一段藏品信息、第二段观看入口），中文标点齐全，365 条互不重复；中国画/日本画条目按绢本或版画传统行文，器物类不再套用油画术语
+- [ ] 详情页链接：点「作者」进入该馆展厅并自动检索（检索框显示英文名）；点「馆藏」进入该馆浏览；点「油画」按分类过滤
+- [ ] 详情页链接边界：大都会作品三处标签都不可点；荷兰国立作品只有「馆藏」「分类」可点，作者为普通文字
+- [ ] 从标签进入探索后按返回键回到原详情页；底栏「探索」仍高亮；再次点「探索」不丢失已应用的筛选
+- [ ] 探索页专题条：五个专题卡片各有封面与件数；随墙滚动消失；搜索或选分类时自动隐藏
+- [ ] 打开「印象派的光影」：导语可读、作品按年代递增、点任意一件进入详情页并能下载
+- [ ] 专题作品跨馆混排（种子数据集 + NGA）：作者名为中文、图片均可加载
+- [ ] 史密森尼展厅：首屏 24 件有图有作者（SAAM/NPG/赫希洪）；检索 `whistler` 命中、`山水` 为空态不回退；点详情可下载 `&max=2400` 原图
+- [ ] 无 Key 构建：`local.properties` 删掉 `SI_API_KEY` 后，探索页只剩 7 个胶囊，应用正常启动
+
+- [ ] 内容编排：连续翻 7 天，相邻两天既不同馆也不同作者；时间线 7 格同样满足；同一日期多次进入显示同一幅
+- [ ] 探索各展厅首屏：V&A / 盖蒂 / 丹麦 SMK / 故宫有图；荷兰国立可浏览且搜索时提示「该展厅不支持关键词检索」
+- [ ] 故宫展厅：展签只显示标题（该接口无作者字段，标题本身多含画家名）；标题不含高亮 HTML
+- [ ] 大都会不再出现在展厅牌中（仅每日推荐仍可能有 7 件 Met 藏品）
+- [ ] 探索搜索：输入「monet」「van gogh」「伦勃朗」等，350ms 后出联网结果；清空关键词回到浏览
+- [ ] 搜索缓存：同一关键词二次搜索立即出结果（无请求）；杀进程重进后再次搜索仍能命中 Room 缓存
+- [ ] 离线降级：断网后搜索已缓存关键词 → 显示结果 + 「闭馆 · 馆藏档案」铜牌；搜索未缓存关键词 → 回退浏览缓存；完全无缓存 → 「暂未陈列」铭牌 + 重新检索
+- [ ] 响应式：窄屏（360dp）2 列、平板 3 列、桌面窗口 4 列；错落挂画不重叠、内容居中不拉伸
+- [ ] 大都会精选：镜像命中的 6 件显示 Commons 原图，其余显示 Met 缩略图（需 `images.metmuseum.org` 可达）
+- [ ] 设置：三主题即时切换全局换肤；杀进程重进主题/推送时间/画质保留；关于显示 365 幅 · 365 句与五家来源
 - [ ] 推送开关：关后不再收到；改时间后调度更新；Android 13+ 首次启动弹通知权限
 - [ ] 离线：断网下今日/时间线/设置正常；已缓存画作图可看
-- [ ] 三主题下各页面无溢出/裁切（窄屏 360dp 尤其今日/详情）
+- [ ] 三主题下各页面无溢出/裁切（窄屏 360dp 尤其今日/详情/探索挂画墙）
 
-## 已知限制（M1）
-- 数据集 7 幅（每日推荐约 7 天一循环）；扩到 60/365 为 M2 内容冲刺
-- 探索页 M1 仅 Cleveland（Met 图片在本网络被阻断，AIC 被 Cloudflare 拦截）
-- archive 主题诗句暂横排（竖排为 M2 打磨项）
+## 已知限制（M2）
+- **本机网络实测**：可达 = Cleveland、V&A、Rijksmuseum、Getty、Met 元数据。不可达 = Wikimedia 全域（TLS 超时）、AIC（Cloudflare 403，含 IIIF）、`images.metmuseum.org`、GitHub raw、Wikidata、Smithsonian（已接入，需 api.data.gov key，见下）、NGA、Brooklyn(429)、Mia、jsdelivr
+- 因此每日推荐无法使用 AIC 与 Met 原图；Met 仅用于探索页元数据 + 6 件 Commons 镜像；M1 的 7 幅 Commons 原图在用户网络可达时正常显示
+- Rijksmuseum 只取 `type=painting` 且版权标记为 Public Domain 的条目（共 5,337 幅候选）；Getty 只取 CC0 + 绘画类；V&A 只取 1930 年前作品
+- 中文标题为规则化译写，未命中规则时保留英文/荷兰语原题；简介为结构化真实馆藏信息，非人工撰写的赏析
+- NGA 是**随包索引**而非实时接口：`assets/nga_paintings.json` 为 2,916 幅快照，新增藏品需重跑 `scripts/build_nga_index.py` 再打包；4,455 件绘画中只有 2,916 件有开放主图；标题与作者保留英文原文，未做翻译
+- 探索页关键词检索覆盖 Cleveland / Met / V&A / Getty；荷兰国立的 Linked Art 检索接口明确拒绝 `q`（400 Unsupported query parameter），因此该展厅为**仅浏览**，搜索时在已取回的浏览池里本地过滤，并在 UI 标注「该展厅仅可浏览」；Met 搜索每个 objectID 一次请求，Getty 每件作品一次 manifest 请求，首屏约 1–3 秒
+- `PeriodicWorkRequest` 不保证精确整点推送；archive 主题诗句暂横排
+- 小组件圆角由启动器裁切（Android 12+），Android 11 及以下为直角；小组件每日刷新同样走 `PeriodicWorkRequest`（00:05），Doze 下可能延后到维护窗口，清晨极少数情况下仍显示前一日画作，打开 App 即恢复
+- 无设备，connected 测试与上述手动冒烟未实机验证

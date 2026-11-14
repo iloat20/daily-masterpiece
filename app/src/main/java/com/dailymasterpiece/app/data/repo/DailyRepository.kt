@@ -6,9 +6,11 @@ import com.dailymasterpiece.app.data.db.Painting
 import com.dailymasterpiece.app.data.db.PaintingDao
 import com.dailymasterpiece.app.data.db.Poem
 import com.dailymasterpiece.app.data.db.PoemDao
+import com.dailymasterpiece.app.domain.DailySchedule
 import com.dailymasterpiece.app.domain.DailySelector
+import kotlinx.coroutines.Deferred
+import java.time.Clock
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 interface PaintingSource {
     suspend fun all(): List<Painting>
@@ -43,18 +45,31 @@ data class DailyPick(val epochDay: Long, val issue: Int, val painting: Painting,
 class DailyRepository(
     private val paintings: PaintingSource,
     private val poems: PoemSource,
-    private val history: HistorySource
+    private val history: HistorySource,
+    private val seedReady: Deferred<Unit>,
+    // The push scheduler and the UI both use local time; using UTC here made
+    // the app show yesterday's painting between midnight and 08:00 in UTC+8.
+    private val clock: Clock = Clock.systemDefaultZone()
 ) {
-    fun todayEpochDay(): Long = LocalDate.now(ZoneOffset.UTC).toEpochDay()
+    fun todayEpochDay(): Long = LocalDate.now(clock).toEpochDay()
 
-    suspend fun hasData(): Boolean = paintings.all().isNotEmpty()
+    // Seed import runs async at startup; gate reads so the one-shot UI flows
+    // don't observe an empty table before import finishes.
+    suspend fun hasData(): Boolean {
+        seedReady.await()
+        return paintings.all().isNotEmpty()
+    }
 
     suspend fun pickFor(epochDay: Long): DailyPick {
+        seedReady.await()
         val all = paintings.all()
-        val n = all.size
-        val idx = DailySelector.paintingIndex(epochDay, n)
-        val painting = all[idx]
-        val poem = poems.byIndex(idx) ?: Poem(0, "", "", "", "", "", idx)
+        check(all.isNotEmpty()) { "seed data is empty; cannot pick a daily painting" }
+        // The running order is rebuilt from the dataset, not read from id order:
+        // id order is grouped by museum and repeats artists back to back.
+        val order = DailySchedule.order(all)
+        val n = order.size
+        val painting = all[order[DailySelector.paintingIndex(epochDay, n)]]
+        val poem = poems.byIndex(painting.id) ?: Poem(0, "", "", "", "", "", painting.id)
         return DailyPick(epochDay, DailySelector.issueLabel(epochDay), painting, poem)
     }
 

@@ -1,0 +1,16 @@
+# Human-written baseline profile for cold-start paths.
+# Format: HSPL<type>-><method>(signature). Library profiles (Compose, Room,
+# Coil) ship their own; these rules cover what only this app knows. Only
+# exact signatures are used — the wildcard expander rejects mixed syntax.
+
+HSPLcom/dailymasterpiece/app/DailyApp;-><init>()V
+HSPLcom/dailymasterpiece/app/DailyApp;->onCreate()V
+HSPLcom/dailymasterpiece/app/MainActivity;-><init>()V
+HSPLcom/dailymasterpiece/app/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/dailymasterpiece/app/AppContainer;-><init>(Landroid/app/Application;)V
+HSPLcom/dailymasterpiece/app/AppContainer;->getDb()Lcom/dailymasterpiece/app/data/db/AppDatabase;
+HSPLcom/dailymasterpiece/app/AppContainer;->getSettings()Lcom/dailymasterpiece/app/data/repo/SettingsRepository;
+HSPLcom/dailymasterpiece/app/AppContainer;->getDailyRepository()Lcom/dailymasterpiece/app/data/repo/DailyRepository;
+HSPLcom/dailymasterpiece/app/AppContainer;->getExploreRepository()Lcom/dailymasterpiece/app/data/repo/ExploreRepository;
+HSPLcom/dailymasterpiece/app/data/repo/DailyRepository;->pickFor(J)Lcom/dailymasterpiece/app/data/repo/DailyPick;
+HSPLcom/dailymasterpiece/app/data/repo/DailyRepository;->todayEpochDay()J

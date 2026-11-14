@@ -1,12 +1,68 @@
 package com.dailymasterpiece.app.data.img
 import com.dailymasterpiece.app.data.repo.Quality
+
 object CommonsImage {
+    /** Width requested for full-bleed frames (hero card, viewer base). */
+    const val SCREEN_WIDTH = 1080
+
+    fun isCommonsUrl(url: String): Boolean = url.contains("upload.wikimedia.org")
+
+    // Smithsonian IDS is neither IIIF nor a fixed derivative: it renders any
+    // size from the same URL, capped by `max`. The original can be several MB,
+    // so a width always has to be asked for.
+    fun isSmithsonianUrl(url: String): Boolean = url.contains("ids.si.edu")
+
+    private fun withMax(url: String, width: Int): String = when {
+        url.contains(Regex("[?&]max=\\d+")) -> url.replace(Regex("([?&])max=\\d+"), "$1max=$width")
+        url.contains("?") -> "$url&max=$width"
+        else -> "$url?max=$width"
+    }
+
+    // V&A and Rijksmuseum serve IIIF images: the stored URL is the 800px
+    // display variant and the same identifier can be requested larger.
+    fun isIiifUrl(url: String): Boolean =
+        url.contains("framemark.vam.ac.uk") || url.contains("iiif.micr.io") ||
+            url.contains("media.getty.edu") || url.contains("api.nga.gov")
+
     fun fileName(originalUrl: String): String = originalUrl.substringAfterLast('/')
+
+    // M2 dataset mixes three sources: Commons masterpieces (FilePath
+    // thumbnails), Cleveland CC0 web images and V&A IIIF display images.
+    // The latter two are already display-ready.
     fun displayUrl(originalUrl: String, width: Int = 1080): String =
-        "https://commons.wikimedia.org/wiki/Special:FilePath/${fileName(originalUrl)}?width=$width"
+        if (isCommonsUrl(originalUrl))
+            "https://commons.wikimedia.org/wiki/Special:FilePath/${fileName(originalUrl)}?width=$width"
+        else
+            originalUrl
+
+    fun highResUrl(originalUrl: String): String = when {
+        isCommonsUrl(originalUrl) -> originalUrl // Commons original is already full size
+        isSmithsonianUrl(originalUrl) -> withMax(originalUrl, 2400)
+        isIiifUrl(originalUrl) -> originalUrl.replace(Regex("/full/!\\d+,\\d+/"), "/full/!2400,2400/")
+        else -> originalUrl.replace("_web.jpg", "_print.jpg") // Cleveland web -> print
+    }
+
+    /**
+     * On-screen rendition of a given width.
+     *
+     * Not [highResUrl]: that one is for downloads and can point at an unbounded
+     * master (a Commons original is often 40 MB, Rijks uses `max`, Cleveland's
+     * print file runs to several MB). Screen decoding must stay cheap, so the
+     * width is capped and Cleveland keeps its ~1600px `_web` derivative.
+     */
+    fun sizedUrl(originalUrl: String, width: Int = 1080): String = when {
+        isCommonsUrl(originalUrl) -> displayUrl(originalUrl, width)
+        isSmithsonianUrl(originalUrl) -> withMax(originalUrl, width)
+        isIiifUrl(originalUrl) -> originalUrl.replace(Regex("/full/[^/]+/"), "/full/!$width,$width/")
+        else -> originalUrl
+    }
+
+    /** Largest tier the zoom viewer may decode, still capped for on-screen use. */
+    fun viewerUrl(originalUrl: String, width: Int = 2048): String = sizedUrl(originalUrl, width)
+
     fun downloadUrl(originalUrl: String, quality: Quality): String = when (quality) {
-        Quality.ORIGINAL -> originalUrl
-        Quality.LARGE -> displayUrl(originalUrl, 2000)
+        Quality.ORIGINAL -> highResUrl(originalUrl)
+        Quality.LARGE -> if (isCommonsUrl(originalUrl)) displayUrl(originalUrl, 2000) else highResUrl(originalUrl)
         Quality.SMALL -> displayUrl(originalUrl, 800)
     }
 }

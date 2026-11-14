@@ -7,18 +7,44 @@ import com.dailymasterpiece.app.data.net.ClevelandArtwork
 import com.dailymasterpiece.app.data.net.ClevelandCreator
 import com.dailymasterpiece.app.data.net.ClevelandImage
 import com.dailymasterpiece.app.data.net.ClevelandImages
+import com.dailymasterpiece.app.data.net.ClevelandInfo
 import com.dailymasterpiece.app.data.net.ClevelandResponse
 import com.dailymasterpiece.app.data.repo.ExploreRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class FakeClevelandApi(private val resp: ClevelandResponse) : ClevelandApi {
-    var lastDepartment: String? = null
-    override suspend fun list(hasImage: Int, limit: Int, skip: Int, department: String?): ClevelandResponse {
-        lastDepartment = department
-        return resp
+class FakeClevelandApi(
+    private val byType: Map<String, List<ClevelandArtwork>>,
+    private val totals: Map<String, Int> = emptyMap(),
+    var searchResults: Map<String, List<ClevelandArtwork>> = emptyMap()
+) : ClevelandApi {
+    val queriedTypes = mutableListOf<String?>()
+    val queries = mutableListOf<String?>()
+    val skips = mutableListOf<Int>()
+    var failTypes: Set<String> = emptySet()
+    var cancelTypes: Set<String> = emptySet()
+    var failAll: Boolean = false
+    override suspend fun list(
+        hasImage: Int, limit: Int, skip: Int, type: String?, q: String?
+    ): ClevelandResponse {
+        queriedTypes.add(type)
+        queries.add(q)
+        skips.add(skip)
+        if (failAll) throw RuntimeException("offline")
+        if (type in cancelTypes) throw CancellationException("cancelled")
+        if (type in failTypes) throw RuntimeException("network down")
+        if (!q.isNullOrBlank()) {
+            // The repository normalises the cache key but forwards the raw
+            // query, so match case-insensitively here.
+            return ClevelandResponse(searchResults[q.lowercase()] ?: emptyList(), ClevelandInfo(0))
+        }
+        val all = byType[type] ?: emptyList()
+        return ClevelandResponse(all, ClevelandInfo(totals[type] ?: all.size))
     }
 }
 
@@ -30,24 +56,57 @@ class FakeExploreDao : ExploreDao {
 }
 
 class ExploreRepositoryTest {
-    private fun paintingArtwork(id: Int) = ClevelandArtwork(
+    private fun artwork(
+        id: Int,
+        department: String,
+        web: String? = "https://cdn/$id-w.jpg",
+        type: String = ""
+    ) = ClevelandArtwork(
         id = id,
-        title = "Painting $id",
-        department = "European Painting and Sculpture",
-        creators = listOf(ClevelandCreator("Claude Monet")),
-        images = ClevelandImages(web = ClevelandImage("https://cdn/$id-w.jpg"), print = ClevelandImage("https://cdn/$id-p.jpg"))
+        title = "Work $id",
+        department = department,
+        type = type,
+        creators = listOf(ClevelandCreator("Artist")),
+        images = if (web == null) null else ClevelandImages(
+            web = ClevelandImage(web), print = ClevelandImage("https://cdn/$id-p.jpg")
+        )
     )
 
     @Test
-    fun refreshQueriesThePaintingsDepartment() = runBlocking {
-        val api = FakeClevelandApi(ClevelandResponse(listOf(paintingArtwork(1), paintingArtwork(2))))
+    fun refreshQueriesPictorialTypesAndMerges() = runBlocking {
+        val api = FakeClevelandApi(
+            mapOf(
+                "Painting" to listOf(artwork(1, "European Painting and Sculpture")),
+                "Print" to listOf(artwork(2, "Prints")),
+                "Drawing" to listOf(artwork(3, "Drawings"))
+            )
+        )
         val dao = FakeExploreDao()
-        val repo = ExploreRepository(api, dao)
-        val items = repo.refresh()
-        assertEquals("European Painting and Sculpture", api.lastDepartment)
-        assertEquals(2, items.size)
-        assertEquals("油画", items.first().category)
-        assertTrue(dao.store.isNotEmpty()) // cached to Room
+        val items = ExploreRepository(api, dao).refresh()
+        assertTrue(api.queriedTypes.containsAll(listOf("Painting", "Print", "Drawing")))
+        assertEquals(3, items.size)
+        assertEquals(setOf("油画", "版画"), items.map { it.category }.toSet())
+        assertTrue(dao.store.isNotEmpty())
+    }
+
+    @Test
+    fun refreshDedupesByIdAcrossTypes() = runBlocking {
+        val shared = artwork(7, "European Painting and Sculpture")
+        val api = FakeClevelandApi(
+            mapOf("Painting" to listOf(shared), "Print" to listOf(shared), "Drawing" to listOf(shared))
+        )
+        val items = ExploreRepository(api, FakeExploreDao()).refresh()
+        assertEquals(1, items.size)
+    }
+
+    @Test
+    fun refreshExcludesItemsWithoutWebImage() = runBlocking {
+        val api = FakeClevelandApi(
+            mapOf("Painting" to listOf(artwork(1, "European Painting and Sculpture", web = null), artwork(2, "Prints")))
+        )
+        val items = ExploreRepository(api, FakeExploreDao()).refresh()
+        assertEquals(1, items.size)
+        assertEquals("2", items.first().id)
     }
 
     @Test
@@ -55,11 +114,113 @@ class ExploreRepositoryTest {
         val dao = FakeExploreDao()
         dao.insertAll(listOf(ExploreCache("old", "cleveland", "Cached", "A", "https://x", "https://x", "油画", 1L)))
         val api = object : ClevelandApi {
-            override suspend fun list(hasImage: Int, limit: Int, skip: Int, department: String?): ClevelandResponse =
-                throw RuntimeException("network down")
+            override suspend fun list(
+                hasImage: Int, limit: Int, skip: Int, type: String?, q: String?
+            ): ClevelandResponse = throw RuntimeException("network down")
         }
         val items = ExploreRepository(api, dao).refresh()
         assertEquals(1, items.size)
         assertEquals("Cached", items.first().title)
+    }
+
+    @Test
+    fun refreshKeepsSuccessfulTypesWhenOneTypeFails() = runBlocking {
+        val api = FakeClevelandApi(
+            mapOf(
+                "Painting" to listOf(artwork(1, "European Painting and Sculpture")),
+                "Print" to listOf(artwork(2, "Prints")),
+                "Drawing" to listOf(artwork(3, "Drawings"))
+            )
+        )
+        api.failTypes = setOf("Print")
+        val items = ExploreRepository(api, FakeExploreDao()).refresh()
+        assertEquals(setOf("1", "3"), items.map { it.id }.toSet())
+    }
+
+    @Test
+    fun refreshRethrowsCancellation() {
+        val api = FakeClevelandApi(mapOf("Painting" to listOf(artwork(1, "Prints"))))
+        api.cancelTypes = setOf("Painting")
+        assertThrows(CancellationException::class.java) {
+            runBlocking { ExploreRepository(api, FakeExploreDao()).refresh() }
+        }
+    }
+
+    @Test
+    fun refreshBoundsSkipByApiTotal() = runBlocking {
+        val api = FakeClevelandApi(
+            mapOf(
+                "Painting" to listOf(artwork(1, "Painting", type = "Painting")),
+                "Print" to listOf(artwork(2, "Prints", type = "Print")),
+                "Drawing" to listOf(artwork(3, "Drawings", type = "Drawing"))
+            ),
+            totals = mapOf("Painting" to 30, "Print" to 30, "Drawing" to 30)
+        )
+        val items = ExploreRepository(api, FakeExploreDao()).refresh()
+        assertEquals(3, items.size)
+        // total(30) - PAGE_SIZE(12) = 18; the old hardcoded 0..8000 violated this.
+        assertTrue("skip must stay inside the type's total: ${api.skips}", api.skips.all { it <= 18 })
+    }
+
+    @Test
+    fun classifyUsesTypeAndOnlyChineseDepartmentIsChinesePainting() = runBlocking {
+        val api = FakeClevelandApi(
+            mapOf(
+                "Painting" to listOf(
+                    artwork(1, "Japanese Painting", type = "Print"),
+                    artwork(2, "Chinese Art", type = "Painting")
+                )
+            )
+        )
+        val items = ExploreRepository(api, FakeExploreDao()).refresh()
+        assertEquals("版画", items.first { it.id == "1" }.category)
+        assertEquals("中国画", items.first { it.id == "2" }.category)
+    }
+
+    @Test
+    fun sourceKeyEncodesQuery() {
+        val repo = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao())
+        assertEquals("cleveland:", repo.sourceKey(ExploreRepository.SOURCE_CLEVELAND))
+        assertEquals("cleveland:monet", repo.sourceKey(ExploreRepository.SOURCE_CLEVELAND, "  Monet "))
+        assertEquals("met:van gogh", repo.sourceKey(ExploreRepository.SOURCE_MET, "Van Gogh"))
+    }
+
+    @Test
+    fun searchPassesQueryAndCachesUnderQueryKey() = runBlocking {
+        val api = FakeClevelandApi(
+            emptyMap(),
+            searchResults = mapOf("monet" to listOf(artwork(11, "European Painting", type = "Painting")))
+        )
+        val dao = FakeExploreDao()
+        val repo = ExploreRepository(api, dao)
+        val res = repo.search(ExploreRepository.SOURCE_CLEVELAND, "Monet")
+        assertEquals(1, res.items.size)
+        assertFalse(res.degraded)
+        assertTrue(api.queries.contains("Monet"))
+        assertEquals("cleveland:monet", dao.store["11"]?.source)
+        // Second search must hit the Room cache even with the network off.
+        api.failAll = true
+        val again = repo.search(ExploreRepository.SOURCE_CLEVELAND, "monet")
+        assertEquals(1, again.items.size)
+        assertTrue("offline search should be flagged as degraded", again.degraded)
+    }
+
+    @Test
+    fun searchEmptyFallsBackToBrowseCache() = runBlocking {
+        val dao = FakeExploreDao()
+        dao.insertAll(listOf(ExploreCache("b1", "cleveland:", "Browse", "A", "https://x", "https://x", "油画", 1L)))
+        val api = FakeClevelandApi(emptyMap())
+        val res = ExploreRepository(api, dao).search(ExploreRepository.SOURCE_CLEVELAND, "zzz")
+        assertEquals(1, res.items.size)
+        assertTrue(res.degraded)
+    }
+
+    @Test
+    fun searchOfflineWithNoCacheReturnsEmptyDegraded() = runBlocking {
+        val api = FakeClevelandApi(emptyMap())
+        api.failAll = true
+        val res = ExploreRepository(api, FakeExploreDao()).search(ExploreRepository.SOURCE_CLEVELAND, "monet")
+        assertTrue(res.items.isEmpty())
+        assertTrue(res.degraded)
     }
 }

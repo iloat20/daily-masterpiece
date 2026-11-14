@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_artwork_label">今日名画</string>
+    <string name="widget_artwork_desc">把今天的名画挂到桌面上</string>
+</resources>

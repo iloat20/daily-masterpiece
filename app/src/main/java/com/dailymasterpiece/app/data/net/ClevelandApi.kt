@@ -1,6 +1,6 @@
 package com.dailymasterpiece.app.data.net
 
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -15,7 +15,9 @@ interface ClevelandApi {
         @Query("has_image") hasImage: Int = 1,
         @Query("limit") limit: Int = 24,
         @Query("skip") skip: Int = 0,
-        @Query("department") department: String? = null
+        @Query("type") type: String? = null,
+        // Free-text search across title / creator / description.
+        @Query("q") q: String? = null
     ): ClevelandResponse
 }
 

@@ -7,6 +7,7 @@ import com.dailymasterpiece.app.data.db.Poem
 import com.dailymasterpiece.app.data.repo.ArtworkRepository
 import com.dailymasterpiece.app.data.repo.PaintingSource
 import com.dailymasterpiece.app.data.repo.PoemSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -35,6 +36,9 @@ class DetailViewModel(
         _state.value = _state.value.copy(progress = 0f)
         artwork.download(id) { pct -> _state.value = _state.value.copy(progress = pct) }
             .onSuccess { _state.value = _state.value.copy(progress = null, done = true) }
-            .onFailure { _state.value = _state.value.copy(progress = null, done = false) }
+            .onFailure { e ->
+                if (e is CancellationException) throw e
+                _state.value = _state.value.copy(progress = null, done = false)
+            }
     }
 }

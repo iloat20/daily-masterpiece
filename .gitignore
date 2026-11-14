@@ -6,4 +6,10 @@ local.properties
 .idea/
 .superpowers/
 .claude/
+.workbuddy/
+tools/
+keystore/
+*.jks
 *.apk
+!releases/*.apk
+t_p2.json

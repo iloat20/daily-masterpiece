@@ -1,5 +1,10 @@
 package com.dailymasterpiece.app.ui.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,12 +20,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dailymasterpiece.app.DailyApp
 import com.dailymasterpiece.app.data.repo.AppTheme
 import com.dailymasterpiece.app.data.repo.Quality
+import com.dailymasterpiece.app.ui.common.SectionHeader
+import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.theme.Archive
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import com.dailymasterpiece.app.ui.theme.Mineral
@@ -38,7 +50,8 @@ private val QUALITIES = listOf(Quality.ORIGINAL to "原图（最高清）", Qual
 
 @Composable
 fun SettingsScreen() {
-    val container = (LocalContext.current.applicationContext as DailyApp).container
+    val context = LocalContext.current
+    val container = (context.applicationContext as DailyApp).container
     val vm: SettingsViewModel = viewModel(factory = vmFactory { SettingsViewModel(container.settings) })
     val theme by vm.theme.collectAsState()
     val push by vm.pushEnabled.collectAsState()
@@ -46,74 +59,156 @@ fun SettingsScreen() {
     val quality by vm.quality.collectAsState()
     val c = LocalThemeColors.current
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Text("设置", color = c.accent, fontSize = 20.sp, fontFamily = FontFamily.Serif)
+    var notificationPermissionGranted by remember {
+        mutableStateOf(
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> notificationPermissionGranted = granted }
 
-        SectionTitle("每日推送")
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                notificationPermissionGranted =
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    Column(
+        Modifier.fillMaxSize().background(galleryBrush(c.wall, c.surface))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 20.dp)
+    ) {
+        Text("设置", color = c.ink, fontSize = 25.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+        Text("PREFERENCES", color = c.muted, fontSize = 8.sp, letterSpacing = 2.5.sp)
+        Spacer(Modifier.height(10.dp))
+
+        SectionHeader("每日推送", "本地通知 · 无需联网")
         Panel {
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
+            ) {
                 Column {
                     Text("每日名画 + 诗句", color = c.ink, fontSize = 13.sp)
-                    Text("本地通知，无需联网", color = c.muted, fontSize = 10.sp)
+                    Text("每天一封来自馆藏的信", color = c.muted, fontSize = 10.sp)
                 }
-                Switch(checked = push, onCheckedChange = vm::setPushEnabled)
+                Switch(
+                    checked = push,
+                    onCheckedChange = { enabled ->
+                        vm.setPushEnabled(enabled)
+                        if (enabled && !notificationPermissionGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    },
+                    colors = SwitchDefaults.colors(checkedThumbColor = c.onAccent, checkedTrackColor = c.accent)
+                )
+            }
+            if (push && !notificationPermissionGranted) {
+                Text(
+                    "通知权限未开启，系统不会显示推送。请在系统设置中开启后重试。",
+                    color = c.seal, fontSize = 10.sp, modifier = Modifier.padding(bottom = 8.dp)
+                )
             }
             if (push) {
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.fillMaxWidth().height(1.dp).background(c.matte.copy(alpha = 0.2f)))
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text("推送时间", color = c.ink, fontSize = 13.sp)
                     Selector(current = time, options = TIMES.map { it to it }, onSelect = vm::setPushTime)
                 }
             }
         }
 
-        SectionTitle("馆藏主题")
+        SectionHeader("馆藏主题", "三套配色 · 即时换肤")
         Panel {
-            THEME_OPTIONS.forEach { opt ->
+            THEME_OPTIONS.forEachIndexed { i, opt ->
                 val on = opt.theme == theme
                 Row(
-                    Modifier.fillMaxWidth().clickable { vm.setTheme(opt.theme) }.padding(vertical = 8.dp),
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (on) c.accent.copy(alpha = 0.10f) else Color.Transparent)
+                        .border(
+                            1.dp, if (on) c.accent else Color.Transparent, RoundedCornerShape(10.dp)
+                        )
+                        .clickable { vm.setTheme(opt.theme) }
+                        .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.size(26.dp).clip(RoundedCornerShape(6.dp)).background(opt.wall).border(1.dp, opt.accent, RoundedCornerShape(6.dp)))
-                    Spacer(Modifier.width(10.dp))
+                    Box(
+                        Modifier.size(38.dp).clip(RoundedCornerShape(8.dp))
+                            .background(opt.wall)
+                            .border(1.5.dp, opt.accent, RoundedCornerShape(8.dp))
+                    ) {
+                        Box(
+                            Modifier.padding(6.dp).fillMaxSize()
+                                .clip(RoundedCornerShape(3.dp)).background(opt.accent.copy(alpha = 0.55f))
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(opt.name, color = c.ink, fontSize = 13.sp, fontFamily = FontFamily.Serif)
+                        Text(opt.name, color = c.ink, fontSize = 13.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
                         Text(opt.desc, color = c.muted, fontSize = 10.sp)
                     }
-                    if (on) Text("✓", color = c.accent, fontSize = 16.sp)
+                    if (on) Text("✓", color = c.accent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 }
+                if (i != THEME_OPTIONS.lastIndex) Spacer(Modifier.height(6.dp))
             }
         }
 
-        SectionTitle("下载")
+        SectionHeader("下载", "画质越高，文件越大")
         Panel {
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text("默认画质", color = c.ink, fontSize = 13.sp)
-                Selector(current = QUALITIES.first { it.first == quality }.second, options = QUALITIES.map { it.first.name to it.second }, onSelect = { name -> vm.setQuality(Quality.valueOf(name)) })
+                Selector(
+                    current = QUALITIES.first { it.first == quality }.second,
+                    options = QUALITIES.map { it.first.name to it.second },
+                    onSelect = { name -> vm.setQuality(Quality.valueOf(name)) }
+                )
             }
         }
 
-        SectionTitle("关于")
+        SectionHeader("关于", "开放馆藏 · 公共领域")
         Panel {
-            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                Text("每日名画 v1.0", color = c.ink, fontSize = 13.sp)
-                Text("公共领域名画与诗词精选", color = c.muted, fontSize = 10.sp)
+            val datasetSize by produceState(initialValue = 0) {
+                value = container.db.paintingDao().count()
+            }
+            Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+                Text("每日名画 v2.0", color = c.ink, fontSize = 14.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Text("收录 $datasetSize 幅名画 · $datasetSize 句诗词", color = c.muted, fontSize = 10.sp)
+                Text("来源：The Met / Cleveland / V&A / Rijksmuseum / Getty", color = c.muted, fontSize = 10.sp)
+                Text("Wikimedia Commons 高清原图 · 开放数据 CC0", color = c.muted, fontSize = 10.sp)
+                // The explore wings are a wider set than the daily rotation; NGA
+                // is bundled as a local index because it has no query API.
+                Text("探索：7 家馆藏 · 含故宫与华盛顿国家美术馆 2,916 幅公版绘画", color = c.muted, fontSize = 10.sp)
             }
         }
+        Spacer(Modifier.height(24.dp))
     }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(text, color = LocalThemeColors.current.muted, fontSize = 10.sp, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
 }
 
 @Composable
 private fun Panel(content: @Composable ColumnScope.() -> Unit) {
     val c = LocalThemeColors.current
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface)
-            .border(1.dp, c.muted.copy(alpha = 0.3f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(c.surface)
+            .border(1.dp, c.matte.copy(alpha = 0.28f), RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp, vertical = 6.dp)
     ) { content() }
 }
 
@@ -122,10 +217,15 @@ private fun Selector(current: String, options: List<Pair<String, String>>, onSel
     var expanded by remember { mutableStateOf(false) }
     val c = LocalThemeColors.current
     Box {
-        TextButton(onClick = { expanded = true }) { Text(current, color = c.accent, fontSize = 12.sp) }
+        TextButton(onClick = { expanded = true }) {
+            Text("$current ▾", color = c.accent, fontSize = 12.sp)
+        }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { (value, label) ->
-                DropdownMenuItem(text = { Text(label, fontSize = 12.sp) }, onClick = { expanded = false; onSelect(value) })
+                DropdownMenuItem(
+                    text = { Text(label, fontSize = 12.sp, color = c.ink) },
+                    onClick = { expanded = false; onSelect(value) }
+                )
             }
         }
     }

@@ -25,6 +25,9 @@ interface PoemDao {
     @Query("SELECT * FROM poems WHERE pairIndex = :i")
     suspend fun getByIndex(i: Int): Poem?
 
+    @Query("SELECT COUNT(*) FROM poems")
+    suspend fun count(): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<Poem>)
 }

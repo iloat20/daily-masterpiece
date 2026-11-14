@@ -1,75 +1,105 @@
 package com.dailymasterpiece.app.ui.today
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.platform.LocalContext
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import com.dailymasterpiece.app.data.img.CommonsImage
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.dailymasterpiece.app.ui.common.DateNavigator
 import com.dailymasterpiece.app.ui.common.DownloadButton
+import com.dailymasterpiece.app.ui.common.EmptyState
+import com.dailymasterpiece.app.ui.common.LoadingState
 import com.dailymasterpiece.app.ui.common.MuseumLabel
 import com.dailymasterpiece.app.ui.common.PaintingFrame
 import com.dailymasterpiece.app.ui.common.PoemCard
+import com.dailymasterpiece.app.ui.common.Wordmark
+import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.theme.LocalAppTheme
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 
 @Composable
 fun TodayScreen(vm: TodayViewModel, onOpenDetail: (Int) -> Unit) {
     val s by vm.state.collectAsState()
+    val context = LocalContext.current
+    val prefetch by vm.prefetchUrls.collectAsState()
     val c = LocalThemeColors.current
     val theme = LocalAppTheme.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) vm.onResume()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     LaunchedEffect(s.epochDay) { vm.markViewed() }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("每日名画", color = c.accent, fontSize = 20.sp, fontFamily = FontFamily.Serif)
-            Text("第 ${s.issue} 期 / 365", color = c.muted, fontSize = 11.sp)
+
+    // Warm yesterday/tomorrow into Coil's cache so the next ‹ is instant.
+    LaunchedEffect(prefetch) {
+        val loader = context.imageLoader
+        prefetch.forEach { url ->
+            loader.enqueue(
+                ImageRequest.Builder(context)
+                    .data(CommonsImage.sizedUrl(url, CommonsImage.SCREEN_WIDTH))
+                    .build()
+            )
         }
-        Row(
-            Modifier.fillMaxWidth().padding(top = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(s.dateLabel, color = c.muted, fontSize = 13.sp)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (s.canForward) {
-                    TextButton(onClick = { vm.resetToday() }) { Text("回到今天", color = c.accent, fontSize = 11.sp) }
-                }
-                OutlinedButton(onClick = { vm.shiftDay(-1) }, contentPadding = PaddingValues(8.dp)) { Text("‹") }
-                Spacer(Modifier.width(4.dp))
-                OutlinedButton(onClick = { vm.shiftDay(1) }, enabled = s.canForward, contentPadding = PaddingValues(8.dp)) { Text("›") }
-            }
-        }
+    }
+
+    Column(
+        Modifier.fillMaxSize()
+            .background(galleryBrush(c.wall, c.surface))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 22.dp)
+    ) {
+        Wordmark(s.issue)
+        Spacer(Modifier.height(14.dp))
+        DateNavigator(
+            dateLabel = s.dateLabel,
+            canForward = s.canForward,
+            onPrev = { vm.shiftDay(-1) },
+            onNext = { vm.shiftDay(1) },
+            onToday = { vm.resetToday() }
+        )
+        Spacer(Modifier.height(18.dp))
+
         val p = s.painting
         val poem = s.poem
         if (p != null && poem != null) {
-            PaintingFrame(p.commonsUrl, modifier = Modifier.padding(vertical = 10.dp))
+            PaintingFrame(p.commonsUrl, height = 280)
+            Spacer(Modifier.height(14.dp))
             MuseumLabel(p) { onOpenDetail(p.id) }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
             PoemCard(poem, theme)
-            Spacer(Modifier.height(8.dp))
-            DownloadButton("${p.imageWidth} × ${p.imageHeight}", null, false) { onOpenDetail(p.id) }
+            Spacer(Modifier.height(16.dp))
+            DownloadButton(
+                res = "${p.imageWidth} × ${p.imageHeight}",
+                progress = null,
+                done = false,
+                label = "查看大图与下载",
+                onClick = { onOpenDetail(p.id) }
+            )
+        } else {
+            if (s.loading) {
+                LoadingState()
+            } else {
+                EmptyState("暂无馆藏数据，请重启应用后重试")
+            }
         }
+        Spacer(Modifier.height(24.dp))
     }
 }

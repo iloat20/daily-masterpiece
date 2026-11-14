@@ -1,0 +1,151 @@
+# 每日名画 · Daily Masterpiece
+
+一款 Android 应用：每天一幅公共领域名画，配一句古典诗词。覆盖 365 天不重复的每日推荐、可回溯的时间线、九家博物馆的在线探索，以及一枚 4×2 桌面小组件。
+
+- 包名 `com.dailymasterpiece.app` · 版本 2.1 (versionCode 3)
+- minSdk 26 / targetSdk 35 / compileSdk 37 · Kotlin 2.4.21（AGP 9 内建 Kotlin）+ Jetpack Compose
+
+## 功能
+
+| 模块 | 说明 |
+|---|---|
+| 今日 | 按日期取当日画作与配对诗句；‹ › 可回溯任意一天，「回到今天」复位；显示期号 1–365 与来源机构 |
+| 详情 | 可缩放高清大图（双指缩放至 4×、双击切换、松手不越界）、元数据（作者 / 年代 / 材质 / 尺寸 / 馆藏号）、两段式解读（墙签 + 观看入口）、诗句赏析；**作者 / 馆藏 / 分类可直接跳进对应展厅**，可下载原图到相册 |
+| 时间线 | 近 7 天日历 chip + 历史卡片，已读打点，点任意一格跳回该日 |
+| 探索 | 九家馆藏的挂画墙：**五个策展专题**、关键词检索、分类筛选、查询级缓存与离线降级 |
+| 桌面小组件 | 4×2：左侧当日画作与 `11/14` `星期六`，右侧砖墙上是标题 / 馆名 / 年代；点按进入今日页 |
+| 通知 | 每日定时推送当日画名与诗句（时间可改，Android 13+ 首次启动申请权限） |
+| 设置 | 三套主题（Nocturne / Archive / Mineral）、推送开关与时间、下载画质 |
+
+## 数据来源
+
+每日推荐共 365 幅，来自五家机构（全部为公共领域 / CC0）：
+
+| 机构 | 数量 | 接口 |
+|---|---|---|
+| 克利夫兰艺术博物馆 | 140 | `openaccess-api.clevelandart.org`（CC0） |
+| 维多利亚与阿尔伯特博物馆 | 90 | `api.vam.ac.uk/v2`（1930 年前作品） |
+| 荷兰国立博物馆 | 78 | `data.rijksmuseum.nl` Linked Art（仅公有领域绘画） |
+| 盖蒂博物馆 | 50 | `getty.edu/art/collection/api` + IIIF manifest |
+| 大都会艺术博物馆 | 7 | `collectionapi.metmuseum.org` + Wikimedia Commons 镜像图 |
+
+探索页共九个展厅（配置史密森尼 Key 后为十个）：上述克利夫兰 / V&A / 荷兰国立 / 盖蒂四家（大都会已撤下），再加以下六家：
+
+| 展厅 | 接口 / 数据 | 说明 |
+|---|---|---|
+| 丹麦 SMK | `api.smk.dk`（匿名，`keys=` 检索） | 5.4 万件，取公有领域 |
+| 故宫博物院 | `digicol.dpm.org.cn` `POST /cultural/queryList` | `categoryList:[17]` 限定绘画，13,845 幅 |
+| 华盛顿国家美术馆 | GitHub `NationalGalleryOfArt/opendata`（CC0） | 随包索引 2,916 幅，本地检索，无实时接口 |
+| 史密森尼（需 Key） | `api.si.edu`（api.data.gov Key） | SAAM / 国家肖像馆 / 赫希洪，4,904 幅有图绘画 |
+| 明尼阿波利斯 | `search.artsmia.org`（匿名 Elasticsearch） | 客户端过滤 CC0 + 有效图，图片 URL 由缓存路径构造 |
+| 特列季亚科夫画廊 | `my.tretyakov.ru`（非正式接口，`lang=en` + `pageNum`） | 英文子集约 1.7 千件俄国名作，仅浏览（`q` 参数被服务端忽略） |
+
+## 内容编排
+
+365 幅数据集按来源成块存储（克利夫兰 140 幅、V&A 90 幅……），直接按 id 取片会出现**连续 140 天同一家馆**、同一位艺术家**连排 16 天**。`DailySchedule` 在取片时重建放映顺序：
+
+1. **馆别轮转**：按各馆存量做平滑加权轮转（smooth weighted round-robin），每天换馆、比例不失衡；
+2. **作者去重**：候选队列里跳过与前一天同一作者的条目，除非该馆当天的剩余作品全出自他一人。
+
+结果是一个 365 天的置换：**任意相邻两天既不同馆也不同作者**，每幅作品一年内恰好出现一次。顺序只由数据集与固定种子决定，同一天在任何设备、任何次启动都指向同一幅画。
+
+## 策展专题
+
+探索页的墙顶有五个专题，按策展思路组织，而不是随机翻页：
+
+| 专题 | 线索 | 件数 |
+|---|---|---|
+| 印象派的光影 | 莫奈 / 雷诺阿 / 德加 / 毕沙罗 / 西斯莱 / 莫里索 / 卡萨特 | 161 |
+| 色彩自己说话 | 修拉 / 梵高 / 高更 / 塞尚 | 81 |
+| 荷兰黄金时代 | 伦勃朗 / 维米尔 / 哈尔斯 / 雷斯达尔 / 斯滕等 | 41 |
+| 新大陆的风景 | 科尔 / 丘奇 / 比尔施塔特等哈德逊河派 | 43 |
+| 纸上的东方 | 水墨与绢本 + 浮世绘木刻 | 27 |
+
+每个专题是一段导语 + 一组**按创作年代排列**的作品，点任意一件进入常规详情页。选片规则写在 `scripts/build_collections.mjs` 里：要么是明确的画家名单（只用亲笔作品，工作室摹本与「仿某某」不计），要么是数据集自带的分类加媒材过滤——不做标题猜测。
+
+## 从标签继续
+
+详情页不是终点：作者、馆藏、分类三处标签都可以点。
+
+- **作者** → 该馆展厅，检索框预填作者名（用馆方索引的英文拼写，中文译名在接口里查不到）。
+- **馆藏** → 该馆展厅的默认陈列。
+- **分类** → 同展厅内按「油画 / 版画 / 中国画 / 日本画 / 其他」过滤。
+
+链接只在有去处时出现：大都会的作品没有对应展厅（图片域名被阻断，展厅已撤下），荷兰国立与特列季亚科夫的检索只过滤各自的浏览池，因此这三类作品的作者不可点——宁可没有链接，也不送到错误的馆。
+
+## 技术栈
+
+Kotlin 2.4.21（AGP 9.5.1 内建 Kotlin，不再应用 `org.jetbrains.kotlin.android`）· Compose BOM 2026.09.00 · **Navigation 3 1.2.1**（类型化 NavKey 路由 + 每页签独立回退栈）· **Glance 1.2.0**（桌面小组件）· Room 2.8.5（KSP 2.3.14）· DataStore 1.3.0 · WorkManager 2.12.0 · Retrofit 3.0 + OkHttp 5.5.1 · Coil 3.6.3（KMP，网络栈为独立构件）· kotlinx.serialization 1.13.0 · coroutines 1.11.0 · Gradle 9.9.1 / JDK 17。全部为各仓库当前最新稳定版（`scripts/check_versions.sh` 一键复核）。
+
+**Coil 3 迁移代价**：3.6 起 `OkHttpNetworkFetcher` 被标为 `@Deprecated(HIDDEN)`，无法再给图片请求注入自定义 OkHttp 客户端——图片走 ServiceLoader 默认栈，UA / 重试拦截器仅保留在 Retrofit 元数据链路上。
+
+**发布加固**：release 默认 R8 全模式 + `shrinkResources`（22MB debug → 2.2MB release，`outputs/mapping/release/mapping.txt` 供崩溃堆栈还原）；`baseline-prof.txt` 手写冷启动路径并随包 `profileinstaller` 安装；`enableOnBackInvokedCallback` 已开启（Android 15+ 预测性返回）。
+
+## 目录结构
+
+```
+app/src/main/java/com/dailymasterpiece/app/
+  data/db/          Room 实体、DAO、种子导入
+  data/net/         各馆 API 与拦截器（UA、重试）
+  data/repo/        DailyRepository、ExploreRepository、NgaIndex、图片 URL 规则
+  data/img/         CommonsImage：Commons / Cleveland / IIIF 四类 URL 规则
+  domain/           每日选片与期号
+  ui/today|timeline|explore|detail|settings|nav|theme|common
+  notify/           每日推送与调度
+  widget/           4×2 桌面小组件（Provider / 位图绘制 / 排版 / 调度）
+app/src/main/assets/  seed_paintings.json、seed_poems.json、met_mirror.json、nga_paintings.json
+scripts/             数据集构建与校验脚本
+```
+
+## 构建
+
+```bash
+./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease            # R8 全模式 + 资源压缩（约 2.2MB，产出 mapping.txt 供崩溃还原）
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+首次启动会把 `assets/` 里的 365 幅画与诗句导入 Room（`daily.db`），之后按本地日期取片，不依赖网络。
+
+## 测试
+
+```bash
+./gradlew :app:testDebugUnitTest          # 130 项单元测试
+./gradlew :app:compileDebugAndroidTestKotlin
+```
+
+覆盖：每日选片与期号、图片 URL 规则、仓库缓存与降级、各馆响应解析、NGA 索引与数据完整性、小组件文案格式。
+
+## 数据管线
+
+```bash
+node scripts/build_m2_seed.mjs            # 重建 365 幅数据集（会 HEAD 校验图片可达性）
+node scripts/refresh_descriptions.mjs     # 由 copywriter 重写 365 段解读文案
+node scripts/verify_seed.mjs              # 校验结构不变量并抽样检查图片
+python scripts/build_nga_index.py nga.zip # 由 NGA 开放数据生成随包索引
+```
+
+`build_nga_index.py` 的输入取自 `github.com/NationalGalleryOfArt/opendata`（CC0）：
+
+```bash
+curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip/refs/heads/main
+```
+
+## 已知限制
+
+- **馆源可达性（构建网络实测，两个 TLS 栈交叉验证）**：
+  - 克利夫兰 `openaccess-api` / `openaccess-cdn`：可用；
+  - 大都会：元数据 200，`images.metmuseum.org` 握手被重置（ECONNRESET），图片全部不可取——每日推荐中的 7 幅 Met 作品依赖 Commons 镜像，展厅已撤下（代码路径保留）；
+  - 芝加哥艺术博物馆：`api.artic.edu` 与 `www.artic.edu/iiif` 均返回 Cloudflare 403（换 UA、Referer、HTTP/1.1 均无效），暂不可接入；
+  - 第二轮候选（全部不可接入）：**惠特尼**接口匿名可用（27,438 件、图片域 `whitneymedia.org` 可达），但 API **没有任何版权字段**，抽样里明确在版权期的作品（利希滕斯坦等）连 © 都不写，无法机器筛出公版——其强项恰是 20 世纪美国现代艺术，为守住“公共领域名画”的定位而不接入；**MoMA** 需申请 Key（无 Key 一律 404）；**SFMOMA** 的三个 API 域名 DNS 已全部失效（接口下线）；**普林斯顿** 藏品站重建后旧 API 路径全部 404/403，页面为 JS 壳无接口线索；**沃尔特斯** `api.thewalters.org` 对浏览器 UA 也返回 Cloudflare 403。第三轮候选同样全部出局：**巴黎博物馆联盟** GraphQL 端点 403（需申请 token）；**泰特** GitHub 元数据集（CC0）仍在，但**不含图片**（泰特图像本体受版权限制），对图片优先的应用无意义；**芬兰国家美术馆** `api.fng.fi` DNS 失效、v1 端点 403（需 GitHub 申请 Key）；**挪威国家博物馆** V1 已退役、V2 未上线，DigitaltMuseum 接口 404 且多为 CC BY-NC-ND；**阿尔贝蒂娜** 未发现公开 API（藏品页路径均 404）；**Europeana** 需免费 Key（`api2demo` 仅限测试），且作为聚合器图片分散在各机构服务器，接入前必须按 `edm:rights` 只留 CC0 并逐域验证图片可达。**哈佛艺术博物馆**（第四轮，待 Key）：元数据 API 401（需免费 Key，官网表单申请、邮件发放）；真正的图片域是 `images.harvardartmuseums.org`（IIIF，`ids.…` 那个域不存在），图片由 CloudFront 签名 Cookie 保护——从任意 `harvardartmuseums.org` 页面取 `CloudFront-Policy/Signature/Key-Pair-Id` 三枚 Cookie（`domain=.harvardartmuseums.org`、`Max-Age=3600`）后图片即 200，已实测。`imagepermissionlevel=0` 可筛公版；IIIF manifest 匿名可读但内嵌图片同样要签名。**结论：拿到 Key 即可接**，实现需带"Cookie 过期自动重取"的图片拦截器。另外：荷兰国立官方 Search API **需要 Key**（匿名不可用，匿名 Linked Art 端点的 `q/text/search/query` 参数全部 400，因此第 III 展厅维持"仅浏览"）。
+  - 史密森尼：已接入为常驻展厅（SAAM / 国家肖像馆 / 赫希洪三个艺术馆，4,904 幅有图绘画）。Key 来自 api.data.gov，写入 `local.properties`（git 忽略）经 `BuildConfig` 注入——**没有 Key 时该展厅自动隐藏**，不会出现空房间。两个坑已绕过：`fq` 参数被端点忽略，所有限制必须写进 `q`；Freer 亚洲馆在此接口下一张图都没有。
+- 荷兰国立的 Linked Art 检索拒绝 `q` 参数，该展厅只可浏览，搜索时在已取回的浏览池内本地过滤；特列季亚科夫同理（其 `q`/`author` 参数会被存进 filter 但查询逻辑从不使用，靠响应 `debug` 字段回显确认），且 `my.tretyakov.ru` 属非正式接口，无官方稳定性保证。
+- **明尼阿波利斯（Mia）**：`search.artsmia.org/{query}` 匿名 Elasticsearch，查询词是路径段；响应不带图片链接，需用 `Cache_Location` + `Primary_RenditionNumber` 拼 `img.artsmia.org/web_objects_cache/...`（`_400.jpg` 网格 / `_full.jpg` 原图，实测可达）。每条查询客户端过滤 `public_access=1 + image=valid + rights_type="Public Domain"`（`painting` 检索前 200 条里仅约 138 条满足）。
+- **普希金博物馆（可选后续）**：官方 `pushkinmuseum.art/json/masterpieces.json` 可用（97 件杰作、55 幅绘画、双语字段、图片实测 200），量小，可按 NGA 模式做随包离线索引；文化部平台 opendata.mkrf.ru 直连超时，izi.Travel（导览）、PRO.Культура（活动，需 apiKey）、rusmuseumvrm（无 API）、冬宫（无公开 API）均不符合馆藏图片需求。
+- NGA 展厅是随包快照（2,916 幅），不是实时馆藏；新增作品需重跑脚本并重新打包。4,455 件绘画中仅 2,916 件有开放主图，标题与作者保留英文原文。
+- 每日推送与小组件换日都由 `PeriodicWorkRequest` 驱动（小组件为 00:05），Doze 下可能延后到维护窗口。
+- 小组件圆角由启动器裁切（Android 12+），Android 11 及以下为直角。
+
+## 许可与致谢
+
+仓库未附 LICENSE 文件。应用内数据集来自各馆开放数据（CC0 / 公有领域），图像版权归原机构所有；界面与代码遵循项目既有约定。
