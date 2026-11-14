@@ -12,7 +12,7 @@
 | 今日 | 按日期取当日画作与配对诗句；‹ › 可回溯任意一天，「回到今天」复位；显示期号 1–365 与来源机构 |
 | 详情 | 可缩放高清大图（双指缩放至 4×、双击切换、松手不越界）、元数据（作者 / 年代 / 材质 / 尺寸 / 馆藏号）、两段式解读（墙签 + 观看入口）、诗句赏析；**作者 / 馆藏 / 分类可直接跳进对应展厅**，可下载原图到相册 |
 | 时间线 | 近 7 天日历 chip + 历史卡片，已读打点，点任意一格跳回该日 |
-| 探索 | 九家馆藏的挂画墙：**五个策展专题**、关键词检索、分类筛选、查询级缓存与离线降级 |
+| 探索 | 九家馆藏的挂画墙：**12 个每月特展**（一馆一展、多图画廊墙、图片预先缓存）、关键词检索、分类筛选、查询级缓存与离线降级 |
 | 桌面小组件 | 4×2：左侧当日画作（画面不压任何文字），右侧砖墙展签依次为标题 / 画家 / 馆名（可换行显示全文）/ 年代 / **紧接年代下方的一行日期**：左端 `11/14`、右端 `星期六`；点按进入今日页 |
 | 通知 | 每日定时推送当日画名与诗句（时间可改，Android 13+ 首次启动申请权限） |
 | 设置 | 三套主题（Nocturne / Archive / Mineral）、推送开关与时间、下载画质 |
@@ -56,19 +56,37 @@
 
 结果是一个 365 天的置换：**任意相邻两天既不同馆也不同作者**，每幅作品一年内恰好出现一次。顺序只由数据集与固定种子决定，同一天在任何设备、任何次启动都指向同一幅画。
 
-## 策展专题
+## 每月特展
 
-探索页的墙顶有五个专题，按策展思路组织，而不是随机翻页：
+**一馆一展，一展一月**：与每日轮播共用 2026-01-01 的年历锚点，1 月到 12 月各挂一家馆藏，翌年循环。`app/src/main/assets/collections.json` 是随包的 12 个展，共 **207 幅作品**（每展 7–20 幅，受各馆 seed 存量限制），全部按创作年代排列。
 
-| 专题 | 线索 | 件数 |
-|---|---|---|
-| 印象派的光影 | 莫奈 / 雷诺阿 / 德加 / 毕沙罗 / 西斯莱 / 莫里索 / 卡萨特 | 161 |
-| 色彩自己说话 | 修拉 / 梵高 / 高更 / 塞尚 | 81 |
-| 荷兰黄金时代 | 伦勃朗 / 维米尔 / 哈尔斯 / 雷斯达尔 / 斯滕等 | 41 |
-| 新大陆的风景 | 科尔 / 丘奇 / 比尔施塔特等哈德逊河派 | 43 |
-| 纸上的东方 | 水墨与绢本 + 浮世绘木刻 | 27 |
+| 月 | 展名 | 策展短句 | 馆藏 |
+|---|---|---|---|
+| 1 | 欧陆到美洲 | 从祭坛到街市 | 克利夫兰 |
+| 2 | 纹样与装饰 | 被使用过的美 | V&A |
+| 3 | 荷兰黄金时代 | 光落在日常之物上 | 荷兰国立 |
+| 4 | 文艺复兴之光 | 人回到画面中央 | 华盛顿国家美术馆 |
+| 5 | 印象派的光影 | 追着光走 | 盖蒂 |
+| 6 | 北欧的晨昏 | 漫长的黄昏 | 丹麦 SMK |
+| 7 | 紫禁城的笔墨 | 笔意与留白 | 故宫 |
+| 8 | 亚洲与印象派之间 | 漂过太平洋的构图 | 明尼阿波利斯 |
+| 9 | 巡回展览画派 | 故事藏在细节里 | 特列季亚科夫 |
+| 10 | 纸上作品 | 线条的手稿 | 克利夫兰（替代展） |
+| 11 | 名作的源头 | 七幅值得单开的画 | 大都会 |
+| 12 | 巴洛克与洛可可 | 戏剧性如何发生 | 华盛顿国家美术馆 |
 
-每个专题是一段导语 + 一组**按创作年代排列**的作品，点任意一件进入常规详情页。选片规则写在 `scripts/build_collections.mjs` 里：要么是明确的画家名单（只用亲笔作品，工作室摹本与「仿某某」不计），要么是数据集自带的分类加媒材过滤——不做标题猜测。
+**10 月目前是克利夫兰「纸上作品」替代展**：耶鲁 Lux 的 `Image Use Rights` 藏在画布图片层，构建机曾静默丢弃全部候选。解析器已在 `scripts/yale_lux.mjs` 修好，但按约定保留替代展——`id / title / note / works` 是一起换的，不会出现题文错配。想换回透纳展，先 `node scripts/build_collections_v3.mjs --dry-run` 确认 12/12，再去掉 `--dry-run` 重建。
+
+### 展示与预缓存
+
+特展不再是一张裁切封面：探索页的本月大卡是 **4 幅作品错落挂置的画廊墙**（画框 + 卡纸边 + 月份朱红印章 + 馆名展签），其余 11 个小卡各挂 2 幅；点进专题页顶部是一整排 4 幅挂画，下面才是按年代排列的作品网格。三种挂画构图按月轮换，每展另有自己的策展短句、馆藏英文署名和年代跨度，因此 12 个展各有辨识度。
+
+图片**先缓存再看**：`ExhibitionImageCache` 在应用启动后用共享 OkHttp 客户端把图片下载到 `cacheDir/exhibitions/v1/`（原子写、按魔数识别真实格式并据此命名、CDN 错误页不入缓存、单文件 12MB / 总量 96MB 上限）。预热分两批——先「本月整展 + 12 个展的封面组」，再补全年其余作品；计费网络只下第一批。UI 通过 `CachedArtworkImage` 把本地文件放在候选链首位，缓存落盘后经 `revision` 流触发重绘，因此进入探索页或任一专题页时图片已经在墙上；网络候选链仍在后面兜底，本地文件解码失败会自动回退。
+
+数据管道：
+- `scripts/expand_collections.mjs`：从 seed 为现有 12 个展补足作品，**冻结 id / title / note / month / tagline**，全局去重、按年代排序、纸上展优先补版画与素描；纯离线，不触发耶鲁线上抓取，也不会把 10 月换回透纳展。重复运行幂等。
+- `scripts/build_collections_v3.mjs`：完整重建（会调 Lux API），仅在需要换展时使用。
+- `CollectionDatasetTest` 守住每月一展、件数下限、年代有序、题文齐全与图片 URL 唯一。
 
 ## 从标签继续
 
@@ -84,9 +102,9 @@
 
 Kotlin 2.4.21（AGP 9.5.1 内建 Kotlin，不再应用 `org.jetbrains.kotlin.android`）· Compose BOM 2026.09.00 · **Navigation 3 1.2.1**（类型化 NavKey 路由 + 每页签独立回退栈）· **Glance 1.2.0**（桌面小组件）· Room 2.8.5（KSP 2.3.14）· DataStore 1.3.0 · WorkManager 2.12.0 · Retrofit 3.0 + OkHttp 5.5.1 · Coil 3.6.3（KMP，网络栈为独立构件）· kotlinx.serialization 1.13.0 · coroutines 1.11.0 · Gradle 9.9.1 / JDK 17。全部为各仓库当前最新稳定版（`scripts/check_versions.sh` 一键复核）。
 
-**Coil 3 迁移代价**：3.6 起 `OkHttpNetworkFetcher` 被标为 `@Deprecated(HIDDEN)`，无法再给图片请求注入自定义 OkHttp 客户端——图片走 ServiceLoader 默认栈，UA / 重试拦截器仅保留在 Retrofit 元数据链路上。
+**Coil 3 迁移代价**：3.6 起 `OkHttpNetworkFetcher` 被标为 `@Deprecated(HIDDEN)`，无法再给图片请求注入自定义 OkHttp 客户端——图片走 ServiceLoader 默认栈，UA / 重试拦截器仅保留在 Retrofit 元数据链路上。特展的预下载因此走自建 `ExhibitionImageCache`（复用 `NetModule.shared`），UI 把本地 `File` 交给 Coil 解码；`proguard-rules.pro` 显式保留 `FileMapper` / `FileUriFetcher` / ServiceLoader 目标，避免 R8 把这条运行时模型链路裁掉。
 
-**发布加固**：release 默认 R8 全模式 + `shrinkResources`（22MB debug → 2.2MB release，`outputs/mapping/release/mapping.txt` 供崩溃堆栈还原）；`baseline-prof.txt` 手写冷启动路径并随包 `profileinstaller` 安装；`enableOnBackInvokedCallback` 已开启（Android 15+ 预测性返回）。
+**发布加固**：release 默认 R8 全模式 + `shrinkResources`（约 2.9MB arm64 split release，`outputs/mapping/release/mapping.txt` 供崩溃堆栈还原）；`baseline-prof.txt` 手写冷启动路径并随包 `profileinstaller` 安装；`enableOnBackInvokedCallback` 已开启（Android 15+ 预测性返回）。
 
 **运行时约束**：seed 用 SHA-256 摘要判断是否需要重导入（仅变更时反序列化，进程内加互斥锁）；365 幅的展出顺序按数据集计算一次并缓存在 `DailyRepository`，避免每分钟重排；所有馆 API 共用一个 `OkHttpClient` 连接池（各馆仅用 `newBuilder()` 覆盖超时）；探索缓存按 key 精确查询、写入前清旧行并按 30 天裁剪；`collectAsStateWithLifecycle` 让后台不再维持 60 秒轮询；小组件未放置时不注册每日任务，砖墙位图按尺寸缓存。
 
@@ -96,22 +114,24 @@ Kotlin 2.4.21（AGP 9.5.1 内建 Kotlin，不再应用 `org.jetbrains.kotlin.and
 app/src/main/java/com/dailymasterpiece/app/
   data/db/          Room 实体、DAO、种子导入
   data/net/         各馆 API 与拦截器（UA、重试）
-  data/repo/        DailyRepository、ExploreRepository、NgaIndex、图片 URL 规则
-  data/img/         CommonsImage：Commons CDN 缩略图 / Cleveland / IIIF / SI / Mia / 故宫 的 URL 规则与失败回退链
+  data/repo/        DailyRepository、ExploreRepository、CollectionIndex、NgaIndex
+  data/img/         CommonsImage（Commons CDN 缩略图 / Cleveland / IIIF / SI / Mia / 故宫 的 URL 规则与失败回退链）、ExhibitionImageCache（特展图片磁盘预缓存）
   domain/           每日选片与期号
   ui/today|timeline|explore|detail|settings|nav|theme|common
+  ui/explore/       ExploreScreen、CollectionScreen、ExhibitionArt（多图画廊墙 / 印章 / 展签）
+  ui/common/        CachedArtworkImage（本地缓存优先的 Coil 图片组件）等共享组件
   notify/           每日推送与调度
   widget/           4×2 桌面小组件（Provider / 位图绘制 / 排版 / 调度）
-app/src/main/assets/  seed_paintings.json、seed_poems.json、met_mirror.json、nga_paintings.json
-scripts/             数据集构建与校验脚本
+app/src/main/assets/  seed_paintings.json、seed_poems.json、met_mirror.json、nga_paintings.json、collections.json
+scripts/             数据集构建、扩充与校验脚本
 ```
 
 ## 构建
 
 ```bash
 ./gradlew :app:assembleDebug
-./gradlew :app:assembleRelease            # R8 全模式 + 资源压缩（约 2.2MB，产出 mapping.txt 供崩溃还原）
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleRelease            # R8 全模式 + 资源压缩（约 2.9MB arm64，产出 mapping.txt 供崩溃还原）
+adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ```
 
 首次启动会把 `assets/` 里的 365 幅画与诗句导入 Room（`daily.db`），之后按本地日期取片，不依赖网络。
@@ -119,20 +139,25 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 138 项单元测试
+./gradlew :app:testDebugUnitTest          # 150 项单元测试
 ./gradlew :app:compileDebugAndroidTestKotlin
+./gradlew :app:assembleRelease            # 一并验证 R8 全模式下的本地文件解码链路
 ```
 
-覆盖：每日选片与期号、图片 URL 规则、仓库缓存与降级、各馆响应解析、NGA 索引与数据完整性、小组件文案格式。
+覆盖：每日选片与期号、图片 URL 规则、仓库缓存与降级、各馆响应解析、NGA 索引与数据完整性、小组件文案格式，以及特展数据集不变量（12 展 / 年代有序 / 题文齐全 / 图片 URL 唯一）与预缓存的预热计划、封面取样、魔数校验。
 
 ## 数据管线
 
 ```bash
-node scripts/build_m2_seed.mjs            # 重建 365 幅数据集（会 HEAD 校验图片可达性）
+node scripts/build_v3_seed.mjs            # 按馆别配额重建 365 幅每日轮播数据集
 node scripts/refresh_descriptions.mjs     # 由 copywriter 重写 365 段解读文案
 node scripts/verify_seed.mjs              # 校验结构不变量并抽样检查图片
+node scripts/expand_collections.mjs       # 从 seed 为现有 12 个特展补足作品（纯离线、幂等）
+node scripts/build_collections_v3.mjs --dry-run   # 完整重建特展（会调 Yale Lux，仅在需要换展时跑）
 python scripts/build_nga_index.py nga.zip # 由 NGA 开放数据生成随包索引
 ```
+
+`expand_collections.mjs` 与 `build_collections_v3.mjs` 的区别见上文「每月特展 · 数据管道」：前者冻结 `id / title / note / month / tagline` 只补作品，后者会整体重建并把 10 月换回透纳展。
 
 `build_nga_index.py` 的输入取自 `github.com/NationalGalleryOfArt/opendata`（CC0）：
 
@@ -154,6 +179,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - NGA 展厅是随包快照（2,916 幅），不是实时馆藏；新增作品需重跑脚本并重新打包。4,455 件绘画中仅 2,916 件有开放主图，标题与作者保留英文原文。
 - **耶鲁展（2026 年 10 月）**：月展「英国水彩与透纳」暂由克利夫兰「纸上作品」替代展顶替，`id / 标题 / 导语 / 作品`四者同步替换，不会题文错配（`collections.json` 中 `month=10, id=cleveland-paper`）。根因不是构建机 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement: Public Domain`，旧解析器只查顶层，于是把全部候选静默丢弃。`scripts/yale_lux.mjs` 已改为全文查找（并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。构建机可达 Lux 后执行 `node scripts/build_collections_v3.mjs` 即自动换回透纳展，加 `--dry-run` 可只预览不写文件。应用内耶鲁展厅走运行时 Lux 请求，与 seed 构建是两条独立链路。
 - **Wikimedia Commons 图源（11 月「名作的源头」）**：该展 7 幅 Met 名作与每日 seed 里同样的 7 幅都依赖 Commons。旧实现把 URL 转成 `commons.wikimedia.org/wiki/Special:FilePath?width=N`，它只是到 `upload.wikimedia.org` 的 302；Commons 主站被阻断时重定向根本拿不到，于是整展图片全黑（`图像暂时无法载入`），而其余 11 个月展的馆方 CDN 实测全部 200。现改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图（宽度归一到预生成档位），并由 `CommonsImage.candidates()` 给出「CDN 缩略图 → FilePath → 原图」回退链；特展封面 / 网格 / 详情 / 今日页 / 缩放查看器在加载失败时逐级切换。若某网络连 `upload.wikimedia.org` 也阻断，这 7 幅仍无法显示，可参照 10 月先例把 11 月换成可达馆的替代展（题文同换）。
+- **特展预缓存不是随包图片**：`collections.json` 只有 URL，207 幅 1024px 缩略图首次启动后用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v1/`。首次冷启动、清过缓存或完全离线时，本地文件尚未落盘，UI 会立即回退到网络候选链（仍不可达则显示占位），因此"一进去就能看到"依赖至少一次成功的后台预热；计费网络只预热本月整展与 12 组封面，全年深行等连上非计费网络后再补。缓存总量 96MB / 260 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。
 - 每日推送与小组件换日都由 `PeriodicWorkRequest` 驱动（小组件为 00:05），Doze 下可能延后到维护窗口。
 - 小组件圆角由启动器裁切（Android 12+），Android 11 及以下为直角。
 

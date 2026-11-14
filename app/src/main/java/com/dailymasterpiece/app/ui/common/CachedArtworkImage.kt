@@ -1,0 +1,54 @@
+package com.dailymasterpiece.app.ui.common
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import com.dailymasterpiece.app.data.img.ExhibitionImageCache
+
+/**
+ * An artwork that prefers the pre-warmed local file.
+ *
+ * [ExhibitionImageCache] downloads the exhibitions before the reader opens
+ * them; this composable puts that file first and keeps the network fallback
+ * chain behind it. Once a frame has successfully painted, its candidate list
+ * is pinned so a later cache arrival cannot blank an already-visible painting.
+ */
+@Composable
+fun CachedArtworkImage(
+    url: String,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Crop,
+    alignment: Alignment = Alignment.Center,
+    width: Int = ExhibitionImageCache.CACHE_WIDTH,
+    cache: ExhibitionImageCache
+) {
+    val revision by cache.revision.collectAsStateWithLifecycle()
+    // Revision is debounced by the cache, so this is one cheap list rebuild
+    // per batch of downloads, not one per file.
+    val live = remember(url, revision, width) { cache.candidates(url, width) }
+    var pinned by remember(url) { mutableStateOf<List<Any>?>(null) }
+    val candidates = pinned ?: live
+    // A file arriving mid-visit removes blank frames: key the attempt on
+    // whether a local file leads the chain so a previously failed network
+    // image retries at candidate 0 instead of staying stuck on the last URL.
+    val localReady = candidates.firstOrNull() is java.io.File
+    var attempt by remember(url, localReady) { mutableStateOf(0) }
+
+    AsyncImage(
+        model = candidates[attempt.coerceAtMost(candidates.lastIndex)],
+        contentDescription = contentDescription,
+        contentScale = contentScale,
+        alignment = alignment,
+        modifier = modifier,
+        onSuccess = { pinned = candidates },
+        onError = { if (attempt < candidates.lastIndex) attempt = attempt + 1 }
+    )
+}

@@ -3,8 +3,11 @@ package com.dailymasterpiece.app
 import android.app.Application
 import android.util.Log
 import com.dailymasterpiece.app.data.db.SeedImporter
+import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import com.dailymasterpiece.app.notify.DailyNotifier
 import com.dailymasterpiece.app.widget.WidgetSchedule
+import android.net.ConnectivityManager
+import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +24,26 @@ class DailyApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this)
+        container = AppContainer(this, appScope)
+        // Put the exhibitions on the wall before the reader arrives: this
+        // month's whole hang plus every card's cover group, with the rest of
+        // the year filled in quietly on an unmetered connection.
+        appScope.launch {
+            runCatching {
+                // Unknown network state is treated as metered: only the covers
+                // and this month's hang are fetched on such a link.
+                val metered = runCatching {
+                    val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                    manager?.isActiveNetworkMetered ?: true
+                }.getOrDefault(true)
+                val plan = ExhibitionImageCache.plan(
+                    container.collections.all,
+                    java.time.LocalDate.now().monthValue,
+                    metered
+                )
+                container.exhibitionImages.warm(plan.priority, plan.rest)
+            }.onFailure { Log.w(TAG, "exhibition warm-up skipped", it) }
+        }
         appScope.launch {
             try {
                 SeedImporter.importIfNeeded(this@DailyApp, container.db)

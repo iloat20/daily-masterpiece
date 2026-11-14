@@ -1,14 +1,39 @@
-# 每日名画 · M2 集成冒烟清单
+# 每日名画 · 集成冒烟清单
 
-无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 60 项单元测试、数据校验脚本均已通过（见下）。
+> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.2 (versionCode 4)**，最新状态以下面「自动化状态」和「2.2 每月特展与图片预缓存」为准。
 
-## 自动化状态
+无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 150 项单元测试、数据校验脚本均已通过（见下）。
+
+## 自动化状态（当前）
+- `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleRelease`：BUILD SUCCESSFUL
+- `testDebugUnitTest`：**150 tests / 0 failures / 0 errors / 0 skipped**（CommonsImage CDN 缩略图构造、宽度归一、幂等与回退链；新增 `ExhibitionImageCacheTest` 5 项：key 稳定性、封面取样、预热优先级、计费网络策略、魔数识别；`CollectionDatasetTest` 增补 `tagline` 校验）
+- `collections.json` 校验：12 展 / **207 幅**（1–6、10、12 月各 20 幅；7 月 10、8 月 18、9 月 12、11 月 7）、全局 207 个图片 URL 唯一、每展按创作年代有序、10 月仍为 `cleveland-paper` 替代展
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2,890,446 bytes）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中四个类均保持原名未混淆
+- `apksigner verify --verbose`：V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `423020be…6ab8754519d3b3092f579b8515e4b`
+- `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
+- `node scripts/verify_seed.mjs`：365 幅 / 365 句、**10 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留
+- `node scripts/expand_collections.mjs --dry-run`：纯离线、幂等，冻结展名与导语只补作品，不会把 10 月换回透纳展
+
+## 2.2 每月特展与图片预缓存
+- 探索页顶部是 **12 个每月特展**卡片，不再是 5 个专题：本月大卡 4 幅错落挂画 + 朱红罗马月份印章 + 馆名展签 + 策展短句；其余 11 个小卡各挂 2 幅
+- 专题详情页首项是一整排 4 幅挂画，下方才是按年代排列的作品网格；三种挂画构图按月轮换
+- `ExhibitionImageCache` 在 Application 启动后预热到 `cacheDir/exhibitions/v1/`：先「本月整展 + 12 组封面」，非计费网络再补全年其余作品；计费网络只下第一批。原子写、按魔数识别 `.jpg/.png/.gif/.webp`、CDN 错误页不入缓存、96MB / 260 文件封顶
+- `CachedArtworkImage` 把本地 `File` 放在 Coil 候选链首位，缓存落盘经 `revision` 流触发重绘；网络候选链兜底
+- 手动冒烟（逐项）：
+  - [ ] 杀进程后首次冷启动（Wi-Fi）：等待数秒再进探索页，本月大卡 4 幅、其余卡片 2 幅均**直接出图**，无转圈 / 无占位闪烁
+  - [ ] 清缓存后冷启动（Wi-Fi）：`ExhibitionImageCache` 后台落盘期间已在探索页，图片应从占位自动变为墙上实图（验证 `revision` 重绘）
+  - [ ] 计费网络（或 unknown 网络状态）：只预热本月整展与 12 组封面，切到其他月份的专题页时深行按需补下，不出现整墙空白
+  - [ ] 断网 + 已有缓存：进探索页与任一专题页仍能出图（本地 `File` 解码链路在 R8 release 上有效）
+  - [ ] 断网 + 无缓存：显示占位而非崩溃，不出现重复无限重试
+  - [ ] 三主题（Nocturne / Archive / Mineral）下展签底板为深色、白字可读；窄屏 360dp 挂画不重叠、印章不压画
+  - [ ] 12 个月卡片各显不同构图与短句；10 月显示「纸上作品 / 线条的手稿」而非透纳展
+  - [ ] 专题页作品按创作年代递增，点任意一件进入详情可下载高清
+
+## M2 阶段构建记录（历史）
 - `./gradlew clean :app:assembleDebug :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin`：BUILD SUCCESSFUL，零编译警告
-- `testDebugUnitTest`：**145 tests / 0 failures / 0 errors**（CommonsImage 22 项，含 CDN 缩略图构造、宽度归一、幂等与回退链；ArtworkRepository 4 项）
-- `node scripts/verify_seed.mjs`：365 幅 / 365 句、**5 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留、met_mirror 6 条；四类来源各抽 8 组（Cleveland web+print、V&A display+high-res、Rijks display+high-res、Getty display+high-res）全部 200
+- `testDebugUnitTest`：145 tests / 0 failures / 0 errors（CommonsImage 22 项；ArtworkRepository 4 项）
 - `node scripts/build_m2_seed.mjs`：可复现重建五源数据集（逐条 HEAD 验证 web 与高清图）
 - `./gradlew assembleDebug`：产出 `app/build/outputs/apk/debug/app-debug.apk`
-- `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 
 ## M2 交付
 - 数据集 7 → **365 幅 + 365 句**，来自 **5 个机构**：The Met 精选 7（Commons 原图）、Cleveland Open Access CC0 140、V&A IIIF 90、**Rijksmuseum Linked Art 78**、**Getty Open Content 50**
@@ -31,7 +56,7 @@
 - **寻宝视觉（极简版）**：（导航已迁 Navigation 3，页签各自持有回退栈）只在墙面顶部留一束柔光，其余交给作品——标题「寻宝」+ 件数、搜索胶囊、展厅胶囊（横滑，选中填金色）、分类文字行（选中加粗）、等高画墙（1dp 画框 + 标题 + 作者两行）；布展态为骨架画框，空态为一行居中文字
 - **响应式**：`BoxWithConstraints` 按宽度切换 2 / 3 / 4 列（<600dp / <900dp / 更宽），`LazyVerticalGrid` 等高画墙，内容最大宽度 1120dp 居中，适配手机、平板与桌面窗口
 - **UI 重设计**：展厅式金色画框 + 射灯渐变（机构名不再压在画面右下角，改由画下方展签/元数据行给出）、期号印章字标、卡片化馆藏签与诗句卡、时间线日历 chip 与历史卡片、探索页胶囊式展厅切换与等高画墙（无标题，搜索框即页首）、**自绘扁平底栏**（56dp、1dp 分隔线、选中项顶部 16×2dp 金线，替换 Material NavigationBar）、统一加载/空态；三主题 token 体系不变
-- 设置页「关于」动态显示数据集规模与五家来源；版本 2.0（versionCode 2）
+- 设置页「关于」动态显示数据集规模；版本 2.2（versionCode 4）（该页「来源」一行仍是旧的五馆静态文案，与当前 10 家机构不一致，待订正）
 - **桌面小组件（4×2）**：Glance 1.2 `ArtworkWidget` + `ArtworkWidgetReceiver`（`SizeMode.Exact`）；左 60% 为当日画作（`WidgetArt.photo` 居中裁切 + 接缝阴影，**不再压暗、不叠文字**），右 40% 为砖墙（`WidgetArt.wall` 程序化错缝砌砖 + 砖面明暗 + 颗粒 + 右上打光）；右侧展签自上而下「“标题”」/ 细线 / 画家 / 馆名（最多 2 行，显示全文）/ 年代（独占一行）/ **日期一行（紧接年代下方）**：左端 `11/14`、右端 `星期六`（`RowScope.defaultWeight()` 撑开，11sp，同一基线，**无时钟**）；两栏位图按小组件实际像素渲染，文字保持 TextView 以随系统字号缩放；字号由 `WidgetType.fit` 用 `StaticLayout` 真实排版测量（标题 14→10sp / 画家 10→8sp / 馆名 9→7sp，拒绝右引号或单字落单），不再按字数估算；`RENDER_VERSION` 变更时作废旧裁切缓存
 
 ## 设备 connected 测试
@@ -62,9 +87,9 @@
 - [ ] 详情页链接：点「作者」进入该馆展厅并自动检索（检索框显示英文名）；点「馆藏」进入该馆浏览；点「油画」按分类过滤
 - [ ] 详情页链接边界：大都会作品三处标签都不可点；荷兰国立作品只有「馆藏」「分类」可点，作者为普通文字
 - [ ] 从标签进入探索后按返回键回到原详情页；底栏「探索」仍高亮；再次点「探索」不丢失已应用的筛选
-- [ ] 探索页专题条：五个专题卡片各有封面与件数；随墙滚动消失；搜索或选分类时自动隐藏
-- [ ] 打开「印象派的光影」：导语可读、作品按年代递增、点任意一件进入详情页并能下载
-- [ ] 专题作品跨馆混排（种子数据集 + NGA）：作者名为中文、图片均可加载
+- [ ] 探索页特展条：**12 个每月特展**卡片（本月大卡 4 幅 + 其余 11 卡各 2 幅）、件数与策展短句齐全；随墙滚动消失；搜索或选分类时自动隐藏
+- [ ] 打开「印象派的光影」：顶部 4 幅画廊墙、导语可读、作品按年代递增、点任意一件进入详情页并能下载
+- [ ] 专题作品一馆一展（不再跨馆混排）：作者名与馆方英文署名一致、图片均可加载；10 月为克利夫兰「纸上作品」替代展
 - [ ] 史密森尼展厅：首屏 24 件有图有作者（SAAM/NPG/赫希洪）；检索 `whistler` 命中、`山水` 为空态不回退；点详情可下载 `&max=2400` 原图
 - [ ] 无 Key 构建：`local.properties` 删掉 `SI_API_KEY` 后，探索页只剩 7 个胶囊，应用正常启动
 
@@ -77,7 +102,7 @@
 - [ ] 离线降级：断网后搜索已缓存关键词 → 显示结果 + 「闭馆 · 馆藏档案」铜牌；搜索未缓存关键词 → 回退浏览缓存；完全无缓存 → 「暂未陈列」铭牌 + 重新检索
 - [ ] 响应式：窄屏（360dp）2 列、平板 3 列、桌面窗口 4 列；错落挂画不重叠、内容居中不拉伸
 - [ ] 大都会精选：镜像命中的 6 件显示 Commons 原图，其余显示 Met 缩略图（需 `images.metmuseum.org` 可达）
-- [ ] 设置：三主题即时切换全局换肤；杀进程重进主题/推送时间/画质保留；关于显示 365 幅 · 365 句与五家来源
+- [ ] 设置：三主题即时切换全局换肤；杀进程重进主题/推送时间/画质保留；关于显示 365 幅 · 365 句
 - [ ] 推送开关：关后不再收到；改时间后调度更新；Android 13+ 首次启动弹通知权限
 - [ ] 离线：断网下今日/时间线/设置正常；已缓存画作图可看
 - [ ] 三主题下各页面无溢出/裁切（窄屏 360dp 尤其今日/详情/探索挂画墙）

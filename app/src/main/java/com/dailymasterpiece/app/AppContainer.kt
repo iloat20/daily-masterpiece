@@ -27,9 +27,11 @@ import com.dailymasterpiece.app.data.repo.RoomPaintingSource
 import com.dailymasterpiece.app.data.repo.RoomPoemSource
 import com.dailymasterpiece.app.data.repo.SettingsRepository
 import android.app.Application
+import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 
-class AppContainer(app: Application) {
+class AppContainer(app: Application, val appScope: CoroutineScope) {
     private val applicationContext: Context = app.applicationContext
 
     val db: AppDatabase by lazy { AppDatabase.get(applicationContext) }
@@ -63,5 +65,13 @@ class AppContainer(app: Application) {
         )
     }
     val collections: CollectionIndex by lazy { CollectionIndex.fromAssets(applicationContext) }
+    /** One shared cache for all twelve hangs; the UI reads local files first. */
+    val exhibitionImages: ExhibitionImageCache by lazy {
+        ExhibitionImageCache(
+            directory = java.io.File(applicationContext.cacheDir, "exhibitions/v${ExhibitionImageCache.CACHE_VERSION}"),
+            client = NetModule.shared,
+            scope = appScope
+        )
+    }
     val mediaStoreDownloader: Downloader by lazy { MediaStoreSaver(applicationContext) }
 }

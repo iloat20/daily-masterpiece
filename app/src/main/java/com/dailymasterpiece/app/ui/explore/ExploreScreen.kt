@@ -50,11 +50,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
 import com.dailymasterpiece.app.DailyApp
-import com.dailymasterpiece.app.data.img.CommonsImage
+import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import com.dailymasterpiece.app.data.repo.ExploreItem
 import com.dailymasterpiece.app.data.repo.ExploreRepository
+import com.dailymasterpiece.app.ui.common.CachedArtworkImage
 import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -84,6 +84,14 @@ fun ExploreScreen(
     }
     val s by vm.state.collectAsStateWithLifecycle()
     val collections = remember { container.collections.all }
+    val imageCache = container.exhibitionImages
+    // The app warms the whole year at startup (only the covers on a metered
+    // link). Re-arm just the visible part here in case the first run was
+    // offline; opening a show warms its own deep rows on demand.
+    LaunchedEffect(Unit) {
+        val plan = ExhibitionImageCache.plan(collections, LocalDate.now().monthValue, metered = true)
+        imageCache.warm(plan.priority)
+    }
     val c = LocalThemeColors.current
     val focus = LocalFocusManager.current
     val wing = Wings.all.firstOrNull { it.key == s.source } ?: Wings.all.first()
@@ -172,7 +180,7 @@ fun ExploreScreen(
                     // knows what they are looking for.
                     if (collections.isNotEmpty() && s.query.isBlank() && s.category == "全部") {
                         item(span = { GridItemSpan(maxLineSpan) }, contentType = "collection") {
-                            CollectionStrip(collections, onOpenCollection)
+                            CollectionStrip(collections, imageCache, onOpenCollection)
                         }
                     }
                     itemsIndexed(
@@ -180,7 +188,7 @@ fun ExploreScreen(
                         key = { _, item -> item.id },
                         contentType = { _, _ -> "tile" }
                     ) { index, item ->
-                        ArtworkTile(item, animate = index < 8) { onOpenDetail(item.id) }
+                        ArtworkTile(item, imageCache, animate = index < 8) { onOpenDetail(item.id) }
                     }
                 }
             }
@@ -288,13 +296,16 @@ private fun CategoryTab(label: String, selected: Boolean, onClick: () -> Unit) {
 
 /** Framed image on the wall, with a two-line label beneath it. */
 @Composable
-internal fun ArtworkTile(item: ExploreItem, animate: Boolean, onClick: () -> Unit) {
+internal fun ArtworkTile(
+    item: ExploreItem,
+    cache: ExhibitionImageCache,
+    animate: Boolean,
+    onClick: () -> Unit
+) {
     val c = LocalThemeColors.current
     var appeared by remember(item.id) { mutableStateOf(!animate) }
     LaunchedEffect(item.id) { appeared = true }
     val alpha by animateFloatAsState(if (appeared) 1f else 0f, tween(220), label = "alpha")
-    val candidates = remember(item.imageUrl) { CommonsImage.candidates(item.imageUrl, 600) }
-    var attempt by remember(item.imageUrl) { mutableStateOf(0) }
 
     Column(
         Modifier.graphicsLayer { this.alpha = alpha }.clickable(onClick = onClick)
@@ -304,12 +315,13 @@ internal fun ArtworkTile(item: ExploreItem, animate: Boolean, onClick: () -> Uni
                 .background(c.frame)
                 .border(1.dp, c.matte.copy(alpha = 0.30f))
         ) {
-            AsyncImage(
-                model = candidates[attempt.coerceAtMost(candidates.lastIndex)],
+            CachedArtworkImage(
+                url = item.imageUrl,
                 contentDescription = item.title,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize().padding(3.dp),
-                onError = { if (attempt < candidates.lastIndex) attempt = attempt + 1 }
+                width = 600,
+                cache = cache,
+                modifier = Modifier.matchParentSize().padding(3.dp)
             )
         }
         Spacer(Modifier.height(7.dp))
@@ -364,11 +376,15 @@ private fun EmptyNotice(text: String, action: String?, onAction: (() -> Unit)?) 
 
 /**
  * The exhibition calendar, anchored like the daily edition: one museum hangs
- * per month, the current show gets the big card, the rest stay browsable in
- * the strip below.
+ * per month. This month's show gets a full salon hang; the other eleven stay
+ * browsable as small duo-framed cards below.
  */
 @Composable
-private fun CollectionStrip(collections: List<ArtCollection>, onOpen: (String) -> Unit) {
+private fun CollectionStrip(
+    collections: List<ArtCollection>,
+    cache: ExhibitionImageCache,
+    onOpen: (String) -> Unit
+) {
     val c = LocalThemeColors.current
     // Key on the month too: an app left open across a month boundary used to
     // keep showing last month's exhibition as "本月的特展".
@@ -382,110 +398,134 @@ private fun CollectionStrip(collections: List<ArtCollection>, onOpen: (String) -
                 "特展", color = c.ink, fontSize = 12.sp,
                 letterSpacing = 2.sp, fontWeight = FontWeight.Medium
             )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "EXHIBITIONS · 每月一馆", color = c.muted, fontSize = 8.sp, letterSpacing = 1.2.sp
+            )
             Spacer(Modifier.weight(1f))
             Text(
-                current?.let { "本月 · ${it.title}" } ?: "${collections.size} 个主题",
+                current?.let { "本月 · ${romanMonth(it.month)}" } ?: "${collections.size} 个主题",
                 color = c.accent, fontSize = 10.sp, maxLines = 1
             )
         }
         Spacer(Modifier.height(10.dp))
-        current?.let { CurrentShowCard(it, onOpen) }
+        current?.let { CurrentShowCard(it, cache, onOpen) }
         if (collections.size > 1) {
             Spacer(Modifier.height(10.dp))
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                collections.filter { it.id != current?.id }.forEach { CollectionCard(it, onOpen) }
+                collections.filter { it.id != current?.id }.forEach {
+                    CollectionCard(it, cache, onOpen)
+                }
             }
         }
     }
 }
 
-/** The month's show, at full width: cover, month badge, title, one-line note. */
+/**
+ * This month's show: a wall of four framed works above a museum wall label.
+ * The pictures sit on the wall — the text has its own panel underneath, so
+ * nothing is written across a painting.
+ */
 @Composable
-private fun CurrentShowCard(collection: ArtCollection, onOpen: (String) -> Unit) {
+private fun CurrentShowCard(
+    collection: ArtCollection,
+    cache: ExhibitionImageCache,
+    onOpen: (String) -> Unit
+) {
     val c = LocalThemeColors.current
-    val cover = collection.works.firstOrNull() ?: return
-    val candidates = remember(cover.imageUrl) { CommonsImage.candidates(cover.imageUrl, 900) }
-    var attempt by remember(cover.imageUrl) { mutableStateOf(0) }
-    Box(
-        Modifier.fillMaxWidth().height(150.dp)
-            .clip(RoundedCornerShape(6.dp))
+    val shape = RoundedCornerShape(6.dp)
+    Column(
+        Modifier.fillMaxWidth()
+            .clip(shape)
+            .background(exhibitionWallBrush(c.frame, c.wall))
+            .border(1.dp, c.matte.copy(alpha = 0.22f), shape)
             .clickable { onOpen(collection.id) }
     ) {
-        AsyncImage(
-            model = candidates[attempt.coerceAtMost(candidates.lastIndex)],
-            contentDescription = collection.title,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.matchParentSize(),
-            onError = { if (attempt < candidates.lastIndex) attempt = attempt + 1 }
-        )
-        Box(
-            Modifier.matchParentSize().background(
-                Brush.verticalGradient(
-                    listOf(Color.Black.copy(alpha = 0.05f), Color.Black.copy(alpha = 0.22f), Color.Black.copy(alpha = 0.80f))
+        // Catalogue rail above the hang.
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ExhibitionSeal(collection.month)
+            Spacer(Modifier.width(9.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "本月的特展", color = Color.White.copy(alpha = 0.62f),
+                    fontSize = 8.sp, letterSpacing = 1.6.sp
                 )
-            )
-        )
-        Text(
-            "${collection.month} 月展",
-            color = Color.White, fontSize = 9.sp, letterSpacing = 1.sp,
-            modifier = Modifier.align(Alignment.TopEnd)
-                .padding(10.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(Color.Black.copy(alpha = 0.45f))
-                .padding(horizontal = 9.dp, vertical = 4.dp)
-        )
-        Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    exhibitionMuseum(collection.id), color = Color.White.copy(alpha = 0.82f),
+                    fontSize = 9.sp, letterSpacing = 0.8.sp, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(Modifier.width(8.dp))
             Text(
-                collection.title, color = Color.White, fontSize = 19.sp,
-                fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
-                maxLines = 1, overflow = TextOverflow.Ellipsis
+                "${collection.works.size} 件", color = Color.White.copy(alpha = 0.6f), fontSize = 9.sp
             )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                collection.note, color = Color.White.copy(alpha = 0.82f),
-                fontSize = 10.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(4.dp))
-            Text("${collection.works.size} 件 · 按创作年代排列", color = Color.White.copy(alpha = 0.6f), fontSize = 9.sp)
+        }
+        // The hang itself: four pictures at different heights and widths.
+        Box(
+            Modifier.fillMaxWidth().height(126.dp).padding(horizontal = 12.dp)
+        ) {
+            ExhibitionWall(collection, cache, Modifier.fillMaxSize(), slots = 4)
+        }
+        Spacer(Modifier.height(11.dp))
+        Box(
+            Modifier.fillMaxWidth().background(exhibitionLabelBackdrop())
+                .padding(horizontal = 14.dp, vertical = 12.dp)
+        ) {
+            ExhibitionLabel(collection)
         }
     }
 }
 
+/** A browsable month: two small pictures above a compact wall label. */
 @Composable
-private fun CollectionCard(collection: ArtCollection, onOpen: (String) -> Unit) {
-    val cover = collection.works.firstOrNull() ?: return
-    val candidates = remember(cover.imageUrl) { CommonsImage.candidates(cover.imageUrl, 600) }
-    var attempt by remember(cover.imageUrl) { mutableStateOf(0) }
-    Box(
-        Modifier.width(168.dp).height(96.dp)
-            .clip(RoundedCornerShape(6.dp))
+private fun CollectionCard(
+    collection: ArtCollection,
+    cache: ExhibitionImageCache,
+    onOpen: (String) -> Unit
+) {
+    val c = LocalThemeColors.current
+    val shape = RoundedCornerShape(6.dp)
+    Column(
+        Modifier.width(178.dp)
+            .clip(shape)
+            .background(exhibitionWallBrush(c.frame, c.wall))
+            .border(1.dp, c.matte.copy(alpha = 0.22f), shape)
             .clickable { onOpen(collection.id) }
     ) {
-        AsyncImage(
-            model = candidates[attempt.coerceAtMost(candidates.lastIndex)],
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.matchParentSize(),
-            onError = { if (attempt < candidates.lastIndex) attempt = attempt + 1 }
-        )
+        Box(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 7.dp, vertical = 7.dp)) {
+            ExhibitionDuo(collection, cache, Modifier.fillMaxSize())
+        }
         Box(
-            Modifier.matchParentSize().background(
-                Brush.verticalGradient(
-                    listOf(Color.Black.copy(alpha = 0.04f), Color.Black.copy(alpha = 0.30f), Color.Black.copy(alpha = 0.78f))
+            Modifier.fillMaxWidth().background(exhibitionLabelBackdrop())
+                .padding(horizontal = 9.dp, vertical = 8.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    romanMonth(collection.month), color = c.seal.copy(alpha = 0.95f),
+                    fontSize = 9.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold
                 )
-            )
-        )
-        Column(Modifier.align(Alignment.BottomStart).padding(10.dp)) {
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    collection.title, color = Color.White, fontSize = 11.5.sp,
+                    fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Spacer(Modifier.height(3.dp))
             Text(
-                "${collection.month} 月 · ${collection.title}", color = Color.White, fontSize = 12.sp,
-                fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                "${collection.tagline} · ${collection.works.size} 件",
+                color = Color.White.copy(alpha = 0.62f), fontSize = 8.5.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.height(2.dp))
-            Text("${collection.works.size} 件", color = Color.White.copy(alpha = 0.72f), fontSize = 9.sp)
         }
     }
 }

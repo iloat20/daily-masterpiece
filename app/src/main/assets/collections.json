@@ -6,6 +6,14 @@
     "note": "克利夫兰的收藏横跨五千年，这一程只走绘画：从欧洲的宗教叙事到美国的新风景，看题材怎么随大陆漂移。",
     "works": [
       {
+        "id": "cleveland-1995.5",
+        "title": "Crucifix with Scenes of the Passion",
+        "artist": "佚名",
+        "image": "https://openaccess-cdn.clevelandart.org/1995.5/1995.5_web.jpg",
+        "category": "油画",
+        "year": 1230
+      },
+      {
         "id": "cleveland-1954.393",
         "title": "The Annunciation",
         "artist": "佚名",
@@ -20,6 +28,46 @@
         "image": "https://openaccess-cdn.clevelandart.org/1954.834/1954.834_web.jpg",
         "category": "油画",
         "year": 1419
+      },
+      {
+        "id": "cleveland-1979.80",
+        "title": "Saint John the Baptist in a Landscape",
+        "artist": "Petrus Christus",
+        "image": "https://openaccess-cdn.clevelandart.org/1979.80/1979.80_web.jpg",
+        "category": "油画",
+        "year": 1445
+      },
+      {
+        "id": "cleveland-1916.802",
+        "title": "Virgin and Child with Angels",
+        "artist": "Fra Filippo Lippi",
+        "image": "https://openaccess-cdn.clevelandart.org/1916.802/1916.802_web.jpg",
+        "category": "油画",
+        "year": 1460
+      },
+      {
+        "id": "cleveland-1934.29",
+        "title": "Virgin and Child",
+        "artist": "Hans Memling",
+        "image": "https://openaccess-cdn.clevelandart.org/1934.29/1934.29_web.jpg",
+        "category": "油画",
+        "year": 1470
+      },
+      {
+        "id": "cleveland-1942.635",
+        "title": "The Annunciation",
+        "artist": "Albert Bouts",
+        "image": "https://openaccess-cdn.clevelandart.org/1942.635/1942.635_web.jpg",
+        "category": "油画",
+        "year": 1480
+      },
+      {
+        "id": "cleveland-1932.227",
+        "title": "The Holy Family with Saint John the Baptist and Saint Margaret",
+        "artist": "Filippino Lippi",
+        "image": "https://openaccess-cdn.clevelandart.org/1932.227/1932.227_web.jpg",
+        "category": "油画",
+        "year": 1488
       },
       {
         "id": "cleveland-1975.3",
@@ -117,7 +165,8 @@
         "category": "油画",
         "year": 1663
       }
-    ]
+    ],
+    "tagline": "从祭坛到街市"
   },
   {
     "month": 2,
@@ -140,6 +189,22 @@
         "image": "https://framemark.vam.ac.uk/collections/2014GY8950/full/!800,800/0/default.jpg",
         "category": "其他",
         "year": 1680
+      },
+      {
+        "id": "va-E.990-1914",
+        "title": "Snow Play (Yuki no asobi)",
+        "artist": "Suzuki Harunobu",
+        "image": "https://framemark.vam.ac.uk/collections/2013GJ5574/full/!800,800/0/default.jpg",
+        "category": "日本画",
+        "year": 1765
+      },
+      {
+        "id": "va-E.1053-1963",
+        "title": "Lovers reading a letter",
+        "artist": "Suzuki Harunobu",
+        "image": "https://framemark.vam.ac.uk/collections/2006AP9176/full/!800,800/0/default.jpg",
+        "category": "日本画",
+        "year": 1768
       },
       {
         "id": "va-E.2361-1914",
@@ -198,6 +263,38 @@
         "year": 1772
       },
       {
+        "id": "va-D.85-1898",
+        "title": "Applying Paint",
+        "artist": "Puqua",
+        "image": "https://framemark.vam.ac.uk/collections/2023NM5927/full/!800,800/0/default.jpg",
+        "category": "其他",
+        "year": 1790
+      },
+      {
+        "id": "va-D.56-1898",
+        "title": "A Comb Seller",
+        "artist": "Puqua",
+        "image": "https://framemark.vam.ac.uk/collections/2023NM5917/full/!800,800/0/default.jpg",
+        "category": "其他",
+        "year": 1790
+      },
+      {
+        "id": "va-D.54-1898",
+        "title": "Man Selling Sweet Cakes",
+        "artist": "Puqua",
+        "image": "https://framemark.vam.ac.uk/collections/2006AG1570/full/!800,800/0/default.jpg",
+        "category": "其他",
+        "year": 1790
+      },
+      {
+        "id": "va-D.59-1898",
+        "title": "Woman Spooling",
+        "artist": "Puqua",
+        "image": "https://framemark.vam.ac.uk/collections/2006AG1567/full/!800,800/0/default.jpg",
+        "category": "其他",
+        "year": 1790
+      },
+      {
         "id": "va-D.58-1886",
         "title": "Woman from Fengyang",
         "artist": "Unknown",
@@ -237,7 +334,8 @@
         "category": "中国画",
         "year": 1800
       }
-    ]
+    ],
+    "tagline": "被使用过的美"
   },
   {
     "month": 3,
@@ -356,8 +454,57 @@
         "image": "https://iiif.micr.io/Vsdnv/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1630
+      },
+      {
+        "id": "rijks-SK-A-4760",
+        "title": "Portrait of Jacob de Witt (1589-1674)",
+        "artist": "佚名",
+        "image": "https://iiif.micr.io/OqNQV/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1630
+      },
+      {
+        "id": "rijks-SK-A-270",
+        "title": "Mooy-Aal and her Suitors",
+        "artist": "Claes Moeyaert",
+        "image": "https://iiif.micr.io/ClOve/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1630
+      },
+      {
+        "id": "rijks-SK-A-834",
+        "title": "Watermill by a Wooded Outcrop",
+        "artist": "Gillis Peeters (I)",
+        "image": "https://iiif.micr.io/yaEop/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1633
+      },
+      {
+        "id": "rijks-SK-A-2568",
+        "title": "Dancing Couple",
+        "artist": "佚名",
+        "image": "https://iiif.micr.io/vFvZz/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1635
+      },
+      {
+        "id": "rijks-SK-A-757",
+        "title": "De afgoderij van koning Salomo",
+        "artist": "佚名",
+        "image": "https://iiif.micr.io/zXTtV/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1636
+      },
+      {
+        "id": "rijks-SK-A-1485",
+        "title": "De ontmoeting van Jacob en Rachel",
+        "artist": "Claes Moeyaert",
+        "image": "https://iiif.micr.io/NxFOh/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1638
       }
-    ]
+    ],
+    "tagline": "光落在日常之物上"
   },
   {
     "month": 4,
@@ -374,12 +521,60 @@
         "year": 1570
       },
       {
+        "id": "nga-258",
+        "title": "Saint Lucy and a Donor",
+        "artist": "Veronese Workshop (Possibly Gabriele Caliari)",
+        "image": "https://api.nga.gov/iiif/432afda0-85e7-45b4-96b4-c0f630746c4a/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1585
+      },
+      {
         "id": "nga-237",
         "title": "Venus Adorned by the Graces",
         "artist": "Annibale Carracci",
         "image": "https://api.nga.gov/iiif/700e56ab-0d96-4ae7-92a7-7e815447d187/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1590
+      },
+      {
+        "id": "nga-233",
+        "title": "Still Life with Apples, Pears, Cucumbers, Figs, Plums, and a Melon",
+        "artist": "Fede Galizia",
+        "image": "https://api.nga.gov/iiif/92f2f8c5-9fad-4664-bb1d-8cfe4e496079/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1625
+      },
+      {
+        "id": "nga-243",
+        "title": "The Music Lesson",
+        "artist": "Studio of Gerard ter Borch the Younger",
+        "image": "https://api.nga.gov/iiif/a155983a-c39f-4b58-9f8e-adbde1070219/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1670
+      },
+      {
+        "id": "nga-230",
+        "title": "Cupids Disarming Sleeping Nymphs",
+        "artist": "Giuseppe Maria Crespi",
+        "image": "https://api.nga.gov/iiif/27178674-bd03-4754-95fe-2c2406c32b06/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1690
+      },
+      {
+        "id": "nga-242",
+        "title": "The Faint",
+        "artist": "Pietro Longhi",
+        "image": "https://api.nga.gov/iiif/f31ccc83-58e4-4ea4-8333-5a70df5d2a44/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1744
+      },
+      {
+        "id": "nga-225",
+        "title": "Captain Alexander Graydon",
+        "artist": "Robert Feke",
+        "image": "https://api.nga.gov/iiif/df97d4b5-f6b5-4254-9a37-e0c3a4f92fd3/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1746
       },
       {
         "id": "nga-224",
@@ -477,7 +672,8 @@
         "category": "油画",
         "year": 1882
       }
-    ]
+    ],
+    "tagline": "人回到画面中央"
   },
   {
     "month": 5,
@@ -485,6 +681,14 @@
     "title": "印象派的光影",
     "note": "莫奈、雷诺阿与他们的同代人把画架搬到了户外：光一天里都在变，笔触必须更快。先找光源，再看阴影——印象派让阴影也带上了颜色。",
     "works": [
+      {
+        "id": "getty-Ms. 13 (85.MS.213)",
+        "title": "Cutting from Digestum vetus",
+        "artist": "Illustratore",
+        "image": "https://media.getty.edu/iiif/image/e8c8f58c-01a9-480c-abd2-1a97252288c3/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1340
+      },
       {
         "id": "getty-Ms. 10 (85.ML.80)",
         "title": "Book of Hours",
@@ -494,12 +698,36 @@
         "year": 1478
       },
       {
+        "id": "getty-Ms. 50 (93.MS.19), verso",
+        "title": "Gathering Twigs",
+        "artist": "Simon Bening",
+        "image": "https://media.getty.edu/iiif/image/c464bbe3-e637-479f-a97b-c1afba59e229/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1550
+      },
+      {
         "id": "getty-69.PA.4",
         "title": "Moses and the Messengers from Canaan",
         "artist": "Giovanni Lanfranco",
         "image": "https://media.getty.edu/iiif/image/d8060f09-b3ff-40e9-beea-d7d49fcc8218/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1621
+      },
+      {
+        "id": "getty-2013.60",
+        "title": "Rembrandt Laughing",
+        "artist": "Rembrandt Harmensz. van Rijn",
+        "image": "https://media.getty.edu/iiif/image/18b0056f-5f7c-427c-9170-c9e3dbf29ba7/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1628
+      },
+      {
+        "id": "getty-93.PA.57",
+        "title": "Joseph and Potiphar's Wife",
+        "artist": "Guido Reni",
+        "image": "https://media.getty.edu/iiif/image/0f44f131-8b71-43d4-9544-342bfb3a4c46/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1630
       },
       {
         "id": "getty-2000.27",
@@ -516,6 +744,22 @@
         "image": "https://media.getty.edu/iiif/image/ed526f26-8ddc-4baf-98ba-ab681e650528/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1661
+      },
+      {
+        "id": "getty-83.PB.388",
+        "title": "The Drawing Lesson",
+        "artist": "Jan Steen",
+        "image": "https://media.getty.edu/iiif/image/c84af48c-262c-4229-8f0f-4105f07a8d2b/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1665
+      },
+      {
+        "id": "getty-86.PC.463",
+        "title": "Blessed Bernard Tolomei Interceding for the Cessation of the Plague in Siena",
+        "artist": "Giuseppe Maria Crespi",
+        "image": "https://media.getty.edu/iiif/image/ececbcf7-830b-4570-92f6-eba87ee87b89/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1735
       },
       {
         "id": "getty-85.PA.114",
@@ -597,7 +841,8 @@
         "category": "油画",
         "year": 1878
       }
-    ]
+    ],
+    "tagline": "追着光走"
   },
   {
     "month": 6,
@@ -716,8 +961,57 @@
         "image": "https://iip.smk.dk/iiif/jp2/6t053m322_kksgb22275.tif.jp2/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1574
+      },
+      {
+        "id": "smk-KKSgb22274",
+        "title": "Henrettelsen af kongen af Siracusa og hans familie",
+        "artist": "Tobias Stimmer",
+        "image": "https://iip.smk.dk/iiif/jp2/gf06g696p_kksgb22274.tif.jp2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1574
+      },
+      {
+        "id": "smk-KKSgb22272",
+        "title": "Scipio indtager Veii",
+        "artist": "Tobias Stimmer",
+        "image": "https://iip.smk.dk/iiif/jp2/gx41mp047_kksgb22272.tif.jp2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1574
+      },
+      {
+        "id": "smk-KKSgb22271",
+        "title": "Romerske mødre dåner over deres sønners hjemvendelse fra krig",
+        "artist": "Tobias Stimmer",
+        "image": "https://iip.smk.dk/iiif/jp2/1g05fg918_kksgb22271.tif.jp2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1574
+      },
+      {
+        "id": "smk-KKSgb22270",
+        "title": "Gallerne indtager Rom",
+        "artist": "Tobias Stimmer",
+        "image": "https://iip.smk.dk/iiif/jp2/jh343x67x_kksgb22270.tif.jp2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1574
+      },
+      {
+        "id": "smk-KKSgb22269",
+        "title": "Kamp mellem romerne og samnitterne",
+        "artist": "Tobias Stimmer",
+        "image": "https://iip.smk.dk/iiif/jp2/79408259r_kksgb22269.tif.jp2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1574
+      },
+      {
+        "id": "smk-KKSgb22267",
+        "title": "Scipio på knæ",
+        "artist": "Tobias Stimmer",
+        "image": "https://iip.smk.dk/iiif/jp2/b5644w74q_kksgb22267.tif.jp2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1574
       }
-    ]
+    ],
+    "tagline": "漫长的黄昏"
   },
   {
     "month": 7,
@@ -805,7 +1099,8 @@
         "category": "中国画",
         "year": 9999
       }
-    ]
+    ],
+    "tagline": "笔意与留白"
   },
   {
     "month": 8,
@@ -870,6 +1165,30 @@
         "year": 1889
       },
       {
+        "id": "mia-P.13, 251",
+        "title": "Portrait of Dr. Gachet (Auvers-sur-Oise)",
+        "artist": "Vincent van Gogh",
+        "image": "https://img.artsmia.org/web_objects_cache/007000/300/00/7301/mia_33352a_full.jpg",
+        "category": "版画",
+        "year": 1890
+      },
+      {
+        "id": "mia-2010.93.4",
+        "title": "Landscape with Pond",
+        "artist": "Émile Schuffenecker",
+        "image": "https://img.artsmia.org/web_objects_cache/111000/100/20/111126/mia_2019116_full.jpg",
+        "category": "版画",
+        "year": 1896
+      },
+      {
+        "id": "mia-2010.93.5",
+        "title": "Early Autumn",
+        "artist": "Émile Schuffenecker",
+        "image": "https://img.artsmia.org/web_objects_cache/111000/100/20/111127/mia_2019128_full.jpg",
+        "category": "版画",
+        "year": 1900
+      },
+      {
         "id": "mia-2009.71.7",
         "title": "Ambroise Vollard",
         "artist": "Pierre Auguste Renoir",
@@ -918,6 +1237,14 @@
         "year": 1918
       },
       {
+        "id": "mia-2016.33.9",
+        "title": "Garden in Provence (Le Jardin Provençal)",
+        "artist": "Armand Guillaumin",
+        "image": "https://img.artsmia.org/web_objects_cache/124000/600/60/124666/mia_8004517_full.jpg",
+        "category": "油画",
+        "year": 1920
+      },
+      {
         "id": "mia-56.29.4",
         "title": "Tree Forms",
         "artist": "Wanda Gág",
@@ -925,7 +1252,8 @@
         "category": "版画",
         "year": 1927
       }
-    ]
+    ],
+    "tagline": "漂过太平洋的构图"
   },
   {
     "month": 9,
@@ -1029,7 +1357,8 @@
         "category": "油画",
         "year": 20
       }
-    ]
+    ],
+    "tagline": "故事藏在细节里"
   },
   {
     "month": 10,
@@ -1037,6 +1366,14 @@
     "title": "纸上作品",
     "note": "素描与版画是画家的手稿与复写：看线条的快慢，也看复制品如何传播图像。克利夫兰的纸本收藏给了这一展足够的纵深。",
     "works": [
+      {
+        "id": "cleveland-1954.2",
+        "title": "The Feast of Herod (recto); Tomyris with the Head of Cyrus (verso)",
+        "artist": "Peter Paul Rubens",
+        "image": "https://openaccess-cdn.clevelandart.org/1954.2/1954.2_web.jpg",
+        "category": "版画",
+        "year": 1637
+      },
       {
         "id": "cleveland-1951.355",
         "title": "Portrait of a Family Playing Music",
@@ -1054,6 +1391,14 @@
         "year": 1726
       },
       {
+        "id": "cleveland-1952.529",
+        "title": "Fountain with Two Tritons Blowing Conch Shells",
+        "artist": "François Boucher",
+        "image": "https://openaccess-cdn.clevelandart.org/1952.529/1952.529_web.jpg",
+        "category": "版画",
+        "year": 1736
+      },
+      {
         "id": "cleveland-1974.39",
         "title": "Interior of the Pantheon, Rome",
         "artist": "Giovanni Paolo Panini",
@@ -1062,12 +1407,28 @@
         "year": 1747
       },
       {
+        "id": "cleveland-1930.23",
+        "title": "Capriccio: A Palace with a Courtyard by the Lagoon",
+        "artist": "Antonio Canaletto",
+        "image": "https://openaccess-cdn.clevelandart.org/1930.23/1930.23_web.jpg",
+        "category": "版画",
+        "year": 1750
+      },
+      {
         "id": "cleveland-1971.47",
         "title": "Basket of Plums",
         "artist": "Anne Vallayer-Coster",
         "image": "https://openaccess-cdn.clevelandart.org/1971.47/1971.47_web.jpg",
         "category": "油画",
         "year": 1769
+      },
+      {
+        "id": "cleveland-1943.657",
+        "title": "Invocation to Love",
+        "artist": "Jean-Honoré Fragonard",
+        "image": "https://openaccess-cdn.clevelandart.org/1943.657/1943.657_web.jpg",
+        "category": "版画",
+        "year": 1781
       },
       {
         "id": "cleveland-1952.17",
@@ -1092,6 +1453,14 @@
         "image": "https://openaccess-cdn.clevelandart.org/1962.37/1962.37_web.jpg",
         "category": "油画",
         "year": 1817
+      },
+      {
+        "id": "cleveland-1929.13",
+        "title": "Fighting Horses",
+        "artist": "Théodore Géricault",
+        "image": "https://openaccess-cdn.clevelandart.org/1929.13/1929.13_web.jpg",
+        "category": "版画",
+        "year": 1820
       },
       {
         "id": "cleveland-1972.48",
@@ -1142,6 +1511,14 @@
         "year": 1863
       },
       {
+        "id": "cleveland-1927.208",
+        "title": "Art Lovers",
+        "artist": "Honoré Daumier",
+        "image": "https://openaccess-cdn.clevelandart.org/1927.208/1927.208_web.jpg",
+        "category": "版画",
+        "year": 1863
+      },
+      {
         "id": "cleveland-1942.1065",
         "title": "Romaine Lacaux",
         "artist": "Pierre-Auguste Renoir",
@@ -1149,7 +1526,8 @@
         "category": "油画",
         "year": 1864
       }
-    ]
+    ],
+    "tagline": "线条的手稿"
   },
   {
     "month": 11,
@@ -1213,7 +1591,8 @@
         "category": "油画",
         "year": 1906
       }
-    ]
+    ],
+    "tagline": "七幅值得单开的画"
   },
   {
     "month": 12,
@@ -1294,6 +1673,46 @@
         "year": 1585
       },
       {
+        "id": "nga-246",
+        "title": "Ann Calvert Stuart Robinson (Mrs. William Robinson)",
+        "artist": "Gilbert Stuart",
+        "image": "https://api.nga.gov/iiif/cfa0016f-41bd-4e16-a94e-a7e349652ff0/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1804
+      },
+      {
+        "id": "nga-257",
+        "title": "Evening",
+        "artist": "William Blake",
+        "image": "https://api.nga.gov/iiif/d0651100-91d2-47c7-8310-6aa01c173e8f/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1820
+      },
+      {
+        "id": "nga-250",
+        "title": "Portrait of a Man (Possibly Peter Vogelsang Sr.)",
+        "artist": "American 19th Century",
+        "image": "https://api.nga.gov/iiif/a1a43e9b-039b-4a6a-a9cd-01d86be40c59/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1829
+      },
+      {
+        "id": "nga-228",
+        "title": "Boy and Girl",
+        "artist": "American 19th Century",
+        "image": "https://api.nga.gov/iiif/d9206d89-8515-47b6-a454-408af037ae5e/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1850
+      },
+      {
+        "id": "nga-226",
+        "title": "Gypsy Woman with Mandolin",
+        "artist": "Jean-Baptiste-Camille Corot",
+        "image": "https://api.nga.gov/iiif/4d9c630d-2545-46d9-8335-c1d0b1c086d4/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1870
+      },
+      {
         "id": "nga-252",
         "title": "Still Life with Peonies",
         "artist": "Paul Gauguin",
@@ -1332,7 +1751,16 @@
         "image": "https://api.nga.gov/iiif/fa81f65e-457b-4513-b374-93bc55b19cf2/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1910
+      },
+      {
+        "id": "nga-238",
+        "title": "Women Sewing",
+        "artist": "Edouard Vuillard",
+        "image": "https://api.nga.gov/iiif/6867993f-4c6d-4ee8-99d6-775325187880/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1912
       }
-    ]
+    ],
+    "tagline": "戏剧性如何发生"
   }
 ]

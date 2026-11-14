@@ -34,9 +34,12 @@ class CollectionDatasetTest {
             val title = collection["title"]!!.jsonPrimitive.content
             val note = collection["note"]!!.jsonPrimitive.content
             val works = collection["works"]!!.jsonArray
-            // A monthly hang is a cabinet show: 7–16 works, not a survey.
-            assertTrue("$title is too small (${works.size})", works.size >= 5)
+            // A monthly hang reads as a real room: enough works for the wall,
+            // the strip cards and a grid worth scrolling.
+            assertTrue("$title is too small (${works.size})", works.size >= 7)
             assertTrue("$title has no curatorial note", note.length >= 40)
+            val tagline = collection["tagline"]!!.jsonPrimitive.content
+            assertTrue("$title has no curatorial line", tagline.length >= 4)
         }
     }
 

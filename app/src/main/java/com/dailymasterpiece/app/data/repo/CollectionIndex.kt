@@ -14,6 +14,11 @@ data class ArtCollection(
     val note: String,
     /** Calendar month 1..12 this exhibition hangs in (yearly cycle). */
     val month: Int = 0,
+    /** A short curatorial line that gives each hang its own character. */
+    val tagline: String = "",
+    /** Earliest and latest creation year, for the wall label. */
+    val yearFrom: Int = 0,
+    val yearTo: Int = 0,
     val works: List<ExploreItem>
 )
 
@@ -53,6 +58,9 @@ class CollectionIndex internal constructor(private val collections: List<ArtColl
                         title = collection.title,
                         note = collection.note,
                         month = if (collection.month > 0) collection.month else index + 1,
+                        tagline = collection.tagline,
+                        yearFrom = collection.works.minOfOrNull { it.year } ?: 0,
+                        yearTo = collection.works.maxOfOrNull { it.year } ?: 0,
                         works = collection.works.map { it.toItem() }
                     )
                 }
@@ -85,6 +93,7 @@ class CollectionIndex internal constructor(private val collections: List<ArtColl
         val title: String,
         val note: String,
         val month: Int = 0,
+        val tagline: String = "",
         val works: List<Work>
     )
 
@@ -94,6 +103,7 @@ class CollectionIndex internal constructor(private val collections: List<ArtColl
         val title: String,
         val artist: String,
         val image: String,
-        val category: String
+        val category: String,
+        val year: Int = 0
     )
 }
