@@ -97,7 +97,7 @@ app/src/main/java/com/dailymasterpiece/app/
   data/db/          Room 实体、DAO、种子导入
   data/net/         各馆 API 与拦截器（UA、重试）
   data/repo/        DailyRepository、ExploreRepository、NgaIndex、图片 URL 规则
-  data/img/         CommonsImage：Commons / Cleveland / IIIF 四类 URL 规则
+  data/img/         CommonsImage：Commons CDN 缩略图 / Cleveland / IIIF / SI / Mia / 故宫 的 URL 规则与失败回退链
   domain/           每日选片与期号
   ui/today|timeline|explore|detail|settings|nav|theme|common
   notify/           每日推送与调度
@@ -153,6 +153,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - **普希金博物馆（可选后续）**：官方 `pushkinmuseum.art/json/masterpieces.json` 可用（97 件杰作、55 幅绘画、双语字段、图片实测 200），量小，可按 NGA 模式做随包离线索引；文化部平台 opendata.mkrf.ru 直连超时，izi.Travel（导览）、PRO.Культура（活动，需 apiKey）、rusmuseumvrm（无 API）、冬宫（无公开 API）均不符合馆藏图片需求。
 - NGA 展厅是随包快照（2,916 幅），不是实时馆藏；新增作品需重跑脚本并重新打包。4,455 件绘画中仅 2,916 件有开放主图，标题与作者保留英文原文。
 - **耶鲁展（2026 年 10 月）**：月展「英国水彩与透纳」暂由克利夫兰「纸上作品」替代展顶替，`id / 标题 / 导语 / 作品`四者同步替换，不会题文错配（`collections.json` 中 `month=10, id=cleveland-paper`）。根因不是构建机 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement: Public Domain`，旧解析器只查顶层，于是把全部候选静默丢弃。`scripts/yale_lux.mjs` 已改为全文查找（并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。构建机可达 Lux 后执行 `node scripts/build_collections_v3.mjs` 即自动换回透纳展，加 `--dry-run` 可只预览不写文件。应用内耶鲁展厅走运行时 Lux 请求，与 seed 构建是两条独立链路。
+- **Wikimedia Commons 图源（11 月「名作的源头」）**：该展 7 幅 Met 名作与每日 seed 里同样的 7 幅都依赖 Commons。旧实现把 URL 转成 `commons.wikimedia.org/wiki/Special:FilePath?width=N`，它只是到 `upload.wikimedia.org` 的 302；Commons 主站被阻断时重定向根本拿不到，于是整展图片全黑（`图像暂时无法载入`），而其余 11 个月展的馆方 CDN 实测全部 200。现改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图（宽度归一到预生成档位），并由 `CommonsImage.candidates()` 给出「CDN 缩略图 → FilePath → 原图」回退链；特展封面 / 网格 / 详情 / 今日页 / 缩放查看器在加载失败时逐级切换。若某网络连 `upload.wikimedia.org` 也阻断，这 7 幅仍无法显示，可参照 10 月先例把 11 月换成可达馆的替代展（题文同换）。
 - 每日推送与小组件换日都由 `PeriodicWorkRequest` 驱动（小组件为 00:05），Doze 下可能延后到维护窗口。
 - 小组件圆角由启动器裁切（Android 12+），Android 11 及以下为直角。
 

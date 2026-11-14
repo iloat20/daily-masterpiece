@@ -136,7 +136,11 @@ fun PaintingFrame(
         animationSpec = tween(180),
         label = "painting-fade"
     )
-    val request = remember(url) { CommonsImage.sizedUrl(url, CommonsImage.SCREEN_WIDTH) }
+    // A blocked Commons host must not leave the frame empty: step through the
+    // CDN thumbnail -> FilePath -> original candidates on each load failure.
+    val candidates = remember(url) { CommonsImage.candidates(url, CommonsImage.SCREEN_WIDTH) }
+    var attempt by remember(url) { mutableStateOf(0) }
+    val request = candidates[attempt.coerceAtMost(candidates.lastIndex)]
 
     Box(
         modifier.fillMaxWidth().height(height.dp)
@@ -187,6 +191,7 @@ fun PaintingFrame(
                                     loading = false
                                     error = true
                                     Log.e("PaintingFrame", "load failed $request", it.result.throwable)
+                                    if (attempt < candidates.lastIndex) attempt = attempt + 1
                                 }
                             )
                             // Spotlight: soft top light + gentle bottom vignette.

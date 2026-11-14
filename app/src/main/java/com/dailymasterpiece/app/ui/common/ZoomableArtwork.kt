@@ -102,9 +102,13 @@ private fun ZoomableArtwork(
     var loading by remember(url) { mutableStateOf(true) }
     var failed by remember(url) { mutableStateOf(false) }
 
-    val baseRequest = remember(url) {
+    // Commons has more than one reachable host; step to the next URL when the
+    // current one fails instead of leaving the daily painting blank.
+    val baseCandidates = remember(url) { CommonsImage.candidates(url, CommonsImage.SCREEN_WIDTH) }
+    var baseAttempt by remember(url) { mutableStateOf(0) }
+    val baseRequest = remember(url, baseAttempt) {
         ImageRequest.Builder(context)
-            .data(CommonsImage.sizedUrl(url, CommonsImage.SCREEN_WIDTH))
+            .data(baseCandidates[baseAttempt.coerceAtMost(baseCandidates.lastIndex)])
             .crossfade(120)
             .build()
     }
@@ -195,7 +199,11 @@ private fun ZoomableArtwork(
                     failed = false
                     intrinsic = it.painter.intrinsicSize
                 },
-                onError = { loading = false; failed = true }
+                onError = {
+                    loading = false
+                    failed = true
+                    if (baseAttempt < baseCandidates.lastIndex) baseAttempt = baseAttempt + 1
+                }
             )
             if (sharpWanted && !sharpFailed) {
                 AsyncImage(

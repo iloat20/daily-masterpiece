@@ -38,13 +38,15 @@ class ArtworkRepositoryTest {
     }
 
     @Test
-    fun downloadLargeUsesFilePath() = runBlocking {
+    fun downloadLargeUsesCdnThumbnail() = runBlocking {
         val url = "https://upload.wikimedia.org/wikipedia/commons/c/ce/Sample.jpg"
         val fake = FakeDownloader()
         val repo = ArtworkRepository(FakePaintings(listOf(painting(0, url))), FakeSettings(Quality.LARGE), fake)
         repo.download(0) {}
-        assertTrue(fake.lastUrl!!.startsWith("https://commons.wikimedia.org/wiki/Special:FilePath/"))
-        assertTrue(fake.lastUrl!!.contains("width=2000"))
+        // FilePath's Commons-site entry point is blocked on some networks;
+        // downloads now go straight to the static CDN like on-screen images.
+        assertTrue(fake.lastUrl!!.startsWith("https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/"))
+        assertTrue(fake.lastUrl!!.contains("/2048px-"))
     }
 
     @Test

@@ -293,6 +293,8 @@ internal fun ArtworkTile(item: ExploreItem, animate: Boolean, onClick: () -> Uni
     var appeared by remember(item.id) { mutableStateOf(!animate) }
     LaunchedEffect(item.id) { appeared = true }
     val alpha by animateFloatAsState(if (appeared) 1f else 0f, tween(220), label = "alpha")
+    val candidates = remember(item.imageUrl) { CommonsImage.candidates(item.imageUrl, 600) }
+    var attempt by remember(item.imageUrl) { mutableStateOf(0) }
 
     Column(
         Modifier.graphicsLayer { this.alpha = alpha }.clickable(onClick = onClick)
@@ -303,10 +305,11 @@ internal fun ArtworkTile(item: ExploreItem, animate: Boolean, onClick: () -> Uni
                 .border(1.dp, c.matte.copy(alpha = 0.30f))
         ) {
             AsyncImage(
-                model = CommonsImage.sizedUrl(item.imageUrl, 600),
+                model = candidates[attempt.coerceAtMost(candidates.lastIndex)],
                 contentDescription = item.title,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize().padding(3.dp)
+                modifier = Modifier.matchParentSize().padding(3.dp),
+                onError = { if (attempt < candidates.lastIndex) attempt = attempt + 1 }
             )
         }
         Spacer(Modifier.height(7.dp))
@@ -404,16 +407,19 @@ private fun CollectionStrip(collections: List<ArtCollection>, onOpen: (String) -
 private fun CurrentShowCard(collection: ArtCollection, onOpen: (String) -> Unit) {
     val c = LocalThemeColors.current
     val cover = collection.works.firstOrNull() ?: return
+    val candidates = remember(cover.imageUrl) { CommonsImage.candidates(cover.imageUrl, 900) }
+    var attempt by remember(cover.imageUrl) { mutableStateOf(0) }
     Box(
         Modifier.fillMaxWidth().height(150.dp)
             .clip(RoundedCornerShape(6.dp))
             .clickable { onOpen(collection.id) }
     ) {
         AsyncImage(
-            model = CommonsImage.sizedUrl(cover.imageUrl, 900),
+            model = candidates[attempt.coerceAtMost(candidates.lastIndex)],
             contentDescription = collection.title,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.matchParentSize()
+            modifier = Modifier.matchParentSize(),
+            onError = { if (attempt < candidates.lastIndex) attempt = attempt + 1 }
         )
         Box(
             Modifier.matchParentSize().background(
@@ -451,16 +457,19 @@ private fun CurrentShowCard(collection: ArtCollection, onOpen: (String) -> Unit)
 @Composable
 private fun CollectionCard(collection: ArtCollection, onOpen: (String) -> Unit) {
     val cover = collection.works.firstOrNull() ?: return
+    val candidates = remember(cover.imageUrl) { CommonsImage.candidates(cover.imageUrl, 600) }
+    var attempt by remember(cover.imageUrl) { mutableStateOf(0) }
     Box(
         Modifier.width(168.dp).height(96.dp)
             .clip(RoundedCornerShape(6.dp))
             .clickable { onOpen(collection.id) }
     ) {
         AsyncImage(
-            model = CommonsImage.sizedUrl(cover.imageUrl, 600),
+            model = candidates[attempt.coerceAtMost(candidates.lastIndex)],
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.matchParentSize()
+            modifier = Modifier.matchParentSize(),
+            onError = { if (attempt < candidates.lastIndex) attempt = attempt + 1 }
         )
         Box(
             Modifier.matchParentSize().background(

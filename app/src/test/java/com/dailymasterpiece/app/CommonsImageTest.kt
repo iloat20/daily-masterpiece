@@ -6,9 +6,37 @@ import org.junit.Test
 class CommonsImageTest {
     val orig = "https://upload.wikimedia.org/wikipedia/commons/c/ce/Wheat-Field-with-Cypresses-%281889%29-Vincent-van-Gogh-Met.jpg"
     @Test fun extractsFileName() { assertEquals("Wheat-Field-with-Cypresses-%281889%29-Vincent-van-Gogh-Met.jpg", CommonsImage.fileName(orig)) }
-    @Test fun displayUsesFilePath() { assertTrue(CommonsImage.displayUrl(orig, 1080).startsWith("https://commons.wikimedia.org/wiki/Special:FilePath/")); assertTrue(CommonsImage.displayUrl(orig,1080).endsWith("width=1080")) }
+    @Test fun displayUsesCdnThumbnailDirectly() {
+        val url = CommonsImage.displayUrl(orig, 1080)
+        // commons.wikimedia.org/wiki/Special:FilePath is a 302 to this CDN,
+        // and the Commons site is blocked on networks where the CDN is not.
+        assertTrue(url.startsWith("https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/"))
+        assertTrue(url.endsWith("/1280px-Wheat-Field-with-Cypresses-%281889%29-Vincent-van-Gogh-Met.jpg"))
+        assertFalse(url.contains("commons.wikimedia.org"))
+    }
+    @Test fun commonsWidthRoundsToPregeneratedTier() {
+        assertTrue(CommonsImage.displayUrl(orig, 600).contains("/640px-"))
+        assertTrue(CommonsImage.displayUrl(orig, 2048).contains("/2048px-"))
+        assertTrue(CommonsImage.displayUrl(orig, 9999).contains("/2048px-"))
+    }
+    @Test fun commonsThumbnailIsIdempotent() {
+        val once = CommonsImage.displayUrl(orig, 800)
+        assertEquals(once, CommonsImage.displayUrl(once, 800))
+    }
+    @Test fun nonRasterCommonsFallsBackToFilePath() {
+        val svg = "https://upload.wikimedia.org/wikipedia/commons/a/a5/Some_diagram.svg"
+        assertTrue(CommonsImage.displayUrl(svg, 600).startsWith("https://commons.wikimedia.org/wiki/Special:FilePath/"))
+    }
+    @Test fun commonsCandidatesTryCdnThenFilePathThenOriginal() {
+        val list = CommonsImage.candidates(orig, 600)
+        assertEquals(3, list.size)
+        assertTrue(list[0].contains("/wikipedia/commons/thumb/"))
+        assertTrue(list[1].startsWith("https://commons.wikimedia.org/wiki/Special:FilePath/"))
+        assertEquals(orig, list[2])
+        assertEquals(1, CommonsImage.candidates("https://openaccess-cdn.clevelandart.org/1/1_web.jpg", 600).size)
+    }
     @Test fun originalQualityReturnsOriginal() { assertEquals(orig, CommonsImage.downloadUrl(orig, Quality.ORIGINAL)) }
-    @Test fun smallQualityUsesWidth() { assertTrue(CommonsImage.downloadUrl(orig, Quality.SMALL).endsWith("width=800")) }
+    @Test fun smallQualityUsesWidth() { assertTrue(CommonsImage.downloadUrl(orig, Quality.SMALL).contains("/800px-")) }
 
     private val cdn = "https://openaccess-cdn.clevelandart.org/1915.534/1915.534_web.jpg"
     private val cdnPrint = "https://openaccess-cdn.clevelandart.org/1915.534/1915.534_print.jpg"
@@ -70,8 +98,8 @@ class CommonsImageTest {
     private val rijksMax = "https://iiif.micr.io/KMFvF/full/max/0/default.jpg"
 
     @Test fun viewerUrlCapsEveryImageFamily() {
-        // Commons: the master can be tens of megabytes, so ask FilePath for a width.
-        assertTrue(CommonsImage.viewerUrl(orig, 2048).endsWith("width=2048"))
+        // Commons: the master can be tens of megabytes, so ask the CDN for a width.
+        assertTrue(CommonsImage.viewerUrl(orig, 2048).contains("/2048px-"))
         // IIIF: replace whatever region the stored URL carries, including `max`.
         assertTrue(CommonsImage.viewerUrl(iiif, 2048).endsWith("/full/!2048,2048/0/default.jpg"))
         assertTrue(CommonsImage.viewerUrl(getty, 2048).contains("/full/!2048,2048/"))

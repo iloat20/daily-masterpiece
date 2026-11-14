@@ -12,6 +12,11 @@ object CommonsImage {
     private val IIIF_2400_RE = Regex("/full/!\\d+,\\d+/")
     private val IIIF_REGION_RE = Regex("/full/[^/]+/")
 
+    private const val COMMONS_MARKER = "/wikipedia/commons/"
+    // Wikimedia pre-renders these widths. An arbitrary width forces a live
+    // thumbnail render, which is slower and occasionally rate-limited.
+    private val THUMB_WIDTHS = intArrayOf(320, 480, 640, 800, 1024, 1280, 1600, 2048)
+
     fun isCommonsUrl(url: String): Boolean = url.contains("upload.wikimedia.org")
 
     // Smithsonian IDS is neither IIIF nor a fixed derivative: it renders any
@@ -44,14 +49,74 @@ object CommonsImage {
 
     fun fileName(originalUrl: String): String = originalUrl.substringAfterLast('/')
 
-    // M2 dataset mixes three sources: Commons masterpieces (FilePath
-    // thumbnails), Cleveland CC0 web images and V&A IIIF display images.
-    // The latter two are already display-ready.
+    /** Split a Commons original (or an existing thumbnail) into hash1/hash2/name. */
+    private data class CommonsPath(val hash1: String, val hash2: String, val name: String)
+
+    private fun parseCommons(originalUrl: String): CommonsPath? {
+        val start = originalUrl.indexOf(COMMONS_MARKER)
+        if (start < 0) return null
+        val rest = originalUrl.substring(start + COMMONS_MARKER.length).substringBefore('?')
+        val parts = rest.split('/')
+        val path = if (parts.firstOrNull() == "thumb") {
+            if (parts.size < 4) return null
+            CommonsPath(parts[1], parts[2], parts[3])
+        } else {
+            if (parts.size < 3) return null
+            CommonsPath(parts[0], parts[1], parts[2])
+        }
+        // SVG/TIFF thumbnails use a different suffix; leave those to FilePath.
+        val n = path.name.lowercase()
+        return path.takeIf { n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".png") }
+    }
+
+    private fun thumbWidth(width: Int): Int =
+        THUMB_WIDTHS.firstOrNull { it >= width } ?: THUMB_WIDTHS.last()
+
+    private fun filePathUrl(originalUrl: String, width: Int): String =
+        // parseCommons unwraps an already-sized thumb URL back to the real
+        // filename; fileName() alone would return "640px-<name>".
+        "https://commons.wikimedia.org/wiki/Special:FilePath/" +
+            "${parseCommons(originalUrl)?.name ?: fileName(originalUrl)}?width=$width"
+
+    /**
+     * Commons images are served from the static `upload.wikimedia.org` CDN.
+     *
+     * Previously every request entered through `commons.wikimedia.org/wiki/
+     * Special:FilePath?width=...`, which is a 302 to that CDN. On networks
+     * where the Commons site is blocked the redirect never happens, so every
+     * Commons image silently failed while all other museum CDNs worked.
+     * Building the thumbnail URL directly removes that hop.
+     */
+    private fun commonsThumbUrl(originalUrl: String, width: Int): String? {
+        val p = parseCommons(originalUrl) ?: return null
+        val w = thumbWidth(width)
+        return "https://upload.wikimedia.org/wikipedia/commons/thumb/" +
+            "${p.hash1}/${p.hash2}/${p.name}/${w}px-${p.name}"
+    }
+
+    // M2 dataset mixes three sources: Commons masterpieces (CDN thumbnails),
+    // Cleveland CC0 web images and V&A IIIF display images. The latter two are
+    // already display-ready.
     fun displayUrl(originalUrl: String, width: Int = 1080): String =
         if (isCommonsUrl(originalUrl))
-            "https://commons.wikimedia.org/wiki/Special:FilePath/${fileName(originalUrl)}?width=$width"
+            commonsThumbUrl(originalUrl, width) ?: filePathUrl(originalUrl, width)
         else
             originalUrl
+
+    /**
+     * Ordered URLs a screen should try. Only Commons has alternatives: a CDN
+     * thumbnail first, then the old FilePath entry point, then the master file.
+     * Callers advance one step on a Coil error, so a network that blocks one
+     * host can still show the painting through another.
+     */
+    fun candidates(originalUrl: String, width: Int = SCREEN_WIDTH): List<String> {
+        if (!isCommonsUrl(originalUrl)) return listOf(sizedUrl(originalUrl, width))
+        return listOf(
+            sizedUrl(originalUrl, width),
+            filePathUrl(originalUrl, width),
+            originalUrl
+        ).distinct()
+    }
 
     fun highResUrl(originalUrl: String): String = when {
         isCommonsUrl(originalUrl) -> originalUrl // Commons original is already full size

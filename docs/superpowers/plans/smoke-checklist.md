@@ -4,7 +4,7 @@
 
 ## 自动化状态
 - `./gradlew clean :app:assembleDebug :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin`：BUILD SUCCESSFUL，零编译警告
-- `testDebugUnitTest`：124 tests / 0 failures / 0 errors（依赖已全量升级至最新稳定版后复核；DailySelector 6、DailySchedule 7、DailyRepository 5、Discovery 5、Collection 7、CommonsImage 18、SeedDataset 5、ArtworkRepository 4、ExploreFilter 6、ExploreRepository 12、MetExplore 6、MuseumSources 17、NgaIndex 8、NgaDataset 3、Theme 3、WidgetCopy 3、ZoomMath 9）
+- `testDebugUnitTest`：**145 tests / 0 failures / 0 errors**（CommonsImage 22 项，含 CDN 缩略图构造、宽度归一、幂等与回退链；ArtworkRepository 4 项）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**5 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留、met_mirror 6 条；四类来源各抽 8 组（Cleveland web+print、V&A display+high-res、Rijks display+high-res、Getty display+high-res）全部 200
 - `node scripts/build_m2_seed.mjs`：可复现重建五源数据集（逐条 HEAD 验证 web 与高清图）
 - `./gradlew assembleDebug`：产出 `app/build/outputs/apk/debug/app-debug.apk`
@@ -13,8 +13,8 @@
 ## M2 交付
 - 数据集 7 → **365 幅 + 365 句**，来自 **5 个机构**：The Met 精选 7（Commons 原图）、Cleveland Open Access CC0 140、V&A IIIF 90、**Rijksmuseum Linked Art 78**、**Getty Open Content 50**
 - 分类分布：油画 234 / 版画 49 / 日本画 26 / 中国画 14 / 其他 42
-- 图片源抽象 `CommonsImage`，四类 URL 规则：
-  - Commons `upload.wikimedia.org` → `Special:FilePath?width=N`
+- 图片源抽象 `CommonsImage`，URL 规则：
+  - Commons `upload.wikimedia.org` → 直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>`（宽度归一到 320…2048 预生成档位）；`candidates()` 依次给出 CDN 缩略图 / `commons.wikimedia.org/wiki/Special:FilePath?width=N` / 原图，加载失败逐级回退
   - Cleveland `_web.jpg` → `_print.jpg`
   - V&A `framemark.vam.ac.uk` IIIF `!800,800` → `!2400,2400`
   - Rijks `iiif.micr.io` / Getty `media.getty.edu` IIIF 同上
@@ -84,7 +84,7 @@
 
 ## 已知限制（M2）
 - **本机网络实测**：可达 = Cleveland、V&A、Rijksmuseum、Getty、Met 元数据。不可达 = Wikimedia 全域（TLS 超时）、AIC（Cloudflare 403，含 IIIF）、`images.metmuseum.org`、GitHub raw、Wikidata、Smithsonian（已接入，需 api.data.gov key，见下）、NGA、Brooklyn(429)、Mia、jsdelivr
-- 因此每日推荐无法使用 AIC 与 Met 原图；Met 仅用于探索页元数据 + 6 件 Commons 镜像；M1 的 7 幅 Commons 原图在用户网络可达时正常显示
+- 因此每日推荐无法使用 AIC 与 Met 原图；Met 仅用于探索页元数据 + 6 件 Commons 镜像；11 月「名作的源头」与每日 seed 的 7 幅 Commons 名作曾因 `Special:FilePath` 入口被阻断而整墙空白，现改走 `upload.wikimedia.org` 静态缩略图并带回退链，若该 CDN 也被阻断则仍无法显示（可换可达馆替代展）
 - Rijksmuseum 只取 `type=painting` 且版权标记为 Public Domain 的条目（共 5,337 幅候选）；Getty 只取 CC0 + 绘画类；V&A 只取 1930 年前作品
 - 中文标题为规则化译写，未命中规则时保留英文/荷兰语原题；简介为结构化真实馆藏信息，非人工撰写的赏析
 - NGA 是**随包索引**而非实时接口：`assets/nga_paintings.json` 为 2,916 幅快照，新增藏品需重跑 `scripts/build_nga_index.py` 再打包；4,455 件绘画中只有 2,916 件有开放主图；标题与作者保留英文原文，未做翻译
