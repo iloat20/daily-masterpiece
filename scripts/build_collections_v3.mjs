@@ -5,14 +5,26 @@
 //
 // Works come from the v3 seed (365 verified paintings across ten museums);
 // each exhibition shows 12-16 of its museum's works, ordered by date, mixing
-// categories the way a real hang would. Yale tries the Lux API online — if the
-// build machine cannot reach it, a second Cleveland / NGA hang fills the slot.
+// categories the way a real hang would. Yale tries the Lux API online — fewer
+// than eight verified works swaps October to a reserved Cleveland "纸上作品"
+// hang: works, id, title AND note all change together, never a mislabelled show.
 //
-// Usage: node scripts/build_collections_v3.mjs
+// The shipped 2026-10 dataset is that substitute. The root cause was NOT the
+// build machine's node fetch: Yale keeps "Image Use Rights" on the canvas
+// image (items[].images[].metadata), while top-level metadata only carries
+// "Copyright Statement". The old parser checked only the top level and dropped
+// every candidate. scripts/yale_lux.mjs now walks the whole manifest, so a
+// rerun on any machine that can reach Lux restores the Turner show by itself.
+// Use --dry-run to verify that without touching collections.json.
+//
+// Usage: node scripts/build_collections_v3.mjs [--dry-run]
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { YALE_SERVICE_RE, YALE_OPEN_RE, yaleStatement } from './yale_lux.mjs';
+
+const DRY_RUN = process.argv.includes('--dry-run');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ASSETS = path.join(ROOT, 'app/src/main/assets');
@@ -63,17 +75,24 @@ async function get(url, timeout = 45000) {
   return r.json();
 }
 
-/** Yale: two hops per work (object detail + manifest), like ExploreRepository. */
+/** Yale: two hops per work (object detail + manifest), like ExploreRepository.
+ *  Every rejection is counted and printed — a silent 0/12 used to look exactly
+ *  like a healthy build that simply lacked Yale works. */
 async function collectYale(quota) {
   const terms = ['turner', 'constable', 'whistler', 'monet'];
   const out = [];
+  const drop = { search: 0, noThumb: 0, noService: 0, noRights: 0, noLabel: 0, error: 0 };
   for (const term of terms) {
     if (out.length >= quota) break;
     let d;
     try {
       const q = JSON.stringify({ AND: [{ hasDigitalImage: true }, { text: term }] });
       d = await get(`https://lux.collections.yale.edu/api/search/item?q=${encodeURIComponent(q)}&page=${1 + Math.floor(Math.random() * 3)}`);
-    } catch { continue; }
+    } catch (e) {
+      drop.search++;
+      console.warn(`  Yale search ${term} failed: ${e.message}`);
+      continue;
+    }
     const refs = (d.orderedItems || []).filter((x) => x.type === 'HumanMadeObject').slice(0, 30);
     for (const ref of refs) {
       if (out.length >= quota) break;
@@ -81,25 +100,29 @@ async function collectYale(quota) {
         const obj = await get(ref.id);
         const thumb = obj.representation?.[0]?.digitally_shown_by?.[0]?.access_point?.[0]?.id || '';
         const m = thumb.match(/\/thumbnail\/(ycba|yuag)\/obj\/(\d+)/);
-        if (!m) continue;
-        const man = await get(`https://manifests.collections.yale.edu/${m[1]}/obj/${m[2]}`);
-        const blob = JSON.stringify(man);
-        const service = blob.match(/https:\/\/images\.collections\.yale\.edu\/iiif\/2\/[a-z0-9:.-]+/)?.[0];
-        const rights = (man.metadata || []).find?.((x) =>
-          ((x.label?.en || []).join(' ')).toLowerCase().includes('image use rights'));
-        const statement = rights ? (rights.value?.en || []).join(' ') : '';
-        if (!service || !/No Copyright|CC0|Public Domain/i.test(statement)) continue;
+        if (!m) { drop.noThumb++; continue; }
+        let man;
+        try {
+          man = await get(`https://manifests.collections.yale.edu/${m[1]}/obj/${m[2]}`);
+        } catch { drop.error++; continue; }
+        const service = JSON.stringify(man).match(YALE_SERVICE_RE)?.[0];
+        if (!service) { drop.noService++; continue; }
+        const statement = yaleStatement(man);
+        if (!YALE_OPEN_RE.test(statement)) { drop.noRights++; continue; }
         const artist = obj.produced_by?.part?.[0]?.carried_out_by?.[0]?._label || '';
-        if (!obj._label || !artist) continue;
+        if (!obj._label || !artist) { drop.noLabel++; continue; }
         out.push({
           id: `yale-${m[2]}`, title: obj._label, artist,
           image: `${service}/full/!800,800/0/default.jpg`,
           category: '油画', year: String(obj.produced_by?.timespan?.begin_of_the_begin || '').slice(0, 4),
         });
-      } catch { /* skip one work */ }
+      } catch { drop.error++; }
     }
   }
-  console.log(`  Yale online works: ${out.length}/${quota}`);
+  console.log(`  Yale online works: ${out.length}/${quota} (dropped ${JSON.stringify(drop)})`);
+  if (out.length < 8) {
+    console.warn('  Yale below the 8-work threshold — October keeps the Cleveland substitute.');
+  }
   return out;
 }
 
@@ -166,6 +189,10 @@ function worksForMuseum(seed, museum, quota, seen) {
   const out = collections.map(({ month, id, title, note, works }) => ({ month, id, title, note, works }));
   // Bare array — the same shape build_m2's collections shipped with, and the
   // shape CollectionIndex.fromJson expects.
-  fs.writeFileSync(path.join(ASSETS, 'collections.json'), JSON.stringify(out, null, 2) + '\n', 'utf8');
-  console.log(`OK: ${out.length} monthly exhibitions, ${out.reduce((n, c) => n + c.works.length, 0)} works total`);
+  if (DRY_RUN) {
+    console.log(`Dry run: ${out.length} monthly exhibitions, ${out.reduce((n, c) => n + c.works.length, 0)} works — collections.json untouched`);
+  } else {
+    fs.writeFileSync(path.join(ASSETS, 'collections.json'), JSON.stringify(out, null, 2) + '\n', 'utf8');
+    console.log(`OK: ${out.length} monthly exhibitions, ${out.reduce((n, c) => n + c.works.length, 0)} works total`);
+  }
 })().catch((e) => { console.error('BUILD FAILED:', e.message); process.exit(1); });

@@ -1028,15 +1028,34 @@ class ExploreRepository(
         return obj.toItem(iiif)
     }
 
-    /** The manifest metadata's "Image Use Rights" value, or null when absent. */
-    private fun yaleRights(manifest: JsonObject): String? {
-        val md = manifest["metadata"] as? JsonArray ?: return null
-        for (e in md) {
-            val o = e as? JsonObject ?: continue
-            val label = gettyStrings((o["label"] as? JsonObject)?.get("en")).joinToString(" ")
-            if (label.contains("Image Use Rights", true)) {
-                return gettyStrings((o["value"] as? JsonObject)?.get("en")).joinToString(" ")
+    /**
+     * Yale's IIIF manifest keeps "Image Use Rights" on the canvas image
+     * (`items[].images[].metadata`); the top-level `metadata` only carries
+     * "Copyright Statement". Walk the whole document so both shapes resolve,
+     * and accept a top-level CC0 / Public Domain Mark URI when the label is
+     * absent. Checking only the top level silently rejects every real work.
+     */
+    private fun yaleRights(manifest: JsonObject): String? = findImageUseRights(manifest)
+        ?: (manifest["rights"] as? JsonPrimitive)?.contentOrNull
+            ?.takeIf {
+                it.contains("creativecommons.org/publicdomain/zero", true) ||
+                    it.contains("creativecommons.org/publicdomain/mark", true)
             }
+            ?.let { "CC0" }
+
+    /** Depth-first scan for any metadata block labelled "Image Use Rights". */
+    private fun findImageUseRights(el: JsonElement): String? {
+        when (el) {
+            is JsonObject -> {
+                val label = gettyStrings((el["label"] as? JsonObject)?.get("en")).joinToString(" ")
+                if (label.contains("Image Use Rights", true)) {
+                    val value = gettyStrings((el["value"] as? JsonObject)?.get("en")).joinToString(" ")
+                    if (value.isNotBlank()) return value
+                }
+                for (value in el.values) findImageUseRights(value)?.let { return it }
+            }
+            is JsonArray -> for (value in el) findImageUseRights(value)?.let { return it }
+            else -> Unit
         }
         return null
     }

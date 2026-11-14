@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { YALE_SERVICE_RE, YALE_OPEN_RE, yaleStatement } from './yale_lux.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ASSETS = path.join(ROOT, 'app/src/main/assets');
@@ -347,11 +348,10 @@ async function collectYale(quota) {
         if (!m || !(m[1] === 'ycba' || m[1] === 'yuag')) continue;
         const man = await get(`https://manifests.collections.yale.edu/${m[1]}/obj/${m[2]}`, 45000);
         const blob = JSON.stringify(man);
-        const service = blob.match(/https:\/\/images\.collections\.yale\.edu\/iiif\/2\/[a-z0-9:.-]+/)?.[0];
-        const rights = (man.metadata || []).find?.((x) =>
-          ((x.label?.en || []).join(' ')).toLowerCase().includes('image use rights'));
-        const statement = rights ? (rights.value?.en || []).join(' ') : '';
-        if (!service || !/No Copyright|CC0|Public Domain/i.test(statement)) continue;
+        const service = blob.match(YALE_SERVICE_RE)?.[0];
+        // "Image Use Rights" lives on the canvas image, not in top-level metadata.
+        const statement = yaleStatement(man);
+        if (!service || !YALE_OPEN_RE.test(statement)) continue;
         const artist = obj.produced_by?.part?.[0]?.carried_out_by?.[0]?._label || '';
         if (!obj._label || !artist) continue;
         out.push(seedEntry({

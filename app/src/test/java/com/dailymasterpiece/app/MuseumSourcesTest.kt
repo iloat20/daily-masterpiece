@@ -713,6 +713,73 @@ class MuseumSourcesTest {
         assertEquals(1, res.items.size)
         assertEquals("turner", api.queries.single())
     }
+
+    /** The shape Yale actually serves: "Image Use Rights" is on the canvas
+     *  image, while top-level metadata only says "Copyright Statement". */
+    private fun luxCanvasRightsManifest(iiifId: String, rights: String): JsonObject = buildJsonObject {
+        put("id", JsonPrimitive(iiifId))
+        put("rights", JsonPrimitive("https://creativecommons.org/publicdomain/zero/1.0/"))
+        putJsonArray("metadata") {
+            add(buildJsonObject {
+                put("label", buildJsonObject { putJsonArray("en") { add(JsonPrimitive("Copyright Statement")) } })
+                put("value", buildJsonObject { putJsonArray("en") { add(JsonPrimitive("Public Domain")) } })
+            })
+        }
+        putJsonArray("items") {
+            add(buildJsonObject {
+                putJsonArray("images") {
+                    add(buildJsonObject {
+                        put("id", JsonPrimitive(iiifId))
+                        putJsonArray("metadata") {
+                            add(buildJsonObject {
+                                put("label", buildJsonObject { putJsonArray("en") { add(JsonPrimitive("Image Use Rights")) } })
+                                put("value", buildJsonObject { putJsonArray("en") { add(JsonPrimitive(rights)) } })
+                            })
+                        }
+                    })
+                }
+            })
+        }
+    }
+
+    private fun luxRepoWithManifest(manifest: JsonObject): ExploreRepository =
+        ExploreRepository(
+            FakeClevelandApi(emptyMap()), FakeExploreDao(),
+            luxApi = FakeLuxApi(
+                refs = listOf(LuxRef(id = "https://lux.collections.yale.edu/data/object/1111", type = "HumanMadeObject")),
+                objects = mapOf("1111" to luxObject),
+                manifests = mapOf("https://manifests.collections.yale.edu/ycba/obj/34" to manifest)
+            )
+        )
+
+    @Test
+    fun luxReadsCanvasLevelImageUseRights() = runBlocking {
+        val manifest = luxCanvasRightsManifest(
+            "https://images.collections.yale.edu/iiif/2/ycba:4f227f08",
+            "No Copyright: You can copy, modify, distribute and perform the work. (CC0 1.0)"
+        )
+        val items = luxRepoWithManifest(manifest).browse(ExploreRepository.SOURCE_YALE).items
+        assertEquals(1, items.size)
+        assertEquals("Dort, or Dordrecht", items.single().title)
+    }
+
+    @Test
+    fun luxAcceptsTopLevelCc0RightsUri() = runBlocking {
+        val manifest = buildJsonObject {
+            put("id", JsonPrimitive("https://images.collections.yale.edu/iiif/2/ycba:4f227f08"))
+            put("rights", JsonPrimitive("https://creativecommons.org/publicdomain/zero/1.0/"))
+        }
+        assertEquals(1, luxRepoWithManifest(manifest).browse(ExploreRepository.SOURCE_YALE).items.size)
+    }
+
+    @Test
+    fun luxRejectsRestrictedCanvasRightsEvenWithCc0Uri() = runBlocking {
+        val manifest = luxCanvasRightsManifest(
+            "https://images.collections.yale.edu/iiif/2/ycba:4f227f08",
+            "Copyright Yale University"
+        )
+        assertTrue(luxRepoWithManifest(manifest).browse(ExploreRepository.SOURCE_YALE).items.isEmpty())
+    }
 }
 
 class FakeMiaApi(
