@@ -11,22 +11,31 @@ data class ArtCollection(
     val id: String,
     val title: String,
     val note: String,
+    /** Calendar month 1..12 this exhibition hangs in (yearly cycle). */
+    val month: Int = 0,
     val works: List<ExploreItem>
 )
 
 /**
- * Thematic collections shipped with the app (see `scripts/build_collections.mjs`).
+ * Monthly exhibitions shipped with the app (see `scripts/build_collections_v3.mjs`).
  *
- * They are built offline from the two datasets the app already carries — the
- * 365-day seed and the NGA index — so a collection can mix museums without
- * fanning out to seven APIs, and works the reader has never opened still have a
- * reachable image.
+ * Every connected museum hangs one show, and the list order IS the calendar:
+ * collection `month = 1` opens in January, `month = 12` in December, then the
+ * cycle restarts — the same yearly anchor as the daily selector (2026-01-01).
+ *
+ * They are built offline from the dataset the app already carries — the 365-day
+ * seed — so a collection can show works the reader has never opened and still
+ * have a reachable image.
  */
 class CollectionIndex internal constructor(private val collections: List<ArtCollection>) {
 
     val all: List<ArtCollection> get() = collections
 
     fun byId(id: String): ArtCollection? = collections.firstOrNull { it.id == id }
+
+    /** The exhibition that hangs in calendar month 1..12 (yearly cycle). */
+    fun forCalendarMonth(calendarMonth: Int): ArtCollection? =
+        collections.firstOrNull { it.month == ((calendarMonth - 1) % 12 + 1) }
 
     companion object {
         private const val ASSET = "collections.json"
@@ -37,11 +46,12 @@ class CollectionIndex internal constructor(private val collections: List<ArtColl
         fun fromJson(text: String): CollectionIndex {
             val wire = json.decodeFromString(ListSerializer(Wire.serializer()), text)
             return CollectionIndex(
-                wire.map { collection ->
+                wire.mapIndexed { index, collection ->
                     ArtCollection(
                         id = collection.id,
                         title = collection.title,
                         note = collection.note,
+                        month = if (collection.month > 0) collection.month else index + 1,
                         works = collection.works.map { it.toItem() }
                     )
                 }
@@ -72,6 +82,7 @@ class CollectionIndex internal constructor(private val collections: List<ArtColl
         val id: String,
         val title: String,
         val note: String,
+        val month: Int = 0,
         val works: List<Work>
     )
 

@@ -10,8 +10,9 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The shipped collections (scripts/build_collections.mjs) promise a thread, a
- * size and a date order. A bad roster would quietly empty one of them.
+ * The shipped exhibitions (scripts/build_collections_v3.mjs) promise one
+ * museum hang per month, a size and a date order. A bad roster would quietly
+ * empty one of them.
  */
 class CollectionDatasetTest {
 
@@ -20,8 +21,10 @@ class CollectionDatasetTest {
         .jsonArray
 
     @Test
-    fun thereAreEnoughThemesToBrowse() {
-        assertTrue("only ${collections.size} collections", collections.size >= 4)
+    fun oneExhibitionPerMonth() {
+        assertEquals(12, collections.size)
+        val months = collections.map { it.jsonObject["month"]!!.jsonPrimitive.content.toInt() }
+        assertEquals((1..12).toList(), months.sorted())
     }
 
     @Test
@@ -31,7 +34,8 @@ class CollectionDatasetTest {
             val title = collection["title"]!!.jsonPrimitive.content
             val note = collection["note"]!!.jsonPrimitive.content
             val works = collection["works"]!!.jsonArray
-            assertTrue("$title is too small (${works.size})", works.size >= 20)
+            // A monthly hang is a cabinet show: 7–16 works, not a survey.
+            assertTrue("$title is too small (${works.size})", works.size >= 5)
             assertTrue("$title has no curatorial note", note.length >= 40)
         }
     }

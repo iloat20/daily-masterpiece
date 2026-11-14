@@ -59,9 +59,11 @@ import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import com.dailymasterpiece.app.data.repo.ArtCollection
+import com.dailymasterpiece.app.data.repo.CollectionIndex
 import com.dailymasterpiece.app.ui.common.Wings
 import com.dailymasterpiece.app.ui.nav.ExploreKey
 import com.dailymasterpiece.app.ui.vmFactory
+import java.time.LocalDate
 
 private val CATS = listOf("全部", "油画", "版画", "中国画", "日本画", "其他")
 
@@ -354,27 +356,87 @@ private fun EmptyNotice(text: String, action: String?, onAction: (() -> Unit)?) 
 }
 
 /**
- * Thematic entry point above the wall: a few curated selections, each a cover
- * image with its title and size. Tapping one opens the collection screen.
+ * The exhibition calendar, anchored like the daily edition: one museum hangs
+ * per month, the current show gets the big card, the rest stay browsable in
+ * the strip below.
  */
 @Composable
 private fun CollectionStrip(collections: List<ArtCollection>, onOpen: (String) -> Unit) {
     val c = LocalThemeColors.current
+    val current = remember(collections) {
+        collections.firstOrNull { it.month == LocalDate.now().monthValue }
+            ?: CollectionIndex.empty().forCalendarMonth(LocalDate.now().monthValue)
+    }
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "策展专题", color = c.ink, fontSize = 12.sp,
+                "特展", color = c.ink, fontSize = 12.sp,
                 letterSpacing = 2.sp, fontWeight = FontWeight.Medium
             )
             Spacer(Modifier.weight(1f))
-            Text("${collections.size} 个主题", color = c.muted, fontSize = 10.sp)
+            Text(
+                current?.let { "本月 · ${it.title}" } ?: "${collections.size} 个主题",
+                color = c.accent, fontSize = 10.sp, maxLines = 1
+            )
         }
         Spacer(Modifier.height(10.dp))
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            collections.forEach { collection -> CollectionCard(collection, onOpen) }
+        current?.let { CurrentShowCard(it, onOpen) }
+        if (collections.size > 1) {
+            Spacer(Modifier.height(10.dp))
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                collections.filter { it.id != current?.id }.forEach { CollectionCard(it, onOpen) }
+            }
+        }
+    }
+}
+
+/** The month's show, at full width: cover, month badge, title, one-line note. */
+@Composable
+private fun CurrentShowCard(collection: ArtCollection, onOpen: (String) -> Unit) {
+    val c = LocalThemeColors.current
+    val cover = collection.works.firstOrNull() ?: return
+    Box(
+        Modifier.fillMaxWidth().height(150.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .clickable { onOpen(collection.id) }
+    ) {
+        AsyncImage(
+            model = CommonsImage.displayUrl(cover.imageUrl, 900),
+            contentDescription = collection.title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize()
+        )
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.verticalGradient(
+                    listOf(Color.Black.copy(alpha = 0.05f), Color.Black.copy(alpha = 0.22f), Color.Black.copy(alpha = 0.80f))
+                )
+            )
+        )
+        Text(
+            "${collection.month} 月展",
+            color = Color.White, fontSize = 9.sp, letterSpacing = 1.sp,
+            modifier = Modifier.align(Alignment.TopEnd)
+                .padding(10.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(Color.Black.copy(alpha = 0.45f))
+                .padding(horizontal = 9.dp, vertical = 4.dp)
+        )
+        Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) {
+            Text(
+                collection.title, color = Color.White, fontSize = 19.sp,
+                fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, maxLines = 1
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                collection.note, color = Color.White.copy(alpha = 0.82f),
+                fontSize = 10.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(4.dp))
+            Text("${collection.works.size} 件 · 按创作年代排列", color = Color.White.copy(alpha = 0.6f), fontSize = 9.sp)
         }
     }
 }
@@ -402,7 +464,7 @@ private fun CollectionCard(collection: ArtCollection, onOpen: (String) -> Unit) 
         )
         Column(Modifier.align(Alignment.BottomStart).padding(10.dp)) {
             Text(
-                collection.title, color = Color.White, fontSize = 13.sp,
+                "${collection.month} 月 · ${collection.title}", color = Color.White, fontSize = 12.sp,
                 fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, maxLines = 1
             )
             Spacer(Modifier.height(2.dp))

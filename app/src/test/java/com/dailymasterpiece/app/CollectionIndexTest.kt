@@ -21,6 +21,15 @@ class CollectionIndexTest {
         val collection = CollectionIndex.fromJson(sample).byId("impressionism")!!
         assertEquals("印象派的光影", collection.title)
         assertEquals(listOf("seed-1", "nga-2"), collection.works.map { it.id })
+        // No month in the fixture: the list position fills in as the calendar.
+        assertEquals(1, collection.month)
+    }
+
+    @Test
+    fun forCalendarMonthResolvesTheMonthlyHang() {
+        val index = CollectionIndex.fromJson(sample)
+        assertEquals("印象派的光影", index.forCalendarMonth(1)?.title)
+        assertNull(index.forCalendarMonth(2))
     }
 
     @Test
