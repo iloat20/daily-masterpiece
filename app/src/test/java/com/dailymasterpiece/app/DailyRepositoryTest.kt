@@ -10,6 +10,7 @@ import com.dailymasterpiece.app.data.repo.PoemSource
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -70,7 +71,10 @@ class DailyRepositoryTest {
     @Test
     fun hasDataWaitsUntilSeedReady() = runTest {
         val seedReady = CompletableDeferred<Unit>()
-        val repo = DailyRepository(FakePaintings(listOf(painting(0))), FakePoems(listOf(poem(0))), FakeHistory(), seedReady)
+        val repo = DailyRepository(
+            FakePaintings(listOf(painting(0))), FakePoems(listOf(poem(0))), FakeHistory(), seedReady,
+            computeDispatcher = StandardTestDispatcher(testScheduler)
+        )
         var result: Boolean? = null
         val job = launch { result = repo.hasData() }
         advanceUntilIdle()

@@ -1,6 +1,7 @@
 package com.dailymasterpiece.app.data.repo
 
 import android.content.Context
+import android.util.Log
 import com.dailymasterpiece.app.data.img.CommonsImage
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -60,7 +61,8 @@ class CollectionIndex internal constructor(private val collections: List<ArtColl
 
         fun fromAssets(context: Context): CollectionIndex = runCatching {
             fromJson(context.assets.open(ASSET).bufferedReader().use { it.readText() })
-        }.getOrDefault(empty())
+        }.onFailure { Log.e("CollectionIndex", "asset load failed", it) }
+            .getOrDefault(empty())
 
         /**
          * The download URL follows the same rule as every other source, so a

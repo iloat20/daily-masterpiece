@@ -57,12 +57,10 @@ interface GettyApi {
 
 object GettyModule {
     private val json = Json { ignoreUnknownKeys = true }
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(35, TimeUnit.SECONDS)
-        .addInterceptor(UserAgentInterceptor())
-        .addInterceptor(RetryInterceptor())
-        .build()
+    // Getty IIIF responses are slower; newBuilder() keeps the shared pool.
+    private val client by lazy {
+        NetModule.shared.newBuilder().readTimeout(35, TimeUnit.SECONDS).build()
+    }
 
     val api: GettyApi by lazy {
         Retrofit.Builder()

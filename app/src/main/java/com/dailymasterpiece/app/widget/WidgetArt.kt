@@ -21,6 +21,15 @@ import kotlin.random.Random
  */
 internal object WidgetArt {
 
+    // The brick wall depends only on size, never on the date. Re-baking it on
+    // every provideGlance (including each resize) was the largest recurring
+    // bitmap allocation in the widget path.
+    private const val WALL_CACHE_LIMIT = 4
+    private val wallCache = object : LinkedHashMap<String, Bitmap>(WALL_CACHE_LIMIT, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>?): Boolean =
+            size > WALL_CACHE_LIMIT
+    }
+
     /** Photo panel: centre-cropped painting, bottom scrim for the date, seam shadow. */
     fun photo(source: Bitmap, width: Int, height: Int): Bitmap {
         val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -65,6 +74,10 @@ internal object WidgetArt {
      * the top-right like the reference.
      */
     fun wall(width: Int, height: Int, density: Float): Bitmap {
+        val key = "${width}x${height}@$density"
+        synchronized(wallCache) {
+            wallCache[key]?.let { if (!it.isRecycled) return it }
+        }
         val out = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565)
         val canvas = Canvas(out)
         canvas.drawColor(MORTAR)
@@ -133,6 +146,7 @@ internal object WidgetArt {
             )
         }
         canvas.drawRect(0f, height * 0.35f, width.toFloat(), height.toFloat(), shade)
+        synchronized(wallCache) { wallCache[key] = out }
         return out
     }
 

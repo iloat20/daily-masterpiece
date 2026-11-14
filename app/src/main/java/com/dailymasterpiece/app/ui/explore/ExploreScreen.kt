@@ -24,7 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,7 +59,6 @@ import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import com.dailymasterpiece.app.data.repo.ArtCollection
-import com.dailymasterpiece.app.data.repo.CollectionIndex
 import com.dailymasterpiece.app.ui.common.Wings
 import com.dailymasterpiece.app.ui.nav.ExploreKey
 import com.dailymasterpiece.app.ui.vmFactory
@@ -83,7 +82,7 @@ fun ExploreScreen(
             vm.applyRequest(key.source, key.query, key.category)
         }
     }
-    val s by vm.state.collectAsState()
+    val s by vm.state.collectAsStateWithLifecycle()
     val collections = remember { container.collections.all }
     val c = LocalThemeColors.current
     val focus = LocalFocusManager.current
@@ -172,11 +171,15 @@ fun ExploreScreen(
                     // a search or a category filter means the reader already
                     // knows what they are looking for.
                     if (collections.isNotEmpty() && s.query.isBlank() && s.category == "全部") {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
+                        item(span = { GridItemSpan(maxLineSpan) }, contentType = "collection") {
                             CollectionStrip(collections, onOpenCollection)
                         }
                     }
-                    itemsIndexed(s.items, key = { _, item -> item.id }) { index, item ->
+                    itemsIndexed(
+                        s.items,
+                        key = { _, item -> item.id },
+                        contentType = { _, _ -> "tile" }
+                    ) { index, item ->
                         ArtworkTile(item, animate = index < 8) { onOpenDetail(item.id) }
                     }
                 }
@@ -260,6 +263,7 @@ private fun WingChip(label: String, selected: Boolean, onClick: () -> Unit) {
         fontSize = 11.sp,
         fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
         maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         modifier = Modifier.clip(shape)
             .background(if (selected) c.accent else Color.Transparent)
             .border(1.dp, if (selected) Color.Transparent else c.matte.copy(alpha = 0.22f), shape)
@@ -299,7 +303,7 @@ internal fun ArtworkTile(item: ExploreItem, animate: Boolean, onClick: () -> Uni
                 .border(1.dp, c.matte.copy(alpha = 0.30f))
         ) {
             AsyncImage(
-                model = CommonsImage.displayUrl(item.imageUrl, 600),
+                model = CommonsImage.sizedUrl(item.imageUrl, 600),
                 contentDescription = item.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize().padding(3.dp)
@@ -363,9 +367,11 @@ private fun EmptyNotice(text: String, action: String?, onAction: (() -> Unit)?) 
 @Composable
 private fun CollectionStrip(collections: List<ArtCollection>, onOpen: (String) -> Unit) {
     val c = LocalThemeColors.current
-    val current = remember(collections) {
-        collections.firstOrNull { it.month == LocalDate.now().monthValue }
-            ?: CollectionIndex.empty().forCalendarMonth(LocalDate.now().monthValue)
+    // Key on the month too: an app left open across a month boundary used to
+    // keep showing last month's exhibition as "本月的特展".
+    val month = LocalDate.now().monthValue
+    val current = remember(collections, month) {
+        collections.firstOrNull { it.month == month }
     }
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -404,7 +410,7 @@ private fun CurrentShowCard(collection: ArtCollection, onOpen: (String) -> Unit)
             .clickable { onOpen(collection.id) }
     ) {
         AsyncImage(
-            model = CommonsImage.displayUrl(cover.imageUrl, 900),
+            model = CommonsImage.sizedUrl(cover.imageUrl, 900),
             contentDescription = collection.title,
             contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize()
@@ -428,7 +434,8 @@ private fun CurrentShowCard(collection: ArtCollection, onOpen: (String) -> Unit)
         Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) {
             Text(
                 collection.title, color = Color.White, fontSize = 19.sp,
-                fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, maxLines = 1
+                fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(4.dp))
             Text(
@@ -450,7 +457,7 @@ private fun CollectionCard(collection: ArtCollection, onOpen: (String) -> Unit) 
             .clickable { onOpen(collection.id) }
     ) {
         AsyncImage(
-            model = CommonsImage.displayUrl(cover.imageUrl, 600),
+            model = CommonsImage.sizedUrl(cover.imageUrl, 600),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize()
@@ -465,7 +472,8 @@ private fun CollectionCard(collection: ArtCollection, onOpen: (String) -> Unit) 
         Column(Modifier.align(Alignment.BottomStart).padding(10.dp)) {
             Text(
                 "${collection.month} 月 · ${collection.title}", color = Color.White, fontSize = 12.sp,
-                fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, maxLines = 1
+                fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(2.dp))
             Text("${collection.works.size} 件", color = Color.White.copy(alpha = 0.72f), fontSize = 9.sp)

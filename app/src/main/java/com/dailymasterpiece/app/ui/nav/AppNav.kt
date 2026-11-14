@@ -65,7 +65,12 @@ fun AppNav(jumpToToday: Int = 0) {
     // A detail-page label can pull the reader from Today's painting into the
     // explorer of another museum: push the key there and switch tabs.
     val openExplore: (String, String, String) -> Unit = { source, query, category ->
-        exploreStack.add(ExploreKey(source, query, category))
+        // Every clickable label used to push a new entry (and a new
+        // ViewModelStore) forever. Collapse to the hall root, then push the
+        // linked query only once — returning from a detail page stays sane.
+        popToRoot(exploreStack)
+        val key = ExploreKey(source, query, category)
+        if (exploreStack.lastOrNull() != key) exploreStack.add(key)
         currentTab = Tab.EXPLORE.ordinal
     }
 

@@ -1,5 +1,6 @@
 package com.dailymasterpiece.app.data.repo
 
+import android.util.Log
 import com.dailymasterpiece.app.data.db.ExploreCache
 import com.dailymasterpiece.app.data.db.ExploreDao
 import com.dailymasterpiece.app.data.net.ClevelandApi
@@ -57,9 +58,12 @@ data class ExploreResult(
 )
 
 object ExploreFilter {
-    fun apply(items: List<ExploreItem>, category: String, query: String): List<ExploreItem> = items.filter {
-        (category == "全部" || it.category == category) &&
-            (query.isBlank() || (it.title + " " + it.artist + " " + it.category).lowercase().contains(query.lowercase().trim()))
+    fun apply(items: List<ExploreItem>, category: String, query: String): List<ExploreItem> {
+        val q = query.trim().lowercase()
+        return items.filter {
+            (category == "全部" || it.category == category) &&
+                (q.isEmpty() || (it.title + " " + it.artist + " " + it.category).lowercase().contains(q))
+        }
     }
 }
 
@@ -494,7 +498,7 @@ class ExploreRepository(
         if (query.isBlank()) "$source:" else "$source:${query.trim().lowercase()}"
 
     /** Browse a source (no keyword), falling back to its cache. */
-    suspend fun browse(source: String, limit: Int = 24): ExploreResult {
+    suspend fun browse(source: String, limit: Int = 24): ExploreResult = try {
         val items = when (source) {
             SOURCE_MET -> refreshMet(limit)
             SOURCE_VA -> refreshVa(limit)
@@ -509,7 +513,14 @@ class ExploreRepository(
             SOURCE_YALE -> refreshYale(limit)
             else -> refresh(limit)
         }
-        return ExploreResult(items, degraded = items.isEmpty())
+        ExploreResult(items, degraded = items.isEmpty())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // Local indexes and the JSON/asset path can fail too; browse used to be
+        // the only unguarded repository entry point on the UI's main path.
+        Log.w(TAG, "browse failed for $source", e)
+        ExploreResult(cached(sourceKey(source)), degraded = true)
     }
 
     /**
@@ -645,20 +656,12 @@ class ExploreRepository(
     }
 
     private suspend fun metItems(met: MetApi, ids: List<Int>, limit: Int): List<ExploreItem> {
-        val objects: List<MetObject> = supervisorScope {
-            ids.map { id ->
-                async {
-                    try {
-                        met.objectById(id)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        null
-                    }
-                }
-            }.awaitAll()
-        }.filterNotNull()
-            .filter { it.isPublicDomain && it.title.isNotBlank() }
+        // Every other detail-heavy source is capped at DETAIL_CONCURRENCY.
+        // Met used to fire 40-48 requests at once, which both triggered 429s
+        // and starved the shared OkHttp dispatcher.
+        val objects: List<MetObject> = mapCapped(ids, DETAIL_CONCURRENCY) { id ->
+            met.objectById(id)
+        }.filter { it.isPublicDomain && it.title.isNotBlank() }
             .take(limit)
 
         return objects.mapNotNull { o ->
@@ -1104,6 +1107,10 @@ class ExploreRepository(
 
     private suspend fun store(items: List<ExploreItem>, key: String) {
         val now = System.currentTimeMillis()
+        // A REPLACE by primary key never removes rows that dropped out of the
+        // new result, and the table used to grow with every distinct query.
+        dao.deleteBySource(key)
+        dao.pruneOlderThan(now - CACHE_TTL_MS)
         dao.insertAll(items.map {
             ExploreCache(it.id, key, it.title, it.artist, it.imageUrl, it.printUrl, it.category, now)
         })
@@ -1124,14 +1131,17 @@ class ExploreRepository(
         return collected.values.toList()
     }
 
-    suspend fun cached(source: String? = null): List<ExploreItem> =
-        dao.recent(CACHE_SCAN_LIMIT)
-            .filter {
-                source == null || it.source == source || it.source == source.removeSuffix(":")
-            }
+    suspend fun cached(source: String? = null): List<ExploreItem> {
+        val rows = if (source == null) {
+            dao.recent(CACHE_SCAN_LIMIT)
+        } else {
+            dao.bySource(source, source.removeSuffix(":"), 24)
+        }
+        return rows
             .distinctBy { it.sourceId }
             .take(24)
             .map { ExploreItem(it.sourceId, it.title, it.artist, it.imageUrl, it.printUrl, it.category) }
+    }
 
     /**
      * Caches curated works under their own key so [byId] resolves them and the
@@ -1145,9 +1155,13 @@ class ExploreRepository(
     }
 
     companion object {
+        private const val TAG = "ExploreRepository"
         const val PAGE_SIZE = 12
         const val SEARCH_LIMIT = 40
         const val CACHE_SCAN_LIMIT = 400
+        // Only prune genuinely stale rows; cached() must still work after a
+        // long offline stretch, so it deliberately has no TTL filter.
+        const val CACHE_TTL_MS = 30L * 24 * 60 * 60 * 1000
         const val SOURCE_CLEVELAND = "cleveland"
         const val SOURCE_MET = "met"
         const val SOURCE_VA = "va"

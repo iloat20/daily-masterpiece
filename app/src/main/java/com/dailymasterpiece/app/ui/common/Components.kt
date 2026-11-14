@@ -18,7 +18,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -26,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
@@ -43,10 +43,15 @@ import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.data.repo.AppTheme
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 
-/** Soft gallery-wall gradient used behind every screen. */
-fun galleryBrush(wall: Color, surface: Color): Brush = Brush.verticalGradient(
-    listOf(wall, surface.copy(alpha = 0.30f), wall)
-)
+/**
+ * Soft gallery-wall gradient used behind every screen. Remembered here so a
+ * recomposition does not allocate a new Brush (and force a full-screen redraw)
+ * on every 60-second day tick or scroll-driven state change.
+ */
+@Composable
+fun galleryBrush(wall: Color, surface: Color): Brush = remember(wall, surface) {
+    Brush.verticalGradient(listOf(wall, surface.copy(alpha = 0.30f), wall))
+}
 
 fun institutionShortName(museum: String): String = when {
     museum.contains("大都会") -> "THE MET"
@@ -123,6 +128,9 @@ fun PaintingFrame(
     // Deliberately not keyed by url: the outgoing painting stays on the wall
     // while the next one decodes, so stepping through days never blanks out.
     var onWall by remember { mutableStateOf<ImageBitmap?>(null) }
+    // The held bitmap is a full-size decoded frame; release it when the wall
+    // leaves composition so Coil can evict it from the memory cache.
+    DisposableEffect(Unit) { onDispose { onWall = null } }
     val fade by animateFloatAsState(
         targetValue = if (loaded) 1f else 0f,
         animationSpec = tween(180),
@@ -163,7 +171,9 @@ fun PaintingFrame(
                                 model = request,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.matchParentSize().alpha(fade),
+                                // Deferred read: an animation frame must not
+                                // recompose the whole framed-picture subtree.
+                                modifier = Modifier.matchParentSize().graphicsLayer { alpha = fade },
                                 onLoading = { loading = true; error = false },
                                 onSuccess = {
                                     loading = false

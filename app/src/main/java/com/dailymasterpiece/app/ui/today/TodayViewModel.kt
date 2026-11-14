@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.dailymasterpiece.app.data.db.Painting
 import com.dailymasterpiece.app.data.db.Poem
 import com.dailymasterpiece.app.data.repo.DailyRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -12,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -27,7 +30,8 @@ data class TodayUiState(
     val dateLabel: String = "",
     val canForward: Boolean = false,
     val hasData: Boolean = false,
-    val loading: Boolean = true
+    val loading: Boolean = true,
+    val error: String? = null
 )
 
 class TodayViewModel(private val repo: DailyRepository) : ViewModel() {
@@ -47,17 +51,28 @@ class TodayViewModel(private val repo: DailyRepository) : ViewModel() {
 
     val state: StateFlow<TodayUiState> = combine(offset, refreshTick, dayTicks) { off, _, _ -> off }
         .map { off ->
-            val day = repo.todayEpochDay() + off
-            val d = LocalDate.ofEpochDay(day)
-            val label = "${d.year}年${d.monthValue}月${d.dayOfMonth}日 " +
-                d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.CHINA)
-            if (!repo.hasData()) {
-                TodayUiState(day, 1, null, null, label, off < 0, hasData = false, loading = false)
-            } else {
-                val pick = repo.pickFor(day)
-                TodayUiState(day, pick.issue, pick.painting, pick.poem, label, off < 0, hasData = true, loading = false)
+            // Catch per emission, not with Flow.catch: a terminal catch would
+            // end the stream and leave the screen stuck on "loading" forever,
+            // with no tick left to trigger retry().
+            try {
+                val day = repo.todayEpochDay() + off
+                val d = LocalDate.ofEpochDay(day)
+                val label = "${d.year}年${d.monthValue}月${d.dayOfMonth}日 " +
+                    d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.CHINA)
+                if (!repo.hasData()) {
+                    TodayUiState(day, 1, null, null, label, off < 0, hasData = false, loading = false)
+                } else {
+                    val pick = repo.pickFor(day)
+                    TodayUiState(day, pick.issue, pick.painting, pick.poem, label, off < 0, hasData = true, loading = false)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                TodayUiState(loading = false, error = e.message ?: "载入失败")
             }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TodayUiState())
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TodayUiState())
 
     /**
      * URLs of the days the user can walk to next.
@@ -79,7 +94,11 @@ class TodayViewModel(private val repo: DailyRepository) : ViewModel() {
                 runCatching { repo.pickFor(neighbour).painting.commonsUrl }.getOrNull()
             }
         }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Re-runs the failed load without restarting the (still live) tick flow. */
+    fun retry() { refreshTick.value++ }
 
     fun shiftDay(delta: Int) { offset.value = (offset.value + delta).coerceIn(-364, 0) }
 
@@ -96,7 +115,14 @@ class TodayViewModel(private val repo: DailyRepository) : ViewModel() {
     fun onResume() { refreshTick.value++ }
 
     fun markViewed() = viewModelScope.launch {
-        val s = state.value
-        s.painting?.let { repo.markViewed(s.epochDay, it.id) }
+        try {
+            val s = state.value
+            s.painting?.let { repo.markViewed(s.epochDay, it.id) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A history write is not worth crashing the app over.
+            android.util.Log.w("TodayViewModel", "markViewed failed", e)
+        }
     }
 }

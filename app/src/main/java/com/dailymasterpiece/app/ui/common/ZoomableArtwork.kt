@@ -28,7 +28,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -98,6 +97,8 @@ private fun ZoomableArtwork(
     var intrinsic by remember(url) { mutableStateOf(Size.Zero) }
     var sharpWanted by remember(url) { mutableStateOf(false) }
     var sharpLoaded by remember(url) { mutableStateOf(false) }
+    // A failed 2048px tier must not be re-requested on every zoom gesture.
+    var sharpFailed by remember(url) { mutableStateOf(false) }
     var loading by remember(url) { mutableStateOf(true) }
     var failed by remember(url) { mutableStateOf(false) }
 
@@ -148,7 +149,7 @@ private fun ZoomableArtwork(
                         )
                         scale = next.scale
                         offset = next.offset
-                        if (!sharpWanted && next.scale >= SHARP_AT) sharpWanted = true
+                        if (!sharpWanted && !sharpFailed && next.scale >= SHARP_AT) sharpWanted = true
                         event.changes.forEach { if (it.pressed) it.consume() }
                     }
                 }
@@ -196,13 +197,19 @@ private fun ZoomableArtwork(
                 },
                 onError = { loading = false; failed = true }
             )
-            if (sharpWanted) {
+            if (sharpWanted && !sharpFailed) {
                 AsyncImage(
                     model = sharpRequest,
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.matchParentSize().alpha(sharpAlpha),
-                    onSuccess = { sharpLoaded = true }
+                    // Deferred alpha read keeps each fade frame out of composition.
+                    modifier = Modifier.matchParentSize().graphicsLayer { alpha = sharpAlpha },
+                    onSuccess = { sharpLoaded = true },
+                    onError = {
+                        // Keep the 1080px layer visible and stop retry loops.
+                        sharpLoaded = false
+                        sharpFailed = true
+                    }
                 )
             }
         }

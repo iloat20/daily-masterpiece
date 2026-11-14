@@ -5,6 +5,13 @@ object CommonsImage {
     /** Width requested for full-bleed frames (hero card, viewer base). */
     const val SCREEN_WIDTH = 1080
 
+    // Compiling a Pattern per URL is pure waste on a scrolling grid: these are
+    // called once for every tile, on every recomposition that changes the model.
+    private val MAX_PARAM_RE = Regex("[?&]max=\\d+")
+    private val MAX_PARAM_CAPTURE_RE = Regex("([?&])max=\\d+")
+    private val IIIF_2400_RE = Regex("/full/!\\d+,\\d+/")
+    private val IIIF_REGION_RE = Regex("/full/[^/]+/")
+
     fun isCommonsUrl(url: String): Boolean = url.contains("upload.wikimedia.org")
 
     // Smithsonian IDS is neither IIIF nor a fixed derivative: it renders any
@@ -19,7 +26,7 @@ object CommonsImage {
     fun isDpmUrl(url: String): Boolean = url.contains("digicol.dpm.org.cn")
 
     private fun withMax(url: String, width: Int): String = when {
-        url.contains(Regex("[?&]max=\\d+")) -> url.replace(Regex("([?&])max=\\d+"), "$1max=$width")
+        url.contains(MAX_PARAM_RE) -> url.replace(MAX_PARAM_CAPTURE_RE, "$1max=$width")
         url.contains("?") -> "$url&max=$width"
         else -> "$url?max=$width"
     }
@@ -51,7 +58,7 @@ object CommonsImage {
         isSmithsonianUrl(originalUrl) -> withMax(originalUrl, 2400)
         isArtsmiaUrl(originalUrl) -> originalUrl.replace("_400.jpg", "_full.jpg")
         isDpmUrl(originalUrl) -> originalUrl.substringBefore('?') // COS original
-        isIiifUrl(originalUrl) -> originalUrl.replace(Regex("/full/!\\d+,\\d+/"), "/full/!2400,2400/")
+        isIiifUrl(originalUrl) -> originalUrl.replace(IIIF_2400_RE, "/full/!2400,2400/")
         else -> originalUrl.replace("_web.jpg", "_print.jpg") // Cleveland web -> print
     }
 
@@ -69,7 +76,7 @@ object CommonsImage {
         isArtsmiaUrl(originalUrl) ->
             if (width <= 420) originalUrl.replace("_full.jpg", "_400.jpg") else originalUrl
         isDpmUrl(originalUrl) -> dpmResized(originalUrl, width)
-        isIiifUrl(originalUrl) -> originalUrl.replace(Regex("/full/[^/]+/"), "/full/!$width,$width/")
+        isIiifUrl(originalUrl) -> originalUrl.replace(IIIF_REGION_RE, "/full/!$width,$width/")
         else -> originalUrl
     }
 

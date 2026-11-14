@@ -68,12 +68,8 @@ interface MiaApi {
 
 object MiaModule {
     private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .addInterceptor(UserAgentInterceptor())
-        .addInterceptor(RetryInterceptor())
-        .build()
+    // Shares NetModule's connection pool, dispatcher and interceptors.
+    private val client = NetModule.shared
 
     val api: MiaApi by lazy {
         Retrofit.Builder()

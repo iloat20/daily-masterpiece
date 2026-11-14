@@ -2,43 +2,65 @@ package com.dailymasterpiece.app.data.db
 
 import android.content.Context
 import androidx.room.withTransaction
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import java.security.MessageDigest
 
 object SeedImporter {
     private val json = Json { ignoreUnknownKeys = true }
     private const val PREFS = "seed_meta"
     private const val KEY_DIGEST = "asset_digest"
+    private const val KEY_COUNT = "asset_count"
 
-    suspend fun importIfNeeded(context: Context, db: AppDatabase) {
+    // DailyApp, the notification worker and the widget all reach the seed on
+    // their own. Without a gate they can parse 730 objects and open three
+    // competing Room transactions at the same time on a cold start.
+    private val importMutex = Mutex()
+
+    /**
+     * Reads the two assets cheaply and only deserialises them when the content
+     * digest or the row counts say the database is stale.
+     *
+     * The digest is SHA-256, not `String.hashCode()`: a 32-bit linear hash can
+     * collide, which would make a corrected dataset look "already imported"
+     * forever. The old installs stored that hash as an Int, so the `getString`
+     * probe fails once and re-imports — the intended one-time migration.
+     */
+    suspend fun importIfNeeded(context: Context, db: AppDatabase) = importMutex.withLock {
         val paintingText = context.assets.open("seed_paintings.json").bufferedReader().use { it.readText() }
         val poemText = context.assets.open("seed_poems.json").bufferedReader().use { it.readText() }
+        val digest = digestOf(paintingText, poemText)
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val stored = runCatching { prefs.getString(KEY_DIGEST, null) }.getOrNull()
+        val expected = prefs.getInt(KEY_COUNT, -1)
+
+        if (stored == digest && expected > 0 &&
+            db.paintingDao().count() == expected && db.poemDao().count() == expected
+        ) return@withLock
+
         // Parse before opening a transaction so malformed assets cannot abort
         // a partially written import.
         val paintings = json.decodeFromString(ListSerializer(Painting.serializer()), paintingText)
         val poems = json.decodeFromString(ListSerializer(Poem.serializer()), poemText)
         require(paintings.size == poems.size) { "seed assets must contain the same number of paintings and poems" }
 
-        // M2: comparing against the asset size (instead of `count() > 0`)
-        // upgrades old installs automatically — the M1 7-painting database is
-        // re-seeded to 365. Room REPLACE keeps ids 0..6 stable, so existing
-        // DailyHistory read marks still point at the right works. A partial
-        // import is repaired by the same check.
-        //
-        // A row count alone cannot see content fixes (cleaned size strings,
-        // corrected titles), so the asset digest is stored too: any seed edit
-        // re-imports once on the next launch, unchanged assets stay a no-op.
-        val digest = 31 * paintingText.hashCode() + poemText.hashCode()
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val upToDate = db.paintingDao().count() == paintings.size &&
-            db.poemDao().count() == poems.size &&
-            prefs.getInt(KEY_DIGEST, 0) == digest
-        if (upToDate) return
-
         db.withTransaction {
             db.paintingDao().insertAll(paintings)
             db.poemDao().insertAll(poems)
         }
-        prefs.edit().putInt(KEY_DIGEST, digest).apply()
+        prefs.edit()
+            .putString(KEY_DIGEST, digest)
+            .putInt(KEY_COUNT, paintings.size)
+            .apply()
+    }
+
+    private fun digestOf(paintings: String, poems: String): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        md.update(paintings.toByteArray(Charsets.UTF_8))
+        md.update(0) // separator, so the two assets cannot be swapped
+        md.update(poems.toByteArray(Charsets.UTF_8))
+        return md.digest().joinToString("") { b -> "%02x".format(b.toInt() and 0xff) }
     }
 }

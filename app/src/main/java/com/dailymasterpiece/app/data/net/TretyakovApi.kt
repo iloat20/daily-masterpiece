@@ -61,12 +61,13 @@ interface TretyakovApi {
 
 object TretyakovModule {
     private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(25, TimeUnit.SECONDS)
-        .readTimeout(40, TimeUnit.SECONDS)
-        .addInterceptor(UserAgentInterceptor())
-        .addInterceptor(RetryInterceptor())
-        .build()
+    // The Tretyakov endpoint is slow; newBuilder() keeps the shared pool.
+    private val client by lazy {
+        NetModule.shared.newBuilder()
+            .connectTimeout(25, TimeUnit.SECONDS)
+            .readTimeout(40, TimeUnit.SECONDS)
+            .build()
+    }
 
     val api: TretyakovApi by lazy {
         Retrofit.Builder()

@@ -13,7 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +32,7 @@ import coil3.compose.AsyncImage
 import com.dailymasterpiece.app.DailyApp
 import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.ui.common.EmptyState
+import com.dailymasterpiece.app.ui.common.LoadingState
 import com.dailymasterpiece.app.ui.common.SectionHeader
 import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
@@ -48,8 +49,8 @@ import com.dailymasterpiece.app.ui.vmFactory
 fun TimelineScreen(todayVm: TodayViewModel, onJump: () -> Unit) {
     val container = (LocalContext.current.applicationContext as DailyApp).container
     val vm: TimelineViewModel = viewModel(factory = vmFactory { TimelineViewModel(container.dailyRepository) })
-    val s by vm.state.collectAsState()
-    val today by todayVm.state.collectAsState()
+    val s by vm.state.collectAsStateWithLifecycle()
+    val today by todayVm.state.collectAsStateWithLifecycle()
     val c = LocalThemeColors.current
 
     Column(
@@ -81,7 +82,11 @@ fun TimelineScreen(todayVm: TodayViewModel, onJump: () -> Unit) {
         Spacer(Modifier.height(18.dp))
 
         if (s.days.isEmpty()) {
-            EmptyState("还没有可回溯的展出记录")
+            when {
+                s.loading -> LoadingState()
+                s.error != null -> EmptyState(s.error!!, actionLabel = "重试", onAction = { vm.refresh() })
+                else -> EmptyState("还没有可回溯的展出记录")
+            }
         } else {
             s.days.forEachIndexed { index, cell ->
                 if (index > 0) {
@@ -154,7 +159,9 @@ private fun HistoryRow(
             Box(Modifier.matchParentSize().padding(4.dp).background(c.matBoard)) {
                 Box(Modifier.matchParentSize().border(1.dp, Color.Black.copy(alpha = 0.14f), RectangleShape)) {
                     AsyncImage(
-                        model = CommonsImage.displayUrl(url, 120),
+                        // displayUrl() only scales Commons; IIIF / SI / Mia
+                        // thumbnails need sizedUrl() or a 58dp tile decodes 800px.
+                        model = CommonsImage.sizedUrl(url, 160),
                         contentDescription = title,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.matchParentSize()

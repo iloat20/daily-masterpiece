@@ -23,18 +23,26 @@ interface ClevelandApi {
 
 object NetModule {
     private val json = Json { ignoreUnknownKeys = true }
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .retryOnConnectionFailure(true)
-        .addInterceptor(UserAgentInterceptor())
-        .addInterceptor(RetryInterceptor())
-        .build()
+
+    /**
+     * One connection pool, dispatcher and DNS cache for every museum API.
+     * Each module derives its own timeouts with `newBuilder()`, which shares
+     * those resources instead of paying for a dozen private thread pools.
+     */
+    val shared: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .addInterceptor(UserAgentInterceptor())
+            .addInterceptor(RetryInterceptor())
+            .build()
+    }
 
     val clevelandApi: ClevelandApi by lazy {
         Retrofit.Builder()
             .baseUrl("https://openaccess-api.clevelandart.org/")
-            .client(client)
+            .client(shared)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(ClevelandApi::class.java)

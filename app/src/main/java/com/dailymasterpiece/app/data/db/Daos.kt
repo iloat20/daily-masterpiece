@@ -49,6 +49,25 @@ interface ExploreDao {
     @Query("SELECT * FROM explore_cache ORDER BY fetchedAt DESC LIMIT :limit")
     suspend fun recent(limit: Int): List<ExploreCache>
 
+    /**
+     * Push the cache filter into SQL. The old `recent(400)` copied 400 full
+     * rows (including long URLs) into the JVM just to keep 24 of one source,
+     * and a busy session could push an older source out of that global window.
+     */
+    @Query(
+        "SELECT * FROM explore_cache WHERE source = :key OR source = :bareKey " +
+            "ORDER BY fetchedAt DESC LIMIT :limit"
+    )
+    suspend fun bySource(key: String, bareKey: String, limit: Int): List<ExploreCache>
+
+    /** Clears stale rows of one key before a fresh result is written. */
+    @Query("DELETE FROM explore_cache WHERE source = :key")
+    suspend fun deleteBySource(key: String)
+
+    /** Keeps the cache table bounded without deleting a usable offline fallback. */
+    @Query("DELETE FROM explore_cache WHERE fetchedAt < :before")
+    suspend fun pruneOlderThan(before: Long)
+
     @Query("SELECT * FROM explore_cache WHERE sourceId = :id")
     suspend fun byId(id: String): ExploreCache?
 }

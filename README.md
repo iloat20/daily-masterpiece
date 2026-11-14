@@ -88,6 +88,8 @@ Kotlin 2.4.21（AGP 9.5.1 内建 Kotlin，不再应用 `org.jetbrains.kotlin.and
 
 **发布加固**：release 默认 R8 全模式 + `shrinkResources`（22MB debug → 2.2MB release，`outputs/mapping/release/mapping.txt` 供崩溃堆栈还原）；`baseline-prof.txt` 手写冷启动路径并随包 `profileinstaller` 安装；`enableOnBackInvokedCallback` 已开启（Android 15+ 预测性返回）。
 
+**运行时约束**：seed 用 SHA-256 摘要判断是否需要重导入（仅变更时反序列化，进程内加互斥锁）；365 幅的展出顺序按数据集计算一次并缓存在 `DailyRepository`，避免每分钟重排；所有馆 API 共用一个 `OkHttpClient` 连接池（各馆仅用 `newBuilder()` 覆盖超时）；探索缓存按 key 精确查询、写入前清旧行并按 30 天裁剪；`collectAsStateWithLifecycle` 让后台不再维持 60 秒轮询；小组件未放置时不注册每日任务，砖墙位图按尺寸缓存。
+
 ## 目录结构
 
 ```
@@ -117,7 +119,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 137 项单元测试
+./gradlew :app:testDebugUnitTest          # 138 项单元测试
 ./gradlew :app:compileDebugAndroidTestKotlin
 ```
 

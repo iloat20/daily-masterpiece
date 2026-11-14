@@ -28,8 +28,16 @@ class DetailViewModel(
     val state: StateFlow<DetailUiState> = _state
 
     fun load(id: Int) = viewModelScope.launch {
-        val p = paintings.byId(id) ?: return@launch
-        _state.value = DetailUiState(painting = p, poem = poems.byIndex(p.id))
+        try {
+            val p = paintings.byId(id) ?: return@launch
+            _state.value = DetailUiState(painting = p, poem = poems.byIndex(p.id))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A corrupt/absent DB row must not crash the process; the screen
+            // keeps its empty state instead of a hard close.
+            android.util.Log.e("DetailViewModel", "load failed for $id", e)
+        }
     }
 
     fun download(id: Int) = viewModelScope.launch {

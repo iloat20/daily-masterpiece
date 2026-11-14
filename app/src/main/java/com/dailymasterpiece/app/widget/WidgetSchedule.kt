@@ -44,6 +44,12 @@ internal object WidgetSchedule {
             .isNotEmpty()
 
     fun ensureDaily(context: Context) {
+        // Without a placed widget this ran a daily DB open + seed check for
+        // the entire lifetime of the install, and did nothing with the result.
+        if (!hasWidgets(context)) {
+            cancelDaily(context)
+            return
+        }
         val request = PeriodicWorkRequestBuilder<WidgetUpdateWorker>(1, TimeUnit.DAYS)
             .setInitialDelay(millisUntilNextDay(), TimeUnit.MILLISECONDS)
             .build()
@@ -72,6 +78,7 @@ class WidgetUpdateWorker(context: Context, params: WorkerParameters) :
 
     override suspend fun doWork(): Result = try {
         withContext(Dispatchers.IO) {
+            if (!WidgetSchedule.hasWidgets(applicationContext)) return@withContext
             // Re-runs provideGlance for every placed widget at its exact size.
             ArtworkWidget().updateAll(applicationContext)
         }

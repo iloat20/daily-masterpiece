@@ -8,7 +8,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
         if (intent?.data != null) jumpToToday.intValue++
         setContent {
             val settings = remember { SettingsRepository(applicationContext) }
-            val theme by settings.themeFlow.collectAsState(initial = AppTheme.NOCTURNE)
+            val theme by settings.themeFlow.collectAsStateWithLifecycle(initialValue = AppTheme.NOCTURNE)
             AppTheme(theme) { AppNav(jumpToToday = jumpToToday.intValue) }
         }
     }
@@ -47,10 +47,20 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) return
+        // Ask once per install. The old code re-popped the system dialog on
+        // every cold start after a denial; the Settings screen still offers an
+        // explicit retry for users who change their mind.
+        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_PERMISSION_ASKED, false)) return
+        prefs.edit().putBoolean(KEY_PERMISSION_ASKED, true).apply()
+        notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    private companion object {
+        const val KEY_PERMISSION_ASKED = "notification_permission_asked"
     }
 }

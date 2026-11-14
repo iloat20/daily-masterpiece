@@ -9,7 +9,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 class DailyApp : Application() {
@@ -36,7 +38,17 @@ class DailyApp : Application() {
         }
         appScope.launch {
             combine(container.settings.pushEnabledFlow, container.settings.pushTimeFlow) { enabled, time -> enabled to time }
-                .collect { (enabled, time) -> DailyNotifier.reschedule(this@DailyApp, enabled, time) }
+                // Any DataStore write re-emits both flows; only a real change
+                // should rebuild the periodic work request.
+                .distinctUntilChanged()
+                .catch { Log.e(TAG, "notification settings stream failed", it) }
+                .collect { (enabled, time) ->
+                    // Without this boundary a WorkManager/IO exception would
+                    // cancel the collector for good: later setting changes
+                    // would silently stop rescheduling notifications.
+                    runCatching { DailyNotifier.reschedule(this@DailyApp, enabled, time) }
+                        .onFailure { Log.e(TAG, "notification reschedule failed", it) }
+                }
         }
         // Paintings are ready: refresh the home-screen widget with today's
         // pick (the worker no-ops when nothing changed since the last run).

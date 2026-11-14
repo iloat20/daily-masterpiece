@@ -10,7 +10,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,7 +48,15 @@ class ExploreDetailViewModel(
     private val _state = MutableStateFlow(ExploreDetailState())
     val state: StateFlow<ExploreDetailState> = _state
 
-    fun load(sourceId: String) = viewModelScope.launch { _state.value = ExploreDetailState(item = repo.byId(sourceId)) }
+    fun load(sourceId: String) = viewModelScope.launch {
+        try {
+            _state.value = ExploreDetailState(item = repo.byId(sourceId))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.e("ExploreDetailVM", "load failed for $sourceId", e)
+        }
+    }
 
     fun download() = viewModelScope.launch {
         val item = _state.value.item ?: return@launch
@@ -71,7 +79,7 @@ fun ExploreDetailScreen(sourceId: String, onBack: () -> Unit) {
         factory = vmFactory { ExploreDetailViewModel(container.exploreRepository, container.mediaStoreDownloader) }
     )
     LaunchedEffect(sourceId) { vm.load(sourceId) }
-    val s by vm.state.collectAsState()
+    val s by vm.state.collectAsStateWithLifecycle()
     val c = LocalThemeColors.current
 
     Column(

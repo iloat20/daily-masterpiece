@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.dailymasterpiece.app.data.repo.ExploreFilter
 import com.dailymasterpiece.app.data.repo.ExploreItem
 import com.dailymasterpiece.app.data.repo.ExploreRepository
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,7 +46,12 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
     private var browseJob: Job? = null
     private var refreshSeq = 0
     // Session-level memo: repeat searches are instant even before Room is hit.
-    private val memory = mutableMapOf<String, List<ExploreItem>>()
+    // Bounded LRU — a long browsing session used to keep every keyword's 40
+    // items alive until the (long-lived) nav entry was popped.
+    private val memory = object : LinkedHashMap<String, List<ExploreItem>>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<ExploreItem>>?): Boolean =
+            size > MEMORY_LIMIT
+    }
 
     val state: StateFlow<ExploreUiState> = combine(
         all,
@@ -73,7 +80,14 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
             // returns; without the guard the previous wing's items land under
             // the new wing's name.
             val initial = source.value
-            val cached = repo.cached(repo.sourceKey(initial))
+            val cached = try {
+                repo.cached(repo.sourceKey(initial))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "cache read failed", e)
+                emptyList()
+            }
             if (source.value != initial) return@launch
             if (cached.isNotEmpty()) {
                 all.value = cached
@@ -98,6 +112,11 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
                     all.value = res.items
                     if (query.value.isBlank()) degraded.value = res.degraded
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "browse failed for $src", e)
+                if (seq == refreshSeq && query.value.isBlank()) degraded.value = true
             } finally {
                 if (seq == refreshSeq) flags.value = false to true
             }
@@ -152,6 +171,11 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
                     degraded.value = res.degraded
                     if (res.items.isNotEmpty() && !res.degraded) memory[key] = res.items
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "search failed for $q", e)
+                if (query.value.trim() == q.trim()) degraded.value = true
             } finally {
                 if (query.value.trim() == q.trim()) flags.value = false to true
             }
@@ -186,5 +210,7 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
 
     companion object {
         const val SEARCH_DEBOUNCE_MS = 350L
+        private const val MEMORY_LIMIT = 16
+        private const val TAG = "ExploreViewModel"
     }
 }

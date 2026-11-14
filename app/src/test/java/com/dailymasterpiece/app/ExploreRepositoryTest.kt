@@ -52,6 +52,15 @@ class FakeExploreDao : ExploreDao {
     val store = mutableMapOf<String, ExploreCache>()
     override suspend fun insertAll(items: List<ExploreCache>) { items.forEach { store[it.sourceId] = it } }
     override suspend fun recent(limit: Int) = store.values.sortedByDescending { it.fetchedAt }.take(limit)
+    override suspend fun bySource(key: String, bareKey: String, limit: Int) =
+        store.values.filter { it.source == key || it.source == bareKey }
+            .sortedByDescending { it.fetchedAt }.take(limit)
+    override suspend fun deleteBySource(key: String) {
+        store.entries.removeAll { it.value.source == key }
+    }
+    override suspend fun pruneOlderThan(before: Long) {
+        store.entries.removeAll { it.value.fetchedAt < before }
+    }
     override suspend fun byId(id: String) = store[id]
 }
 

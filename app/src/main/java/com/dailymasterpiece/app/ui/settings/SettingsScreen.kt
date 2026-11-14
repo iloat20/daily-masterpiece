@@ -27,7 +27,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dailymasterpiece.app.BuildConfig
 import com.dailymasterpiece.app.DailyApp
 import com.dailymasterpiece.app.data.repo.AppTheme
 import com.dailymasterpiece.app.data.repo.Quality
@@ -53,10 +55,10 @@ fun SettingsScreen() {
     val context = LocalContext.current
     val container = (context.applicationContext as DailyApp).container
     val vm: SettingsViewModel = viewModel(factory = vmFactory { SettingsViewModel(container.settings) })
-    val theme by vm.theme.collectAsState()
-    val push by vm.pushEnabled.collectAsState()
-    val time by vm.pushTime.collectAsState()
-    val quality by vm.quality.collectAsState()
+    val theme by vm.theme.collectAsStateWithLifecycle()
+    val push by vm.pushEnabled.collectAsStateWithLifecycle()
+    val time by vm.pushTime.collectAsStateWithLifecycle()
+    val quality by vm.quality.collectAsStateWithLifecycle()
     val c = LocalThemeColors.current
 
     var notificationPermissionGranted by remember {
@@ -184,10 +186,10 @@ fun SettingsScreen() {
         SectionHeader("关于", "开放馆藏 · 公共领域")
         Panel {
             val datasetSize by produceState(initialValue = 0) {
-                value = container.db.paintingDao().count()
+                value = runCatching { container.db.paintingDao().count() }.getOrDefault(0)
             }
             Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                Text("每日名画 v2.0", color = c.ink, fontSize = 14.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+                Text("每日名画 v${BuildConfig.VERSION_NAME}", color = c.ink, fontSize = 14.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 Text("收录 $datasetSize 幅名画 · $datasetSize 句诗词", color = c.muted, fontSize = 10.sp)
                 Text("来源：The Met / Cleveland / V&A / Rijksmuseum / Getty", color = c.muted, fontSize = 10.sp)
