@@ -2,7 +2,7 @@
 
 一款 Android 应用：每天一幅公共领域名画，配一句古典诗词。覆盖 365 天不重复的每日推荐、可回溯的时间线、九家博物馆的在线探索，以及一枚 4×2 桌面小组件。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.1 (versionCode 3)
+- 包名 `com.dailymasterpiece.app` · 版本 2.2 (versionCode 4)
 - minSdk 26 / targetSdk 35 / compileSdk 37 · Kotlin 2.4.21（AGP 9 内建 Kotlin）+ Jetpack Compose
 
 ## 功能

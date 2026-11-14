@@ -149,8 +149,9 @@ private fun popToRoot(stack: NavBackStack<NavKey>) {
 }
 
 /**
- * Flat tab bar: hairline on top, four equal tabs, accent colour + a short bar
- * above the active one. No pill indicator, no elevation, nothing else.
+ * Flat tab bar: hairline on top, four equal tabs. The active tab is the ink
+ * colour at medium weight, inactive ones recede into muted — no indicator bar,
+ * the way gallery wayfinding marks the current room without shouting.
  */
 @Composable
 private fun BottomNav(
@@ -159,18 +160,12 @@ private fun BottomNav(
 ) {
     val c = LocalThemeColors.current
     Column(Modifier.fillMaxWidth().background(c.surface)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(c.matte.copy(alpha = 0.14f)))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.ink.copy(alpha = 0.08f)))
         Row(Modifier.fillMaxWidth().navigationBarsPadding().height(56.dp)) {
             Tab.entries.forEachIndexed { i, tab ->
                 val selected = current == i
-                val tint = if (selected) c.accent else c.muted
+                val tint = if (selected) c.ink else c.muted
                 Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(i) }) {
-                    if (selected) {
-                        Box(
-                            Modifier.align(Alignment.TopCenter).width(16.dp).height(2.dp)
-                                .background(c.accent)
-                        )
-                    }
                     Column(
                         Modifier.fillMaxSize(),
                         horizontalAlignment = Alignment.CenterHorizontally,
