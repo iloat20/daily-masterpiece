@@ -141,10 +141,9 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
                 Row(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (on) c.accent.copy(alpha = 0.10f) else Color.Transparent)
-                        .border(
-                            1.dp, if (on) c.accent else Color.Transparent, RoundedCornerShape(10.dp)
-                        )
+                        // Selected by a quiet wash of ink, not a gold outline:
+                        // the border used to be one more yellow box on the page.
+                        .background(if (on) c.ink.copy(alpha = 0.07f) else Color.Transparent)
                         .clickable { vm.setTheme(opt.theme) }
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -164,7 +163,7 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
                         Text(opt.name, color = c.ink, fontSize = 13.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
                         Text(opt.desc, color = c.muted, fontSize = 10.sp)
                     }
-                    if (on) Text("✓", color = c.accent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    if (on) Text("✓", color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 }
                 if (i != THEME_OPTIONS.lastIndex) Spacer(Modifier.height(6.dp))
             }

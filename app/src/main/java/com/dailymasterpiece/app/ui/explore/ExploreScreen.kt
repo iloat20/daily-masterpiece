@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -232,11 +233,12 @@ private fun SearchField(
 ) {
     val c = LocalThemeColors.current
     val shape = RoundedCornerShape(999.dp)
+    // Fill only, no outline: an outlined pill read as one more yellow box on
+    // the wall. The surface tone separates it from the background by itself.
     Row(
         Modifier.fillMaxWidth().height(42.dp)
             .clip(shape)
             .background(c.surface)
-            .border(1.dp, c.matte.copy(alpha = 0.22f), shape)
             .padding(start = 14.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -273,20 +275,25 @@ private fun SearchField(
     }
 }
 
+/**
+ * Wing selector. The active tab everywhere else in the app is the ink colour
+ * (BottomNav), so the active wing follows the same convention: a cream pill
+ * with wall-toned type, and no outline anywhere — outlined pills read as
+ * yellow boxes on this wall.
+ */
 @Composable
 private fun WingChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val c = LocalThemeColors.current
     val shape = RoundedCornerShape(999.dp)
     Text(
         label,
-        color = if (selected) c.onAccent else c.muted,
+        color = if (selected) c.wall else c.muted,
         fontSize = 11.sp,
         fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.clip(shape)
-            .background(if (selected) c.accent else Color.Transparent)
-            .border(1.dp, if (selected) Color.Transparent else c.matte.copy(alpha = 0.22f), shape)
+            .background(if (selected) c.ink else c.surface.copy(alpha = 0.6f))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp)
     )
@@ -447,29 +454,27 @@ private fun CollectionStrip(
  * Wi-Fi nudge. On mobile data the warm-up is paused, so tell the reader why
  * frames may still be empty and what will happen without any action from them.
  * The estimate uses the measured mean size of a 640px rendition.
+ *
+ * A caption line, not a boxed alert: no border, no fill — the wall already
+ * frames it, and a bordered strip above the salon hang read as a system banner.
  */
 @Composable
 private fun CacheNotice(status: ExhibitionImageCache.Status) {
     val c = LocalThemeColors.current
-    val shape = RoundedCornerShape(6.dp)
     val mb = (status.pending * ExhibitionImageCache.AVG_CACHE_KB / 1024f)
         .roundToInt().coerceAtLeast(1)
     val text = if (status.metered) {
-        "当前为移动数据，已暂停自动缓存 · 连接 Wi-Fi 后自动缓存剩余 ${status.pending} 张（约 $mb MB）"
+        "移动数据下已暂停 · 连接 Wi-Fi 后自动缓存剩余 ${status.pending} 张（约 $mb MB）"
     } else {
         "正在 Wi-Fi 下缓存特展图片 · 剩余 ${status.pending} 张（约 $mb MB）"
     }
     Row(
-        Modifier.fillMaxWidth()
-            .clip(shape)
-            .background(c.surface.copy(alpha = 0.72f))
-            .border(1.dp, c.seal.copy(alpha = 0.38f), shape)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("◉", color = c.seal, fontSize = 9.sp)
-        Spacer(Modifier.width(8.dp))
-        Text(text, color = c.ink, fontSize = 10.sp, lineHeight = 15.sp)
+        Box(Modifier.size(4.dp).clip(CircleShape).background(c.seal.copy(alpha = 0.85f)))
+        Spacer(Modifier.width(7.dp))
+        Text(text, color = c.muted, fontSize = 10.sp, lineHeight = 15.sp)
     }
 }
 

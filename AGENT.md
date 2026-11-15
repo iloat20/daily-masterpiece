@@ -46,3 +46,8 @@
 - 应用名、通知渠道、相册目录、设置页文案统一为「每日一画」（包名 `com.dailymasterpiece.app` 与 `Daily Masterpiece` 的工程名不变）。相册目录改成 `Pictures/每日一画/`，升级前已保存的图仍在旧目录。
 
 - **大都会探索页的图片与轮播同源**：一律走 `CommonsImage.metApiImage(objectID)`（API 同域端点）。`MetMirror.resolve` / `primaryImageSmall` 两条老链路（Commons 与 images.metmuseum.org）在本网络都不可达，不要再改回去；`met_mirror.json` 只剩「id 列表」一个用途。
+
+## UI 配色约定（2026-11-15 起）
+- **`matte` 是中性暖灰的「发丝线」色，永远不要指向 accent**。三主题曾把 matte 与 accent 设成同一个金色，导致全 app 所有 `c.matte` 描边（搜索框、特展卡片、挂画框、设置面板、缩放查看器的 2dp 画框）渲染成黄框；用户明确不要黄色框。改 `Color.kt` 时必须保持 matte 与 accent 分离。
+- **容器一律「填充、不描边」**：搜索框、chip、提示行只用 surface 填充或完全裸排（缓存提示是一行小红点 + muted 文字），不再加 outline。确需边框时用 ink/muted 的低透明度，不用 accent。
+- **选中态 = 墨色**：展厅 chip 选中填 `ink`（配 `wall` 色文字）、设置页主题选中用 `ink 7%` 底 + ink ✓，与 BottomNav「激活=墨色」的既有约定一致。金色 accent 只用于文字强调（「本月 · XI」「详情」链接）与功能控件（开关、下载按钮、光标）。
