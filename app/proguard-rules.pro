@@ -23,6 +23,10 @@
 -keep class coil3.map.FileMapper { *; }
 -keep class coil3.fetch.FileUriFetcher { *; }
 -keep class coil3.fetch.FileUriFetcher$Factory { *; }
+# The bundled 256px covers are addressed as file:///android_asset/…, which is a
+# different fetcher from a plain File and is equally invisible to R8.
+-keep class coil3.fetch.AssetUriFetcher { *; }
+-keep class coil3.fetch.AssetUriFetcher$Factory { *; }
 # Coil 3 registers its OkHttp network fetcher through ServiceLoader; keep the
 # target so the network fallback chain behind a cache miss still works.
 -keep class coil3.network.okhttp.internal.OkHttpNetworkFetcherServiceLoaderTarget { *; }

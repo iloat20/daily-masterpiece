@@ -1,0 +1,155 @@
+// Bundle a handful of low-resolution covers so the exhibition strip is never
+// blank: on a cold install the 640px wall images only arrive after a Wi-Fi
+// warm-up, and a reader who never joins Wi-Fi would otherwise stare at twelve
+// empty cards forever.
+//
+// Scope is deliberately tiny — the same four covers per show that
+// `ExhibitionImageCache.coverUrls()` samples, at 256px, which is roughly the
+// pixel size of one wall slot on a 3x phone. That is ~0.5 MB for the whole
+// year, against ~62 MB if every exhibition image were bundled.
+//
+// Two groups are left out on purpose:
+//   - 故宫: the museum grants no open licence, so its images are never
+//     redistributed inside the APK (see NOTICE.md). Those cards stream instead.
+//   - Cleveland: its CDN has no small derivative (`_web` is 653 KB for one
+//     cover), so bundling two of them would cost more than the other 44.
+//
+//   node scripts/build_cover_thumbnails.mjs --dry-run   # sizes, no writes
+//   node scripts/build_cover_thumbnails.mjs            # download + index
+//   node scripts/build_cover_thumbnails.mjs --prune    # also drop stale files
+
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const COLLECTIONS = path.join(ROOT, 'app/src/main/assets/collections.json');
+const OUT_DIR = path.join(ROOT, 'app/src/main/assets/covers');
+const INDEX = path.join(OUT_DIR, 'index.json');
+const UA = 'Mozilla/5.0 (daily-masterpiece/2.2)';
+
+const WIDTH = 256;
+const COVERS_PER_SHOW = 4;
+const MAX_BYTES = 64 * 1024;
+
+const SKIP = [
+  {
+    test: (url) => url.includes('shuziwenwu-'),
+    why: 'Palace Museum grants no open licence — images stay unbundled',
+  },
+  {
+    test: (url) => url.includes('openaccess-cdn.clevelandart.org'),
+    why: 'Cleveland has no small derivative (_web is 653 KB per cover)',
+  },
+  {
+    // api.smk.dk answers in ~1s, but the image host times out at the TCP level
+    // (185.153.153.33, 2026-11-15). Drop this rule once it responds again.
+    test: (url) => url.includes('iip.smk.dk'),
+    why: 'SMK image host unreachable — metadata API is fine, IIP is not',
+  },
+];
+
+/** Mirrors ExhibitionImageCache.coverUrls: a spread, not the first four. */
+function coverUrls(urls, count = COVERS_PER_SHOW) {
+  if (urls.length === 0) return [];
+  if (urls.length <= count) return urls;
+  return [...new Set(Array.from({ length: count }, (_, i) => urls[Math.floor((i * (urls.length - 1)) / (count - 1))]))];
+}
+
+/** IIIF only: the stored URL is an 800px rendition, the same id serves 256. */
+function thumbUrl(url) {
+  return url.includes('/full/!800,800/') ? url.replace('/full/!800,800/', `/full/!${WIDTH},${WIDTH}/`) : null;
+}
+
+function extensionOf(buf) {
+  if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return '.jpg';
+  if (buf.length > 4 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return '.png';
+  return null;
+}
+
+const args = new Set(process.argv.slice(2));
+const dryRun = args.has('--dry-run');
+const prune = args.has('--prune');
+
+const collections = JSON.parse(fs.readFileSync(COLLECTIONS, 'utf8'));
+const wanted = [];
+const skipped = [];
+for (const show of collections) {
+  for (const url of coverUrls(show.works.map((w) => w.image))) {
+    const hit = SKIP.find((s) => s.test(url));
+    if (hit) { skipped.push([url, hit.why]); continue; }
+    const thumb = thumbUrl(url);
+    if (!thumb) { skipped.push([url, 'no IIIF thumbnail for this host']); continue; }
+    wanted.push({ url, thumb });
+  }
+}
+
+console.log(`${collections.length} shows, ${wanted.length} covers to bundle at ${WIDTH}px, ${skipped.length} skipped`);
+for (const [url, why] of skipped) console.log(`  skip ${new URL(url).hostname.slice(0, 28).padEnd(30)} ${why}`);
+
+fs.mkdirSync(OUT_DIR, { recursive: true });
+const entries = [];
+let total = 0;
+let failed = 0;
+
+for (const { url, thumb } of wanted) {
+  const name = crypto.createHash('sha1').update(url).digest('hex').slice(0, 16);
+  let buf = null;
+  let lastError = '';
+  // SMK's IIP server regularly needs more than 30s for a cold thumbnail, so
+  // give each cover two chances before calling it a failure.
+  for (let tryNo = 0; tryNo < 2 && !buf; tryNo++) {
+    try {
+      const r = await fetch(thumb, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(45000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      buf = Buffer.from(await r.arrayBuffer());
+    } catch (e) {
+      lastError = e.message;
+    }
+  }
+  if (!buf) {
+    failed++;
+    console.log(`  FAIL ${url.slice(0, 90)} — ${lastError}`);
+    continue;
+  }
+  const ext = extensionOf(buf);
+  if (!ext) { failed++; console.log(`  FAIL ${url.slice(0, 90)} — not an image`); continue; }
+  if (buf.length > MAX_BYTES) { failed++; console.log(`  FAIL ${url.slice(0, 90)} — ${(buf.length / 1024) | 0} KB over cap`); continue; }
+  const file = `covers/${name}${ext}`;
+  total += buf.length;
+  entries.push({ url, asset: file, bytes: buf.length });
+  if (!dryRun) fs.writeFileSync(path.join(OUT_DIR, `${name}${ext}`), buf);
+  process.stdout.write(`  ${String((buf.length / 1024).toFixed(0)).padStart(3)}K ${file}\n`);
+}
+
+console.log(`\n${entries.length} covers, ${(total / 1024).toFixed(0)} KB total, ${failed} failed`);
+if (failed) {
+  console.error('refusing to write an incomplete index');
+  process.exit(1);
+}
+
+if (dryRun) {
+  console.log('dry run — assets untouched');
+  process.exit(0);
+}
+
+entries.sort((a, b) => a.url.localeCompare(b.url));
+fs.writeFileSync(
+  INDEX,
+  JSON.stringify({ version: 1, width: WIDTH, covers: entries }, null, 2) + '\n',
+  'utf8'
+);
+
+if (prune) {
+  const live = new Set(entries.map((e) => path.basename(e.asset)));
+  for (const file of fs.readdirSync(OUT_DIR)) {
+    if (file === 'index.json' || !/^[0-9a-f]{16}\.(jpg|png)$/.test(file)) continue;
+    if (!live.has(file)) {
+      fs.rmSync(path.join(OUT_DIR, file));
+      console.log('pruned', file);
+    }
+  }
+}
+
+console.log(`wrote ${path.relative(ROOT, INDEX)} — ${(fs.statSync(INDEX).size / 1024).toFixed(1)} KB index`);

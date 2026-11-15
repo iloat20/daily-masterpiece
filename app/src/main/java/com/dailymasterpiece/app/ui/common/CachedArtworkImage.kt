@@ -1,5 +1,6 @@
 package com.dailymasterpiece.app.ui.common
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +20,12 @@ import com.dailymasterpiece.app.data.img.ExhibitionImageCache
  * them; this composable puts that file first and keeps the network fallback
  * chain behind it. Once a frame has successfully painted, its candidate list
  * is pinned so a later cache arrival cannot blank an already-visible painting.
+ *
+ * Underneath sits the 256px cover bundled in the APK (if this url is one of
+ * the twelve show covers). It paints on the first frame of a cold install and
+ * stays as the offline floor; a real rendition — cached file or network —
+ * covers it as soon as it decodes. A cached file makes the cover redundant,
+ * so it is skipped in that case.
  */
 @Composable
 fun CachedArtworkImage(
@@ -43,14 +50,26 @@ fun CachedArtworkImage(
     // image retries at candidate 0 instead of staying stuck on the last URL.
     val localReady = candidates.firstOrNull() is java.io.File
     var attempt by remember(url, localReady) { mutableStateOf(0) }
+    val cover = if (localReady) null else remember(url) { cache.cover(url) }
 
-    AsyncImage(
-        model = candidates[attempt.coerceAtMost(candidates.lastIndex)],
-        contentDescription = contentDescription,
-        contentScale = contentScale,
-        alignment = alignment,
-        modifier = modifier,
-        onSuccess = { pinned = candidates },
-        onError = { if (attempt < candidates.lastIndex) attempt = attempt + 1 }
-    )
+    Box(modifier) {
+        if (cover != null) {
+            AsyncImage(
+                model = cover,
+                contentDescription = null,
+                contentScale = contentScale,
+                alignment = alignment,
+                modifier = Modifier.matchParentSize()
+            )
+        }
+        AsyncImage(
+            model = candidates[attempt.coerceAtMost(candidates.lastIndex)],
+            contentDescription = contentDescription,
+            contentScale = contentScale,
+            alignment = alignment,
+            modifier = Modifier.matchParentSize(),
+            onSuccess = { pinned = candidates },
+            onError = { if (attempt < candidates.lastIndex) attempt = attempt + 1 }
+        )
+    }
 }

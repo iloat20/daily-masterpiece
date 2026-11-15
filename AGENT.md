@@ -23,3 +23,4 @@
 - 大都会的 7 幅已由 `scripts/replace_met_works.mjs` 换成 NGA / V&A / 故宫 的可达作品。**重跑 `build_v3_seed.mjs` 后必须再跑一次它**，否则 Met 条目会带着不可达图片回来；该脚本幂等，`--check` 会逐条 HEAD 后才写盘。
 - 替换保留原 `id`（诗句按索引配对），所以**必须同时重写 `description`**，不能留旧画的文案；作者 / 馆名 / 年代 / 画幅要与馆方页面一致，缺数据就留空，不要编。
 - IIIF 高清：Getty 对超出原图尺寸的 `!w,h` 返回 400（有 1024px 的藏品），走 `full/max`；其余馆仍用 `!2400,2400`。改 `highResUrl` / `sizedUrl` 需同步 `CommonsImageTest` 与 `verify_seed.mjs` 的取样断言。
+- 特展封面由 `scripts/build_cover_thumbnails.mjs` 生成到 `assets/covers/`（256px、索引 `covers/index.json`、按 sha1 命名）。**不要手工往目录里丢图**：`BundledCoversTest` 会校验索引里的每一条都指向真实小 JPEG、且都是 UI 真正会挂的封面。故宫因无开放许可永不进包；Cleveland / SMK 因取不到小尺寸档同样跳过。加新图源时先确认能取到 ≤64KB 的 thumbnail。

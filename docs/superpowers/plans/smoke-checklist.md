@@ -9,7 +9,7 @@
 - `testDebugUnitTest`：**155 tests / 0 failures / 0 errors / 0 skipped**（`CollectionDatasetTest` 6 项：每月一题、每展恰好 30 件、题名/作者/图片/年代、360 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`CollectionIndexTest` 增补 `tagline/credit/yearFrom/yearTo` 断言；`ExhibitionImageCacheTest` 8 项，含 12×30 预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 每展 30 件 / 共 360 幅**；图片 URL、work id、作者+题名三项各 360 个全局唯一；无匿名/泛称作者；每展 10–21 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：12 展全部 picked 30，`OK: 12 themes × 30 works = 360 unique, signed works`；重复运行写出的文件字节一致（确定性/幂等）
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2,917,238 bytes）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中四个类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 × 30 件 = 360 幅
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（3,684,172 bytes，其中 43 张随包封面 741 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 × 30 件 = 360 幅
 - `apksigner verify --verbose`：V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `423020be…6ab8754519d3b3092f579b8515e4b`
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**9 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
@@ -38,6 +38,18 @@
   - [ ] 12 个月卡片各显不同主题、短句与借展署名；10 月为「英国绘画：从庚斯博罗到透纳」、11 月为「美国绘画：新大陆的目光」
   - [ ] 每个专题页恰好 30 件、无重复画作、作者均为可考人名；作品按创作年代递增，点任意一件进入详情可下载高清
   - [ ] 12 月东亚展：故宫十件显示还原后的作者与题名（韩滉 / 五牛图卷…），图片从 COS 正常出图
+
+## 2.2 随包低清封面
+- `app/src/main/assets/covers/`：12 个展的 4 张封面中可离线的那些，256px、43 张、约 740 KB，索引 `covers/index.json`，由 `scripts/build_cover_thumbnails.mjs` 生成（sha1 命名、`--prune` 清旧文件、单张上限 64 KB）
+- 不进包的三家：故宫（无开放许可）、克利夫兰（`_web` 单张 653 KB，无小档）、SMK（`iip.smk.dk` 当前 TCP 超时，`api.smk.dk` 正常）
+- `CachedArtworkImage` 把封面画在真实图**下面**（`Box` + 两层 `matchParentSize`），有本地 640px 缓存时跳过底图；`ExhibitionImageCache.cover()` 提供映射，`BundledCovers.fromAssets()` 读索引，解析失败即退化为无底图
+- R8：`proguard-rules.pro` 追加 `AssetUriFetcher` / `$Factory` 的 keep（`file:///android_asset/` 走的是另一条 fetcher，R8 同样看不见）
+- 手动冒烟（逐项）：
+  - [ ] 清应用数据 + 飞行模式冷启动：探索页 12 张卡片**有画面**（8 月卡缺 1 格、12 月卡缺 2 格属预期）
+  - [ ] 恢复 Wi-Fi 后：底图被 640px 缓存覆盖，无闪烁、无尺寸跳动
+  - [ ] 已预热过的设备：卡片不出现 256px 底图（本地文件优先时跳过），观感与之前一致
+  - [ ] R8 release 包冷启动仍能解出底图（否则是 keep 规则漏了 `AssetUriFetcher`）
+  - [ ] 三主题下底图不被拉伸变形（`ContentScale.Crop` 一致）
 
 ## 2.2 许可与隐私（发布前必查）
 - 仓库根目录三份文件：`LICENSE`（MIT，只覆盖代码与本项目原创文字，明确排除图像 / 馆方元数据 / 第三方组件）、`NOTICE.md`（仓库无位图、12 家机构逐馆归因表、数据集再分发、第三方组件 Apache-2.0）、`PRIVACY.md`（合并后权限逐条、相册写入、本地存储、联网暴露面）

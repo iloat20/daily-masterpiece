@@ -27,6 +27,7 @@ import com.dailymasterpiece.app.data.repo.RoomPaintingSource
 import com.dailymasterpiece.app.data.repo.RoomPoemSource
 import com.dailymasterpiece.app.data.repo.SettingsRepository
 import android.app.Application
+import com.dailymasterpiece.app.data.img.BundledCovers
 import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -70,7 +71,10 @@ class AppContainer(app: Application, val appScope: CoroutineScope) {
         ExhibitionImageCache(
             directory = java.io.File(applicationContext.cacheDir, "exhibitions/v${ExhibitionImageCache.CACHE_VERSION}"),
             client = NetModule.shared,
-            scope = appScope
+            scope = appScope,
+            // 256px covers shipped in the APK: the strip paints on a cold
+            // install instead of waiting for the Wi-Fi warm-up.
+            covers = BundledCovers.fromAssets(applicationContext)
         )
     }
     val mediaStoreDownloader: Downloader by lazy { MediaStoreSaver(applicationContext) }

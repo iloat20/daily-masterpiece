@@ -44,7 +44,9 @@ class ExhibitionImageCache(
     private val directory: File,
     private val client: OkHttpClient,
     private val scope: CoroutineScope,
-    private val io: CoroutineDispatcher = Dispatchers.IO
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+    /** 256px covers shipped in the APK; see [BundledCovers]. */
+    private val covers: BundledCovers = BundledCovers.EMPTY
 ) {
 
     /** Why a hang may still be blank: a metered link holds the warm-up. */
@@ -95,6 +97,12 @@ class ExhibitionImageCache(
         cached(originalUrl)?.let { add(it) }
         addAll(CommonsImage.candidates(originalUrl, width))
     }
+
+    /**
+     * The bundled 256px cover for this url, if it is one of the twelve shows'
+     * cover spread. Painted under the real rendition, not instead of it.
+     */
+    fun cover(originalUrl: String): String? = covers.of(originalUrl)
 
     fun cached(originalUrl: String): File? {
         val id = key(originalUrl)
