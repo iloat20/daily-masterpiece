@@ -1,0 +1,177 @@
+package com.dailymasterpiece.app.ui.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.dailymasterpiece.app.BuildConfig
+import com.dailymasterpiece.app.ui.common.SectionHeader
+import com.dailymasterpiece.app.ui.common.galleryBrush
+import com.dailymasterpiece.app.ui.theme.LocalThemeColors
+
+/**
+ * The paperwork behind the wall: what the code is licensed under, which
+ * museum every picture came from, and what the app does with your data.
+ *
+ * It is a screen rather than a link because nothing here needs a browser —
+ * the reader can check a credit while standing in front of the painting, and
+ * the wording is the same as NOTICE.md / PRIVACY.md in the repository.
+ */
+private data class MuseumCredit(
+    val name: String,
+    val english: String,
+    val rights: String,
+    /** Closed-licence halls are flagged so the credit is not mistaken for CC0. */
+    val open: Boolean = true
+)
+
+private val MUSEUMS = listOf(
+    MuseumCredit("克利夫兰艺术博物馆", "Cleveland Museum of Art", "Open Access · 公有领域 CC0"),
+    MuseumCredit("维多利亚与阿尔伯特博物馆", "Victoria and Albert Museum", "公有领域图像可免费使用 · API 限非商业"),
+    MuseumCredit("荷兰国立博物馆", "Rijksmuseum", "公有领域作品 Public Domain / CC0"),
+    MuseumCredit("华盛顿国家美术馆", "National Gallery of Art", "Open Access · CC0"),
+    MuseumCredit("盖蒂博物馆", "The J. Paul Getty Museum", "Open Content · CC BY 4.0（署名）"),
+    MuseumCredit("丹麦国家美术馆", "Statens Museum for Kunst", "SMK Open · 公有领域 CC0"),
+    MuseumCredit("明尼阿波利斯艺术学院", "Minneapolis Institute of Art", "公有领域作品 CC0"),
+    MuseumCredit("大都会艺术博物馆", "The Metropolitan Museum of Art", "Open Access CC0 · 部分经 Commons 公版扫描"),
+    MuseumCredit("耶鲁英国艺术中心", "Yale Center for British Art", "Lux / IIIF · 公有领域可自由使用"),
+    MuseumCredit("史密森尼学会", "Smithsonian Institution", "Open Access · CC0（需自备 API key）"),
+    MuseumCredit("故宫博物院", "The Palace Museum", "版权归故宫博物院 · 个人研习引用", open = false),
+    MuseumCredit("特列季亚科夫画廊", "The State Tretyakov Gallery", "版权归馆方 · 个人研习引用", open = false)
+)
+
+@Composable
+fun LegalScreen(onBack: () -> Unit) {
+    val c = LocalThemeColors.current
+    Column(
+        Modifier.fillMaxSize().background(galleryBrush(c.wall, c.surface))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(
+                onClick = onBack,
+                shape = RoundedCornerShape(999.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+            ) { Text("‹ 返回", color = c.accent, fontSize = 12.sp) }
+            Spacer(Modifier.width(12.dp))
+            Text("许可与隐私", color = c.muted, fontSize = 12.sp, letterSpacing = 2.sp)
+        }
+        Spacer(Modifier.height(14.dp))
+        Text("许可 · 归因 · 隐私", color = c.ink, fontSize = 24.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Text("LICENSES · CREDITS · PRIVACY", color = c.muted, fontSize = 8.sp, letterSpacing = 2.5.sp)
+
+        SectionHeader("代码许可", "MIT · 只覆盖代码与原创文字")
+        Panel {
+            Body(
+                "本应用的源代码、策展文案、中文解读、诗词选句与界面设计以 MIT 许可发布：" +
+                    "可自由使用、修改、分发，保留版权声明即可，不提供任何担保。"
+            )
+            Body(
+                "MIT 不覆盖图像与馆方元数据——它们归各馆所有，见下一节。完整文本在仓库 LICENSE。",
+                accent = true
+            )
+        }
+
+        SectionHeader("馆藏来源", "逐馆归因 · 图像版权归各馆")
+        Panel {
+            MUSEUMS.forEachIndexed { index, museum ->
+                Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
+                    Text(museum.name, color = c.ink, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+                    Text(museum.english, color = c.muted, fontSize = 8.5.sp, letterSpacing = 0.6.sp)
+                    Spacer(Modifier.height(2.dp))
+                    Text(museum.rights, color = if (museum.open) c.muted else c.seal, fontSize = 9.5.sp)
+                }
+                if (index != MUSEUMS.lastIndex) {
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(c.matte.copy(alpha = 0.18f)))
+                }
+            }
+        }
+
+        SectionHeader("数据集", "随包 JSON · 不含任何位图")
+        Panel {
+            Body("仓库与安装包里没有图片文件：五个 JSON 只存公开元数据（标题、作者、年代、馆名）与指向馆方服务器的 URL，图像在运行时直接向各馆 CDN 请求。")
+            Body("每日 365 条与特展 12 展 × 30 件由脚本纯离线生成；华盛顿国家美术馆的 2,916 条索引来自其开放数据（CC0）。")
+            Body("古典诗词早已进入公有领域，选句与配对为本项目原创。", accent = true)
+        }
+
+        SectionHeader("隐私", "不收集任何个人信息")
+        Panel {
+            Body("没有账号、没有广告、没有统计或崩溃上报 SDK，也没有属于本项目的服务器。异常只写进本机日志。")
+            PermissionLine("INTERNET", "向各馆取元数据与图片；不携带 Cookie、设备标识或广告 ID")
+            PermissionLine("ACCESS_NETWORK_STATE", "只读「是否计费网络」一个布尔值，用于在移动数据下暂停特展预告缓存")
+            PermissionLine("POST_NOTIFICATIONS", "每日一条本地通知，由本机调度，不经过推送服务器")
+            PermissionLine("相册", "只在你点「保存」时写入 Pictures/每日名画/，不读取其他照片")
+            Spacer(Modifier.height(4.dp))
+            Body("详情见仓库 PRIVACY.md。", accent = true)
+        }
+
+        SectionHeader("开源组件", "Apache-2.0")
+        Panel {
+            Body("Kotlin · kotlinx.coroutines · kotlinx.serialization · Jetpack Compose（UI / Material 3）· Navigation 3 · Room · DataStore · WorkManager · Glance · Coil 3 · OkHttp 5 · Retrofit 3。")
+            Body("各项目的完整许可文本见其官方仓库。")
+        }
+
+        Spacer(Modifier.height(14.dp))
+        Text(
+            "每日名画 v${BuildConfig.VERSION_NAME} · 个人自用的非商业项目 · 与上述任何机构无隶属或合作关系",
+            color = c.muted, fontSize = 9.5.sp, lineHeight = 14.sp
+        )
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun Body(text: String, accent: Boolean = false) {
+    val c = LocalThemeColors.current
+    Text(
+        text,
+        color = if (accent) c.accent else c.muted,
+        fontSize = 11.sp,
+        lineHeight = 17.sp,
+        modifier = Modifier.padding(vertical = 5.dp)
+    )
+}
+
+@Composable
+private fun PermissionLine(permission: String, detail: String) {
+    val c = LocalThemeColors.current
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+        Text(permission, color = c.ink, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+        Text(detail, color = c.muted, fontSize = 10.sp, lineHeight = 15.sp)
+    }
+}
+
+@Composable
+private fun Panel(content: @Composable ColumnScope.() -> Unit) {
+    val c = LocalThemeColors.current
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(c.surface)
+            .border(1.dp, c.matte.copy(alpha = 0.28f), RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp, vertical = 6.dp)
+    ) { content() }
+}

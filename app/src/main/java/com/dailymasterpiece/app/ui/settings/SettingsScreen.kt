@@ -53,7 +53,7 @@ private val TIMES = listOf("07:00", "08:00", "09:00", "20:00")
 private val QUALITIES = listOf(Quality.ORIGINAL to "原图（最高清）", Quality.LARGE to "高清（约2000px）", Quality.SMALL to "省流（约800px）")
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(onOpenLegal: () -> Unit) {
     val context = LocalContext.current
     val container = (context.applicationContext as DailyApp).container
     val vm: SettingsViewModel = viewModel(factory = vmFactory { SettingsViewModel(container.settings) })
@@ -227,6 +227,19 @@ fun SettingsScreen() {
                 // NGA is bundled as a local index because it has no query API.
                 Text("探索：跨馆检索 · 含故宫与华盛顿国家美术馆 2,916 幅公版绘画", color = c.muted, fontSize = 10.sp)
                 Text("特展：12 个主题展 · $exhibitionWorks 幅 · 预览仅在 Wi-Fi 下缓存", color = c.muted, fontSize = 10.sp)
+                Spacer(Modifier.height(4.dp))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(c.matte.copy(alpha = 0.2f)))
+                Row(
+                    Modifier.fillMaxWidth().clickable(onClick = onOpenLegal).padding(vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text("许可 · 归因 · 隐私", color = c.ink, fontSize = 13.sp)
+                        Text("MIT 代码许可 · 逐馆来源 · 不收集个人信息", color = c.muted, fontSize = 10.sp)
+                    }
+                    Text("›", color = c.accent, fontSize = 18.sp)
+                }
             }
         }
         Spacer(Modifier.height(24.dp))

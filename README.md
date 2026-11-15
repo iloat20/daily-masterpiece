@@ -19,7 +19,7 @@
 
 ## 数据来源
 
-每日推荐共 365 幅，来自十家机构（全部为公共领域 / CC0），按馆别配额重建（`scripts/build_v3_seed.mjs`，每年重跑一次）：
+每日推荐共 365 幅，来自十家机构，按馆别配额重建（`scripts/build_v3_seed.mjs`，每年重跑一次）。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
 
 | 机构 | 数量 | 接口 |
 |---|---|---|
@@ -135,10 +135,14 @@ app/src/main/java/com/dailymasterpiece/app/
   ui/today|timeline|explore|detail|settings|nav|theme|common
   ui/explore/       ExploreScreen、CollectionScreen、ExhibitionArt（多图画廊墙 / 印章 / 展签）
   ui/common/        CachedArtworkImage（本地缓存优先的 Coil 图片组件）等共享组件
+  ui/settings/      SettingsScreen、LegalScreen（代码许可 / 逐馆归因 / 隐私）
   notify/           每日推送与调度
   widget/           4×2 桌面小组件（Provider / 位图绘制 / 排版 / 调度）
 app/src/main/assets/  seed_paintings.json、seed_poems.json、met_mirror.json、nga_paintings.json、collections.json
 scripts/             数据集构建与校验（build_thematic_collections.mjs 生成 12×30 主题特展）
+LICENSE              MIT（仅覆盖代码与原创文字）
+NOTICE.md            逐馆归因、数据再分发、第三方组件
+PRIVACY.md           权限、相册写入、本地存储、联网暴露面
 ```
 
 ## 构建
@@ -201,4 +205,15 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 
 ## 许可与致谢
 
-仓库未附 LICENSE 文件。应用内数据集来自各馆开放数据（CC0 / 公有领域），图像版权归原机构所有；界面与代码遵循项目既有约定。
+| 对象 | 状态 | 文件 |
+|---|---|---|
+| 源代码、策展文案、中文解读、诗词选句与界面 | **MIT** | [`LICENSE`](LICENSE) |
+| 馆藏图像 | 版权归各馆；多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权 | 客户端运行时直连，仓库不再分发 |
+| 随包数据集（五个 JSON） | 元数据多为 CC0 / 公有领域；仓库内**不含任何位图** | [`NOTICE.md`](NOTICE.md) |
+| 你的数据 | 不收集 | [`PRIVACY.md`](PRIVACY.md) |
+
+- **逐馆归因**：12 家机构的接入方式、图像权利状态与条款链接见 `NOTICE.md`。应用内「设置 → 许可 · 归因 · 隐私」是同一份清单，可离线查看（`LegalScreen`）。
+- **MIT 的边界**：只覆盖代码与本项目原创文字。馆藏图像、馆方元数据、第三方组件（Compose / Coil / OkHttp / Retrofit / Room / Navigation 3 / Glance，均为 Apache-2.0）不在其中。
+- **数据再分发**：五个 JSON 的元数据可自由再分发，保留本文件与署名即可；故宫与特列季亚科夫两馆条目**不在开放许可内**，公开发布前请取得馆方授权或删除对应条目。批量抓取馆方服务器仍需遵守各馆 API 条款。
+- **隐私**：无账号、无广告、无统计/崩溃 SDK、无自建服务器；三个业务权限（`INTERNET` / `ACCESS_NETWORK_STATE` / `POST_NOTIFICATIONS`）逐条说明见 `PRIVACY.md`，保存相册仅在点「保存」时写入 `Pictures/每日名画/`。
+- 应用与上述任何机构**没有隶属或合作关系**，也未获其背书。本项目为个人自用的非商业项目。

@@ -27,6 +27,7 @@ import com.dailymasterpiece.app.ui.detail.DetailScreen
 import com.dailymasterpiece.app.ui.explore.CollectionScreen
 import com.dailymasterpiece.app.ui.explore.ExploreDetailScreen
 import com.dailymasterpiece.app.ui.explore.ExploreScreen
+import com.dailymasterpiece.app.ui.settings.LegalScreen
 import com.dailymasterpiece.app.ui.settings.SettingsScreen
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import com.dailymasterpiece.app.ui.timeline.TimelineScreen
@@ -143,7 +144,8 @@ fun AppNav(jumpToToday: Int = 0) {
                 entry<ExploreDetailKey> { key ->
                     ExploreDetailScreen(sourceId = key.sourceId, onBack = { pop(exploreStack) })
                 }
-                entry<SettingsKey> { SettingsScreen() }
+                entry<SettingsKey> { SettingsScreen(onOpenLegal = { settingsStack.add(LegalKey) }) }
+                entry<LegalKey> { LegalScreen(onBack = { pop(settingsStack) }) }
             }
         )
     }

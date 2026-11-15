@@ -9,7 +9,7 @@
 - `testDebugUnitTest`：**155 tests / 0 failures / 0 errors / 0 skipped**（`CollectionDatasetTest` 6 项：每月一题、每展恰好 30 件、题名/作者/图片/年代、360 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`CollectionIndexTest` 增补 `tagline/credit/yearFrom/yearTo` 断言；`ExhibitionImageCacheTest` 8 项，含 12×30 预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 每展 30 件 / 共 360 幅**；图片 URL、work id、作者+题名三项各 360 个全局唯一；无匿名/泛称作者；每展 10–21 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：12 展全部 picked 30，`OK: 12 themes × 30 works = 360 unique, signed works`；重复运行写出的文件字节一致（确定性/幂等）
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2,900,322 bytes）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中四个类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 × 30 件 = 360 幅
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2,916,702 bytes）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中四个类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 × 30 件 = 360 幅
 - `apksigner verify --verbose`：V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `423020be…6ab8754519d3b3092f579b8515e4b`
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**10 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留
@@ -36,6 +36,19 @@
   - [ ] 12 个月卡片各显不同主题、短句与借展署名；10 月为「英国绘画：从庚斯博罗到透纳」、11 月为「美国绘画：新大陆的目光」
   - [ ] 每个专题页恰好 30 件、无重复画作、作者均为可考人名；作品按创作年代递增，点任意一件进入详情可下载高清
   - [ ] 12 月东亚展：故宫十件显示还原后的作者与题名（韩滉 / 五牛图卷…），图片从 COS 正常出图
+
+## 2.2 许可与隐私（发布前必查）
+- 仓库根目录三份文件：`LICENSE`（MIT，只覆盖代码与本项目原创文字，明确排除图像 / 馆方元数据 / 第三方组件）、`NOTICE.md`（仓库无位图、12 家机构逐馆归因表、数据集再分发、第三方组件 Apache-2.0）、`PRIVACY.md`（合并后权限逐条、相册写入、本地存储、联网暴露面）
+- 应用内 `ui/settings/LegalScreen.kt`：设置 →「关于」底部「许可 · 归因 · 隐私 ›」进入；含代码许可、12 馆归因、数据集说明、隐私说明、开源组件，全部随包可离线查看
+- 权限以**合并后的 APK** 为准：`aapt2 dump permissions` = `INTERNET` / `ACCESS_NETWORK_STATE` / `POST_NOTIFICATIONS`（本项目）+ `WAKE_LOCK` / `RECEIVE_BOOT_COMPLETED` / `FOREGROUND_SERVICE`（WorkManager 合并）
+- 手动冒烟（逐项）：
+  - [ ] 设置 →「许可 · 归因 · 隐私」能打开，返回回到设置；三主题下正文与归因文字对比度可读，12 家机构无一遗漏
+  - [ ] 故宫、特列季亚科夫两行以 `seal` 色标注「版权归馆方」，不与 CC0 行列混淆
+  - [ ] 断网状态下许可页仍完整可读（文案随包，不联网）
+  - [ ] 冷启动不弹通知权限；只有打开推送开关时才请求 `POST_NOTIFICATIONS`
+  - [ ] 全程移动数据：特展图片流量为 0 B（系统流量统计核对），设置页显示「已暂停 · 等待 Wi-Fi」
+  - [ ] 点「保存」后相册出现 `Pictures/每日名画/<标题>`，且应用未请求存储权限（Android 10+）
+- 已知限制：Android 8–9 写入公共相册需要存储权限，本应用未申请，保存会失败（其余功能正常，`PRIVACY.md` 已声明）
 
 ## M2 阶段构建记录（历史）
 - `./gradlew clean :app:assembleDebug :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin`：BUILD SUCCESSFUL，零编译警告

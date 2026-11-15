@@ -1,0 +1,96 @@
+# 数据与图像来源声明 · NOTICE
+
+本项目「每日名画」（`com.dailymasterpiece.app`）的**源代码与本项目原创文字**以 MIT 许可发布，见 [LICENSE](LICENSE)。
+本文件说明**不在 MIT 许可范围内**的部分：馆藏图像、馆方元数据与第三方组件。
+
+---
+
+## 一、仓库里没有任何图像文件
+
+`app/src/main/assets/` 下的五个文件全部是 JSON，仓库与 APK 中**不含** `.jpg / .png / .webp` 位图：
+
+| 文件 | 条数 | 内容 |
+|---|---|---|
+| `seed_paintings.json` | 365 | 每日轮播的公开元数据（标题、作者、年代、馆名）+ 指向馆方服务器的图片 URL |
+| `seed_poems.json` | 365 | 中国古典诗词选句、作者、篇名 |
+| `collections.json` | 360 | 12 个主题特展 × 30 件，元数据 + 图片 URL |
+| `nga_paintings.json` | 2,916 | 华盛顿国家美术馆开放数据派生的检索索引（id / 标题 / 作者 / 年代 / IIIF UUID） |
+| `met_mirror.json` | 6 | 大都会名作指向 Wikimedia Commons 同名公版扫描件的兜底记录 |
+
+图像由客户端在运行时**直接向各馆服务器请求**（多数为 IIIF 的 640px / 800px 缩略图，详情页按需取高清），本项目不再分发图像副本。因此本仓库的再分发不涉及图像复制；**但批量抓取馆方服务器仍需遵守各馆 API 条款**（通常要求限速、注明来源、禁止商业使用）。
+
+---
+
+## 二、逐馆归因
+
+以下按各馆公开页面整理（2026-11 核对），**具体以馆方最新条款为准**。
+
+| 机构 | 接入方式 | 图像与数据权利状态 | 条款 |
+|---|---|---|---|
+| 克利夫兰艺术博物馆<br>Cleveland Museum of Art | Open Access API v1 + `openaccess-cdn` 图像 | 公有领域作品图像与元数据 **CC0** | [clevelandart.org/open-access](https://www.clevelandart.org/open-access) |
+| 维多利亚与阿尔伯特博物馆<br>Victoria and Albert Museum | API v2 + `framemark` IIIF | 公有领域图像可免费使用；API 供**非商业**用途 | [api.vam.ac.uk](https://api.vam.ac.uk/) |
+| 荷兰国立博物馆<br>Rijksmuseum | OAI-PMH 数据接口 + IIIF | 公有领域作品 **Public Domain Mark / CC0** | [rijksmuseum.nl · data](https://www.rijksmuseum.nl/en/research/conduct-research/data) |
+| 华盛顿国家美术馆<br>National Gallery of Art | 随包开放数据索引 + `api.nga.gov` IIIF | 开放数据与公有领域图像 **CC0** | [nga.gov/open-access-images](https://www.nga.gov/open-access-images.html) |
+| 盖蒂博物馆<br>The J. Paul Getty Museum | `media.getty.edu` IIIF | Open Content Program，图像以 **CC BY 4.0** 提供（需署名） | [getty.edu · open content](https://www.getty.edu/projects/open-content-program/) |
+| 丹麦国家美术馆<br>Statens Museum for Kunst (SMK) | SMK Open API + `iip.smk.dk` IIIF | 公有领域作品 **CC0** | [smk.dk · SMK Open](https://www.smk.dk/en/article/smk-open/) |
+| 明尼阿波利斯艺术学院<br>Minneapolis Institute of Art | `search.artsmia.org` + `img.artsmia.org` | 公有领域作品 **CC0** | [artsmia.org/open-access](https://new.artsmia.org/open-access/) |
+| 大都会艺术博物馆<br>The Metropolitan Museum of Art | Met Collection API + Commons 镜像（7 幅） | 开放数据 **CC0**；镜像件为 Wikimedia Commons 公版扫描 | [metmuseum.org · open access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) |
+| 耶鲁英国艺术中心<br>Yale Center for British Art | Lux / IIIF（`iiif.micr.io`） | 公有领域作品图像可自由使用，版权状态见每件 manifest 的 `Image Use Rights` | [lux.collections.yale.edu](https://lux.collections.yale.edu/) |
+| 史密森尼学会<br>Smithsonian Institution | Open Access / EDAN（**需自备 api.data.gov key，未配置时该馆不显示**） | 开放数据与图像 **CC0** | [si.edu/openaccess](https://www.si.edu/openaccess) |
+| 故宫博物院<br>The Palace Museum | 数字文物库检索接口 | **版权归故宫博物院**，未提供开放许可；本项目仅作个人研习引用，不随仓库分发图像 | [digicol.dpm.org.cn](https://digicol.dpm.org.cn/) |
+| 特列季亚科夫画廊<br>The State Tretyakov Gallery | 官网检索接口 | **版权归馆方**，未提供开放许可；同上，个人研习引用 | [tretyakovgallery.ru](https://www.tretyakovgallery.ru/) |
+
+各条目在数据集中的分布（`seed / 特展`）：
+
+| 机构 | 每日轮播 | 主题特展 |
+|---|---:|---:|
+| 克利夫兰 | 98 | 23 |
+| V&A | 66 | 19 |
+| 荷兰国立 | 56 | — |
+| 华盛顿国家美术馆 | 40 | 290 |
+| 盖蒂 | 38 | 9 |
+| 丹麦 SMK | 20 | 6 |
+| 明尼阿波利斯 | 18 | 1 |
+| 特列季亚科夫 | 12 | — |
+| 故宫 | 10 | 10 |
+| 大都会 | 7 | — |
+| 耶鲁 | — | 2 |
+
+---
+
+## 三、数据集的再分发
+
+| 数据集 | 元数据来源 | 权利状态 |
+|---|---|---|
+| `seed_paintings.json` | 上述各馆开放数据 | 元数据多为 CC0 / 公有领域；`description` 等中文解读为**本项目原创**，随 MIT |
+| `seed_poems.json` | 中国古典诗词 | 原作早已进入**公有领域**；选句、编号与配对为本项目原创，随 MIT |
+| `collections.json` | 由 `scripts/build_thematic_collections.mjs` 从上述两个数据集**纯离线**生成 | 作品元数据同上；12 个展的标题、导语、短句为**本项目原创**，随 MIT |
+| `nga_paintings.json` | NGA 开放数据（CC0） | **CC0**，可自由再分发；本项目仅保留检索必需字段 |
+| `met_mirror.json` | Wikimedia Commons 公版扫描件 | 公有领域；仅为图片域不可达时的兜底 |
+
+再分发时请保留本文件与各馆署名。故宫与特列季亚科夫两馆的条目**不在开放许可范围内**，若要公开发布或商业使用，请自行取得馆方授权或删除这两馆条目。
+
+---
+
+## 四、第三方组件
+
+| 组件 | 许可 |
+|---|---|
+| Kotlin、kotlinx.coroutines、kotlinx.serialization | Apache-2.0 |
+| Jetpack Compose（UI / Material 3 / Foundation） | Apache-2.0 |
+| Navigation 3 | Apache-2.0 |
+| Room | Apache-2.0 |
+| DataStore | Apache-2.0 |
+| WorkManager | Apache-2.0 |
+| Glance（`glance-appwidget`） | Apache-2.0 |
+| Coil 3（`coil-compose` / `coil-network-okhttp`） | Apache-2.0 |
+| OkHttp 5 | Apache-2.0 |
+| Retrofit 3 | Apache-2.0 |
+
+各项目的完整许可文本见其官方仓库。应用内「设置 → 许可与隐私」也列出了同一份清单。
+
+---
+
+## 五、免责
+
+本项目是**个人自用、非商业**的应用，用于每天看一幅公版名画。所有图像、馆名与商标归各自机构所有；本项目与上述任何机构**没有隶属或合作关系**，也未获其背书。若某馆认为本项目的引用方式不妥，删除对应条目即可（见 `scripts/` 下的构建脚本）。

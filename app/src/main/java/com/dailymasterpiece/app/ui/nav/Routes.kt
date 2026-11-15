@@ -46,3 +46,7 @@ data class ExploreDetailKey(val sourceId: String) : AppDestination
 /** A curated collection, opened from the strip above the wall. */
 @Serializable
 data class CollectionKey(val id: String) : AppDestination
+
+/** Code licence, museum credits and the privacy note, opened from Settings. */
+@Serializable
+data object LegalKey : AppDestination

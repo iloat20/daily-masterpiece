@@ -9,4 +9,11 @@
 - 不要用旧的 `build_collections_v3.mjs`（会调 Yale Lux）或 `expand_collections.mjs`（只补旧馆别展件数）生成数据，它们仅作历史留存。
 - 特展图片必须来自已实测可达的馆方 CDN / NGA IIIF；`upload.wikimedia.org` 在构建机不通，`collections.json` 里不要出现 Commons URL。
 - 特展缓存**只在非计费网络预热**（移动数据暂停、Wi-Fi 自动续传），落盘 640px 展墙图而非最高清主图；高清图仅在详情 / 缩放 / 下载时按需联网，不写缓存。当前基线：360 幅 / `v3` / 单文件 4MB / 96MB / 400 文件。调整宽度或容量前先按各图片域实测体积估算整套大小，并同步 `CACHE_VERSION` 以清理旧大图目录。
-- 改 Coil 本地 `File` 链路需同步 `app/proguard-rules.pro` 的 keep 规则，并用 release `mapping.txt` 核验类未被混淆。
+- 改 Coil 本地 `File` 链路需同步 `app/proguard-rules.pro` 的 keep 规则，并用 release `mapping.txt` 核验类是否被混淆。
+
+## 许可与隐私约定（2026-11-15 起）
+- 三份仓库级文件是**发布前必查项**，任何一项与实现不符都算 bug：`LICENSE`（MIT，只覆盖代码与本项目原创文字）、`NOTICE.md`（逐馆归因 + 数据集再分发）、`PRIVACY.md`（权限、相册、本地存储、联网暴露面）。
+- 应用内 `ui/settings/LegalScreen.kt` 是同一份清单的离线副本。**改馆源、改图片域、加权限、加 SMB/统计 SDK、改相册或缓存路径时，必须同步这三份文件与 LegalScreen**，否则用户看到的声明会与代码不符。
+- 新增馆源时，`NOTICE.md` 的归因表、`LegalScreen` 的 `MUSEUMS`、README「许可与致谢」三处要同时加行，并写清图像权利状态（CC0 / 公有领域 / 馆方版权）与条款链接；没有开放许可的馆（如故宫、特列季亚科夫）必须显式标注，不能混进 CC0 行列。
+- 权限以合并后的 APK 为准（`aapt2 dump permissions`），不要只看 `AndroidManifest.xml`——WorkManager 会引入 `WAKE_LOCK` / `RECEIVE_BOOT_COMPLETED` / `FOREGROUND_SERVICE`。
+- 本项目为个人自用的非商业项目，不追求法律完备性；但不得在文档里把未获授权的内容描述成开放许可。
