@@ -105,92 +105,103 @@ fun ExploreScreen(
         }
         WallGlow(Modifier.matchParentSize())
 
-        Column(
-            Modifier.align(Alignment.TopCenter)
+        // The exhibitions come first: this page is a curated calendar, not a
+        // search box with a shop window under it. Search and the wing filters
+        // ride along in the same scroll, so nothing sits pinned above the shows.
+        val showCollections =
+            collections.isNotEmpty() && s.query.isBlank() && s.category == "全部"
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            modifier = Modifier.align(Alignment.TopCenter)
                 .widthIn(max = 1120.dp)
                 .fillMaxWidth()
-                .fillMaxHeight()
-                .padding(horizontal = 16.dp, vertical = 16.dp)
+                .fillMaxHeight(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            SearchField(
-                query = s.query,
-                onQuery = vm::setQuery,
-                onClear = vm::clearQuery,
-                onSearch = { focus.clearFocus() }
-            )
-            Spacer(Modifier.height(10.dp))
-
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Wings.all.forEach { w ->
-                    WingChip(w.name, selected = s.source == w.key) { vm.setSource(w.key) }
+            if (showCollections) {
+                item(key = "collections", span = { GridItemSpan(maxLineSpan) }, contentType = "collections") {
+                    CollectionStrip(collections, imageCache, onOpenCollection)
                 }
             }
-
-            // Categories only apply while browsing the wing; the count shares
-            // this row so the page keeps a single line of secondary text.
-            Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (s.query.isBlank()) {
-                    Row(
-                        Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(18.dp)
-                    ) {
-                        CATS.forEach { cat -> CategoryTab(cat, cat == s.category) { vm.setCategory(cat) } }
-                    }
-                } else {
-                    Spacer(Modifier.weight(1f))
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    buildString {
-                        if (s.degraded) append("离线 · ")
-                        append("${s.items.size} 件")
-                    },
-                    color = c.muted, fontSize = 10.sp, maxLines = 1
-                )
-            }
-
-            Spacer(Modifier.height(10.dp))
-
-            when {
-                s.loading && s.items.isEmpty() -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    LoadingFrames(columns)
-                }
-                s.items.isEmpty() -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    EmptyNotice(
-                        text = when {
-                            !wing.searchable && s.query.isNotBlank() -> "该展厅不支持关键词检索"
-                            s.query.isBlank() -> "此处暂无藏品"
-                            else -> "没有找到「${s.query.trim()}」"
-                        },
-                        action = if (s.degraded) "重新检索" else null,
-                        onAction = if (s.degraded) ({ vm.refresh() }) else null
+            item(key = "filters", span = { GridItemSpan(maxLineSpan) }, contentType = "filters") {
+                Column(Modifier.fillMaxWidth()) {
+                    SearchField(
+                        query = s.query,
+                        onQuery = vm::setQuery,
+                        onClear = vm::clearQuery,
+                        onSearch = { focus.clearFocus() }
                     )
-                }
-                else -> LazyVerticalGrid(
-                    columns = GridCells.Fixed(columns),
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(bottom = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    // Curated entry point: only while browsing the whole hall —
-                    // a search or a category filter means the reader already
-                    // knows what they are looking for.
-                    if (collections.isNotEmpty() && s.query.isBlank() && s.category == "全部") {
-                        item(span = { GridItemSpan(maxLineSpan) }, contentType = "collection") {
-                            CollectionStrip(collections, imageCache, onOpenCollection)
+                    Spacer(Modifier.height(10.dp))
+
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Wings.all.forEach { w ->
+                            WingChip(w.name, selected = s.source == w.key) { vm.setSource(w.key) }
                         }
                     }
-                    itemsIndexed(
-                        s.items,
-                        key = { _, item -> item.id },
-                        contentType = { _, _ -> "tile" }
-                    ) { index, item ->
-                        ArtworkTile(item, imageCache, animate = index < 8) { onOpenDetail(item.id) }
+
+                    // Categories only apply while browsing the wing; the count
+                    // shares this row so the page keeps one line of secondary text.
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (s.query.isBlank()) {
+                            Row(
+                                Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(18.dp)
+                            ) {
+                                CATS.forEach { cat -> CategoryTab(cat, cat == s.category) { vm.setCategory(cat) } }
+                            }
+                        } else {
+                            Spacer(Modifier.weight(1f))
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            buildString {
+                                if (s.degraded) append("离线 · ")
+                                append("${s.items.size} 件")
+                            },
+                            color = c.muted, fontSize = 10.sp, maxLines = 1
+                        )
                     }
+                }
+            }
+
+            when {
+                s.loading && s.items.isEmpty() -> item(key = "loading", span = { GridItemSpan(maxLineSpan) }, contentType = "loading") {
+                    Box(
+                        Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                        contentAlignment = Alignment.Center
+                    ) { LoadingFrames(columns) }
+                }
+                s.items.isEmpty() -> item(key = "empty", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
+                    Box(
+                        Modifier.fillMaxWidth().padding(vertical = 48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        EmptyNotice(
+                            text = when {
+                                !wing.searchable && s.query.isNotBlank() -> "该展厅不支持关键词检索"
+                                s.query.isBlank() -> "此处暂无藏品"
+                                else -> "没有找到「${s.query.trim()}」"
+                            },
+                            action = if (s.degraded) "重新检索" else null,
+                            onAction = if (s.degraded) ({ vm.refresh() }) else null
+                        )
+                    }
+                }
+                else -> itemsIndexed(
+                    s.items,
+                    key = { _, item -> item.id },
+                    contentType = { _, _ -> "tile" }
+                ) { index, item ->
+                    ArtworkTile(item, imageCache, animate = index < 8) { onOpenDetail(item.id) }
                 }
             }
         }
@@ -545,25 +556,29 @@ private fun CollectionCard(
             Modifier.fillMaxWidth().background(exhibitionLabelBackdrop())
                 .padding(horizontal = 9.dp, vertical = 8.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // A Box stacks its children on the same origin: the tagline used to
+            // be painted straight over the title.
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        romanMonth(collection.month), color = c.seal.copy(alpha = 0.95f),
+                        fontSize = 9.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        collection.title, color = Color.White, fontSize = 11.5.sp,
+                        fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Spacer(Modifier.height(3.dp))
                 Text(
-                    romanMonth(collection.month), color = c.seal.copy(alpha = 0.95f),
-                    fontSize = 9.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    collection.title, color = Color.White, fontSize = 11.5.sp,
-                    fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
+                    "${collection.tagline} · ${collection.works.size} 件",
+                    color = Color.White.copy(alpha = 0.62f), fontSize = 8.5.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
-            Spacer(Modifier.height(3.dp))
-            Text(
-                "${collection.tagline} · ${collection.works.size} 件",
-                color = Color.White.copy(alpha = 0.62f), fontSize = 8.5.sp,
-                maxLines = 1, overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }
