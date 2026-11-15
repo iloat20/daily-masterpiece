@@ -1,6 +1,7 @@
 package com.dailymasterpiece.app
 
 import com.dailymasterpiece.app.data.db.ExploreCache
+import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.data.net.MetApi
 import com.dailymasterpiece.app.data.net.MetObject
 import com.dailymasterpiece.app.data.net.MetSearchResponse
@@ -39,7 +40,7 @@ class MetExploreTest {
         ExploreRepository(FakeClevelandApi(emptyMap()), dao, api, mirror) to dao
 
     @Test
-    fun refreshMetPrefersVerifiedCommonsMirrorAndFiltersNonPublicDomain() = runBlocking {
+    fun refreshMetServesTheApiImageAndFiltersNonPublicDomain() = runBlocking {
         val mirror = MetMirror(mapOf("436535" to commonsMirror))
         val api = FakeMetApi(
             ids = listOf(436535, 999),
@@ -49,25 +50,27 @@ class MetExploreTest {
         val items = r.refreshMet()
         assertEquals(1, items.size)
         assertEquals("met-436535", items.first().id)
-        assertEquals(commonsMirror, items.first().imageUrl)
+        assertEquals(CommonsImage.metApiImage(436535), items.first().imageUrl)
         assertEquals("油画", items.first().category)
         assertEquals(r.sourceKey(ExploreRepository.SOURCE_MET), dao.store["met-436535"]?.source)
     }
 
     @Test
-    fun refreshMetFallsBackToPrimaryImageWithoutMirrorEntry() = runBlocking {
+    fun refreshMetUsesTheApiImageWithoutAMirrorEntry() = runBlocking {
         val api = FakeMetApi(listOf(123), mapOf(123 to metObject(123)))
         val (r, _) = repo(api, MetMirror.empty())
         val items = r.refreshMet()
         assertEquals(1, items.size)
-        assertEquals(metImage, items.first().imageUrl)
+        assertEquals(CommonsImage.metApiImage(123), items.first().imageUrl)
     }
 
     @Test
-    fun refreshMetSkipsObjectsWithoutAnyImage() = runBlocking {
+    fun refreshMetKeepsPublicDomainObjectsEvenWithoutAPrimaryImage() = runBlocking {
+        // The API image endpoint is derived from the object id, so a blank
+        // primaryImageSmall no longer means "no picture".
         val api = FakeMetApi(listOf(123), mapOf(123 to metObject(123, image = "")))
         val (r, _) = repo(api, MetMirror.empty())
-        assertTrue(r.refreshMet().isEmpty())
+        assertEquals(1, r.refreshMet().size)
     }
 
     @Test

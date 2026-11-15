@@ -44,3 +44,5 @@
 - 因此**不要**再按 `TIER1` 名人榜做硬过滤（它目前只用于排序，这是对的）；新增图源、替换作品时，优先补那些「本国重要、中文世界少人知」的作品，例如库因吉、萨夫拉索夫、列维坦、弗鲁贝尔。
 - 特列季亚科夫那 12 格**必须**由 `scripts/fix_tretyakov_works.mjs` 写入：`build_v3_seed.mjs` 只取 `my.tretyakov.ru` 首页，前九条是「现代艺术沙龙」室内照片、后三条是三张重复的《云》——那不是画。该脚本遍历全馆 1,763 件（36 页，带节流与重试），按 API id 精确取件，重跑 `build_v3_seed.mjs` 后必跑。
 - 应用名、通知渠道、相册目录、设置页文案统一为「每日一画」（包名 `com.dailymasterpiece.app` 与 `Daily Masterpiece` 的工程名不变）。相册目录改成 `Pictures/每日一画/`，升级前已保存的图仍在旧目录。
+
+- **大都会探索页的图片与轮播同源**：一律走 `CommonsImage.metApiImage(objectID)`（API 同域端点）。`MetMirror.resolve` / `primaryImageSmall` 两条老链路（Commons 与 images.metmuseum.org）在本网络都不可达，不要再改回去；`met_mirror.json` 只剩「id 列表」一个用途。

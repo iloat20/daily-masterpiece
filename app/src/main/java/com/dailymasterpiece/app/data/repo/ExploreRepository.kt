@@ -3,6 +3,7 @@ package com.dailymasterpiece.app.data.repo
 import android.util.Log
 import com.dailymasterpiece.app.data.db.ExploreCache
 import com.dailymasterpiece.app.data.db.ExploreDao
+import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.data.net.ClevelandApi
 import com.dailymasterpiece.app.data.net.ClevelandArtwork
 import com.dailymasterpiece.app.data.net.DpmApi
@@ -665,19 +666,19 @@ class ExploreRepository(
             .take(limit)
 
         return objects.mapNotNull { o ->
-            val image = metMirror.resolve(o.objectID) ?: o.primaryImageSmall
-            if (image.isBlank()) {
-                null
-            } else {
-                ExploreItem(
-                    id = "$SOURCE_MET-${o.objectID}",
-                    title = o.title,
-                    artist = o.artistDisplayName,
-                    imageUrl = image,
-                    printUrl = image,
-                    category = classifyMet(o.department)
-                )
-            }
+            // Both legacy sources are dead on this network: the Commons mirrors
+            // sit on upload.wikimedia.org and `primaryImageSmall` points at the
+            // Imperva-fronted images.metmuseum.org. The API host serves the
+            // pixels itself, and CachedArtworkImage retries its cold 500s.
+            val image = CommonsImage.metApiImage(o.objectID)
+            ExploreItem(
+                id = "$SOURCE_MET-${o.objectID}",
+                title = o.title,
+                artist = o.artistDisplayName,
+                imageUrl = image,
+                printUrl = image,
+                category = classifyMet(o.department)
+            )
         }
     }
 

@@ -58,6 +58,16 @@ object CommonsImage {
     fun isMetApiUrl(url: String): Boolean = url.contains("collectionapi.metmuseum.org/api/collection/v1/iiif")
 
     /**
+     * The image URL for a Met object: the JSON API's own IIIF path, not the
+     * `images.metmuseum.org` host `primaryImage` points at. That host is
+     * Imperva-fronted and drops the handshake here, and the Commons mirrors
+     * sit on an equally blocked domain — the API host is the only one that
+     * serves pixels from this network.
+     */
+    fun metApiImage(objectId: Int): String =
+        "https://collectionapi.metmuseum.org/api/collection/v1/iiif/$objectId/main-image"
+
+    /**
      * SMK runs two IIIF hosts. The main one (`iip.smk.dk`) stops answering from
      * this network — TCP connects, then nothing — while the thumbnail gateway
      * (`iip-thumb.smk.dk`) serves the same identifiers and honours every size

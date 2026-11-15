@@ -63,6 +63,9 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 
 ### 接口核对（2026-11-15 实测）
 
+> 全量体检脚本核对过 11 个检索端点与 11 个图片域（含两个已知被墙域），结果：**全部可用**；唯一发现的问题是下面的大都会展厅图片链路，已修。
+
+
 | 机构 | README 原说法 | 实测结果 | 处置 |
 |---|---|---|---|
 | 盖蒂 | 「官方 API + IIIF」 | `GET /art/collection/api/search?q=…&size=…` **仍返回 200 JSON**，字段与代码模型一致（`total` / `data[].manifest.url`）；但这是**未公开文档**的端点，Getty 官方发布的是 Linked Art（CIDOC-CRM），检索要过 SPARQL（`data.getty.edu/museum/collection/sparql`，无 query 时回 400） | 代码不动；README 标注「未公开文档，可能变更」，SPARQL 作为官方替代路径记在此处 |
@@ -70,6 +73,7 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 | SMK | 「匿名」 | 元数据**确实匿名**：`api.smk.dk/api/v1/art/search` 无 Key 返回 200，全库 204,931 件；需要 Key 的是另一条 collection API 文档 | 维持「匿名」；真正的坑在图片域：`iip.smk.dk` TCP 连上后无响应，`iip-thumb.smk.dk` 同 id 可用且支持到 `!2400,2400` → `CommonsImage` 统一改走缩略网关 |
 | Harvard | 未接入 | 无 Key：`api.harvardartmuseums.org` 401；`nrs.harvard.edu` 403（浏览器 UA 也是 403）。但 `iiif.harvardartmuseums.org/manifests/object/{id}` **无需 Key 返回 200 JSON-LD** | 不接入：没有 Key 就拿不到 object id，IIIF 通道再通也无从检索。将来若申请免费 Key，可照 Smithsonian 的 `isConfigured` 模式加一个展厅 |
 | Europeana | 未接入 | `api.europeana.eu/record/v2/search.json` 无 `wskey` 返回 401 | 不接入：需 per-user Key，且必须按 `edm:rights` 过滤，接入前要逐域验证图片可达性 |
+| 大都会展厅图片 | 「Commons 镜像兜底 + `primaryImageSmall`」 | 探索页的图片链路当时仍是这两者：前者在 `upload.wikimedia.org`、后者在 Imperva 后的 `images.metmuseum.org`，**两个域都不可达**，展厅等于无图；而每日轮播早已改走 API 同域端点（6 件全 200） | `CommonsImage.metApiImage(objectID)` 统一生成 API 端点，镜像只保留 id 列表；探索页与轮播同源 |
 
 ## 内容编排
 
