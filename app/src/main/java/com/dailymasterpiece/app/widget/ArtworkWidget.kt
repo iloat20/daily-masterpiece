@@ -133,23 +133,50 @@ class ArtworkWidget : GlanceAppWidget() {
         }
 
         val title = pick?.painting?.title?.let(WidgetCopy::quoted).orEmpty()
-        val titleSp = WidgetType.fit(title, captionWidth, frame.density, 14f, 10f, 2, bold = true)
         val artist = pick?.painting?.artist.orEmpty()
-        val artistSp = WidgetType.fit(artist, captionWidth, frame.density, 10f, 8f, 1, bold = false)
         val museum = pick?.painting?.museum.orEmpty()
-        // The full institution name is allowed two lines; the year gets its own
-        // line so neither can ellipsise the other away.
-        val museumSp = WidgetType.fit(museum, captionWidth, frame.density, 9f, 7f, 2, bold = false)
         val year = pick?.painting?.year.orEmpty()
         val dateText = WidgetCopy.date(today)
         val weekdayText = WidgetCopy.weekday(today)
+
+        val density = frame.density
+        val artistFit = WidgetType.fit(artist, captionWidth, density, ARTIST_MAX_SP, ARTIST_MIN_SP, 1, bold = false)
+        // The full institution name is allowed two lines; the year gets its own
+        // line so neither can ellipsise the other away.
+        val museumSp = WidgetType.fit(museum, captionWidth, density, MUSEUM_MAX_SP, MUSEUM_MIN_SP, 2, bold = false)
+        val museumLines = WidgetType.lines(museum, captionWidth, density, museumSp, bold = false).coerceAtMost(2)
+
+        // The label is a fixed stack: title, rule, artist, museum, year, and the
+        // date footer pinned to the bottom. Price the rows below the title
+        // first, then let the leftover height decide the title's line budget —
+        // a Column that runs out of height clips its last child, and that child
+        // is the date.
+        fun linePx(sp: Float) = sp * density * LINE_SPACING
+        val reservedPx = (CAPTION_TOP_DP + CAPTION_BOTTOM_DP + RULE_BLOCK_DP + ARTIST_GAP_DP +
+            MUSEUM_GAP_DP + FOOTER_GAP_DP) * density +
+            linePx(artistFit) + museumLines * linePx(museumSp) +
+            linePx(YEAR_SP) + linePx(FOOTER_SP)
+        // The largest size three lines could use and still clear the footer.
+        val threeLineSp = (frame.height - reservedPx) / (3 * density * LINE_SPACING)
+        val titleLines = if (threeLineSp >= TITLE_MIN_SP) 3 else 2
+        val titleSp = WidgetType.fit(
+            title,
+            captionWidth,
+            density,
+            maxSp = if (titleLines == 3) minOf(TITLE_MAX_SP, threeLineSp) else TITLE_MAX_SP,
+            minSp = TITLE_MIN_SP,
+            maxLines = titleLines,
+            bold = true
+        )
+        // A title that had to shrink for a third line must still outrank the
+        // artist, or the label reads bottom-up on long-title days.
+        val artistSp = minOf(artistFit, titleSp)
 
         if (pick != null && source != null) {
             prefs.edit().putString(signatureKey, signature).apply()
         }
 
         // Sizes the panels were baked at, replayed as dp inside the layout.
-        val density = frame.density
         val photoDp = (photoWidth / density).dp
         val wallDp = (wallWidth / density).dp
 
@@ -176,8 +203,9 @@ class ArtworkWidget : GlanceAppWidget() {
                         modifier = GlanceModifier.fillMaxSize()
                     )
                 }
-                // The wall carries the whole label. Its last row sits directly
-                // under the artwork's year: date flush left, weekday flush right.
+                // The wall carries the whole label: the artwork's caption sits
+                // at the top, the date footer is pinned to the bottom edge, and
+                // whatever height is left over becomes the gap between them.
                 Box(GlanceModifier.width(wallDp).fillMaxHeight()) {
                     Box(GlanceModifier.fillMaxSize()) {
                         Image(
@@ -187,12 +215,17 @@ class ArtworkWidget : GlanceAppWidget() {
                             modifier = GlanceModifier.fillMaxSize()
                         )
                         Column(
-                            GlanceModifier.fillMaxWidth()
-                                .padding(start = 13.dp, end = 11.dp, top = 9.dp, bottom = 7.dp)
+                            GlanceModifier.fillMaxSize()
+                                .padding(
+                                    start = CAPTION_START_DP.dp,
+                                    end = CAPTION_END_DP.dp,
+                                    top = CAPTION_TOP_DP.dp,
+                                    bottom = CAPTION_BOTTOM_DP.dp
+                                )
                         ) {
                             Text(
                                 title,
-                                maxLines = 2,
+                                maxLines = titleLines,
                                 style = TextStyle(
                                     color = ColorProvider(Color.White, Color.White),
                                     fontSize = titleSp.sp,
@@ -201,7 +234,7 @@ class ArtworkWidget : GlanceAppWidget() {
                                 )
                             )
                             Box(
-                                GlanceModifier.padding(vertical = 5.dp)
+                                GlanceModifier.padding(vertical = RULE_GAP_DP.dp)
                                     .height(1.dp)
                                     .background(ColorProvider(Color(0xFF4A463F), Color(0xFF4A463F)))
                             ) {}
@@ -215,7 +248,7 @@ class ArtworkWidget : GlanceAppWidget() {
                                         fontFamily = FontFamily.Serif
                                     )
                                 )
-                                Spacer(GlanceModifier.height(3.dp))
+                                Spacer(GlanceModifier.height(ARTIST_GAP_DP.dp))
                             }
                             if (museum.isNotBlank()) {
                                 Text(
@@ -227,6 +260,7 @@ class ArtworkWidget : GlanceAppWidget() {
                                         fontFamily = FontFamily.Serif
                                     )
                                 )
+                                Spacer(GlanceModifier.height(MUSEUM_GAP_DP.dp))
                             }
                             if (year.isNotBlank()) {
                                 Text(
@@ -234,12 +268,16 @@ class ArtworkWidget : GlanceAppWidget() {
                                     maxLines = 1,
                                     style = TextStyle(
                                         color = ColorProvider(Color(0xFFB8B2A6), Color(0xFFB8B2A6)),
-                                        fontSize = 9.sp,
+                                        fontSize = YEAR_SP.sp,
                                         fontFamily = FontFamily.Serif
                                     )
                                 )
                             }
-                            Spacer(GlanceModifier.height(5.dp))
+                            // Eats the leftover height, so the footer always
+                            // lands on the bottom edge instead of trailing the
+                            // year wherever the caption happens to end.
+                            Spacer(GlanceModifier.defaultWeight())
+                            Spacer(GlanceModifier.height(FOOTER_GAP_DP.dp))
                             Row(GlanceModifier.fillMaxWidth()) {
                                 Text(
                                     dateText,
@@ -247,7 +285,7 @@ class ArtworkWidget : GlanceAppWidget() {
                                     modifier = GlanceModifier.defaultWeight(),
                                     style = TextStyle(
                                         color = ColorProvider(Color.White, Color.White),
-                                        fontSize = 11.sp,
+                                        fontSize = FOOTER_SP.sp,
                                         fontWeight = FontWeight.Bold,
                                         fontFamily = FontFamily.Serif
                                     )
@@ -257,7 +295,7 @@ class ArtworkWidget : GlanceAppWidget() {
                                     maxLines = 1,
                                     style = TextStyle(
                                         color = ColorProvider(Color.White, Color.White),
-                                        fontSize = 11.sp,
+                                        fontSize = FOOTER_SP.sp,
                                         fontWeight = FontWeight.Bold,
                                         fontFamily = FontFamily.Serif
                                     )
@@ -345,15 +383,50 @@ private val TAG = "ArtworkWidget"
 private const val PREFS = "artwork_widget"
 private const val KEY_SIGNATURE = "rendered_signature"
 
-/** Change when WidgetArt.photo/wall output changes, to invalidate stored crops. */
-private const val RENDER_VERSION = 2
+/**
+ * Change when WidgetArt.photo/wall output changes — or when the panel geometry
+ * moves, which reshapes the crop — so stored bitmaps are not reused.
+ */
+private const val RENDER_VERSION = 3
 
-/** The photo panel is 1.5 of 2.5 columns — the old layout's 3:5 weight. */
-private const val PHOTO_WEIGHT_NUM = 3
-private const val PHOTO_WEIGHT_DEN = 5
+/**
+ * The photo takes 11 of 20 columns. The old 3:5 split left the caption too
+ * narrow for a long English title: three lines still ellipsised, and the label
+ * looked crammed against the wall. The art keeps the larger half.
+ */
+private const val PHOTO_WEIGHT_NUM = 11
+private const val PHOTO_WEIGHT_DEN = 20
 
-/** Caption column padding: 13dp start + 11dp end. */
-private const val CAPTION_PADDING_DP = 24f
+/** Caption column padding, horizontal; CAPTION_PADDING_DP is what it costs in width. */
+private const val CAPTION_START_DP = 14f
+private const val CAPTION_END_DP = 12f
+private const val CAPTION_PADDING_DP = CAPTION_START_DP + CAPTION_END_DP
+
+/** Caption column padding, vertical. */
+private const val CAPTION_TOP_DP = 10f
+private const val CAPTION_BOTTOM_DP = 8f
+
+/** Hairline under the title: the 1dp rule plus [RULE_GAP_DP] above and below. */
+private const val RULE_GAP_DP = 6f
+private const val RULE_BLOCK_DP = 1f + RULE_GAP_DP * 2
+
+private const val ARTIST_GAP_DP = 3f
+private const val MUSEUM_GAP_DP = 2f
+
+/** Breathing room the weighted spacer guarantees even when the frame is short. */
+private const val FOOTER_GAP_DP = 4f
+
+private const val TITLE_MAX_SP = 14f
+private const val TITLE_MIN_SP = 9f
+private const val ARTIST_MAX_SP = 9.5f
+private const val ARTIST_MIN_SP = 7.5f
+private const val MUSEUM_MAX_SP = 9f
+private const val MUSEUM_MIN_SP = 7f
+private const val YEAR_SP = 9f
+private const val FOOTER_SP = 11f
+
+/** Serif line height runs ~1.2x the point size; 1.25 keeps the height budget honest. */
+private const val LINE_SPACING = 1.25f
 
 /** Downloaded once at 1000px: enough for a 4x2 panel on any density, small enough to cache. */
 private const val SOURCE_PX = 1000

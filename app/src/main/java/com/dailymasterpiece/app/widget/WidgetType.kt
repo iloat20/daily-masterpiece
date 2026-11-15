@@ -13,6 +13,10 @@ import android.text.TextPaint
  * at 14sp, and the naive table then left the closing quote alone on line two.
  * StaticLayout is the same engine TextView uses, so line counts here match what
  * the launcher will draw.
+ *
+ * Measuring with the *serif* face matters: the label is rendered in serif, and
+ * a sans measurement under-reports the width, which is how a title that "fit"
+ * on paper still arrived on the launcher with an ellipsis.
  */
 internal object WidgetType {
 
@@ -26,9 +30,7 @@ internal object WidgetType {
         bold: Boolean
     ): Float {
         if (text.isBlank() || widthPx <= 0) return maxSp
-        val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
-        }
+        val paint = paint(bold)
         var sp = maxSp
         while (sp >= minSp) {
             val layout = layout(text, paint, sp * density, widthPx)
@@ -36,6 +38,21 @@ internal object WidgetType {
             sp -= STEP
         }
         return minSp
+    }
+
+    /**
+     * Rows [text] occupies at [sp]. Lets the caller price the fixed rows of the
+     * label before deciding how many lines the title can afford.
+     */
+    fun lines(text: String, widthPx: Int, density: Float, sp: Float, bold: Boolean): Int {
+        if (text.isBlank() || widthPx <= 0) return 0
+        return layout(text, paint(bold), sp * density, widthPx).lineCount
+    }
+
+    private fun paint(bold: Boolean) = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
+        // The same family the Text composable asks for, so the measurement is
+        // the one the launcher will actually lay out.
+        typeface = Typeface.create(Typeface.SERIF, if (bold) Typeface.BOLD else Typeface.NORMAL)
     }
 
     private fun layout(text: String, paint: TextPaint, sizePx: Float, widthPx: Int): StaticLayout {

@@ -29,3 +29,10 @@
 - **Getty 的检索端点未公开文档**（`/art/collection/api/search`，2026-11-15 实测 200 且结构未变）；官方发布的是 Linked Art + SPARQL。该端点若变更，展厅会整体失效，改走 SPARQL 需要重写解析。
 - Harvard / Europeana 均需免费 Key（实测无 Key 分别 401 / 401），**未接入**；Harvard 的 IIIF manifest 虽然免 Key，但拿不到 object id 就无法检索。
 - 特展封面由 `scripts/build_cover_thumbnails.mjs` 生成到 `assets/covers/`（256px、索引 `covers/index.json`、按 sha1 命名）。**不要手工往目录里丢图**：`BundledCoversTest` 会校验索引里的每一条都指向真实小 JPEG、都确实是 256px 档、且都是 UI 真正会挂的封面。本项目为个人自用，**版权不作为排除理由**（故宫两张已随包，页面照常署名）；Cleveland / SMK 只是因为取不到小尺寸档才跳过。加新图源时先确认能取到 ≤64KB 的 thumbnail。
+
+## 桌面小组件约定（2026-11-15 起）
+- 展签是「标题 / 细线 / 画家 / 馆名 / 年代 + 贴底日期」的固定栈。**日期与星期必须钉在底边**（画家与年代之间放 `Spacer(defaultWeight())`），不要再变回「紧跟年代」。
+- 标题行数由**剩余高度**决定：先算出下方各行占多少像素（`LINE_SPACING = 1.25` 已含余量），再据此求三行能用的字号上限；放不下三行就退回两行。不要写死 3 行——高度不够时 Column 会裁掉最后一个子元素，而被裁的正是日期。
+- `WidgetType` 必须用 **serif** 度量（渲染字体是 `FontFamily.Serif`）。用 sans-serif 量出来的行数偏少，正是「测量说放得下、启动器上却出现省略号」的原因。
+- 画家字号夹到不超过标题（`minOf(artistFit, titleSp)`），否则长标题把标题压到 9sp 后，层级会倒过来。
+- 改图文比例、展签内边距或字号后，**必须 bump `RENDER_VERSION`**：裁切缓存的签名含它，不 bump 会在同尺寸下复用旧裁切，升级当天能看到占位图。
