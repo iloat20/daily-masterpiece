@@ -2,6 +2,8 @@
 
 一款 Android 应用：每天一幅公共领域名画，配一句古典诗词。覆盖 365 天不重复的每日推荐、可回溯的时间线、九家博物馆的在线探索，以及一枚 4×2 桌面小组件。
 
+> **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
+
 - 包名 `com.dailymasterpiece.app` · 版本 2.2 (versionCode 4)
 - minSdk 26 / targetSdk 35 / compileSdk 37 · Kotlin 2.4.21（AGP 9 内建 Kotlin）+ Jetpack Compose
 
@@ -233,4 +235,4 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - **MIT 的边界**：只覆盖代码与本项目原创文字。馆藏图像、馆方元数据、第三方组件（Compose / Coil / OkHttp / Retrofit / Room / Navigation 3 / Glance，均为 Apache-2.0）不在其中。
 - **数据再分发**：五个 JSON 的元数据可自由再分发，保留本文件与署名即可；故宫与特列季亚科夫两馆条目**不在开放许可内**，公开发布前请取得馆方授权或删除对应条目。批量抓取馆方服务器仍需遵守各馆 API 条款。
 - **隐私**：无账号、无广告、无统计/崩溃 SDK、无自建服务器；三个业务权限（`INTERNET` / `ACCESS_NETWORK_STATE` / `POST_NOTIFICATIONS`）逐条说明见 `PRIVACY.md`，保存相册仅在点「保存」时写入 `Pictures/每日名画/`。
-- 应用与上述任何机构**没有隶属或合作关系**，也未获其背书。本项目为个人自用的非商业项目。
+- 应用与上述任何机构**没有隶属或合作关系**，也未获其背书。**本项目不用于商业用途，仅供个人学习与研究**：作者本人不上架、不收费、不接广告。

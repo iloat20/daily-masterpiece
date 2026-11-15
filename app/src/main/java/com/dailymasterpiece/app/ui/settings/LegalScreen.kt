@@ -94,6 +94,10 @@ fun LegalScreen(onBack: () -> Unit) {
                 "MIT 不覆盖图像与馆方元数据——它们归各馆所有，见下一节。完整文本在仓库 LICENSE。",
                 accent = true
             )
+            Body(
+                "本项目不用于商业用途，仅供个人学习与研究：不上架应用商店、不收费、不接广告。" +
+                    "MIT 本身不限制他人商业使用，这句只是本项目的定位说明。"
+            )
         }
 
         SectionHeader("馆藏来源", "逐馆归因 · 图像版权归各馆")
@@ -138,7 +142,7 @@ fun LegalScreen(onBack: () -> Unit) {
 
         Spacer(Modifier.height(14.dp))
         Text(
-            "每日名画 v${BuildConfig.VERSION_NAME} · 个人自用的非商业项目 · 与上述任何机构无隶属或合作关系",
+            "每日名画 v${BuildConfig.VERSION_NAME} · 仅供个人学习 · 不商用 · 与上述任何机构无隶属或合作关系",
             color = c.muted, fontSize = 9.5.sp, lineHeight = 14.sp
         )
         Spacer(Modifier.height(24.dp))

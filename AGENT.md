@@ -17,6 +17,7 @@
 - 新增馆源时，`NOTICE.md` 的归因表、`LegalScreen` 的 `MUSEUMS`、README「许可与致谢」三处要同时加行，并写清图像权利状态（CC0 / 公有领域 / 馆方版权）与条款链接；没有开放许可的馆（如故宫、特列季亚科夫）必须显式标注，不能混进 CC0 行列。
 - 权限以合并后的 APK 为准（`aapt2 dump permissions`），不要只看 `AndroidManifest.xml`——WorkManager 会引入 `WAKE_LOCK` / `RECEIVE_BOOT_COMPLETED` / `FOREGROUND_SERVICE`。
 - 本项目为个人自用的非商业项目，不追求法律完备性；但不得在文档里把未获授权的内容描述成开放许可。
+- **定位是「不商用、只用于学习」**：README 开头、AGENT 本节、NOTICE 免责、PRIVACY 结尾、`LICENSE` 末尾的 project note、应用内 LegalScreen（许可段 + 页脚）都要能查到这句话。因此不要引入付费、内购、广告、统计/崩溃 SDK、应用商店元数据，也不要写「上架后如何变现」这类内容。
 
 ## 每日轮播数据约定（2026-11-15 起）
 - `seed_paintings.json` 里**不得出现 `upload.wikimedia.org`**（本网络不通）。新增图源前先在构建机 HEAD 一次，确认 200 再写数据。
