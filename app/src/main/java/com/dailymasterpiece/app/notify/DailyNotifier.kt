@@ -32,8 +32,8 @@ object DailyNotifier {
 
     private fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, "每日名画", NotificationManager.IMPORTANCE_DEFAULT)
-            channel.description = "每天推送一幅名画与一句诗词"
+            val channel = NotificationChannel(CHANNEL_ID, "每日一画", NotificationManager.IMPORTANCE_DEFAULT)
+            channel.description = "每天推送一幅画与一句诗词"
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.createNotificationChannel(channel)
         }
@@ -60,7 +60,7 @@ object DailyNotifier {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_gallery)
-            .setContentTitle("今日名画《$paintingTitle》")
+            .setContentTitle("今日一画《$paintingTitle》")
             .setContentText(poemLine)
             .setStyle(NotificationCompat.BigTextStyle().bigText(poemLine))
             .setContentIntent(pi)

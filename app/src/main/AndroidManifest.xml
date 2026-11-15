@@ -3,7 +3,7 @@
     <!-- Lets the exhibition warm-up pause on metered links and resume on Wi-Fi. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <application android:name=".DailyApp" android:label="每日名画"
+    <application android:name=".DailyApp" android:label="每日一画"
         android:enableOnBackInvokedCallback="true"
         android:icon="@android:drawable/ic_menu_gallery" android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">

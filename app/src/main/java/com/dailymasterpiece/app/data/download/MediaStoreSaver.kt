@@ -53,7 +53,7 @@ class MediaStoreSaver(private val context: Context) : Downloader {
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
                     put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-                    put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/每日名画")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/每日一画")
                     put(MediaStore.Images.Media.IS_PENDING, 1)
                 }
                 val resolver = context.contentResolver
@@ -72,7 +72,7 @@ class MediaStoreSaver(private val context: Context) : Downloader {
             } else {
                 val dir = File(
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
-                    "每日名画"
+                    "每日一画"
                 ).apply { mkdirs() }
                 val file = File(dir, fileName)
                 file.outputStream().use { out -> write(body, out, total, onProgress) }

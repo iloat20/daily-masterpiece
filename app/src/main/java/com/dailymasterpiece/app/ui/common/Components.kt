@@ -70,10 +70,10 @@ fun Wordmark(modifier: Modifier = Modifier) {
     val c = LocalThemeColors.current
     Column(modifier) {
         Text(
-            "每日名画", color = c.ink, fontSize = 25.sp,
+            "每日一画", color = c.ink, fontSize = 25.sp,
             fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, letterSpacing = 3.sp
         )
-        Text("DAILY MASTERPIECE", color = c.muted, fontSize = 8.sp, letterSpacing = 2.5.sp)
+        Text("A PAINTING A DAY", color = c.muted, fontSize = 8.sp, letterSpacing = 2.5.sp)
     }
 }
 

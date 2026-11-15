@@ -102,7 +102,7 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("每日名画 + 诗句", color = c.ink, fontSize = 13.sp)
+                    Text("每日一画 + 诗句", color = c.ink, fontSize = 13.sp)
                     Text("每天一封来自馆藏的信", color = c.muted, fontSize = 10.sp)
                 }
                 Switch(
@@ -219,9 +219,9 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
                 value = runCatching { container.db.paintingDao().count() }.getOrDefault(0)
             }
             Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                Text("每日名画 v${BuildConfig.VERSION_NAME}", color = c.ink, fontSize = 14.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+                Text("每日一画 v${BuildConfig.VERSION_NAME}", color = c.ink, fontSize = 14.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
-                Text("收录 $datasetSize 幅名画 · $datasetSize 句诗词", color = c.muted, fontSize = 10.sp)
+                Text("收录 $datasetSize 幅画 · $datasetSize 句诗词", color = c.muted, fontSize = 10.sp)
                 Text("来源：多家开放馆藏 · 公共领域 CC0 / Open Access", color = c.muted, fontSize = 10.sp)
                 // The explore wings span more museums than the daily rotation;
                 // NGA is bundled as a local index because it has no query API.

@@ -1,19 +1,19 @@
 # 数据与图像来源声明 · NOTICE
 
-本项目「每日名画」（`com.dailymasterpiece.app`）的**源代码与本项目原创文字**以 MIT 许可发布，见 [LICENSE](LICENSE)。
+本项目「每日一画」（`com.dailymasterpiece.app`）的**源代码与本项目原创文字**以 MIT 许可发布，见 [LICENSE](LICENSE)。
 本文件说明**不在 MIT 许可范围内**的部分：馆藏图像、馆方元数据与第三方组件。
 
 ---
 
-## 一、仓库里的图像：43 张低清封面 + 其余全是 JSON
+## 一、仓库里的图像：44 张低清封面 + 其余全是 JSON
 
-`app/src/main/assets/` 下的数据文件都是 JSON，唯一的位图是 **`covers/` 里的 43 张 256px 封面**（合计约 798 KB，`scripts/build_cover_thumbnails.mjs` 生成），用于让特展条在首次启动、未连 Wi-Fi 时也有画面。它们只是占位底图，真正的 640px 展墙图仍在运行时下载。
+`app/src/main/assets/` 下的数据文件都是 JSON，唯一的位图是 **`covers/` 里的 44 张 256px 封面**（合计约 825 KB，`scripts/build_cover_thumbnails.mjs` 生成），用于让特展条在首次启动、未连 Wi-Fi 时也有画面。它们只是占位底图，真正的 640px 展墙图仍在运行时下载。
 
 | 文件 | 条数 | 内容 |
 |---|---|---|
 | `seed_paintings.json` | 365 | 每日轮播的公开元数据（标题、作者、年代、馆名）+ 指向馆方服务器的图片 URL |
 | `seed_poems.json` | 365 | 中国古典诗词选句、作者、篇名 |
-| `collections.json` | 589 | 12 个主题特展，各展 29–88 件（不设名额），元数据 + 图片 URL |
+| `collections.json` | 598 | 12 个主题特展，各展 29–88 件（不设名额），元数据 + 图片 URL |
 | `nga_paintings.json` | 2,916 | 华盛顿国家美术馆开放数据派生的检索索引（id / 标题 / 作者 / 年代 / IIIF UUID） |
 | `met_mirror.json` | 6 | 大都会名作指向 Wikimedia Commons 同名公版扫描件的兜底记录 |
 | `covers/*.jpg` | 45 | 12 个特展的封面低清版（256px），12 家馆都有 |

@@ -115,10 +115,10 @@ fun LegalScreen(onBack: () -> Unit) {
             }
         }
 
-        SectionHeader("数据集", "随包 JSON + 43 张低清封面")
+        SectionHeader("数据集", "随包 JSON + 44 张低清封面")
         Panel {
             Body("五个 JSON 只存公开元数据（标题、作者、年代、馆名）与指向馆方服务器的 URL，图像在运行时直接向各馆 CDN 请求。")
-            Body("另有 43 张 256px 封面随包（约 798 KB），让特展条在首次启动或离线时也有画面；它们只作占位，正式展墙图仍走网络。其中故宫两件版权归馆方，仅作个人非商业使用。")
+            Body("另有 44 张 256px 封面随包（约 798 KB），让特展条在首次启动或离线时也有画面；它们只作占位，正式展墙图仍走网络。其中故宫两件版权归馆方，仅作个人非商业使用。")
             Body("每日 365 条与特展 12 展（各展 29–88 件）由脚本纯离线生成；华盛顿国家美术馆的 2,916 条索引来自其开放数据（CC0）。")
             Body("古典诗词早已进入公有领域，选句与配对为本项目原创。", accent = true)
         }
@@ -129,7 +129,7 @@ fun LegalScreen(onBack: () -> Unit) {
             PermissionLine("INTERNET", "向各馆取元数据与图片；不携带 Cookie、设备标识或广告 ID")
             PermissionLine("ACCESS_NETWORK_STATE", "只读「是否计费网络」一个布尔值，用于在移动数据下暂停特展预告缓存")
             PermissionLine("POST_NOTIFICATIONS", "每日一条本地通知，由本机调度，不经过推送服务器")
-            PermissionLine("相册", "只在你点「保存」时写入 Pictures/每日名画/，不读取其他照片")
+            PermissionLine("相册", "只在你点「保存」时写入 Pictures/每日一画/，不读取其他照片")
             Spacer(Modifier.height(4.dp))
             Body("详情见仓库 PRIVACY.md。", accent = true)
         }
@@ -142,7 +142,7 @@ fun LegalScreen(onBack: () -> Unit) {
 
         Spacer(Modifier.height(14.dp))
         Text(
-            "每日名画 v${BuildConfig.VERSION_NAME} · 仅供个人学习 · 不商用 · 与上述任何机构无隶属或合作关系",
+            "每日一画 v${BuildConfig.VERSION_NAME} · 仅供个人学习 · 不商用 · 与上述任何机构无隶属或合作关系",
             color = c.muted, fontSize = 9.5.sp, lineHeight = 14.sp
         )
         Spacer(Modifier.height(24.dp))

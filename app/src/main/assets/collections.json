@@ -2425,7 +2425,7 @@
     "title": "现实主义：人间与土地",
     "note": "库尔贝把采石工人画成历史画的尺寸，米勒让拾穗者有了纪念碑的重量，杜米埃则把市井的荒唐直接搬上画面。俄国的巡回展览画派与大西洋彼岸的荷马、埃金斯，同样坚持让劳动与日常自己说话。",
     "tagline": "不美化，也不转开脸",
-    "credit": "20 位名家 · 4 家开放馆藏",
+    "credit": "26 位名家 · 5 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-166464",
@@ -2604,6 +2604,14 @@
         "year": 1868
       },
       {
+        "id": "tretyakov-8449",
+        "title": "The Rooks Have Arrived",
+        "artist": "Alexei Savrasov",
+        "image": "https://cdn.tretyakov.ru/mytretyakov/25/278e24223f4ff6a5e2840d6f13b9a483/3656d4e52c43d0c41fdfd087f023bda6.jpg",
+        "category": "油画",
+        "year": 1871
+      },
+      {
         "id": "ngaidx-42848",
         "title": "The Biglin Brothers Racing",
         "artist": "Thomas Eakins",
@@ -2620,6 +2628,14 @@
         "year": 1873
       },
       {
+        "id": "tretyakov-21660",
+        "title": "The Forgotten Village",
+        "artist": "Arkhip Kuindzhi",
+        "image": "https://cdn.tretyakov.ru/mytretyakov/24/5286cffeede6f003af20dfedf2cf8a47/a27ce27d7af9c2e2312c46075c3e4ff0.jpg",
+        "category": "油画",
+        "year": 1874
+      },
+      {
         "id": "ngaidx-61251",
         "title": "Baby at Play",
         "artist": "Thomas Eakins",
@@ -2632,6 +2648,14 @@
         "title": "Study for \"Autopsy at the Hôtel-Dieu\"",
         "artist": "Henri Gervex",
         "image": "https://api.nga.gov/iiif/03619368-16a1-4888-a7bb-a6d5520f0fc1/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1876
+      },
+      {
+        "id": "tretyakov-22175",
+        "title": "Ukrainian Night",
+        "artist": "Arkhip Kuindzhi",
+        "image": "https://cdn.tretyakov.ru/mytretyakov/24/f1ae42ddc1727d5c09f7d35ae8dcd611/17860447602803b6cb76619e0bae9716.jpg",
         "category": "油画",
         "year": 1876
       },
@@ -2658,6 +2682,14 @@
         "image": "https://api.nga.gov/iiif/fe3e5fc8-c028-4099-aacf-c96e806715c6/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1877
+      },
+      {
+        "id": "tretyakov-8418",
+        "title": "Birch Grove",
+        "artist": "Arkhip Kuindzhi",
+        "image": "https://cdn.tretyakov.ru/mytretyakov/24/2a502acdb31a6bcb7283104c9deb7bba/cd84ab7a27882056a8731cfb62d741c6.jpg",
+        "category": "油画",
+        "year": 1879
       },
       {
         "id": "ngaidx-30214",
@@ -2692,10 +2724,26 @@
         "year": 1885
       },
       {
+        "id": "tretyakov-8394",
+        "title": "The Girl with Peaches",
+        "artist": "Valentin Serov",
+        "image": "https://cdn.tretyakov.ru/mytretyakov/26/d001bf75d6119625b2029301b1f5f280/0c435f427d72afd89d2c0d8467f7819e.jpg",
+        "category": "油画",
+        "year": 1887
+      },
+      {
         "id": "ngaidx-177033",
         "title": "After the Bath",
         "artist": "Giovanni Boldini",
         "image": "https://api.nga.gov/iiif/7dd5fd0f-a0cb-4338-8d73-549e6fbe4f1d/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1889
+      },
+      {
+        "id": "tretyakov-8390",
+        "title": "Morning in a Pine Forest",
+        "artist": "Ivan Shishkin",
+        "image": "https://cdn.tretyakov.ru/mytretyakov/25/eab17226ef57de37eafa3177e746355e/2349674b95d2d549d274f216fe4ec2a4.jpg",
         "category": "油画",
         "year": 1889
       },
@@ -2722,6 +2770,30 @@
         "image": "https://api.nga.gov/iiif/db9c0b9a-9e47-45a3-837f-554a8871710f/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1893
+      },
+      {
+        "id": "tretyakov-9903",
+        "title": "Above the Eternal Peace",
+        "artist": "Isaac Levitan",
+        "image": "https://cdn.tretyakov.ru/mytretyakov/24/1c101001f00df16246e4927e3dbee4dc/5a3829129ef2b95642e629915c912d36.jpg",
+        "category": "油画",
+        "year": 1894
+      },
+      {
+        "id": "tretyakov-8416",
+        "title": "Golden Autumn",
+        "artist": "Isaac Levitan",
+        "image": "https://cdn.tretyakov.ru/mytretyakov/24/5f8eda33e86432c728a367b05dc7f69e/68ceb16d0d759b66b2b5631d878df03b.jpg",
+        "category": "油画",
+        "year": 1895
+      },
+      {
+        "id": "tretyakov-8433",
+        "title": "Pan",
+        "artist": "Mikhail Vrubel",
+        "image": "https://cdn.tretyakov.ru/mytretyakov/25/f808fb457df93d42723131f17b51cf5a/d251555c57a768b58505efad1e371df5.jpg",
+        "category": "油画",
+        "year": 1899
       },
       {
         "id": "cleveland-1924.195",

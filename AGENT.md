@@ -8,7 +8,7 @@
 - `app/src/main/assets/collections.json` **只能**由 `scripts/build_thematic_collections.mjs` 生成（纯离线、确定性、幂等，输入 `seed_paintings.json` + `nga_paintings.json`，`--dry-run` 只试算）。任一展为空、出现重复作品或不可达 URL 会直接构建失败——不要放宽过滤去凑数。**不要重新引入「每展 N 件」的名额**：用户明确要求「同主题的都可以放进来」，只有 1 件也算一个展。
 - 不要用旧的 `build_collections_v3.mjs`（会调 Yale Lux）或 `expand_collections.mjs`（只补旧馆别展件数）生成数据，它们仅作历史留存。
 - 特展图片必须来自已实测可达的馆方 CDN / NGA IIIF；`upload.wikimedia.org` 在构建机不通，`collections.json` 里不要出现 Commons URL。
-- 特展缓存**只在非计费网络预热**（移动数据暂停、Wi-Fi 自动续传），落盘 640px 展墙图而非最高清主图；高清图仅在详情 / 缩放 / 下载时按需联网，不写缓存。当前基线：589 幅 / `v3` / 单文件 4MB / 140MB / 700 文件。调整宽度或容量前先按各图片域实测体积估算整套大小，并同步 `CACHE_VERSION` 以清理旧大图目录。
+- 特展缓存**只在非计费网络预热**（移动数据暂停、Wi-Fi 自动续传），落盘 640px 展墙图而非最高清主图；高清图仅在详情 / 缩放 / 下载时按需联网，不写缓存。当前基线：598 幅 / `v3` / 单文件 4MB / 140MB / 700 文件。调整宽度或容量前先按各图片域实测体积估算整套大小，并同步 `CACHE_VERSION` 以清理旧大图目录。
 - 改 Coil 本地 `File` 链路需同步 `app/proguard-rules.pro` 的 keep 规则，并用 release `mapping.txt` 核验类是否被混淆。
 
 ## 许可与隐私约定（2026-11-15 起）
@@ -38,3 +38,9 @@
 - `WidgetType` 必须用 **serif** 度量（渲染字体是 `FontFamily.Serif`），且度量宽度乘 `MEASURE_SLACK`（0.97）留折行余量。sans-serif 或少留余量，都会出现「测量说放得下、启动器上却出现省略号」。
 - 画家字号夹到不超过标题（`minOf(creditSp, titleSp)`），否则长标题把标题压小后，层级会倒过来。
 - 改图文比例、展签内边距或字号后，**必须 bump `RENDER_VERSION`**：裁切缓存的签名含它，不 bump 会在同尺寸下复用旧裁切，升级当天能看到占位图。
+
+## 选题定位：每日一画，不是每日名画（2026-11-15 起）
+- 用户把产品定位从「每天一幅名画」改成「每天一幅画」：**名气不是入选条件**，冷门佳作同样要推送、进特展。判断标准是「这幅画值不值得看一天」，不是「它够不够有名」。
+- 因此**不要**再按 `TIER1` 名人榜做硬过滤（它目前只用于排序，这是对的）；新增图源、替换作品时，优先补那些「本国重要、中文世界少人知」的作品，例如库因吉、萨夫拉索夫、列维坦、弗鲁贝尔。
+- 特列季亚科夫那 12 格**必须**由 `scripts/fix_tretyakov_works.mjs` 写入：`build_v3_seed.mjs` 只取 `my.tretyakov.ru` 首页，前九条是「现代艺术沙龙」室内照片、后三条是三张重复的《云》——那不是画。该脚本遍历全馆 1,763 件（36 页，带节流与重试），按 API id 精确取件，重跑 `build_v3_seed.mjs` 后必跑。
+- 应用名、通知渠道、相册目录、设置页文案统一为「每日一画」（包名 `com.dailymasterpiece.app` 与 `Daily Masterpiece` 的工程名不变）。相册目录改成 `Pictures/每日一画/`，升级前已保存的图仍在旧目录。

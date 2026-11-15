@@ -332,7 +332,7 @@ class ExhibitionImageCache(
         private const val PARALLEL = 3
         private const val MIN_IMAGE_BYTES = 2048L
         private const val MAX_SINGLE_BYTES = 4L * 1024 * 1024
-        // 589 works at ~170 KB each ≈ 100 MB. 140 MB leaves headroom for the
+        // 598 works at ~170 KB each ≈ 100 MB. 140 MB leaves headroom for the
         // CDNs that do not honour a width (Cleveland's fixed _web.jpg) and for
         // a dataset that grows again — exhibitions no longer have a quota, so
         // the count follows the themes rather than a fixed 12 x 30.

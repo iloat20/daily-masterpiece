@@ -159,6 +159,9 @@ const THEMES = [
       'Vasnetsov', 'Vrubel', 'Aivazovsky', 'Eastman Johnson', 'Bingham', 'Mount',
       'Eakins', 'Winslow Homer', 'Peto', 'George Bellows', 'Robert Henri', 'Luks',
       'Glackens', 'Gervex', 'Le Secq', 'Regnault', 'Boldini', 'Forain', 'Fantin-Latour',
+      // The Russian landscape wing: Kuindzhi's night light, Savrasov's thaw and
+      // Serov's portrait sit beside the Peredvizhniki the note already names.
+      'Kuindzhi', 'Savrasov', 'Serov',
       'Caillebotte', 'Breton', 'Troyon'],
   },
   {
