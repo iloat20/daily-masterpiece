@@ -5,7 +5,7 @@
     "title": "文艺复兴：人回到画面中央",
     "note": "从乔托的金底祭坛到拉斐尔的圣母，这一展只看一件事：人怎么被放回画面中央。透视把空间量了出来，肖像把个体认了出来，宗教叙事从此有了可辨认的面孔与体温。",
     "tagline": "人，第一次成为尺度",
-    "credit": "29 位名家 · 2 家开放馆藏",
+    "credit": "29 位名家 · 3 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-282",
@@ -168,14 +168,6 @@
         "year": 1440
       },
       {
-        "id": "ngaidx-41620",
-        "title": "Saint Benedict Orders Saint Maurus to the Rescue of Saint Placidus",
-        "artist": "Fra Filippo Lippi",
-        "image": "https://api.nga.gov/iiif/2782d749-73fa-477a-be42-ce1f155ae30d/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1445
-      },
-      {
         "id": "ngaidx-71868",
         "title": "Saint Anthony Abbot and Saint Bernardino of Siena",
         "artist": "Jacopo Bellini",
@@ -188,6 +180,14 @@
         "title": "The Infant Savior",
         "artist": "Andrea Mantegna",
         "image": "https://api.nga.gov/iiif/7cb3180e-1423-4bdf-acf3-640dc3f33964/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1460
+      },
+      {
+        "id": "cleveland-1916.802",
+        "title": "Virgin and Child with Angels",
+        "artist": "Fra Filippo Lippi",
+        "image": "https://openaccess-cdn.clevelandart.org/1916.802/1916.802_web.jpg",
         "category": "油画",
         "year": 1460
       },
@@ -264,14 +264,6 @@
         "year": 1475
       },
       {
-        "id": "ngaidx-12134",
-        "title": "The Coronation of the Virgin",
-        "artist": "Filippino Lippi",
-        "image": "https://api.nga.gov/iiif/4f1c0f86-404b-41f3-81e3-75a35fea96eb/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1475
-      },
-      {
         "id": "ngaidx-370",
         "title": "Tobias and the Angel",
         "artist": "Filippino Lippi",
@@ -340,6 +332,14 @@
         "title": "Portrait of Lorenzo di Credi",
         "artist": "Pietro Perugino",
         "image": "https://api.nga.gov/iiif/7681ffe3-535b-4e75-9d28-a288d7ce0cf5/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1488
+      },
+      {
+        "id": "cleveland-1932.227",
+        "title": "The Holy Family with Saint John the Baptist and Saint Margaret",
+        "artist": "Filippino Lippi",
+        "image": "https://openaccess-cdn.clevelandart.org/1932.227/1932.227_web.jpg",
         "category": "油画",
         "year": 1488
       },
@@ -674,14 +674,6 @@
         "year": 1520
       },
       {
-        "id": "ngaidx-45886",
-        "title": "Portrait of a Man",
-        "artist": "Lucas Cranach the Elder",
-        "image": "https://api.nga.gov/iiif/50cb1d4a-e974-427e-9089-6476b0a4c5f2/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1522
-      },
-      {
         "id": "ngaidx-72",
         "title": "Sir Brian Tuke",
         "artist": "Hans Holbein the Younger",
@@ -720,6 +712,14 @@
         "image": "https://api.nga.gov/iiif/1dc17d78-131c-4356-a589-bf467189f568/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1538
+      },
+      {
+        "id": "cleveland-1958.425",
+        "title": "Hunting near Hartenfels Castle",
+        "artist": "Lucas Cranach the Elder",
+        "image": "https://openaccess-cdn.clevelandart.org/1958.425/1958.425_web.jpg",
+        "category": "油画",
+        "year": 1540
       },
       {
         "id": "smk-KKSgb22270",
@@ -1028,14 +1028,6 @@
         "year": 1640
       },
       {
-        "id": "ngaidx-32692",
-        "title": "The Baptism of Christ",
-        "artist": "Nicolas Poussin",
-        "image": "https://api.nga.gov/iiif/0ad4855e-760a-476f-bbbb-8164f430b4ec/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1641
-      },
-      {
         "id": "cleveland-1951.454",
         "title": "Saint Peter Repentant",
         "artist": "Georges de La Tour",
@@ -1058,6 +1050,14 @@
         "image": "https://api.nga.gov/iiif/6f7521dc-a2a8-4c9f-8206-f3db66eccb86/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1645
+      },
+      {
+        "id": "cleveland-1981.18",
+        "title": "The Holy Family on the Steps",
+        "artist": "Nicolas Poussin",
+        "image": "https://openaccess-cdn.clevelandart.org/1981.18/1981.18_web.jpg",
+        "category": "油画",
+        "year": 1648
       },
       {
         "id": "ngaidx-66775",
@@ -1366,14 +1366,6 @@
         "year": 1658
       },
       {
-        "id": "ngaidx-1173",
-        "title": "Woman and Child in a Courtyard",
-        "artist": "Pieter de Hooch",
-        "image": "https://api.nga.gov/iiif/383f16c8-9e6c-4565-bfa4-1017989c6310/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1658
-      },
-      {
         "id": "ngaidx-195497",
         "title": "Wooded Landscape with Figures",
         "artist": "Meindert Hobbema",
@@ -1434,6 +1426,14 @@
         "title": "A Wooded Landscape",
         "artist": "Meindert Hobbema",
         "image": "https://api.nga.gov/iiif/2e2230e3-0d44-4437-a9b2-e8743f137653/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1663
+      },
+      {
+        "id": "cleveland-1951.355",
+        "title": "Portrait of a Family Playing Music",
+        "artist": "Pieter de Hooch",
+        "image": "https://openaccess-cdn.clevelandart.org/1951.355/1951.355_web.jpg",
         "category": "油画",
         "year": 1663
       },
@@ -1616,14 +1616,6 @@
         "year": 1733
       },
       {
-        "id": "ngaidx-165",
-        "title": "Interior of the Pantheon, Rome",
-        "artist": "Giovanni Paolo Panini",
-        "image": "https://api.nga.gov/iiif/0584680b-b08b-4186-ab2f-56bd80e4524d/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1734
-      },
-      {
         "id": "ngaidx-43610",
         "title": "Saint Roch Carried to Heaven by Angels",
         "artist": "Giovanni Battista Tiepolo",
@@ -1702,6 +1694,14 @@
         "image": "https://api.nga.gov/iiif/f4d9085a-54a4-40a7-b7ca-dbf60ec77152/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1744
+      },
+      {
+        "id": "cleveland-1974.39",
+        "title": "Interior of the Pantheon, Rome",
+        "artist": "Giovanni Paolo Panini",
+        "image": "https://openaccess-cdn.clevelandart.org/1974.39/1974.39_web.jpg",
+        "category": "油画",
+        "year": 1747
       },
       {
         "id": "cleveland-1930.23",
@@ -2002,6 +2002,14 @@
         "year": 1820
       },
       {
+        "id": "ngaidx-115",
+        "title": "Salisbury Cathedral from Lower Marsh Close",
+        "artist": "John Constable",
+        "image": "https://api.nga.gov/iiif/644bd0f2-3a24-4971-a234-3a3a0c76d3ba/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1820
+      },
+      {
         "id": "ngaidx-104243",
         "title": "Cloud Study: Stormy Sunset",
         "artist": "John Constable",
@@ -2066,12 +2074,12 @@
         "year": 1826
       },
       {
-        "id": "cleveland-1972.48",
-        "title": "Branch Hill Pond, Hampstead",
-        "artist": "John Constable",
-        "image": "https://openaccess-cdn.clevelandart.org/1972.48/1972.48_web.jpg",
+        "id": "ngaidx-116",
+        "title": "Mortlake Terrace",
+        "artist": "Joseph Mallord William Turner",
+        "image": "https://api.nga.gov/iiif/d90b641f-b6fe-4fc4-a520-69accf46513b/full/!800,800/0/default.jpg",
         "category": "油画",
-        "year": 1828
+        "year": 1827
       },
       {
         "id": "cleveland-1963.91",
@@ -2138,18 +2146,10 @@
         "year": 1834
       },
       {
-        "id": "nga-251",
-        "title": "Keelmen Heaving in Coals by Moonlight",
-        "artist": "Joseph Mallord William Turner",
-        "image": "https://api.nga.gov/iiif/c1e33e8d-ffe4-4d20-a267-87ffcf94f7ce/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1835
-      },
-      {
-        "id": "ngaidx-166438",
-        "title": "The Return",
+        "id": "cleveland-1961.39",
+        "title": "View of Florence",
         "artist": "Thomas Cole",
-        "image": "https://api.nga.gov/iiif/a716d2d8-147d-4a90-b4cb-c7c98750dc95/full/!800,800/0/default.jpg",
+        "image": "https://openaccess-cdn.clevelandart.org/1961.39/1961.39_web.jpg",
         "category": "油画",
         "year": 1837
       },
@@ -2425,7 +2425,7 @@
     "title": "现实主义：人间与土地",
     "note": "库尔贝把采石工人画成历史画的尺寸，米勒让拾穗者有了纪念碑的重量，杜米埃则把市井的荒唐直接搬上画面。俄国的巡回展览画派与大西洋彼岸的荷马、埃金斯，同样坚持让劳动与日常自己说话。",
     "tagline": "不美化，也不转开脸",
-    "credit": "20 位名家 · 3 家开放馆藏",
+    "credit": "20 位名家 · 4 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-166464",
@@ -2460,22 +2460,6 @@
         "year": 1845
       },
       {
-        "id": "ngaidx-46518",
-        "title": "Portrait of a Man",
-        "artist": "Jean-François Millet",
-        "image": "https://api.nga.gov/iiif/b9dfb7cf-204d-45d6-9f8f-ecc088ab2686/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1845
-      },
-      {
-        "id": "ngaidx-35093",
-        "title": "The Bather",
-        "artist": "Jean-François Millet",
-        "image": "https://api.nga.gov/iiif/3f06ff12-3da9-499e-976e-5f2361f7e2ff/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1846
-      },
-      {
         "id": "ngaidx-75206",
         "title": "The Jolly Flatboatmen",
         "artist": "George Caleb Bingham",
@@ -2488,14 +2472,6 @@
         "title": "The Power of Music",
         "artist": "William Sidney Mount",
         "image": "https://openaccess-cdn.clevelandart.org/1991.110/1991.110_web.jpg",
-        "category": "油画",
-        "year": 1847
-      },
-      {
-        "id": "ngaidx-46489",
-        "title": "Wandering Saltimbanques",
-        "artist": "Honoré Daumier",
-        "image": "https://api.nga.gov/iiif/2fc52267-c172-46c0-9498-e88e695bb354/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1847
       },
@@ -2516,11 +2492,11 @@
         "year": 1852
       },
       {
-        "id": "ngaidx-30211",
-        "title": "In Church",
-        "artist": "Honoré Daumier",
-        "image": "https://api.nga.gov/iiif/a838bd3e-6ae0-4707-af04-4b2dffa0af10/full/!800,800/0/default.jpg",
-        "category": "油画",
+        "id": "mia-P.28",
+        "title": "The Diggers",
+        "artist": "Jean-François Millet",
+        "image": "https://img.artsmia.org/web_objects_cache/050000/600/60/50661/130517_mia341_0303_full.jpg",
+        "category": "版画",
         "year": 1855
       },
       {
@@ -2532,28 +2508,12 @@
         "year": 1855
       },
       {
-        "id": "ngaidx-53126",
-        "title": "La Bretonnerie in the Department of Indre",
-        "artist": "Gustave Courbet",
-        "image": "https://api.nga.gov/iiif/2058099c-f0a4-4117-9346-0b2bb3071b20/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1856
-      },
-      {
         "id": "ngaidx-178096",
         "title": "The Pets",
         "artist": "Eastman Johnson",
         "image": "https://api.nga.gov/iiif/5857d287-f5ca-4f5e-a396-4fd97b818af7/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1856
-      },
-      {
-        "id": "ngaidx-46587",
-        "title": "Portrait of a Young Girl",
-        "artist": "Gustave Courbet",
-        "image": "https://api.nga.gov/iiif/612bcf29-8edd-4046-9e20-e1d5db3ce619/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1857
       },
       {
         "id": "ngaidx-46500",
@@ -2564,6 +2524,14 @@
         "year": 1858
       },
       {
+        "id": "getty-85.PA.114",
+        "title": "Man with a Hoe",
+        "artist": "Jean-François Millet",
+        "image": "https://media.getty.edu/iiif/image/d0715ef9-23c0-4274-b741-7d4051706677/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1860
+      },
+      {
         "id": "ngaidx-164918",
         "title": "Still Life with Mustard Pot",
         "artist": "Henri Fantin-Latour",
@@ -2572,10 +2540,34 @@
         "year": 1860
       },
       {
+        "id": "getty-85.PA.168",
+        "title": "Bouquet of Flowers in a Vase",
+        "artist": "Gustave Courbet",
+        "image": "https://media.getty.edu/iiif/image/c4149506-8391-4898-aa27-64484b5ddf72/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1862
+      },
+      {
+        "id": "cleveland-1927.208",
+        "title": "Art Lovers",
+        "artist": "Honoré Daumier",
+        "image": "https://openaccess-cdn.clevelandart.org/1927.208/1927.208_web.jpg",
+        "category": "版画",
+        "year": 1863
+      },
+      {
         "id": "ngaidx-79933",
         "title": "Home, Sweet Home",
         "artist": "Winslow Homer",
         "image": "https://api.nga.gov/iiif/1155a052-5f8d-4168-80dc-750ca9c5e497/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1863
+      },
+      {
+        "id": "cleveland-1962.2",
+        "title": "Mme L . . . (Laure Borreau)",
+        "artist": "Gustave Courbet",
+        "image": "https://openaccess-cdn.clevelandart.org/1962.2/1962.2_web.jpg",
         "category": "油画",
         "year": 1863
       },
@@ -2604,12 +2596,12 @@
         "year": 1866
       },
       {
-        "id": "ngaidx-89664",
-        "title": "The Dinner Horn (Blowing the Horn at Seaside)",
-        "artist": "Winslow Homer",
-        "image": "https://api.nga.gov/iiif/452e1836-9785-498f-a202-0fae2ddea167/full/!800,800/0/default.jpg",
+        "id": "cleveland-1958.23",
+        "title": "The Troubadour",
+        "artist": "Honoré Daumier",
+        "image": "https://openaccess-cdn.clevelandart.org/1958.23/1958.23_web.jpg",
         "category": "油画",
-        "year": 1870
+        "year": 1868
       },
       {
         "id": "ngaidx-42848",
@@ -2620,11 +2612,11 @@
         "year": 1872
       },
       {
-        "id": "ngaidx-79891",
-        "title": "Dad's Coming!",
+        "id": "cleveland-1954.128",
+        "title": "Boy with Anchor",
         "artist": "Winslow Homer",
-        "image": "https://api.nga.gov/iiif/fea92cca-bb1f-4774-ac7c-b1b114719234/full/!800,800/0/default.jpg",
-        "category": "油画",
+        "image": "https://openaccess-cdn.clevelandart.org/1954.128/1954.128_web.jpg",
+        "category": "版画",
         "year": 1873
       },
       {
@@ -2732,6 +2724,14 @@
         "year": 1893
       },
       {
+        "id": "cleveland-1924.195",
+        "title": "Early Morning After a Storm at Sea",
+        "artist": "Winslow Homer",
+        "image": "https://openaccess-cdn.clevelandart.org/1924.195/1924.195_web.jpg",
+        "category": "油画",
+        "year": 1900
+      },
+      {
         "id": "ngaidx-42929",
         "title": "Snow in New York",
         "artist": "Robert Henri",
@@ -2772,20 +2772,20 @@
         "year": 1907
       },
       {
-        "id": "ngaidx-61352",
-        "title": "Little Girl in White (Queenie Burnett)",
-        "artist": "George Bellows",
-        "image": "https://api.nga.gov/iiif/f42689b5-9c2c-42b5-abb7-7598a42988f2/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1907
-      },
-      {
         "id": "ngaidx-43586",
         "title": "Edith Reynolds",
         "artist": "Robert Henri",
         "image": "https://api.nga.gov/iiif/4c997540-be91-40a8-8503-b67b3986e7ca/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1908
+      },
+      {
+        "id": "cleveland-1922.1133",
+        "title": "Stag at Sharkey's",
+        "artist": "George Bellows",
+        "image": "https://openaccess-cdn.clevelandart.org/1922.1133/1922.1133_web.jpg",
+        "category": "油画",
+        "year": 1909
       },
       {
         "id": "ngaidx-52444",
@@ -2811,7 +2811,7 @@
     "title": "印象派：追着光走",
     "note": "莫奈反复画同一座教堂与同一池睡莲，因为变的从来不是景物而是光；雷诺兹笔下的舞会、德加的排练厅、毕沙罗的街景，都在记录一个瞬间。笔触必须比光更快，阴影也第一次有了颜色。",
     "tagline": "同一处风景，不同的时刻",
-    "credit": "23 位名家 · 4 家开放馆藏",
+    "credit": "23 位名家 · 5 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-92995",
@@ -2820,38 +2820,6 @@
         "image": "https://api.nga.gov/iiif/69360a38-5305-4c3d-bdc0-6cf0b7e5ceee/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1855
-      },
-      {
-        "id": "ngaidx-66427",
-        "title": "A Creek in St. Thomas (Virgin Islands)",
-        "artist": "Camille Pissarro",
-        "image": "https://api.nga.gov/iiif/b1461d28-88d4-4aee-88dd-a78d368308ff/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1856
-      },
-      {
-        "id": "ngaidx-46598",
-        "title": "Achille De Gas in the Uniform of a Cadet",
-        "artist": "Edgar Degas",
-        "image": "https://api.nga.gov/iiif/7aa1fd7d-633b-42ed-b05c-86e2eefe30b2/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1856
-      },
-      {
-        "id": "ngaidx-66428",
-        "title": "Two Women Chatting by the Sea, St. Thomas",
-        "artist": "Camille Pissarro",
-        "image": "https://api.nga.gov/iiif/fdfa01c4-7334-4a34-a1fa-64429773e96e/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1856
-      },
-      {
-        "id": "ngaidx-92994",
-        "title": "Self-Portrait with White Collar",
-        "artist": "Edgar Degas",
-        "image": "https://api.nga.gov/iiif/d03028d8-8e7a-477e-98a4-3175ac424b9f/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1857
       },
       {
         "id": "ngaidx-61360",
@@ -2942,14 +2910,6 @@
         "year": 1864
       },
       {
-        "id": "ngaidx-52185",
-        "title": "Bazille and Camille (Study for \"Déjeuner sur l'Herbe\")",
-        "artist": "Claude Monet",
-        "image": "https://api.nga.gov/iiif/bfd3764c-8711-4b04-9f02-ed6b07995d40/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1865
-      },
-      {
         "id": "ngaidx-46684",
         "title": "Mademoiselle Sicot",
         "artist": "Auguste Renoir",
@@ -2974,14 +2934,6 @@
         "year": 1866
       },
       {
-        "id": "ngaidx-71550",
-        "title": "Sainte-Adresse",
-        "artist": "Claude Monet",
-        "image": "https://api.nga.gov/iiif/579777b9-33fb-493e-8e2c-89b972019854/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1867
-      },
-      {
         "id": "ngaidx-66399",
         "title": "The Western Ramparts at Aigues-Mortes",
         "artist": "Frédéric Bazille",
@@ -2990,10 +2942,10 @@
         "year": 1867
       },
       {
-        "id": "ngaidx-72886",
-        "title": "Landscape at Les Pâtis, Pontoise",
-        "artist": "Camille Pissarro",
-        "image": "https://api.nga.gov/iiif/39a9ac6c-8098-491f-8a9f-b517567275d5/full/!800,800/0/default.jpg",
+        "id": "cleveland-1958.39",
+        "title": "The Red Kerchief",
+        "artist": "Claude Monet",
+        "image": "https://openaccess-cdn.clevelandart.org/1958.39/1958.39_web.jpg",
         "category": "油画",
         "year": 1868
       },
@@ -3022,6 +2974,14 @@
         "year": 1869
       },
       {
+        "id": "getty-83.PA.215",
+        "title": "Still Life with Flowers and Fruit",
+        "artist": "Claude Monet",
+        "image": "https://media.getty.edu/iiif/image/a27c10c4-f475-47fe-bc33-3497e5afa14e/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1869
+      },
+      {
         "id": "ngaidx-52192",
         "title": "The Harbor at Lorient",
         "artist": "Berthe Morisot",
@@ -3042,6 +3002,14 @@
         "title": "A Plow Horse in a Field",
         "artist": "Stanislas Lépine",
         "image": "https://api.nga.gov/iiif/720544de-0654-4239-8b4f-b2d20ca03cd2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1870
+      },
+      {
+        "id": "getty-82.PA.73",
+        "title": "Landscape at Louveciennes (Autumn)",
+        "artist": "Camille Pissarro",
+        "image": "https://media.getty.edu/iiif/image/e266946f-4ba6-4e7c-9fe7-24c4a70d8bb5/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1870
       },
@@ -3070,12 +3038,28 @@
         "year": 1872
       },
       {
+        "id": "mia-2016.33.41",
+        "title": "Orchards at Louveciennes",
+        "artist": "Camille Pissarro",
+        "image": "https://img.artsmia.org/web_objects_cache/105000/300/80/105380/mia_8002436_full.jpg",
+        "category": "油画",
+        "year": 1872
+      },
+      {
         "id": "ngaidx-66421",
         "title": "View on the Outskirts of Caen",
         "artist": "Stanislas Lépine",
         "image": "https://api.nga.gov/iiif/6b9afa63-72ca-4160-8b92-38b8372d4544/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1872
+      },
+      {
+        "id": "met-1987.47.1",
+        "title": "The Dance Class",
+        "artist": "Edgar Degas",
+        "image": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/438817/main-image",
+        "category": "油画",
+        "year": 1874
       },
       {
         "id": "ngaidx-165887",
@@ -3124,6 +3108,22 @@
         "image": "https://api.nga.gov/iiif/1d276dec-659b-498d-a603-71c97aa3452e/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1878
+      },
+      {
+        "id": "cleveland-1951.356",
+        "title": "Edge of the Woods Near L'Hermitage, Pontoise",
+        "artist": "Camille Pissarro",
+        "image": "https://openaccess-cdn.clevelandart.org/1951.356/1951.356_web.jpg",
+        "category": "油画",
+        "year": 1879
+      },
+      {
+        "id": "cleveland-1977.44",
+        "title": "In the Salon",
+        "artist": "Edgar Degas",
+        "image": "https://openaccess-cdn.clevelandart.org/1977.44/1977.44_web.jpg",
+        "category": "版画",
+        "year": 1880
       },
       {
         "id": "getty-2014.62",
@@ -3328,28 +3328,12 @@
         "year": 1878
       },
       {
-        "id": "ngaidx-89686",
-        "title": "The Trap",
-        "artist": "Henri de Toulouse-Lautrec",
-        "image": "https://api.nga.gov/iiif/5e7297e6-b449-40cf-b6f6-3b5e468074f3/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1880
-      },
-      {
         "id": "ngaidx-157928",
         "title": "Village by the Sea in Brittany",
         "artist": "Odilon Redon",
         "image": "https://api.nga.gov/iiif/199a3f5f-4bb5-4aa9-a8cc-73dd2ee06ad0/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1880
-      },
-      {
-        "id": "ngaidx-52228",
-        "title": "The Artist's Dog Flèche",
-        "artist": "Henri de Toulouse-Lautrec",
-        "image": "https://api.nga.gov/iiif/8c0e57ec-5ee8-4fff-b303-6e34da2dc494/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1881
       },
       {
         "id": "ngaidx-164968",
@@ -3376,14 +3360,6 @@
         "year": 1882
       },
       {
-        "id": "ngaidx-61371",
-        "title": "Flower Beds in Holland",
-        "artist": "Vincent van Gogh",
-        "image": "https://api.nga.gov/iiif/de9ed4a3-3aed-4e56-b4c0-8c64a6ca4cc5/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1883
-      },
-      {
         "id": "nga-252",
         "title": "Still Life with Peonies",
         "artist": "Paul Gauguin",
@@ -3400,14 +3376,6 @@
         "year": 1885
       },
       {
-        "id": "ngaidx-46502",
-        "title": "Madame Alexandre Kohler",
-        "artist": "Paul Gauguin",
-        "image": "https://api.nga.gov/iiif/659b932c-1ffb-4b6b-806e-c095d9ff10f4/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1887
-      },
-      {
         "id": "met-67.187.70a",
         "title": "Self-Portrait with a Straw Hat",
         "artist": "Vincent van Gogh",
@@ -3416,19 +3384,11 @@
         "year": 1887
       },
       {
-        "id": "ngaidx-46623",
-        "title": "Brittany Landscape",
-        "artist": "Paul Gauguin",
-        "image": "https://api.nga.gov/iiif/931a47ee-9891-4040-a5f0-0308c4e4c2c2/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1888
-      },
-      {
-        "id": "ngaidx-46626",
-        "title": "La Mousmé",
-        "artist": "Vincent van Gogh",
-        "image": "https://api.nga.gov/iiif/a2e6da57-3cd1-4235-b20e-95dcaefed6c8/full/!800,800/0/default.jpg",
-        "category": "油画",
+        "id": "cleveland-1952.113",
+        "title": "The Laundress",
+        "artist": "Henri de Toulouse-Lautrec",
+        "image": "https://openaccess-cdn.clevelandart.org/1952.113/1952.113_web.jpg",
+        "category": "版画",
         "year": 1888
       },
       {
@@ -3438,6 +3398,14 @@
         "image": "https://openaccess-cdn.clevelandart.org/1927.477.6/1927.477.6_web.jpg",
         "category": "版画",
         "year": 1888
+      },
+      {
+        "id": "getty-90.PA.20",
+        "title": "Irises",
+        "artist": "Vincent van Gogh",
+        "image": "https://media.getty.edu/iiif/image/8c255d80-7382-46db-9fa8-892c0d37247e/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1889
       },
       {
         "id": "ngaidx-53138",
@@ -3456,6 +3424,14 @@
         "year": 1889
       },
       {
+        "id": "cleveland-1947.209",
+        "title": "The Large Plane Trees (Road Menders at Saint-Rémy)",
+        "artist": "Vincent van Gogh",
+        "image": "https://openaccess-cdn.clevelandart.org/1947.209/1947.209_web.jpg",
+        "category": "油画",
+        "year": 1889
+      },
+      {
         "id": "ngaidx-116570",
         "title": "Farmhouse at Le Pouldu",
         "artist": "Paul Sérusier",
@@ -3469,6 +3445,14 @@
         "artist": "Henri Edmond Cross",
         "image": "https://api.nga.gov/iiif/b7ab66f0-1522-46e6-b6e0-128875563fbb/full/!800,800/0/default.jpg",
         "category": "油画",
+        "year": 1891
+      },
+      {
+        "id": "cleveland-1949.439",
+        "title": "Head of a Tahitian Woman",
+        "artist": "Paul Gauguin",
+        "image": "https://openaccess-cdn.clevelandart.org/1949.439/1949.439_web.jpg",
+        "category": "版画",
         "year": 1891
       },
       {
@@ -3512,12 +3496,28 @@
         "year": 1895
       },
       {
+        "id": "cleveland-1958.54",
+        "title": "May Belfort",
+        "artist": "Henri de Toulouse-Lautrec",
+        "image": "https://openaccess-cdn.clevelandart.org/1958.54/1958.54_web.jpg",
+        "category": "版画",
+        "year": 1895
+      },
+      {
         "id": "getty-99.PA.40",
         "title": "Young Italian Woman at a Table",
         "artist": "Paul Cézanne",
         "image": "https://media.getty.edu/iiif/image/fd907810-4079-49b2-bb0b-92ae4cd51d52/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1895
+      },
+      {
+        "id": "cleveland-1943.392",
+        "title": "The Call",
+        "artist": "Paul Gauguin",
+        "image": "https://openaccess-cdn.clevelandart.org/1943.392/1943.392_web.jpg",
+        "category": "油画",
+        "year": 1902
       },
       {
         "id": "cleveland-1949.186",
@@ -3810,14 +3810,6 @@
         "year": 1818
       },
       {
-        "id": "ngaidx-115",
-        "title": "Salisbury Cathedral from Lower Marsh Close",
-        "artist": "John Constable",
-        "image": "https://api.nga.gov/iiif/644bd0f2-3a24-4971-a234-3a3a0c76d3ba/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1820
-      },
-      {
         "id": "ngaidx-50851",
         "title": "Francis Charles Seymour-Conway, 3rd Marquess of Hertford",
         "artist": "Sir Thomas Lawrence",
@@ -3826,12 +3818,20 @@
         "year": 1822
       },
       {
-        "id": "ngaidx-116",
-        "title": "Mortlake Terrace",
-        "artist": "Joseph Mallord William Turner",
-        "image": "https://api.nga.gov/iiif/d90b641f-b6fe-4fc4-a520-69accf46513b/full/!800,800/0/default.jpg",
+        "id": "cleveland-1972.48",
+        "title": "Branch Hill Pond, Hampstead",
+        "artist": "John Constable",
+        "image": "https://openaccess-cdn.clevelandart.org/1972.48/1972.48_web.jpg",
         "category": "油画",
-        "year": 1827
+        "year": 1828
+      },
+      {
+        "id": "cleveland-1942.647",
+        "title": "The Burning of the Houses of Lords and Commons, 16 October 1834",
+        "artist": "Joseph Mallord William Turner",
+        "image": "https://openaccess-cdn.clevelandart.org/1942.647/1942.647_web.jpg",
+        "category": "油画",
+        "year": 1835
       },
       {
         "id": "ngaidx-46066",
@@ -3892,14 +3892,6 @@
         "year": 1755
       },
       {
-        "id": "ngaidx-50265",
-        "title": "Mary Bethel Boude (Mrs. Samuel Boude)",
-        "artist": "Benjamin West",
-        "image": "https://api.nga.gov/iiif/5e2739d4-ac76-4748-993a-234cbc67c29a/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1755
-      },
-      {
         "id": "ngaidx-1096",
         "title": "Jane Browne",
         "artist": "John Singleton Copley",
@@ -3916,12 +3908,12 @@
         "year": 1760
       },
       {
-        "id": "ngaidx-50838",
-        "title": "Anne Fairchild Bowler (Mrs. Metcalf Bowler)",
+        "id": "cleveland-1915.534",
+        "title": "Nathaniel Hurd",
         "artist": "John Singleton Copley",
-        "image": "https://api.nga.gov/iiif/eddc41f9-a570-4408-a046-7d8bde0f1fe4/full/!800,800/0/default.jpg",
+        "image": "https://openaccess-cdn.clevelandart.org/1915.534/1915.534_web.jpg",
         "category": "油画",
-        "year": 1763
+        "year": 1765
       },
       {
         "id": "ngaidx-62968",
@@ -3956,20 +3948,20 @@
         "year": 1772
       },
       {
-        "id": "ngaidx-177432",
-        "title": "Cupid, Stung by a Bee, Is Cherished by his Mother",
-        "artist": "Benjamin West",
-        "image": "https://api.nga.gov/iiif/8a0da638-ffac-4eed-9099-f9288d1ea5ab/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1774
-      },
-      {
         "id": "ngaidx-39729",
         "title": "The Skater (Portrait of William Grant)",
         "artist": "Gilbert Stuart",
         "image": "https://api.nga.gov/iiif/56561c9f-5aad-45e5-9381-651ee5f350f1/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1782
+      },
+      {
+        "id": "cleveland-1952.17",
+        "title": "George III",
+        "artist": "Benjamin West",
+        "image": "https://openaccess-cdn.clevelandart.org/1952.17/1952.17_web.jpg",
+        "category": "油画",
+        "year": 1783
       },
       {
         "id": "ngaidx-42923",
@@ -4010,6 +4002,14 @@
         "image": "https://api.nga.gov/iiif/0b4bee4d-350a-4efb-8417-abcff7820fa1/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1790
+      },
+      {
+        "id": "cleveland-1919.1018",
+        "title": "British Manufactory; A Sketch",
+        "artist": "Benjamin West",
+        "image": "https://openaccess-cdn.clevelandart.org/1919.1018/1919.1018_web.jpg",
+        "category": "油画",
+        "year": 1791
       },
       {
         "id": "ngaidx-66250",
@@ -4212,10 +4212,10 @@
         "year": 1837
       },
       {
-        "id": "cleveland-1961.39",
-        "title": "View of Florence",
+        "id": "ngaidx-166438",
+        "title": "The Return",
         "artist": "Thomas Cole",
-        "image": "https://openaccess-cdn.clevelandart.org/1961.39/1961.39_web.jpg",
+        "image": "https://api.nga.gov/iiif/a716d2d8-147d-4a90-b4cb-c7c98750dc95/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1837
       },
@@ -4292,6 +4292,14 @@
         "year": 1869
       },
       {
+        "id": "ngaidx-89664",
+        "title": "The Dinner Horn (Blowing the Horn at Seaside)",
+        "artist": "Winslow Homer",
+        "image": "https://api.nga.gov/iiif/452e1836-9785-498f-a202-0fae2ddea167/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1870
+      },
+      {
         "id": "ngaidx-61244",
         "title": "Cattleya Orchid and Three Hummingbirds",
         "artist": "Martin Johnson Heade",
@@ -4308,18 +4316,10 @@
         "year": 1872
       },
       {
-        "id": "cleveland-1954.128",
-        "title": "Boy with Anchor",
+        "id": "ngaidx-79891",
+        "title": "Dad's Coming!",
         "artist": "Winslow Homer",
-        "image": "https://openaccess-cdn.clevelandart.org/1954.128/1954.128_web.jpg",
-        "category": "版画",
-        "year": 1873
-      },
-      {
-        "id": "ngaidx-30228",
-        "title": "Breezing Up (A Fair Wind)",
-        "artist": "Winslow Homer",
-        "image": "https://api.nga.gov/iiif/406b5d56-d196-4bb0-b2e0-5a2f6fd52d0a/full/!800,800/0/default.jpg",
+        "image": "https://api.nga.gov/iiif/fea92cca-bb1f-4774-ac7c-b1b114719234/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1873
       },
@@ -4338,14 +4338,6 @@
         "image": "https://api.nga.gov/iiif/9fdba581-b3f5-43c5-977a-f0d4c4835581/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1874
-      },
-      {
-        "id": "ngaidx-178145",
-        "title": "Hillside at Étretat",
-        "artist": "George Inness",
-        "image": "https://api.nga.gov/iiif/7a6e9543-98a0-481f-a9ef-c5abbb0d3103/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1876
       },
       {
         "id": "ngaidx-166428",
@@ -4468,6 +4460,14 @@
         "year": 1890
       },
       {
+        "id": "cleveland-1956.578",
+        "title": "Sunny Autumn Day",
+        "artist": "George Inness",
+        "image": "https://openaccess-cdn.clevelandart.org/1956.578/1956.578_web.jpg",
+        "category": "油画",
+        "year": 1892
+      },
+      {
         "id": "ngaidx-35081",
         "title": "Alice Butt",
         "artist": "James McNeill Whistler",
@@ -4492,6 +4492,14 @@
         "year": 1904
       },
       {
+        "id": "ngaidx-61352",
+        "title": "Little Girl in White (Queenie Burnett)",
+        "artist": "George Bellows",
+        "image": "https://api.nga.gov/iiif/f42689b5-9c2c-42b5-abb7-7598a42988f2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1907
+      },
+      {
         "id": "ngaidx-69592",
         "title": "Elizabeth Virginia Laning Bradner Smith (Mrs. George Cotton Smith)",
         "artist": "Robert Henri",
@@ -4512,14 +4520,6 @@
         "title": "Blue Morning",
         "artist": "George Bellows",
         "image": "https://api.nga.gov/iiif/acc96e3f-6b67-443a-b2af-6d6ba7d1b664/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1909
-      },
-      {
-        "id": "cleveland-1922.1133",
-        "title": "Stag at Sharkey's",
-        "artist": "George Bellows",
-        "image": "https://openaccess-cdn.clevelandart.org/1922.1133/1922.1133_web.jpg",
         "category": "油画",
         "year": 1909
       },

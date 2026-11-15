@@ -64,10 +64,16 @@ class BundledCoversTest {
         assertEquals("256", width)
         for (cover in covers) {
             val thumb = cover["thumb"]!!.jsonPrimitive.content
-            val small = thumb.contains("/full/!$width,$width/") || thumb.contains("imageMogr2/thumbnail/${width}x")
+            val small = thumb.contains("/full/!$width,$width/") ||
+                thumb.contains("imageMogr2/thumbnail/${width}x") ||
+                // Mia takes no width parameter at all; its `_400` sibling is the
+                // one fixed small rendition the CDN offers.
+                thumb.endsWith("_400.jpg")
             assertTrue("not a 256px rendition: $thumb", small)
             val key = urlOf(cover)
-            val standard = key.contains("/full/!800,800/") || key.contains("imageMogr2/thumbnail/800x")
+            val standard = key.contains("/full/!800,800/") ||
+                key.contains("imageMogr2/thumbnail/800x") ||
+                key.endsWith("_full.jpg")
             assertTrue("index key should be the 800px url: $key", standard)
         }
     }

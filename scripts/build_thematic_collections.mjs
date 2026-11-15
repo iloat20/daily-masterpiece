@@ -305,24 +305,58 @@ function pickForTheme(theme, pool, used, cap) {
   eligible.sort((a, b) =>
     a.tier - b.tier || a.quality - b.quality || a.year - b.year || a.title.length - b.title.length
   );
-  const artistCount = new Map();
-  const picked = [];
+  // Group by maker (Map keeps the sorted order of each maker's best work).
+  const byArtist = new Map();
   for (const w of eligible) {
-    // Re-check: two catalogue rows can carry the same artist+title, and the
-    // eligible array was frozen before any reservation was made.
-    const key = `${w.artist}|${w.title}`;
-    if (local.images.has(w.image) || local.ids.has(w.id) || local.titleKeys.has(key)) continue;
-    const shown = artistCount.get(w.artist) || 0;
-    const total = local.artistTotal.get(w.artist) || 0;
-    if (shown >= cap || total >= PER_ARTIST_TOTAL) continue;
-    picked.push(w);
-    artistCount.set(w.artist, shown + 1);
-    local.artistTotal.set(w.artist, total + 1);
-    local.images.add(w.image);
-    local.ids.add(w.id);
-    local.titleKeys.add(key);
+    if (!byArtist.has(w.artist)) byArtist.set(w.artist, []);
+    byArtist.get(w.artist).push(w);
+  }
+  const picked = [];
+  for (const works of byArtist.values()) {
+    let shown = 0;
+    // Rotate the collections inside one maker's allowance. Van Gogh's three
+    // slots in the Impressionist room used to all come from the NGA simply
+    // because it owns the most of him; now Cleveland gets a turn first.
+    for (const w of rotateMuseums(works)) {
+      if (shown >= cap) break;
+      // Re-check: two catalogue rows can carry the same artist+title, and the
+      // eligible array was frozen before any reservation was made.
+      const key = `${w.artist}|${w.title}`;
+      if (local.images.has(w.image) || local.ids.has(w.id) || local.titleKeys.has(key)) continue;
+      const total = local.artistTotal.get(w.artist) || 0;
+      if (shown >= cap || total >= PER_ARTIST_TOTAL) continue;
+      picked.push(w);
+      shown++;
+      local.artistTotal.set(w.artist, total + 1);
+      local.images.add(w.image);
+      local.ids.add(w.id);
+      local.titleKeys.add(key);
+    }
   }
   return { picked, eligible: eligible.length, local };
+}
+
+/**
+ * Interleave one maker's works by collection: first work from each museum in
+ * turn, then the second from each, and so on. Deterministic — museums are
+ * ordered by their catalogue prefix, never by how many pictures they hold.
+ */
+function rotateMuseums(works) {
+  const buckets = new Map();
+  for (const w of works) {
+    if (!buckets.has(w.museum)) buckets.set(w.museum, []);
+    buckets.get(w.museum).push(w);
+  }
+  const order = [...buckets.keys()].sort((a, b) =>
+    (PREFIX[a] || a).localeCompare(PREFIX[b] || b));
+  const out = [];
+  for (let round = 0; out.length < works.length; round++) {
+    for (const museum of order) {
+      const queue = buckets.get(museum);
+      if (round < queue.length) out.push(queue[round]);
+    }
+  }
+  return out;
 }
 
 function creditFor(picked) {
@@ -336,7 +370,7 @@ const nga = JSON.parse(fs.readFileSync(path.join(ASSETS, 'nga_paintings.json'), 
 const pool = buildPool(seed, nga);
 console.log(`Candidate pool: ${pool.length} signed, dated, reachable works (seed ${seed.length} + NGA ${nga.length})`);
 
-// `--stats`: how large each room would be with no cap at all.
+// `--stats`: how large each room would be with no cap at all, and who supplies it.
 if (process.argv.includes('--stats')) {
   for (const theme of THEMES) {
     const eligible = pool.filter((w) =>
@@ -345,7 +379,11 @@ if (process.argv.includes('--stats')) {
     for (const w of eligible) byArtist[w.artist] = (byArtist[w.artist] || 0) + 1;
     const top = Object.entries(byArtist).sort((a, b) => b[1] - a[1]).slice(0, 3)
       .map(([name, count]) => `${name} ${count}`).join(', ');
-    console.log(String(theme.month).padStart(2), theme.id.padEnd(24), String(eligible.length).padStart(4), '|', top);
+    const byMuseum = {};
+    for (const w of eligible) byMuseum[PREFIX[w.museum] || w.museum] = (byMuseum[PREFIX[w.museum] || w.museum] || 0) + 1;
+    const museums = Object.entries(byMuseum).sort((a, b) => b[1] - a[1])
+      .map(([name, count]) => `${name} ${count}`).join(', ');
+    console.log(String(theme.month).padStart(2), theme.id.padEnd(24), String(eligible.length).padStart(4), '|', top, '||', museums);
   }
   process.exit(0);
 }

@@ -56,6 +56,9 @@ function thumbUrl(url) {
   if (hosted.includes('/full/!800,800/')) return hosted.replace('/full/!800,800/', `/full/!${WIDTH},${WIDTH}/`);
   // 故宫's Tencent COS bucket resizes through the query string.
   if (hosted.includes('imageMogr2/thumbnail/800x')) return hosted.replace('imageMogr2/thumbnail/800x', `imageMogr2/thumbnail/${WIDTH}x`);
+  // Mia's `_full` is 16 MB; the `_400` sibling is the same picture at a usable
+  // size — the same swap CommonsImage.cacheUrl() makes at runtime.
+  if (hosted.includes('_full.jpg')) return hosted.replace('_full.jpg', '_400.jpg');
   return null;
 }
 

@@ -6,10 +6,10 @@
 
 ## 自动化状态（当前）
 - `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleRelease`：BUILD SUCCESSFUL
-- `testDebugUnitTest`：**162 tests / 0 failures / 0 errors / 0 skipped**（`CollectionDatasetTest` 6 项：每月一题、**每展至少 1 件**（不再有 30 件名额）、题名/作者/图片/年代、589 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`BundledCoversTest` 4 项守住 47 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
+- `testDebugUnitTest`：**162 tests / 0 failures / 0 errors / 0 skipped**（`CollectionDatasetTest` 6 项：每月一题、**每展至少 1 件**（不再有 30 件名额）、题名/作者/图片/年代、589 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`BundledCoversTest` 4 项守住 43 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 各展 29–88 件 / 共 589 幅**；图片 URL、work id、作者+题名三项各 589 个全局唯一；无匿名/泛称作者；每展 ≥8 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：`OK: 12 themes = 589 unique, signed works`，逐展 63/29/43/56/48/56/47/58/37/35/88/29；重复运行写出的文件字节一致（确定性/幂等）；`--stats` 只打印各主题的候选规模
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（3,800,516 bytes，其中 47 张随包封面 826 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 / 589 幅
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（3,771,468 bytes，其中 43 张随包封面 798 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 / 589 幅
 - `apksigner verify --verbose`：V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `423020be…6ab8754519d3b3092f579b8515e4b`
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**10 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
@@ -41,19 +41,19 @@
   - [ ] 12 月东亚展：故宫十件显示还原后的作者与题名（韩滉 / 五牛图卷…），图片从 COS 正常出图
 
 ## 2.2 随包低清封面
-- `app/src/main/assets/covers/`：12 个展的 4 张封面里能取到 256px 档的那些，256px、46 张、约 817 KB，索引 `covers/index.json`，由 `scripts/build_cover_thumbnails.mjs` 生成（sha1 命名、`--prune` 清旧文件、单张上限 64 KB）
-- 只有克利夫兰没进包（`_web` 单张 653 KB，无小档）。SMK 改走 `iip-thumb.smk.dk` 后已可下载，故宫两张也已包含；现在 12 个展的 48 个封面位只缺克利夫兰的 2 格
+- `app/src/main/assets/covers/`：12 个展的 4 张封面里能取到 256px 档的那些，256px、43 张、约 798 KB，索引 `covers/index.json`，由 `scripts/build_cover_thumbnails.mjs` 生成（sha1 命名、`--prune` 清旧文件、单张上限 64 KB）
+- 只有克利夫兰没进包（`_web` 单张 653 KB，无小档），5 个封面位空着。SMK 改走 `iip-thumb.smk.dk` 后已可下载，故宫两张也已包含；现在 12 个展的 48 个封面位只缺克利夫兰的 2 格
 - `CachedArtworkImage` 把封面画在真实图**下面**（`Box` + 两层 `matchParentSize`），有本地 640px 缓存时跳过底图；`ExhibitionImageCache.cover()` 提供映射，`BundledCovers.fromAssets()` 读索引，解析失败即退化为无底图
 - R8：`proguard-rules.pro` 追加 `AssetUriFetcher` / `$Factory` 的 keep（`file:///android_asset/` 走的是另一条 fetcher，R8 同样看不见）
 - 手动冒烟（逐项）：
-  - [ ] 清应用数据 + 飞行模式冷启动：探索页 12 张卡片**有画面**，全库只缺 2 格（3 月与 8 月各 1 格 Cleveland），且这 2 格显示占位而非崩溃
+  - [ ] 清应用数据 + 飞行模式冷启动：探索页 12 张卡片**有画面**，全库只缺 5 格（1/5/7/8/9 月各 1 格 Cleveland），且这 2 格显示占位而非崩溃
   - [ ] 恢复 Wi-Fi 后：底图被 640px 缓存覆盖，无闪烁、无尺寸跳动
   - [ ] 已预热过的设备：卡片不出现 256px 底图（本地文件优先时跳过），观感与之前一致
   - [ ] R8 release 包冷启动仍能解出底图（否则是 keep 规则漏了 `AssetUriFetcher`）
   - [ ] 三主题下底图不被拉伸变形（`ContentScale.Crop` 一致）
 
 ## 2.2 许可与隐私（发布前必查）
-- 仓库根目录三份文件：`LICENSE`（MIT，只覆盖代码与本项目原创文字，明确排除图像 / 馆方元数据 / 第三方组件，末尾附「不商用、仅供学习」的项目说明）、`NOTICE.md`（45 张随包封面 + 其余 JSON、12 家机构逐馆归因表、数据集再分发、第三方组件 Apache-2.0）、`PRIVACY.md`（合并后权限逐条、相册写入、本地存储、联网暴露面）
+- 仓库根目录三份文件：`LICENSE`（MIT，只覆盖代码与本项目原创文字，明确排除图像 / 馆方元数据 / 第三方组件，末尾附「不商用、仅供学习」的项目说明）、`NOTICE.md`（43 张随包封面 + 其余 JSON、12 家机构逐馆归因表、数据集再分发、第三方组件 Apache-2.0）、`PRIVACY.md`（合并后权限逐条、相册写入、本地存储、联网暴露面）
 - 应用内 `ui/settings/LegalScreen.kt`：设置 →「关于」底部「许可 · 归因 · 隐私 ›」进入；含代码许可（含「不商用，仅供学习」）、12 馆归因、数据集说明、隐私说明、开源组件，全部随包可离线查看
 - 权限以**合并后的 APK** 为准：`aapt2 dump permissions` = `INTERNET` / `ACCESS_NETWORK_STATE` / `POST_NOTIFICATIONS`（本项目）+ `WAKE_LOCK` / `RECEIVE_BOOT_COMPLETED` / `FOREGROUND_SERVICE`（WorkManager 合并）
 - 手动冒烟（逐项）：

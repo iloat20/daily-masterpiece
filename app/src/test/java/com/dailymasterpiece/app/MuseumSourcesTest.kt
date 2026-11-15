@@ -601,7 +601,9 @@ class MuseumSourcesTest {
         val p2 = listOf(tretyakovRows[1])
         val api = FakeTretyakovApi(mapOf(1 to p1, 2 to p2))
         val repo = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao(), tretyakovApi = api)
-        val ids = (1..10).map { repo.browse(ExploreRepository.SOURCE_TRETYAKOV).items }
+        // The walk picks a page at random, so ten draws hit only one page about
+        // once in five hundred runs. Forty makes that a rounding error.
+        val ids = (1..40).map { repo.browse(ExploreRepository.SOURCE_TRETYAKOV).items }
 
         // A two-page gallery must eventually show both pages' works.
         assertEquals(2, ids.filter { it.isNotEmpty() }.mapNotNull { it.firstOrNull()?.id }.distinct().size)

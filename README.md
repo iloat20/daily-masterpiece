@@ -109,7 +109,7 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 
 图片**先缓存再看，但只在 Wi-Fi 下**：`ExhibitionImageCache` 在应用启动后用共享 OkHttp 客户端把图片下载到 `cacheDir/exhibitions/v3/`。`DailyApp` 注册 `ConnectivityManager.NetworkCallback` 实时推送计费状态——移动数据（或网络状态未知）时**完全不预下载**，缓存计划只是被记住；切回非计费网络自动续传，无需用户操作。下载中失去 Wi-Fi 会在下一个 16KB 数据块停下，最多多花一个块的流量。探索页特展条与设置页会显示「已暂停 · 等待 Wi-Fi / 正在缓存 N 张」及剩余体积估算，全部就绪后提示自动消失。用户主动浏览时仍按需联网加载单张，只是不批量预缓存。
 
-**46 张封面随包兜底**：首次冷启动、清过缓存，或从不连 Wi-Fi 的设备上，上面的预热还没发生，特展条原本只能显示空卡。`app/src/main/assets/covers/` 随包 46 张 256px 封面（约 817 KB，`scripts/build_cover_thumbnails.mjs` 生成，与 `coverUrls()` 取到的 4 张完全一致），`CachedArtworkImage` 把它们画在真实图**下面**作底图：第一帧就有画面，640px 缓存或网络图解码后覆盖上去，离线时则一直留着。有本地缓存文件时跳过底图，不做多余解码。只剩克利夫兰两格因 CDN 无小尺寸档（`_web` 单张 653 KB）不进包；SMK 改走 `iip-thumb.smk.dk` 后已能取到，故宫两张也已包含（馆方版权，个人非商业使用）。
+**43 张封面随包兜底**：首次冷启动、清过缓存，或从不连 Wi-Fi 的设备上，上面的预热还没发生，特展条原本只能显示空卡。`app/src/main/assets/covers/` 随包 43 张 256px 封面（约 798 KB，`scripts/build_cover_thumbnails.mjs` 生成，与 `coverUrls()` 取到的 4 张完全一致），`CachedArtworkImage` 把它们画在真实图**下面**作底图：第一帧就有画面，640px 缓存或网络图解码后覆盖上去，离线时则一直留着。有本地缓存文件时跳过底图，不做多余解码。只剩克利夫兰 5 格因 CDN 无小尺寸档（`_web` 单张 653 KB）不进包；SMK 改走 `iip-thumb.smk.dk` 后已能取到，故宫两张也已包含（馆方版权，个人非商业使用）。
 
 **清晰度与空间的平衡**：缓存只保留 640px「展墙图」，不存最高清主图。画廊墙、双图小卡与网格 tile 的实际显示尺寸都在这个范围内；详情页、缩放查看器与下载仍按需联网取 800px 回退图或 `viewerUrl` / `highResUrl` 高清图，不占缓存。按 589 幅各图片域实测采样：
 
@@ -145,7 +145,7 @@ Kotlin 2.4.21（AGP 9.5.1 内建 Kotlin，不再应用 `org.jetbrains.kotlin.and
 
 **Coil 3 迁移代价**：3.6 起 `OkHttpNetworkFetcher` 被标为 `@Deprecated(HIDDEN)`，无法再给图片请求注入自定义 OkHttp 客户端——图片走 ServiceLoader 默认栈，UA / 重试拦截器仅保留在 Retrofit 元数据链路上。特展的预下载因此走自建 `ExhibitionImageCache`（复用 `NetModule.shared`），UI 把本地 `File` 交给 Coil 解码；`proguard-rules.pro` 显式保留 `FileMapper` / `FileUriFetcher` / ServiceLoader 目标，避免 R8 把这条运行时模型链路裁掉。
 
-**发布加固**：release 默认 R8 全模式 + `shrinkResources`（约 3.7MB arm64 split release，含 817 KB 随包封面；`outputs/mapping/release/mapping.txt` 供崩溃堆栈还原）；`baseline-prof.txt` 手写冷启动路径并随包 `profileinstaller` 安装；`enableOnBackInvokedCallback` 已开启（Android 15+ 预测性返回）。
+**发布加固**：release 默认 R8 全模式 + `shrinkResources`（约 3.7MB arm64 split release，含 798 KB 随包封面；`outputs/mapping/release/mapping.txt` 供崩溃堆栈还原）；`baseline-prof.txt` 手写冷启动路径并随包 `profileinstaller` 安装；`enableOnBackInvokedCallback` 已开启（Android 15+ 预测性返回）。
 
 **运行时约束**：seed 用 SHA-256 摘要判断是否需要重导入（仅变更时反序列化，进程内加互斥锁）；365 幅的展出顺序按数据集计算一次并缓存在 `DailyRepository`，避免每分钟重排；所有馆 API 共用一个 `OkHttpClient` 连接池（各馆仅用 `newBuilder()` 覆盖超时）；探索缓存按 key 精确查询、写入前清旧行并按 30 天裁剪；`collectAsStateWithLifecycle` 让后台不再维持 60 秒轮询；小组件未放置时不注册每日任务，砖墙位图按尺寸缓存。
 
@@ -164,7 +164,7 @@ app/src/main/java/com/dailymasterpiece/app/
   ui/settings/      SettingsScreen、LegalScreen（代码许可 / 逐馆归因 / 隐私）
   notify/           每日推送与调度
   widget/           4×2 桌面小组件（Provider / 位图绘制 / 排版 / 调度）
-app/src/main/assets/  seed_paintings.json、seed_poems.json、met_mirror.json、nga_paintings.json、collections.json、covers/（46 张 256px 封面）
+app/src/main/assets/  seed_paintings.json、seed_poems.json、met_mirror.json、nga_paintings.json、collections.json、covers/（43 张 256px 封面）
 scripts/             数据集构建与校验（build_thematic_collections.mjs 生成 12×30 主题特展）
 LICENSE              MIT（仅覆盖代码与原创文字）
 NOTICE.md            逐馆归因、数据再分发、第三方组件
@@ -199,7 +199,7 @@ node scripts/refresh_descriptions.mjs     # 由 copywriter 重写 365 段解读�
 node scripts/verify_seed.mjs              # 校验结构不变量并抽样检查图片
 node scripts/build_thematic_collections.mjs --dry-run  # 试算 12 个主题展，不写文件
 node scripts/build_thematic_collections.mjs            # 重建 collections.json（纯离线、幂等）
-node scripts/build_cover_thumbnails.mjs                # 重新生成随包 46 张 256px 封面（约 817 KB）
+node scripts/build_cover_thumbnails.mjs                # 重新生成随包 43 张 256px 封面（约 798 KB）
 node scripts/fix_met_images.mjs                        # 把大都会 6 幅的图片指向 API 端点（重跑 build_v3_seed 后必跑）
 python scripts/build_nga_index.py nga.zip # 由 NGA 开放数据生成随包索引
 ```
@@ -226,7 +226,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - NGA 展厅是随包快照（2,916 幅），不是实时馆藏；新增作品需重跑脚本并重新打包。4,455 件绘画中仅 2,916 件有开放主图，标题与作者保留英文原文。
 - **耶鲁 Lux 的版权解析（历史问题，仍在应用内生效）**：旧的 10 月「英国水彩与透纳」月展曾因构建机静默丢弃全部候选，改用克利夫兰「纸上作品」替代展。根因不是 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement`，旧解析器只查顶层。`scripts/yale_lux.mjs` 已改为全文查找（并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。主题展重建后 `collections.json` 不再依赖 Lux，10 月已是「英国绘画：从庚斯博罗到透纳」；应用内耶鲁展厅走运行时 Lux 请求，与特展数据是两条独立链路。
 - **Wikimedia Commons 图源（现已退出数据链路）**：旧的 11 月「名作的源头」与 7 幅 Met 每日画作都依赖 Commons。`Special:FilePath` 只是到 `upload.wikimedia.org` 的 302，主站被阻断时连重定向都拿不到；`CommonsImage` 因此改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图，并给出「CDN 缩略图 → FilePath → 原图」回退链。主题特展与每日轮播现在都**不含任何 Commons URL**，`met_mirror.json` 与相关代码只为已撤下的大都会展厅保留，日常路径不再经过它。
-- **特展预缓存需要 Wi-Fi，只有封面随包**：`collections.json` 只有 URL，589 幅 640px 展墙图首次启动后在非计费网络下用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v3/`。首次冷启动、清过缓存、全程移动数据或完全离线时，本地文件尚未落盘，UI 会回退到网络候选链；**46 张随包封面在此刻接管**，特展条不再是空的，但看不清细节——那是 256px 占位图，不是正式展墙。只有克利夫兰的 2 格没有占位，仍靠网络。缓存总量 140MB / 700 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。查看详情 / 缩放 / 下载的高清大图始终走网络，不写入缓存。
+- **特展预缓存需要 Wi-Fi，只有封面随包**：`collections.json` 只有 URL，589 幅 640px 展墙图首次启动后在非计费网络下用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v3/`。首次冷启动、清过缓存、全程移动数据或完全离线时，本地文件尚未落盘，UI 会回退到网络候选链；**43 张随包封面在此刻接管**，特展条不再是空的，但看不清细节——那是 256px 占位图，不是正式展墙。只有克利夫兰的 5 格没有占位，仍靠网络。缓存总量 140MB / 700 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。查看详情 / 缩放 / 下载的高清大图始终走网络，不写入缓存。
 - **主题特展是随包快照**：12×30 幅全部来自随包的 365 幅每日 seed 与 NGA 2,916 幅开放数据索引（其中 291 幅来自 NGA），不是实时馆藏；「知名」由脚本内的名家白名单与主题画家名单决定，未接入外部权威名作榜单。新增或替换作品需重跑 `build_thematic_collections.mjs` 并重新打包。
 - 每日推送与小组件换日都由 `PeriodicWorkRequest` 驱动（小组件为 00:05），Doze 下可能延后到维护窗口。
 - 小组件圆角由启动器裁切（Android 12+），Android 11 及以下为直角。
@@ -237,7 +237,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 |---|---|---|
 | 源代码、策展文案、中文解读、诗词选句与界面 | **MIT** | [`LICENSE`](LICENSE) |
 | 馆藏图像 | 版权归各馆；多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权 | 客户端运行时直连，仓库不再分发 |
-| 随包数据集（五个 JSON + 46 张封面） | 元数据多为 CC0 / 公有领域；封面中含故宫两件，版权归馆方，个人非商业使用 | [`NOTICE.md`](NOTICE.md) |
+| 随包数据集（五个 JSON + 43 张封面） | 元数据多为 CC0 / 公有领域；封面中含故宫两件，版权归馆方，个人非商业使用 | [`NOTICE.md`](NOTICE.md) |
 | 你的数据 | 不收集 | [`PRIVACY.md`](PRIVACY.md) |
 
 - **逐馆归因**：12 家机构的接入方式、图像权利状态与条款链接见 `NOTICE.md`。应用内「设置 → 许可 · 归因 · 隐私」是同一份清单，可离线查看（`LegalScreen`）。
