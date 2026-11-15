@@ -3,6 +3,7 @@ package com.dailymasterpiece.app.ui.common
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -11,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
 import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 
 /**
@@ -52,6 +55,25 @@ fun CachedArtworkImage(
     var attempt by remember(url, localReady) { mutableStateOf(0) }
     val cover = if (localReady) null else remember(url) { cache.cover(url) }
 
+    // Some hosts have no fallback candidate: the Met's image endpoint serves a
+    // single fixed url and answers 500 on a cold request often enough to be
+    // noticed. One extra try under a distinct memory-cache key gives it a
+    // second chance — the url itself cannot carry a cache buster, it rejects
+    // query strings outright.
+    var retries by remember(url) { mutableIntStateOf(0) }
+    val context = LocalPlatformContext.current
+    val data = candidates[attempt.coerceAtMost(candidates.lastIndex)]
+    val model: Any = if (retries == 0) {
+        data
+    } else {
+        // A fresh model instance is what makes Coil re-issue the request; the
+        // key keeps the retry from reading a cached failure.
+        ImageRequest.Builder(context)
+            .data(data)
+            .memoryCacheKey("$data#retry$retries")
+            .build()
+    }
+
     Box(modifier) {
         if (cover != null) {
             AsyncImage(
@@ -63,13 +85,19 @@ fun CachedArtworkImage(
             )
         }
         AsyncImage(
-            model = candidates[attempt.coerceAtMost(candidates.lastIndex)],
+            model = model,
             contentDescription = contentDescription,
             contentScale = contentScale,
             alignment = alignment,
             modifier = Modifier.matchParentSize(),
             onSuccess = { pinned = candidates },
-            onError = { if (attempt < candidates.lastIndex) attempt = attempt + 1 }
+            onError = {
+                if (attempt < candidates.lastIndex) {
+                    attempt = attempt + 1
+                } else if (retries < 1) {
+                    retries = retries + 1
+                }
+            }
         )
     }
 }

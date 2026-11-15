@@ -21,33 +21,32 @@
 
 ## 数据来源
 
-每日推荐共 365 幅，来自九家机构，按馆别配额重建（`scripts/build_v3_seed.mjs`，每年重跑一次）。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
+每日推荐共 365 幅，来自十家机构，按馆别配额重建（`scripts/build_v3_seed.mjs`，每年重跑一次）。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
 
 | 机构 | 数量 | 接口 |
 |---|---|---|
 | 克利夫兰艺术博物馆 | 98 | `openaccess-api.clevelandart.org`（CC0） |
-| 维多利亚与阿尔伯特博物馆 | 68 | `api.vam.ac.uk/v2`（1930 年前作品） |
+| 维多利亚与阿尔伯特博物馆 | 66 | `api.vam.ac.uk/v2`（1930 年前作品） |
 | 荷兰国立博物馆 | 56 | `data.rijksmuseum.nl` Linked Art（仅公有领域绘画） |
-| 华盛顿国家美术馆 | 44 | GitHub `NationalGalleryOfArt/opendata`（CC0）离线索引 |
+| 华盛顿国家美术馆 | 41 | GitHub `NationalGalleryOfArt/opendata`（CC0）离线索引 |
 | 盖蒂博物馆 | 38 | `getty.edu/art/collection/api` + IIIF manifest |
 | 丹麦国家美术馆 | 20 | `api.smk.dk`（匿名，公有领域） |
 | 明尼阿波利斯艺术学院 | 18 | `search.artsmia.org`（匿名 Elasticsearch，CC0 过滤） |
 | 特列季亚科夫画廊 | 12 | `my.tretyakov.ru`（非正式接口，英文子集） |
-| 故宫博物院 | 11 | `digicol.dpm.org.cn` `POST /cultural/queryList`（绘画类目） |
+| 故宫博物院 | 10 | `digicol.dpm.org.cn` `POST /cultural/queryList`（绘画类目） |
+| 大都会艺术博物馆 | 6 | `collectionapi.metmuseum.org`（对象 JSON + 同域图片端点） |
 
-**大都会的七幅已撤出轮播**：它的元数据 API（`collectionapi.metmuseum.org`）可达，但全部图片都从 `images.metmuseum.org` 出，握手在本网络被重置；此前依赖的 7 个 Commons 镜像在 `upload.wikimedia.org`，同样不通，那 7 天永远只能看到占位图。Rawpixel（全站含 CDN 对普通 HTTP 客户端返回 403）与 Artvee（可达，但作品页没有任何馆藏 / 授权信息，无法确认是同一件藏品）都试过，均不合格。现改为由可达馆补位，尽量保留作者：
+**大都会的图片不在 `images.metmuseum.org` 上取**：那是 Imperva 后面的一台，DNS 正常（`45.60.83.20`）、TLS 握手直接被丢，HTTP 80 只回空响应，任何改写 URL 的路子都无效。但**同一台 API 主机**也发图片：
 
-| 原（大都会） | 现 | 馆 |
-|---|---|---|
-| 梵高《麦田与柏树》 | 梵高《橄榄园》(1889) | 华盛顿国家美术馆 |
-| 梵高《戴草帽的自画像》 | 梵高《自画像》(1889) | 华盛顿国家美术馆 |
-| 莫奈《睡莲》 | 莫奈《日本桥》(1899) | 华盛顿国家美术馆 |
-| 德加《舞蹈课》 | 德加《四位舞者》(约1899) | 华盛顿国家美术馆 |
-| 北斋《神奈川冲浪里》 | 同题，V&A 藏印本 | 维多利亚与阿尔伯特博物馆 |
-| 北斋《凯风快晴》 | 同题（赤富士），V&A 藏印本 | 维多利亚与阿尔伯特博物馆 |
-| 韩干《照夜白图》 | 赵孟頫《秋郊饮马图卷》 | 故宫博物院 |
+```
+https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
+```
 
-浮世绘本就一版多印，两幅北斋以 V&A 藏本保住了题目与作者。替换由纯离线的 `scripts/replace_met_works.mjs` 完成（幂等、`--check` 逐条 HEAD 校验、保留原 id 因此诗句配对不变）；`build_v3_seed.mjs` 重跑后需再跑一次它。至此每日轮播**不含任何 `upload.wikimedia.org` 链接**。
+返回 200、`image/jpeg`、长边约 1200px。这条路是社区数据集 `graslowsnail/metmuseum-api-dump-enhanced` 的 `primary_image` 列暴露出来的——它爬官网时存下的正是这个地址（不是 API 文档里的 `primaryImage`）。两个副作用：**不接受任何查询参数**（带 `?x=1` 直接 500），且**冷请求偶发 500**（实测约 1/4），所以 `CachedArtworkImage` 为单候选 URL 保留了一次同址重试。
+
+只有莫奈《睡莲》回不来：Met 把它（437137 与 437127 都是）标为 `isPublicDomain: false`，`primaryImage` 为空、图片端点恒定 500。那一格保留 NGA 的《日本桥》(1899)——同一位画家、同一座花园系列。其余六件已恢复为大都会原作。
+
+图片改写由 `scripts/fix_met_images.mjs` 完成：七格逐一写清著录与图片地址，写盘前对每条 URL 做一次带重试的 GET，保留原 id 因此诗句配对不变，重跑幂等。`build_v3_seed.mjs` 重跑后需再跑一次它。至此每日轮播**不含任何 `upload.wikimedia.org` 链接**。
 
 每日期号锚定 **2026-01-01**：当天为第 1 期，此后每天 +1，365 天后回到第 1 期开始新一年——数据集每年由脚本重建一次，`DailySelector.ANCHOR_EPOCH_DAY` 是唯一的时间锚点。
 
@@ -191,7 +190,7 @@ node scripts/verify_seed.mjs              # 校验结构不变量并抽样检查
 node scripts/build_thematic_collections.mjs --dry-run  # 试算 12 个主题展，不写文件
 node scripts/build_thematic_collections.mjs            # 重建 collections.json（纯离线、幂等）
 node scripts/build_cover_thumbnails.mjs                # 重新生成随包 45 张 256px 封面（约 783 KB）
-node scripts/replace_met_works.mjs                     # 换掉大都会 7 幅（重跑 build_v3_seed 后必跑）
+node scripts/fix_met_images.mjs                        # 把大都会 6 幅的图片指向 API 端点（重跑 build_v3_seed 后必跑）
 python scripts/build_nga_index.py nga.zip # 由 NGA 开放数据生成随包索引
 ```
 

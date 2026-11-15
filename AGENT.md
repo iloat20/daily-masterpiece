@@ -21,7 +21,8 @@
 
 ## 每日轮播数据约定（2026-11-15 起）
 - `seed_paintings.json` 里**不得出现 `upload.wikimedia.org`**（本网络不通）。新增图源前先在构建机 HEAD 一次，确认 200 再写数据。
-- 大都会的 7 幅已由 `scripts/replace_met_works.mjs` 换成 NGA / V&A / 故宫 的可达作品。**重跑 `build_v3_seed.mjs` 后必须再跑一次它**，否则 Met 条目会带着不可达图片回来；该脚本幂等，`--check` 会逐条 HEAD 后才写盘。
+- 大都会的图片走 `https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image`（与 JSON 同域、返回 ~1200px JPEG），**不是** `images.metmuseum.org`（Imperva 后，TLS 直接断）。`primaryImage` 字段与各类镜像数据集都指向后者，别用。
+- **重跑 `build_v3_seed.mjs` 后必须再跑 `scripts/fix_met_images.mjs`**，否则 Met 条目会带着 Commons 链接回来。该脚本幂等，写盘前逐条 GET 校验（该端点冷请求偶发 500，脚本与 `CachedArtworkImage` 都带一次重试）。莫奈《睡莲》在 Met 是 restricted 无图，那一格固定为 NGA《日本桥》。
 - 替换保留原 `id`（诗句按索引配对），所以**必须同时重写 `description`**，不能留旧画的文案；作者 / 馆名 / 年代 / 画幅要与馆方页面一致，缺数据就留空，不要编。
 - IIIF 高清：Getty 对超出原图尺寸的 `!w,h` 返回 400（有 1024px 的藏品），走 `full/max`；其余馆仍用 `!2400,2400`。改 `highResUrl` / `sizedUrl` 需同步 `CommonsImageTest` 与 `verify_seed.mjs` 的取样断言。
 - 特展封面由 `scripts/build_cover_thumbnails.mjs` 生成到 `assets/covers/`（256px、索引 `covers/index.json`、按 sha1 命名）。**不要手工往目录里丢图**：`BundledCoversTest` 会校验索引里的每一条都指向真实小 JPEG、都确实是 256px 档、且都是 UI 真正会挂的封面。本项目为个人自用，**版权不作为排除理由**（故宫两张已随包，页面照常署名）；Cleveland / SMK 只是因为取不到小尺寸档才跳过。加新图源时先确认能取到 ≤64KB 的 thumbnail。

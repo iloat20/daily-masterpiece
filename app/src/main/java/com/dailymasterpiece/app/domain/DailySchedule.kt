@@ -42,10 +42,19 @@ object DailySchedule {
             .mapValues { (_, ids) -> ids.shuffled(random).toMutableList() }
 
         val credit = mutableMapOf<String, Double>()
-        var lastMuseum: String? = null
-        var lastArtist: String? = null
-        var lastDepartment: String? = null
+        var last: Painting? = null
         val order = ArrayList<Int>(paintings.size)
+
+        // "佚名" is not one person: a print-shop hand and a draftswoman in the
+        // same museum are different makers, so those two only clash when the
+        // museum and department match as well. Every named artist clashes on
+        // the name alone, even across museums — Vincent van Gogh at the Met and
+        // at Washington are still the same man two days in a row.
+        fun clashes(candidate: Painting, previous: Painting?): Boolean {
+            if (previous == null || candidate.artist != previous.artist) return false
+            if (!ANONYMOUS.contains(candidate.artist)) return true
+            return candidate.museum == previous.museum && candidate.department == previous.department
+        }
 
         repeat(paintings.size) {
             val live = queues.filterValues { it.isNotEmpty() }.keys
@@ -58,26 +67,24 @@ object DailySchedule {
             live.forEach { queue ->
                 credit[queue] = (credit[queue] ?: 0.0) + queues.getValue(queue).size / remaining
             }
-            val eligible = live.filter { it != lastMuseum }.ifEmpty { live.toList() }
-            val museum = eligible.maxByOrNull { credit.getValue(it) } ?: eligible.first()
-            credit[museum] = credit.getValue(museum) - 1.0
+            val eligible = live.filter { it != last?.museum }.ifEmpty { live.toList() }
+            // Most credit first; if that hall can only offer yesterday's
+            // painter, try the next one before giving up.
+            val byCredit = eligible.sortedByDescending { credit.getValue(it) }
+            val chosen = byCredit.firstOrNull { museum ->
+                queues.getValue(museum).any { !clashes(paintings[it], last) }
+            } ?: byCredit.first()
+            credit[chosen] = credit.getValue(chosen) - 1.0
 
-            val queue = queues.getValue(museum)
-            // "佚名" is not one person: a print-shop hand and a draftswoman at
-            // the same museum are different makers, so a repeat needs the same
-            // artist AND museum AND department to count as one.
-            val index = queue.indexOfFirst {
-                paintings[it].artist != lastArtist ||
-                    paintings[it].museum != lastMuseum ||
-                    paintings[it].department != lastDepartment
-            }.takeIf { it >= 0 } ?: 0
+            val queue = queues.getValue(chosen)
+            val index = queue.indexOfFirst { !clashes(paintings[it], last) }.takeIf { it >= 0 } ?: 0
             val painting = queue.removeAt(index)
 
             order += painting
-            lastMuseum = paintings[painting].museum
-            lastArtist = paintings[painting].artist
-            lastDepartment = paintings[painting].department
+            last = paintings[painting]
         }
         return order
     }
+
+    private val ANONYMOUS = setOf("佚名", "Unknown", "unknown", "Anonyme")
 }

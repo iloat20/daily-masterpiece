@@ -47,6 +47,16 @@ object CommonsImage {
             url.contains("media.getty.edu") || url.contains("api.nga.gov") ||
             url.contains("iip.smk.dk") || url.contains("images.collections.yale.edu")
 
+    /**
+     * The Met's own image endpoint, on the same host as its JSON API:
+     * `/api/collection/v1/iiif/{objectID}/main-image`. It is **not** IIIF —
+     * there is no size segment and any query string is rejected with a 500 —
+     * so every helper below hands it back untouched. It answers with a fixed
+     * ~1200px JPEG, and intermittently 500s on a cold request, which is why
+     * [com.dailymasterpiece.app.ui.common.CachedArtworkImage] retries once.
+     */
+    fun isMetApiUrl(url: String): Boolean = url.contains("collectionapi.metmuseum.org/api/collection/v1/iiif")
+
     // Getty refuses any `!w,h` larger than the source (HTTP 400) instead of
     // capping it, so a 1024px archive scan cannot be asked for at 2400. `max`
     // is the IIIF spelling of "whatever the file holds" and always answers.

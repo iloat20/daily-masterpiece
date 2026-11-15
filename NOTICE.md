@@ -37,7 +37,7 @@
 | 盖蒂博物馆<br>The J. Paul Getty Museum | `media.getty.edu` IIIF | Open Content Program，图像以 **CC BY 4.0** 提供（需署名） | [getty.edu · open content](https://www.getty.edu/projects/open-content-program/) |
 | 丹麦国家美术馆<br>Statens Museum for Kunst (SMK) | SMK Open API + `iip.smk.dk` IIIF | 公有领域作品 **CC0** | [smk.dk · SMK Open](https://www.smk.dk/en/article/smk-open/) |
 | 明尼阿波利斯艺术学院<br>Minneapolis Institute of Art | `search.artsmia.org` + `img.artsmia.org` | 公有领域作品 **CC0** | [artsmia.org/open-access](https://new.artsmia.org/open-access/) |
-| 大都会艺术博物馆<br>The Metropolitan Museum of Art | Met Collection API（运行时展厅，已撤下）；`met_mirror.json` 保留 6 条 Commons 镜像 | 开放数据 **CC0**；镜像件为 Wikimedia Commons 公版扫描。**图片域 `images.metmuseum.org` 在本网络不可达，未参与每日轮播** | [metmuseum.org · open access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) |
+| 大都会艺术博物馆<br>The Metropolitan Museum of Art | 对象 JSON + 同域图片端点 `/api/collection/v1/iiif/{objectID}/main-image`；`met_mirror.json` 保留 6 条 Commons 镜像备用 | 公有领域作品 **CC0**（6 件在轮播）；莫奈《睡莲》等被馆方标为 restricted 的作品没有图片 | [metmuseum.org · open access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) |
 | 耶鲁英国艺术中心<br>Yale Center for British Art | Lux / IIIF（`iiif.micr.io`） | 公有领域作品图像可自由使用，版权状态见每件 manifest 的 `Image Use Rights` | [lux.collections.yale.edu](https://lux.collections.yale.edu/) |
 | 史密森尼学会<br>Smithsonian Institution | Open Access / EDAN（**需自备 api.data.gov key，未配置时该馆不显示**） | 开放数据与图像 **CC0** | [si.edu/openaccess](https://www.si.edu/openaccess) |
 | 故宫博物院<br>The Palace Museum | 数字文物库检索接口 | **版权归故宫博物院**，未提供开放许可；本项目仅作个人研习引用，不随仓库分发图像 | [digicol.dpm.org.cn](https://digicol.dpm.org.cn/) |
@@ -48,18 +48,18 @@
 | 机构 | 每日轮播 | 主题特展 |
 |---|---:|---:|
 | 克利夫兰 | 98 | 23 |
-| V&A | 68 | 19 |
+| V&A | 66 | 19 |
 | 荷兰国立 | 56 | — |
-| 华盛顿国家美术馆 | 44 | 290 |
+| 华盛顿国家美术馆 | 41 | 290 |
 | 盖蒂 | 38 | 9 |
 | 丹麦 SMK | 20 | 6 |
 | 明尼阿波利斯 | 18 | 1 |
 | 特列季亚科夫 | 12 | — |
-| 故宫 | 11 | 10 |
+| 故宫 | 10 | 10 |
 | 耶鲁 | — | 2 |
-| 大都会 | **0** | — |
+| 大都会 | **6** | — |
 
-大都会的 7 幅因图片域不可达已由可达馆替换（见 [README](README.md)「数据来源」的对照表），数据集里不再有它的作品；`met_mirror.json` 与相关代码保留，供将来图片域恢复后重新接入。
+大都会的 6 件走 API 同域的图片端点（`images.metmuseum.org` 不可达，但 `collectionapi.metmuseum.org` 可达）；第 7 格原为莫奈《睡莲》，因馆方标为 restricted、无公开图片，换成华盛顿国家美术馆的《日本桥》(1899)。
 
 ---
 

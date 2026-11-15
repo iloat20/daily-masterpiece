@@ -89,6 +89,19 @@ class CommonsImageTest {
         assertEquals(getty, CommonsImage.displayUrl(getty, 800))
     }
 
+    private val metApi = "https://collectionapi.metmuseum.org/api/collection/v1/iiif/436535/main-image"
+
+    @Test fun metApiImageIsHandedBackUntouched() {
+        // Not IIIF: no size segment, and any query string makes it answer 500,
+        // so every helper must pass the url through as stored.
+        assertTrue(CommonsImage.isMetApiUrl(metApi))
+        assertFalse(CommonsImage.isIiifUrl(metApi))
+        assertEquals(metApi, CommonsImage.displayUrl(metApi, 800))
+        assertEquals(metApi, CommonsImage.sizedUrl(metApi, 640))
+        assertEquals(metApi, CommonsImage.highResUrl(metApi))
+        assertEquals(listOf(metApi), CommonsImage.candidates(metApi, 800))
+    }
+
     private val nga = "https://api.nga.gov/iiif/7b1f4c4e-2f0e-4e29-9d7f-8a2c9b6f0d31/full/!800,800/0/default.jpg"
 
     @Test fun ngaIiifIsRecognisedAndUpgraded() {
