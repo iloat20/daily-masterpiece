@@ -9,7 +9,7 @@
 - `testDebugUnitTest`：**155 tests / 0 failures / 0 errors / 0 skipped**（`CollectionDatasetTest` 6 项：每月一题、每展恰好 30 件、题名/作者/图片/年代、360 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`CollectionIndexTest` 增补 `tagline/credit/yearFrom/yearTo` 断言；`ExhibitionImageCacheTest` 8 项，含 12×30 预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 每展 30 件 / 共 360 幅**；图片 URL、work id、作者+题名三项各 360 个全局唯一；无匿名/泛称作者；每展 10–21 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：12 展全部 picked 30，`OK: 12 themes × 30 works = 360 unique, signed works`；重复运行写出的文件字节一致（确定性/幂等）
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（3,684,172 bytes，其中 43 张随包封面 741 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 × 30 件 = 360 幅
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（3,728,476 bytes，其中 45 张随包封面 783 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 × 30 件 = 360 幅
 - `apksigner verify --verbose`：V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `423020be…6ab8754519d3b3092f579b8515e4b`
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**9 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
@@ -40,12 +40,12 @@
   - [ ] 12 月东亚展：故宫十件显示还原后的作者与题名（韩滉 / 五牛图卷…），图片从 COS 正常出图
 
 ## 2.2 随包低清封面
-- `app/src/main/assets/covers/`：12 个展的 4 张封面中可离线的那些，256px、43 张、约 740 KB，索引 `covers/index.json`，由 `scripts/build_cover_thumbnails.mjs` 生成（sha1 命名、`--prune` 清旧文件、单张上限 64 KB）
-- 不进包的三家：故宫（无开放许可）、克利夫兰（`_web` 单张 653 KB，无小档）、SMK（`iip.smk.dk` 当前 TCP 超时，`api.smk.dk` 正常）
+- `app/src/main/assets/covers/`：12 个展的 4 张封面里能取到 256px 档的那些，256px、45 张、约 783 KB，索引 `covers/index.json`，由 `scripts/build_cover_thumbnails.mjs` 生成（sha1 命名、`--prune` 清旧文件、单张上限 64 KB）
+- 只有两家没进包，且都是技术原因：克利夫兰（`_web` 单张 653 KB，无小档）、SMK（`iip.smk.dk` 当前 TCP 超时，`api.smk.dk` 正常）。故宫两张已包含（版权归馆方，个人非商业使用）
 - `CachedArtworkImage` 把封面画在真实图**下面**（`Box` + 两层 `matchParentSize`），有本地 640px 缓存时跳过底图；`ExhibitionImageCache.cover()` 提供映射，`BundledCovers.fromAssets()` 读索引，解析失败即退化为无底图
 - R8：`proguard-rules.pro` 追加 `AssetUriFetcher` / `$Factory` 的 keep（`file:///android_asset/` 走的是另一条 fetcher，R8 同样看不见）
 - 手动冒烟（逐项）：
-  - [ ] 清应用数据 + 飞行模式冷启动：探索页 12 张卡片**有画面**（8 月卡缺 1 格、12 月卡缺 2 格属预期）
+  - [ ] 清应用数据 + 飞行模式冷启动：探索页 12 张卡片**有画面**，全库只缺 3 格（2 月 SMK 1 格、3 月与 8 月各 1 格 Cleveland），且这 3 格显示占位而非崩溃
   - [ ] 恢复 Wi-Fi 后：底图被 640px 缓存覆盖，无闪烁、无尺寸跳动
   - [ ] 已预热过的设备：卡片不出现 256px 底图（本地文件优先时跳过），观感与之前一致
   - [ ] R8 release 包冷启动仍能解出底图（否则是 keep 规则漏了 `AssetUriFetcher`）

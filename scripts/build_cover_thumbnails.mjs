@@ -8,11 +8,12 @@
 // pixel size of one wall slot on a 3x phone. That is ~0.5 MB for the whole
 // year, against ~62 MB if every exhibition image were bundled.
 //
-// Two groups are left out on purpose:
-//   - 故宫: the museum grants no open licence, so its images are never
-//     redistributed inside the APK (see NOTICE.md). Those cards stream instead.
+// Two groups are left out, both for technical reasons rather than licensing —
+// this is a personal, non-commercial build and the licence is not the blocker:
 //   - Cleveland: its CDN has no small derivative (`_web` is 653 KB for one
-//     cover), so bundling two of them would cost more than the other 44.
+//     cover), so bundling two of them would cost more than the other 45.
+//   - SMK: iip.smk.dk times out at the TCP level right now (185.153.153.33),
+//     while api.smk.dk still answers. Re-check before the next bundle.
 //
 //   node scripts/build_cover_thumbnails.mjs --dry-run   # sizes, no writes
 //   node scripts/build_cover_thumbnails.mjs            # download + index
@@ -35,10 +36,6 @@ const MAX_BYTES = 64 * 1024;
 
 const SKIP = [
   {
-    test: (url) => url.includes('shuziwenwu-'),
-    why: 'Palace Museum grants no open licence — images stay unbundled',
-  },
-  {
     test: (url) => url.includes('openaccess-cdn.clevelandart.org'),
     why: 'Cleveland has no small derivative (_web is 653 KB per cover)',
   },
@@ -57,9 +54,12 @@ function coverUrls(urls, count = COVERS_PER_SHOW) {
   return [...new Set(Array.from({ length: count }, (_, i) => urls[Math.floor((i * (urls.length - 1)) / (count - 1))]))];
 }
 
-/** IIIF only: the stored URL is an 800px rendition, the same id serves 256. */
+/** The 800px rendition in the data, re-pointed at [WIDTH]: IIIF or COS. */
 function thumbUrl(url) {
-  return url.includes('/full/!800,800/') ? url.replace('/full/!800,800/', `/full/!${WIDTH},${WIDTH}/`) : null;
+  if (url.includes('/full/!800,800/')) return url.replace('/full/!800,800/', `/full/!${WIDTH},${WIDTH}/`);
+  // 故宫's Tencent COS bucket resizes through the query string.
+  if (url.includes('imageMogr2/thumbnail/800x')) return url.replace('imageMogr2/thumbnail/800x', `imageMogr2/thumbnail/${WIDTH}x`);
+  return null;
 }
 
 function extensionOf(buf) {
@@ -97,6 +97,13 @@ for (const { url, thumb } of wanted) {
   const name = crypto.createHash('sha1').update(url).digest('hex').slice(0, 16);
   let buf = null;
   let lastError = '';
+  // Re-runs reuse an already-valid file: the index can then be rebuilt without
+  // the network, and a flaky museum cannot fail a build that needs no change.
+  const onDisk = path.join(OUT_DIR, `${name}.jpg`);
+  if (fs.existsSync(onDisk)) {
+    const cached = fs.readFileSync(onDisk);
+    if (extensionOf(cached) && cached.length <= MAX_BYTES) buf = cached;
+  }
   // SMK's IIP server regularly needs more than 30s for a cold thumbnail, so
   // give each cover two chances before calling it a failure.
   for (let tryNo = 0; tryNo < 2 && !buf; tryNo++) {
@@ -118,7 +125,7 @@ for (const { url, thumb } of wanted) {
   if (buf.length > MAX_BYTES) { failed++; console.log(`  FAIL ${url.slice(0, 90)} — ${(buf.length / 1024) | 0} KB over cap`); continue; }
   const file = `covers/${name}${ext}`;
   total += buf.length;
-  entries.push({ url, asset: file, bytes: buf.length });
+  entries.push({ url, thumb, asset: file, bytes: buf.length });
   if (!dryRun) fs.writeFileSync(path.join(OUT_DIR, `${name}${ext}`), buf);
   process.stdout.write(`  ${String((buf.length / 1024).toFixed(0)).padStart(3)}K ${file}\n`);
 }
