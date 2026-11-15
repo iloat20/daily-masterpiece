@@ -20,7 +20,7 @@
 
 随包封面说明：本项目**不用于商业用途，仅供个人学习**，页面上仍逐馆标注来源，但未就随包低清封面向馆方单独取得授权。**故宫两张封面的版权归故宫博物院**，仅作个人研习使用；**特列季亚科夫**没有进入特展，因此不在随包封面里。高清原图一律不随包，仍在查看详情 / 下载时按需联网。
 
-未进包的两组是技术原因：**克利夫兰**（其 CDN 没有 256px 档，`_web` 单张 653 KB）、**SMK**（图片域 `iip.smk.dk` 当前 TCP 超时）。其余图片全部在运行时**直接向各馆服务器请求**（多为 IIIF 的 640px / 800px 缩略图，详情页按需取高清）。
+未进包的只剩**克利夫兰**一家，原因是技术性的：其 CDN 没有 256px 档（`_web` 单张 653 KB）。SMK 的图片改走 `iip-thumb.smk.dk` 后已能取到，六月卡与其余各卡一样有底图。其余图片全部在运行时**直接向各馆服务器请求**（多为 IIIF 的 640px / 800px 缩略图，详情页按需取高清）。
 
 ---
 
@@ -35,7 +35,7 @@
 | 荷兰国立博物馆<br>Rijksmuseum | OAI-PMH 数据接口 + IIIF | 公有领域作品 **Public Domain Mark / CC0** | [rijksmuseum.nl · data](https://www.rijksmuseum.nl/en/research/conduct-research/data) |
 | 华盛顿国家美术馆<br>National Gallery of Art | 随包开放数据索引 + `api.nga.gov` IIIF | 开放数据与公有领域图像 **CC0** | [nga.gov/open-access-images](https://www.nga.gov/open-access-images.html) |
 | 盖蒂博物馆<br>The J. Paul Getty Museum | `media.getty.edu` IIIF | Open Content Program，图像以 **CC BY 4.0** 提供（需署名） | [getty.edu · open content](https://www.getty.edu/projects/open-content-program/) |
-| 丹麦国家美术馆<br>Statens Museum for Kunst (SMK) | SMK Open API + `iip.smk.dk` IIIF | 公有领域作品 **CC0** | [smk.dk · SMK Open](https://www.smk.dk/en/article/smk-open/) |
+| 丹麦国家美术馆<br>Statens Museum for Kunst (SMK) | SMK Open API（匿名）+ `iip-thumb.smk.dk` IIIF 网关 | 公有领域作品 **CC0** | [smk.dk · SMK Open](https://www.smk.dk/en/article/smk-open/) |
 | 明尼阿波利斯艺术学院<br>Minneapolis Institute of Art | `search.artsmia.org` + `img.artsmia.org` | 公有领域作品 **CC0** | [artsmia.org/open-access](https://new.artsmia.org/open-access/) |
 | 大都会艺术博物馆<br>The Metropolitan Museum of Art | 对象 JSON + 同域图片端点 `/api/collection/v1/iiif/{objectID}/main-image`；`met_mirror.json` 保留 6 条 Commons 镜像备用 | 公有领域作品 **CC0**（6 件在轮播）；莫奈《睡莲》等被馆方标为 restricted 的作品没有图片 | [metmuseum.org · open access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) |
 | 耶鲁英国艺术中心<br>Yale Center for British Art | Lux / IIIF（`iiif.micr.io`） | 公有领域作品图像可自由使用，版权状态见每件 manifest 的 `Image Use Rights` | [lux.collections.yale.edu](https://lux.collections.yale.edu/) |

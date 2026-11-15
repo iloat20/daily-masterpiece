@@ -255,6 +255,12 @@
       "bytes": 9123
     },
     {
+      "url": "https://iip.smk.dk/iiif/jp2/b5644w74q_kksgb22267.tif.jp2/full/!800,800/0/default.jpg",
+      "thumb": "https://iip-thumb.smk.dk/iiif/jp2/b5644w74q_kksgb22267.tif.jp2/full/!256,256/0/default.jpg",
+      "asset": "covers/4095fa9378759559.jpg",
+      "bytes": 34315
+    },
+    {
       "url": "https://media.getty.edu/iiif/image/84b03361-8493-42a1-afde-fce28b71d10d/full/!800,800/0/default.jpg",
       "thumb": "https://media.getty.edu/iiif/image/84b03361-8493-42a1-afde-fce28b71d10d/full/!256,256/0/default.jpg",
       "asset": "covers/7a949848f2f7b070.jpg",

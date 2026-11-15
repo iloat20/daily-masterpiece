@@ -102,6 +102,24 @@ class CommonsImageTest {
         assertEquals(listOf(metApi), CommonsImage.candidates(metApi, 800))
     }
 
+    private val smk = "https://iip.smk.dk/iiif/jp2/9k41zj67j_kksgb22290.tif.jp2/full/!800,800/0/default.jpg"
+
+    @Test fun smkMovesToTheThumbnailGateway() {
+        // The main IIP host accepts the connection then goes silent from this
+        // network; the thumb gateway serves the same identifier at any size.
+        assertTrue(CommonsImage.isSmkUrl(smk))
+        val display = CommonsImage.displayUrl(smk, 800)
+        assertTrue(display.startsWith("https://iip-thumb.smk.dk/"))
+        assertTrue(display.endsWith("/full/!800,800/0/default.jpg"))
+        assertTrue(CommonsImage.sizedUrl(smk, 640).endsWith("/full/!640,640/0/default.jpg"))
+        val high = CommonsImage.highResUrl(smk)
+        assertTrue(high.startsWith("https://iip-thumb.smk.dk/"))
+        assertTrue(high.endsWith("/full/!2400,2400/0/default.jpg"))
+        // An already rewritten url must not be touched twice.
+        assertEquals(display, CommonsImage.displayUrl(display, 800))
+        assertEquals(high, CommonsImage.highResUrl(high))
+    }
+
     private val nga = "https://api.nga.gov/iiif/7b1f4c4e-2f0e-4e29-9d7f-8a2c9b6f0d31/full/!800,800/0/default.jpg"
 
     @Test fun ngaIiifIsRecognisedAndUpgraded() {

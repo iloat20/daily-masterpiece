@@ -25,4 +25,7 @@
 - **重跑 `build_v3_seed.mjs` 后必须再跑 `scripts/fix_met_images.mjs`**，否则 Met 条目会带着 Commons 链接回来。该脚本幂等，写盘前逐条 GET 校验（该端点冷请求偶发 500，脚本与 `CachedArtworkImage` 都带一次重试）。莫奈《睡莲》在 Met 是 restricted 无图，那一格固定为 NGA《日本桥》。
 - 替换保留原 `id`（诗句按索引配对），所以**必须同时重写 `description`**，不能留旧画的文案；作者 / 馆名 / 年代 / 画幅要与馆方页面一致，缺数据就留空，不要编。
 - IIIF 高清：Getty 对超出原图尺寸的 `!w,h` 返回 400（有 1024px 的藏品），走 `full/max`；其余馆仍用 `!2400,2400`。改 `highResUrl` / `sizedUrl` 需同步 `CommonsImageTest` 与 `verify_seed.mjs` 的取样断言。
+- **SMK 的图片主机要换**：`iip.smk.dk` 在此网络 TCP 连上后无响应，`iip-thumb.smk.dk` 同 id 可用且支持到 `!2400,2400`。`CommonsImage.isSmkUrl/smkThumb` 已在 display/sized/highRes 三处统一改写，数据里保留原 URL，不要手工改数据。
+- **Getty 的检索端点未公开文档**（`/art/collection/api/search`，2026-11-15 实测 200 且结构未变）；官方发布的是 Linked Art + SPARQL。该端点若变更，展厅会整体失效，改走 SPARQL 需要重写解析。
+- Harvard / Europeana 均需免费 Key（实测无 Key 分别 401 / 401），**未接入**；Harvard 的 IIIF manifest 虽然免 Key，但拿不到 object id 就无法检索。
 - 特展封面由 `scripts/build_cover_thumbnails.mjs` 生成到 `assets/covers/`（256px、索引 `covers/index.json`、按 sha1 命名）。**不要手工往目录里丢图**：`BundledCoversTest` 会校验索引里的每一条都指向真实小 JPEG、都确实是 256px 档、且都是 UI 真正会挂的封面。本项目为个人自用，**版权不作为排除理由**（故宫两张已随包，页面照常署名）；Cleveland / SMK 只是因为取不到小尺寸档才跳过。加新图源时先确认能取到 ≤64KB 的 thumbnail。

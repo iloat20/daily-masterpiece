@@ -57,6 +57,18 @@ object CommonsImage {
      */
     fun isMetApiUrl(url: String): Boolean = url.contains("collectionapi.metmuseum.org/api/collection/v1/iiif")
 
+    /**
+     * SMK runs two IIIF hosts. The main one (`iip.smk.dk`) stops answering from
+     * this network — TCP connects, then nothing — while the thumbnail gateway
+     * (`iip-thumb.smk.dk`) serves the same identifiers and honours every size
+     * box we ask for, up to the full `!2400,2400`. Only the host name differs,
+     * so the stored URLs stay as they are and the rewrite happens here.
+     */
+    fun isSmkUrl(url: String): Boolean = url.contains("iip.smk.dk") || url.contains("iip-thumb.smk.dk")
+
+    private fun smkThumb(url: String): String =
+        if (url.contains("iip-thumb.smk.dk")) url else url.replace("iip.smk.dk", "iip-thumb.smk.dk")
+
     // Getty refuses any `!w,h` larger than the source (HTTP 400) instead of
     // capping it, so a 1024px archive scan cannot be asked for at 2400. `max`
     // is the IIIF spelling of "whatever the file holds" and always answers.
@@ -115,6 +127,8 @@ object CommonsImage {
     fun displayUrl(originalUrl: String, width: Int = 1080): String =
         if (isCommonsUrl(originalUrl))
             commonsThumbUrl(originalUrl, width) ?: filePathUrl(originalUrl, width)
+        else if (isSmkUrl(originalUrl))
+            smkThumb(originalUrl)
         else
             originalUrl
 
@@ -154,6 +168,7 @@ object CommonsImage {
         isArtsmiaUrl(originalUrl) -> originalUrl.replace("_400.jpg", "_full.jpg")
         isDpmUrl(originalUrl) -> originalUrl.substringBefore('?') // COS original
         isGettyUrl(originalUrl) -> originalUrl.replace(IIIF_REGION_RE, "/full/max/")
+        isSmkUrl(originalUrl) -> smkThumb(originalUrl).replace(IIIF_2400_RE, "/full/!2400,2400/")
         isIiifUrl(originalUrl) -> originalUrl.replace(IIIF_2400_RE, "/full/!2400,2400/")
         else -> originalUrl.replace("_web.jpg", "_print.jpg") // Cleveland web -> print
     }
@@ -172,6 +187,7 @@ object CommonsImage {
         isArtsmiaUrl(originalUrl) ->
             if (width <= 420) originalUrl.replace("_full.jpg", "_400.jpg") else originalUrl
         isDpmUrl(originalUrl) -> dpmResized(originalUrl, width)
+        isSmkUrl(originalUrl) -> smkThumb(originalUrl).replace(IIIF_REGION_RE, "/full/!$width,$width/")
         isIiifUrl(originalUrl) -> originalUrl.replace(IIIF_REGION_RE, "/full/!$width,$width/")
         else -> originalUrl
     }

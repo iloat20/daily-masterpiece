@@ -8,12 +8,12 @@
 // pixel size of one wall slot on a 3x phone. That is ~0.5 MB for the whole
 // year, against ~62 MB if every exhibition image were bundled.
 //
-// Two groups are left out, both for technical reasons rather than licensing —
-// this is a personal, non-commercial build and the licence is not the blocker:
+// One group is left out, for a technical reason rather than licensing — this is
+// a personal, non-commercial build and the licence is not the blocker:
 //   - Cleveland: its CDN has no small derivative (`_web` is 653 KB for one
-//     cover), so bundling two of them would cost more than the other 45.
-//   - SMK: iip.smk.dk times out at the TCP level right now (185.153.153.33),
-//     while api.smk.dk still answers. Re-check before the next bundle.
+//     cover), so bundling two of them would cost more than the other 46.
+// SMK is included again: its main IIP host is silent here, but the thumb
+// gateway serves the same identifier (the rewrite mirrors CommonsImage).
 //
 //   node scripts/build_cover_thumbnails.mjs --dry-run   # sizes, no writes
 //   node scripts/build_cover_thumbnails.mjs            # download + index
@@ -39,12 +39,7 @@ const SKIP = [
     test: (url) => url.includes('openaccess-cdn.clevelandart.org'),
     why: 'Cleveland has no small derivative (_web is 653 KB per cover)',
   },
-  {
-    // api.smk.dk answers in ~1s, but the image host times out at the TCP level
-    // (185.153.153.33, 2026-11-15). Drop this rule once it responds again.
-    test: (url) => url.includes('iip.smk.dk'),
-    why: 'SMK image host unreachable — metadata API is fine, IIP is not',
-  },
+
 ];
 
 /** Mirrors ExhibitionImageCache.coverUrls: a spread, not the first four. */
@@ -56,9 +51,11 @@ function coverUrls(urls, count = COVERS_PER_SHOW) {
 
 /** The 800px rendition in the data, re-pointed at [WIDTH]: IIIF or COS. */
 function thumbUrl(url) {
-  if (url.includes('/full/!800,800/')) return url.replace('/full/!800,800/', `/full/!${WIDTH},${WIDTH}/`);
+  // SMK's main IIP host is silent here; the thumb gateway serves the same id.
+  const hosted = url.includes('iip.smk.dk') ? url.replace('iip.smk.dk', 'iip-thumb.smk.dk') : url;
+  if (hosted.includes('/full/!800,800/')) return hosted.replace('/full/!800,800/', `/full/!${WIDTH},${WIDTH}/`);
   // 故宫's Tencent COS bucket resizes through the query string.
-  if (url.includes('imageMogr2/thumbnail/800x')) return url.replace('imageMogr2/thumbnail/800x', `imageMogr2/thumbnail/${WIDTH}x`);
+  if (hosted.includes('imageMogr2/thumbnail/800x')) return hosted.replace('imageMogr2/thumbnail/800x', `imageMogr2/thumbnail/${WIDTH}x`);
   return null;
 }
 
