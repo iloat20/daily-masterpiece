@@ -1,14 +1,27 @@
 package com.dailymasterpiece.app
 
+import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import com.dailymasterpiece.app.data.repo.ArtCollection
 import com.dailymasterpiece.app.data.repo.ExploreItem
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.nio.file.Files
 
 /** The warm-up is what makes an exhibition visible the moment it opens. */
 class ExhibitionImageCacheTest {
@@ -22,6 +35,11 @@ class ExhibitionImageCacheTest {
         id = "show-$month", title = "Show $month", note = "note",
         month = month, works = (1..count).map { work("m${month}-$it") }
     )
+
+    /** Bigger than MIN_IMAGE_BYTES and carrying a real JPEG magic header. */
+    private val fakeJpeg = byteArrayOf(
+        0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte()
+    ) + ByteArray(4096) { 1 }
 
     @Test
     fun keyIsStableAndUrlSpecific() {
@@ -49,7 +67,7 @@ class ExhibitionImageCacheTest {
     @Test
     fun planPutsThisMonthAndEveryCoverFirst() {
         val shows = (1..12).map { show(it, 30) }
-        val plan = ExhibitionImageCache.plan(shows, 11, metered = false)
+        val plan = ExhibitionImageCache.plan(shows, 11)
 
         val currentUrls = shows[10].works.map { it.imageUrl }
         assertTrue(
@@ -63,24 +81,98 @@ class ExhibitionImageCacheTest {
         }
         assertEquals(plan.priority, plan.priority.distinct())
         assertTrue(plan.priority.none { it in plan.rest })
-        // The thematic dataset hangs 12 x 30 = 360 distinct pictures; an
-        // unmetered warm-up must eventually cover every one of them.
+        // The thematic dataset hangs 12 x 30 = 360 distinct pictures; the
+        // full-year plan must eventually cover every one of them.
         assertEquals(12 * 30, (plan.priority + plan.rest).distinct().size)
         assertTrue(plan.priority.size < 12 * 30)
     }
 
     @Test
-    fun meteredPlanStillCoversEveryCardButSkipsTheDeepRows() {
+    fun planIsNotTruncatedForMeteredLinks() {
         val shows = (1..12).map { show(it, 30) }
-        val plan = ExhibitionImageCache.plan(shows, 5, metered = true)
-        assertTrue(plan.rest.isEmpty())
+        val plan = ExhibitionImageCache.plan(shows, 5)
         assertTrue(plan.priority.containsAll(shows[4].works.map { it.imageUrl }))
-        assertTrue(plan.priority.size < 12 * 30)
+        // The network decision is no longer baked into the plan: the cache
+        // remembers this complete plan and simply does not run it on data.
+        assertTrue(plan.rest.isNotEmpty())
+        assertEquals(12 * 30, (plan.priority + plan.rest).distinct().size)
+    }
+
+    @Test
+    fun statusOnlyFlagsPausedWhileSomethingIsStillMissing() {
+        assertTrue(ExhibitionImageCache.Status(metered = true, cached = 10, total = 360).paused)
+        assertFalse(ExhibitionImageCache.Status(metered = true, cached = 360, total = 360).paused)
+        assertFalse(ExhibitionImageCache.Status(metered = false, cached = 10, total = 360).paused)
+        assertEquals(350, ExhibitionImageCache.Status(metered = false, cached = 10, total = 360).pending)
+        assertEquals(0, ExhibitionImageCache.Status(metered = true, cached = 5, total = 3).pending)
+    }
+
+    @Test
+    fun cacheUrlKeepsTheDiskRenditionSmallButTheFallbackSharp() {
+        val nga = "https://api.nga.gov/iiif/abc/full/!800,800/0/default.jpg"
+        val mia = "https://img.artsmia.org/web_objects_cache/100/30/1/mia_1_full.jpg"
+
+        assertEquals(
+            "https://api.nga.gov/iiif/abc/full/!640,640/0/default.jpg",
+            CommonsImage.cacheUrl(nga, ExhibitionImageCache.CACHE_WIDTH)
+        )
+        // Mia's _full master is ~16 MB and has no arbitrary-size derivative.
+        assertTrue(CommonsImage.cacheUrl(mia, ExhibitionImageCache.CACHE_WIDTH).endsWith("_400.jpg"))
+        // With no file on disk the UI still asks the network for more detail.
+        assertTrue(
+            CommonsImage.candidates(nga, ExhibitionImageCache.FALLBACK_WIDTH).first()
+                .contains("!800,800")
+        )
+        assertEquals(640, ExhibitionImageCache.CACHE_WIDTH)
+        assertTrue(ExhibitionImageCache.FALLBACK_WIDTH > ExhibitionImageCache.CACHE_WIDTH)
+    }
+
+    /**
+     * A fully offline OkHttp interceptor stands in for a museum CDN: the
+     * point is that no request may be made at all while metered, and that
+     * the remembered plan starts downloading the moment Wi-Fi appears.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun meteredNetworkPausesWarmUpAndWifiResumesIt() = runTest {
+        val root = Files.createTempDirectory("exhibit-net").toFile()
+        try {
+            var requests = 0
+            val client = OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    requests++
+                    Response.Builder()
+                        .request(chain.request())
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(fakeJpeg.toResponseBody("image/jpeg".toMediaType()))
+                        .build()
+                }.build()
+            val dir = File(root, "exhibitions/v${ExhibitionImageCache.CACHE_VERSION}")
+            val cache = ExhibitionImageCache(dir, client, this, Dispatchers.Unconfined)
+            val url = "https://api.nga.gov/iiif/abc/full/!800,800/0/default.jpg"
+
+            cache.warm(listOf(url)) // the cache starts conservatively metered
+            advanceUntilIdle()
+            assertTrue("metered warm-up must stay paused", cache.status.value.paused)
+            assertEquals("no request may be made on mobile data", 0, requests)
+            assertNull("no file may be written on mobile data", cache.cached(url))
+
+            cache.setMetered(false) // Wi-Fi appears: replay the remembered plan
+            advanceUntilIdle()
+            assertTrue("Wi-Fi must resume the remembered plan", requests > 0)
+            assertNotNull(cache.cached(url))
+            assertFalse(cache.status.value.paused)
+            assertEquals(0, cache.status.value.pending)
+        } finally {
+            root.deleteRecursively()
+        }
     }
 
     @Test
     fun looksLikeImageRejectsHtmlAndAcceptsRealHeaders() {
-        val dir = java.nio.file.Files.createTempDirectory("exhibit-test").toFile()
+        val dir = Files.createTempDirectory("exhibit-test").toFile()
         try {
             val html = File(dir, "error.html").apply { writeText("<html>403 Forbidden</html>") }
             assertFalse(ExhibitionImageCache.looksLikeImage(html))

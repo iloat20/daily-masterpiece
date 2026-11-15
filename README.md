@@ -83,7 +83,20 @@
 
 特展不再是一张裁切封面：探索页的本月大卡是 **4 幅作品错落挂置的画廊墙**（画框 + 卡纸边 + 月份朱红印章 + 展签），其余 11 个小卡各挂 2 幅；点进专题页顶部是一整排 4 幅挂画，下面才是按年代排列的 30 幅作品网格。三种挂画构图按月轮换，每展另有自己的策展短句、跨馆借展署名与年代跨度，因此 12 个展各有辨识度。
 
-图片**先缓存再看**：`ExhibitionImageCache` 在应用启动后用共享 OkHttp 客户端把图片下载到 `cacheDir/exhibitions/v2/`（原子写、按魔数识别真实格式并据此命名、CDN 错误页不入缓存、单文件 12MB / 总量 180MB / 420 文件上限）。预热分两批——先「本月整展 30 幅 + 12 个展的封面组 48 幅」，再补全年其余作品；计费网络只下第一批。UI 通过 `CachedArtworkImage` 把本地文件放在候选链首位，缓存落盘后经 `revision` 流触发重绘，因此进入探索页或任一专题页时图片已经在墙上；网络候选链仍在后面兜底，本地文件解码失败会自动回退。数据换成主题展后缓存版本从 v1 升到 v2，旧文件不再占用新展的额度。
+图片**先缓存再看，但只在 Wi-Fi 下**：`ExhibitionImageCache` 在应用启动后用共享 OkHttp 客户端把图片下载到 `cacheDir/exhibitions/v3/`。`DailyApp` 注册 `ConnectivityManager.NetworkCallback` 实时推送计费状态——移动数据（或网络状态未知）时**完全不预下载**，缓存计划只是被记住；切回非计费网络自动续传，无需用户操作。下载中失去 Wi-Fi 会在下一个 16KB 数据块停下，最多多花一个块的流量。探索页特展条与设置页会显示「已暂停 · 等待 Wi-Fi / 正在缓存 N 张」及剩余体积估算，全部就绪后提示自动消失。用户主动浏览时仍按需联网加载单张，只是不批量预缓存。
+
+**清晰度与空间的平衡**：缓存只保留 640px「展墙图」，不存最高清主图。画廊墙、双图小卡与网格 tile 的实际显示尺寸都在这个范围内；详情页、缩放查看器与下载仍按需联网取 800px 回退图或 `viewerUrl` / `highResUrl` 高清图，不占缓存。按 360 幅各图片域实测采样：
+
+| 落盘宽度 | 整套估算 | 相对 1024px |
+|---|---|---|
+| 1024px（旧） | ~112 MB | — |
+| 800px | ~82 MB | −27% |
+| **640px（现用）** | **~62 MB** | **−45%** |
+| 480px | ~49 MB | −56%，3x 屏网格会糊 |
+
+因此上限同步收紧为**单文件 4MB / 总量 96MB / 400 文件**（旧为 12MB / 180MB / 420 文件）。`CommonsImage.cacheUrl()` 还把 Mia 那幅 16.8MB 的 `_full.jpg` 主图换成固定 400px 档——它连旧的 12MB 单文件上限都过不了，等于永远缓存不上。缓存目录升到 v3 时会主动清掉 v1/v2 的旧大图，省下的空间是真实的。预热仍分两批：先「本月整展 30 幅 + 12 组封面 48 幅」，再补全年其余 282 幅。
+
+UI 通过 `CachedArtworkImage` 把本地文件放在候选链首位，缓存落盘后经 `revision` 流触发重绘，因此进入探索页或任一专题页时图片已经在墙上；网络候选链仍在后面兜底，本地文件解码失败会自动回退。缓存写入是原子操作、按魔数识别真实格式并据此命名，CDN 错误页不会混入缓存。
 
 数据管道：
 - `scripts/build_thematic_collections.mjs`：**唯一**的特展构建入口。纯离线、确定性、幂等，输入 `seed_paintings.json` + `nga_paintings.json`，输出裸数组 `collections.json`；`--dry-run` 只试算不写文件。任一展不足 30 件、出现重复作品或不可达 URL 都会直接构建失败，不会静默凑数。
@@ -117,7 +130,7 @@ app/src/main/java/com/dailymasterpiece/app/
   data/db/          Room 实体、DAO、种子导入
   data/net/         各馆 API 与拦截器（UA、重试）
   data/repo/        DailyRepository、ExploreRepository、CollectionIndex、NgaIndex
-  data/img/         CommonsImage（Commons CDN 缩略图 / Cleveland / IIIF / SI / Mia / 故宫 的 URL 规则与失败回退链）、ExhibitionImageCache（特展图片磁盘预缓存）
+  data/img/         CommonsImage（各馆 URL 规则、失败回退链与落盘专用的 cacheUrl）、ExhibitionImageCache（Wi-Fi 门控的特展图片磁盘预缓存）
   domain/           每日选片与期号
   ui/today|timeline|explore|detail|settings|nav|theme|common
   ui/explore/       ExploreScreen、CollectionScreen、ExhibitionArt（多图画廊墙 / 印章 / 展签）
@@ -141,12 +154,12 @@ adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 152 项单元测试
+./gradlew :app:testDebugUnitTest          # 155 项单元测试
 ./gradlew :app:compileDebugAndroidTestKotlin
 ./gradlew :app:assembleRelease            # 一并验证 R8 全模式下的本地文件解码链路
 ```
 
-覆盖：每日选片与期号、图片 URL 规则、仓库缓存与降级、各馆响应解析、NGA 索引与数据完整性、小组件文案格式，以及特展数据集不变量（12 主题 / 每展 30 件 / 360 幅三重去重 / 无匿名作者 / 题文与借展署名齐全 / 年代有序 / 图片域可达）与预缓存的 360 幅预热计划、封面取样、魔数校验。
+覆盖：每日选片与期号、图片 URL 规则、仓库缓存与降级、各馆响应解析、NGA 索引与数据完整性、小组件文案格式，以及特展数据集不变量（12 主题 / 每展 30 件 / 360 幅三重去重 / 无匿名作者 / 题文与借展署名齐全 / 年代有序 / 图片域可达）与预缓存的 360 幅预热计划、封面取样、魔数校验、640px 落盘 URL、计费网络暂停与 Wi-Fi 续传（离线 OkHttp 拦截器，断言移动数据下零请求）。
 
 ## 数据管线
 
@@ -181,7 +194,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - NGA 展厅是随包快照（2,916 幅），不是实时馆藏；新增作品需重跑脚本并重新打包。4,455 件绘画中仅 2,916 件有开放主图，标题与作者保留英文原文。
 - **耶鲁 Lux 的版权解析（历史问题，仍在应用内生效）**：旧的 10 月「英国水彩与透纳」月展曾因构建机静默丢弃全部候选，改用克利夫兰「纸上作品」替代展。根因不是 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement`，旧解析器只查顶层。`scripts/yale_lux.mjs` 已改为全文查找（并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。主题展重建后 `collections.json` 不再依赖 Lux，10 月已是「英国绘画：从庚斯博罗到透纳」；应用内耶鲁展厅走运行时 Lux 请求，与特展数据是两条独立链路。
 - **Wikimedia Commons 图源**：旧 11 月「名作的源头」七幅 Met 名作曾因 `commons.wikimedia.org/wiki/Special:FilePath?width=N` 只是到 `upload.wikimedia.org` 的 302、Commons 主站被阻断时重定向拿不到而整展全黑。现改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图（宽度归一到预生成档位），并由 `CommonsImage.candidates()` 给出「CDN 缩略图 → FilePath → 原图」回退链。**主题特展已完全不含 Commons URL**，但每日轮播里同样的 7 幅 Met 名作仍依赖 Commons；若某网络连 `upload.wikimedia.org` 也阻断，那 7 天的每日画作仍无法显示。
-- **特展预缓存不是随包图片**：`collections.json` 只有 URL，360 幅 1024px 缩略图首次启动后用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v2/`。首次冷启动、清过缓存或完全离线时，本地文件尚未落盘，UI 会立即回退到网络候选链（仍不可达则显示占位），因此"一进去就能看到"依赖至少一次成功的后台预热；计费网络只预热本月整展与 12 组封面（约 78 幅），全年深行等连上非计费网络后再补。缓存总量 180MB / 420 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。
+- **特展预缓存不是随包图片，且需要 Wi-Fi**：`collections.json` 只有 URL，360 幅 640px 展墙图首次启动后在非计费网络下用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v3/`。首次冷启动、清过缓存、全程移动数据或完全离线时，本地文件尚未落盘，UI 会立即回退到网络候选链（仍不可达则显示占位），因此「一进去就能看到」依赖至少一次成功的 Wi-Fi 后台预热；探索页与设置页会提示用户连 Wi-Fi。缓存总量 96MB / 400 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。查看详情 / 缩放 / 下载的高清大图始终走网络，不写入缓存。
 - **主题特展是随包快照**：12×30 幅全部来自随包的 365 幅每日 seed 与 NGA 2,916 幅开放数据索引（其中 291 幅来自 NGA），不是实时馆藏；「知名」由脚本内的名家白名单与主题画家名单决定，未接入外部权威名作榜单。新增或替换作品需重跑 `build_thematic_collections.mjs` 并重新打包。
 - 每日推送与小组件换日都由 `PeriodicWorkRequest` 驱动（小组件为 00:05），Doze 下可能延后到维护窗口。
 - 小组件圆角由启动器裁切（Android 12+），Android 11 及以下为直角。

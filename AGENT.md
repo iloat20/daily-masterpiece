@@ -8,4 +8,5 @@
 - `app/src/main/assets/collections.json` **只能**由 `scripts/build_thematic_collections.mjs` 生成（纯离线、确定性、幂等，输入 `seed_paintings.json` + `nga_paintings.json`，`--dry-run` 只试算）。任一展不足 30 件、出现重复作品或不可达 URL 会直接构建失败——不要放宽过滤去凑数。
 - 不要用旧的 `build_collections_v3.mjs`（会调 Yale Lux）或 `expand_collections.mjs`（只补旧馆别展件数）生成数据，它们仅作历史留存。
 - 特展图片必须来自已实测可达的馆方 CDN / NGA IIIF；`upload.wikimedia.org` 在构建机不通，`collections.json` 里不要出现 Commons URL。
-- 改动 `ExhibitionImageCache` 的容量或版本时要对照当前作品总数（360 幅 / `v2` / 180MB / 420 文件）；改 Coil 本地 `File` 链路需同步 `app/proguard-rules.pro` 的 keep 规则，并用 release `mapping.txt` 核验类未被混淆。
+- 特展缓存**只在非计费网络预热**（移动数据暂停、Wi-Fi 自动续传），落盘 640px 展墙图而非最高清主图；高清图仅在详情 / 缩放 / 下载时按需联网，不写缓存。当前基线：360 幅 / `v3` / 单文件 4MB / 96MB / 400 文件。调整宽度或容量前先按各图片域实测体积估算整套大小，并同步 `CACHE_VERSION` 以清理旧大图目录。
+- 改 Coil 本地 `File` 链路需同步 `app/proguard-rules.pro` 的 keep 规则，并用 release `mapping.txt` 核验类未被混淆。

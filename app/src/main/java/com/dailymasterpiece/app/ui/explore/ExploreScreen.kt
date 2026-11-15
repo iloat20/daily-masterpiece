@@ -63,6 +63,7 @@ import com.dailymasterpiece.app.ui.common.Wings
 import com.dailymasterpiece.app.ui.nav.ExploreKey
 import com.dailymasterpiece.app.ui.vmFactory
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 private val CATS = listOf("全部", "油画", "版画", "中国画", "日本画", "其他")
 
@@ -85,11 +86,11 @@ fun ExploreScreen(
     val s by vm.state.collectAsStateWithLifecycle()
     val collections = remember { container.collections.all }
     val imageCache = container.exhibitionImages
-    // The app warms the whole year at startup (only the covers on a metered
-    // link). Re-arm just the visible part here in case the first run was
-    // offline; opening a show warms its own deep rows on demand.
+    // The app warms the whole year at startup on Wi-Fi. Re-arm just the
+    // visible part here in case the first run was offline or paused on mobile
+    // data; the cache itself holds the plan until an unmetered link appears.
     LaunchedEffect(Unit) {
-        val plan = ExhibitionImageCache.plan(collections, LocalDate.now().monthValue, metered = true)
+        val plan = ExhibitionImageCache.plan(collections, LocalDate.now().monthValue)
         imageCache.warm(plan.priority)
     }
     val c = LocalThemeColors.current
@@ -386,6 +387,7 @@ private fun CollectionStrip(
     onOpen: (String) -> Unit
 ) {
     val c = LocalThemeColors.current
+    val status by cache.status.collectAsStateWithLifecycle()
     // Key on the month too: an app left open across a month boundary used to
     // keep showing last month's exhibition as "本月的特展".
     val month = LocalDate.now().monthValue
@@ -409,6 +411,12 @@ private fun CollectionStrip(
             )
         }
         Spacer(Modifier.height(10.dp))
+        // Only while something is still missing: once every work is on disk
+        // the notice disappears instead of nagging the reader forever.
+        if (status.pending > 0) {
+            CacheNotice(status)
+            Spacer(Modifier.height(10.dp))
+        }
         current?.let { CurrentShowCard(it, cache, onOpen) }
         if (collections.size > 1) {
             Spacer(Modifier.height(10.dp))
@@ -421,6 +429,36 @@ private fun CollectionStrip(
                 }
             }
         }
+    }
+}
+
+/**
+ * Wi-Fi nudge. On mobile data the warm-up is paused, so tell the reader why
+ * frames may still be empty and what will happen without any action from them.
+ * The estimate uses the measured mean size of a 640px rendition.
+ */
+@Composable
+private fun CacheNotice(status: ExhibitionImageCache.Status) {
+    val c = LocalThemeColors.current
+    val shape = RoundedCornerShape(6.dp)
+    val mb = (status.pending * ExhibitionImageCache.AVG_CACHE_KB / 1024f)
+        .roundToInt().coerceAtLeast(1)
+    val text = if (status.metered) {
+        "当前为移动数据，已暂停自动缓存 · 连接 Wi-Fi 后自动缓存剩余 ${status.pending} 张（约 $mb MB）"
+    } else {
+        "正在 Wi-Fi 下缓存特展图片 · 剩余 ${status.pending} 张（约 $mb MB）"
+    }
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(shape)
+            .background(c.surface.copy(alpha = 0.72f))
+            .border(1.dp, c.seal.copy(alpha = 0.38f), shape)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("◉", color = c.seal, fontSize = 9.sp)
+        Spacer(Modifier.width(8.dp))
+        Text(text, color = c.ink, fontSize = 10.sp, lineHeight = 15.sp)
     }
 }
 

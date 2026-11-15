@@ -1,7 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Lets the exhibition warm-up hold the full year on Wi-Fi and only
-         fetch the covers on a metered link. -->
+    <!-- Lets the exhibition warm-up pause on metered links and resume on Wi-Fi. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application android:name=".DailyApp" android:label="每日名画"

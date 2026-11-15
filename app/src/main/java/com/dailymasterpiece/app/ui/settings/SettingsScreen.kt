@@ -33,6 +33,7 @@ import com.dailymasterpiece.app.BuildConfig
 import com.dailymasterpiece.app.DailyApp
 import com.dailymasterpiece.app.data.repo.AppTheme
 import com.dailymasterpiece.app.data.repo.Quality
+import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import com.dailymasterpiece.app.ui.common.SectionHeader
 import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.theme.Archive
@@ -40,6 +41,7 @@ import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import com.dailymasterpiece.app.ui.theme.Mineral
 import com.dailymasterpiece.app.ui.theme.Nocturne
 import com.dailymasterpiece.app.ui.vmFactory
+import kotlin.math.roundToInt
 
 private data class ThemeOption(val theme: AppTheme, val name: String, val desc: String, val wall: Color, val accent: Color)
 private val THEME_OPTIONS = listOf(
@@ -183,6 +185,34 @@ fun SettingsScreen() {
             }
         }
 
+        val cacheStatus by container.exhibitionImages.status.collectAsStateWithLifecycle()
+        val exhibitionWorks = remember { container.collections.all.sumOf { it.works.size } }
+        val budgetMb = (exhibitionWorks * ExhibitionImageCache.AVG_CACHE_KB / 1024f).roundToInt()
+        SectionHeader("特展图片", "Wi-Fi 下自动缓存 · 移动数据暂停")
+        Panel {
+            Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+                Text(
+                    when {
+                        cacheStatus.paused -> "已暂停 · 等待 Wi-Fi（${cacheStatus.cached}/${cacheStatus.total} 张）"
+                        cacheStatus.pending > 0 -> "正在缓存 · ${cacheStatus.cached}/${cacheStatus.total} 张"
+                        else -> "全部就绪 · ${cacheStatus.cached} 张"
+                    },
+                    color = c.ink, fontSize = 13.sp
+                )
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    "仅缓存 ${ExhibitionImageCache.CACHE_WIDTH}px 展墙图（整套约 $budgetMb MB），" +
+                        "移动数据下不消耗流量，连接 Wi-Fi 后自动续传。",
+                    color = c.muted, fontSize = 10.sp, lineHeight = 15.sp
+                )
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    "高清大图在查看详情或下载时按需联网，不占用缓存空间。",
+                    color = c.muted, fontSize = 10.sp
+                )
+            }
+        }
+
         SectionHeader("关于", "开放馆藏 · 公共领域")
         Panel {
             val datasetSize by produceState(initialValue = 0) {
@@ -192,11 +222,11 @@ fun SettingsScreen() {
                 Text("每日名画 v${BuildConfig.VERSION_NAME}", color = c.ink, fontSize = 14.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 Text("收录 $datasetSize 幅名画 · $datasetSize 句诗词", color = c.muted, fontSize = 10.sp)
-                Text("来源：The Met / Cleveland / V&A / Rijksmuseum / Getty", color = c.muted, fontSize = 10.sp)
-                Text("Wikimedia Commons 高清原图 · 开放数据 CC0", color = c.muted, fontSize = 10.sp)
-                // The explore wings are a wider set than the daily rotation; NGA
-                // is bundled as a local index because it has no query API.
-                Text("探索：7 家馆藏 · 含故宫与华盛顿国家美术馆 2,916 幅公版绘画", color = c.muted, fontSize = 10.sp)
+                Text("来源：多家开放馆藏 · 公共领域 CC0 / Open Access", color = c.muted, fontSize = 10.sp)
+                // The explore wings span more museums than the daily rotation;
+                // NGA is bundled as a local index because it has no query API.
+                Text("探索：跨馆检索 · 含故宫与华盛顿国家美术馆 2,916 幅公版绘画", color = c.muted, fontSize = 10.sp)
+                Text("特展：12 个主题展 · $exhibitionWorks 幅 · 预览仅在 Wi-Fi 下缓存", color = c.muted, fontSize = 10.sp)
             }
         }
         Spacer(Modifier.height(24.dp))

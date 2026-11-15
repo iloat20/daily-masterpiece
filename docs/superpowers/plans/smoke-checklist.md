@@ -2,11 +2,11 @@
 
 > 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.2 (versionCode 4)**，最新状态以下面「自动化状态」和「2.2 主题特展与图片预缓存」为准。
 
-无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 152 项单元测试、数据校验脚本均已通过（见下）。
+无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 155 项单元测试、数据校验脚本均已通过（见下）。
 
 ## 自动化状态（当前）
 - `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleRelease`：BUILD SUCCESSFUL
-- `testDebugUnitTest`：**152 tests / 0 failures / 0 errors / 0 skipped**（`CollectionDatasetTest` 6 项：每月一题、每展恰好 30 件、题名/作者/图片/年代、360 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`CollectionIndexTest` 增补 `tagline/credit/yearFrom/yearTo` 断言；`ExhibitionImageCacheTest` 预热计划改为 12×30=360 幅）
+- `testDebugUnitTest`：**155 tests / 0 failures / 0 errors / 0 skipped**（`CollectionDatasetTest` 6 项：每月一题、每展恰好 30 件、题名/作者/图片/年代、360 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`CollectionIndexTest` 增补 `tagline/credit/yearFrom/yearTo` 断言；`ExhibitionImageCacheTest` 8 项，含 12×30 预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 每展 30 件 / 共 360 幅**；图片 URL、work id、作者+题名三项各 360 个全局唯一；无匿名/泛称作者；每展 10–21 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：12 展全部 picked 30，`OK: 12 themes × 30 works = 360 unique, signed works`；重复运行写出的文件字节一致（确定性/幂等）
 - `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2,900,322 bytes）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中四个类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 × 30 件 = 360 幅
@@ -18,12 +18,18 @@
 - 用户决定改为「一题一展」：12 个明确艺术史主题（文艺复兴 / 北方文艺复兴 / 巴洛克 / 荷兰黄金时代 / 洛可可 / 浪漫主义 / 现实主义 / 印象派 / 后印象派 / 英国绘画 / 美国绘画 / 东亚绘画），旧「一馆一展」与 10 月克利夫兰替代展已退役
 - 探索页顶部 12 张卡片：本月大卡 4 幅错落挂画 + 朱红罗马月份印章 + 展签 + 策展短句；其余 11 个小卡各挂 2 幅；展签署名为「N 位名家 · M 家开放馆藏」
 - 专题详情页首项是一整排 4 幅挂画，下方才是按年代排列的 30 幅作品网格；三种挂画构图按月轮换
-- `ExhibitionImageCache` 在 Application 启动后预热到 `cacheDir/exhibitions/v2/`：先「本月整展 30 幅 + 12 组封面 48 幅」，非计费网络再补全年其余 282 幅；计费网络只下第一批。原子写、按魔数识别 `.jpg/.png/.gif/.webp`、CDN 错误页不入缓存、180MB / 420 文件封顶（容量按 360 幅设定）
-- `CachedArtworkImage` 把本地 `File` 放在 Coil 候选链首位，缓存落盘经 `revision` 流触发重绘；网络候选链兜底
+- `ExhibitionImageCache` 在 Application 启动后记住完整 360 幅计划，但**只在非计费网络执行**：`DailyApp` 的 `ConnectivityManager.NetworkCallback` 推送 `setMetered()`，移动数据 / 未知网络完全不下载，Wi-Fi 出现自动续传；下载中掉 Wi-Fi 在下一个 16KB 块停止。目录为 `cacheDir/exhibitions/v3/`，启动时清理 v1/v2 旧大图；预热仍分「本月 30 + 12 组封面 48 → 其余 282」两批
+- **640px 展墙图，不是最高清主图**：各图片域实测整套约 62MB（1024px 为 112MB，省 45%）；上限单文件 4MB / 96MB / 400 文件。`CommonsImage.cacheUrl()` 把 Mia 的 16.8MB `_full.jpg` 换成 400px 档（原图连旧 12MB 上限都过不了）；高清图仅在详情 / 缩放 / 下载时按需联网，网络回退 800px
+- `CachedArtworkImage` 把本地 `File` 放在 Coil 候选链首位，缓存落盘经 `revision` 流触发重绘；网络候选链兜底。原子写、按魔数识别 `.jpg/.png/.gif/.webp`、CDN 错误页不入缓存
+- 探索页特展条与设置页显示缓存提示：移动数据「已暂停 · 等待 Wi-Fi」/ Wi-Fi「正在缓存 · N/360」，含剩余体积估算，全部就绪后自动消失
 - 手动冒烟（逐项）：
   - [ ] 杀进程后首次冷启动（Wi-Fi）：等待数秒再进探索页，本月大卡 4 幅、其余卡片 2 幅均**直接出图**，无转圈 / 无占位闪烁
   - [ ] 清缓存后冷启动（Wi-Fi）：`ExhibitionImageCache` 后台落盘期间已在探索页，图片应从占位自动变为墙上实图（验证 `revision` 重绘）
-  - [ ] 计费网络（或 unknown 网络状态）：只预热约 78 幅，切到其他月份的专题页时深行按需补下，不出现整墙空白
+  - [ ] 纯移动数据冷启动：探索页与设置页显示「已暂停 · 等待 Wi-Fi」，用流量统计确认**没有任何批量图片下载**；用户主动浏览单张仍可按需加载，不出现整墙空白
+  - [ ] 移动数据 → 连上 Wi-Fi（无需重进页面）：提示变为「正在缓存」，剩余张数递减到 0 后提示自动消失；全年 360 幅补齐
+  - [ ] Wi-Fi 预热中途关闭 Wi-Fi / 切到移动数据：下载立即停止，未完成的 `.tmp` 不落成完整文件；恢复 Wi-Fi 后续传不重复下载
+  - [ ] 三主题下提示条底色与文字对比度可读（Archive 浅色主题尤甚）；窄屏 360dp 文案不截断溢出
+  - [ ] 设置页「特展图片」的体积估算与状态、「关于」中的展数 / 件数与实际数据一致
   - [ ] 断网 + 已有缓存：进探索页与任一专题页仍能出图（本地 `File` 解码链路在 R8 release 上有效）
   - [ ] 断网 + 无缓存：显示占位而非崩溃，不出现重复无限重试
   - [ ] 三主题（Nocturne / Archive / Mineral）下展签底板为深色、白字可读；窄屏 360dp 挂画不重叠、印章不压画

@@ -7,7 +7,10 @@ import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import com.dailymasterpiece.app.notify.DailyNotifier
 import com.dailymasterpiece.app.widget.WidgetSchedule
 import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.content.Context
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,25 +28,19 @@ class DailyApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this, appScope)
-        // Put the exhibitions on the wall before the reader arrives: this
-        // month's whole hang plus every card's cover group, with the rest of
-        // the year filled in quietly on an unmetered connection.
+        // Put the exhibitions on the wall before the reader arrives. The plan
+        // always covers the whole year; the cache itself decides whether to
+        // run it (Wi-Fi only) or hold it until an unmetered network appears.
         appScope.launch {
             runCatching {
-                // Unknown network state is treated as metered: only the covers
-                // and this month's hang are fetched on such a link.
-                val metered = runCatching {
-                    val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-                    manager?.isActiveNetworkMetered ?: true
-                }.getOrDefault(true)
                 val plan = ExhibitionImageCache.plan(
                     container.collections.all,
-                    java.time.LocalDate.now().monthValue,
-                    metered
+                    LocalDate.now().monthValue
                 )
                 container.exhibitionImages.warm(plan.priority, plan.rest)
             }.onFailure { Log.w(TAG, "exhibition warm-up skipped", it) }
         }
+        observeExhibitionNetwork()
         appScope.launch {
             try {
                 SeedImporter.importIfNeeded(this@DailyApp, container.db)
@@ -78,6 +75,31 @@ class DailyApp : Application() {
             .onFailure { Log.e(TAG, "failed to queue widget refresh", it) }
         runCatching { WidgetSchedule.ensureDaily(this@DailyApp) }
             .onFailure { Log.e(TAG, "failed to schedule the nightly widget refresh", it) }
+    }
+
+    /**
+     * Wi-Fi only. A metered link — or an unknown network — pauses the
+     * exhibition warm-up; the remembered plan resumes as soon as an
+     * unmetered network appears, with no user action required.
+     */
+    private fun observeExhibitionNetwork() {
+        val cache = container.exhibitionImages
+        val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        if (manager == null) return // cache starts metered; stay paused
+        cache.setMetered(manager.isActiveNetworkMetered)
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+                // A Wi-Fi hotspot can itself be metered; trust the platform
+                // flag rather than guessing from the transport type.
+                cache.setMetered(!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED))
+            }
+
+            override fun onLost(network: Network) {
+                cache.setMetered(true)
+            }
+        }
+        runCatching { manager.registerDefaultNetworkCallback(callback) }
+            .onFailure { Log.w(TAG, "network callback unavailable; warm-up stays paused", it) }
     }
 
     private companion object {

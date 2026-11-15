@@ -118,6 +118,21 @@ object CommonsImage {
         ).distinct()
     }
 
+    /**
+     * Rendition that the exhibition pre-warm stores on disk.
+     *
+     * A cached frame only has to fill a gallery wall or a grid tile, so it is
+     * deliberately smaller than the network fallback: the zoom viewer and the
+     * download action still request [viewerUrl] / [highResUrl] on demand.
+     * Mia is the exception to "just ask for a width": it has no arbitrary-size
+     * derivative and its `_full.jpg` master is ~16 MB, far too large for a
+     * bounded cache, so the fixed 400px tier is used instead.
+     */
+    fun cacheUrl(originalUrl: String, width: Int): String = when {
+        isArtsmiaUrl(originalUrl) -> originalUrl.replace("_full.jpg", "_400.jpg")
+        else -> sizedUrl(originalUrl, width)
+    }
+
     fun highResUrl(originalUrl: String): String = when {
         isCommonsUrl(originalUrl) -> originalUrl // Commons original is already full size
         isSmithsonianUrl(originalUrl) -> withMax(originalUrl, 2400)

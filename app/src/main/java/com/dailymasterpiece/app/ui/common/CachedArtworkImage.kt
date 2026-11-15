@@ -27,7 +27,9 @@ fun CachedArtworkImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
     alignment: Alignment = Alignment.Center,
-    width: Int = ExhibitionImageCache.CACHE_WIDTH,
+    // No cached file yet -> ask the network for a slightly larger rendition
+    // than the 640px one we keep on disk (see ExhibitionImageCache).
+    width: Int = ExhibitionImageCache.FALLBACK_WIDTH,
     cache: ExhibitionImageCache
 ) {
     val revision by cache.revision.collectAsStateWithLifecycle()

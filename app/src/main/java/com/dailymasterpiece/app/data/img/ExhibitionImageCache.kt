@@ -27,12 +27,18 @@ import java.util.concurrent.ConcurrentHashMap
  * own disk cache only fills *after* a composable asks for an image, and some
  * museum CDNs send no cache headers at all, so opening a hang meant watching
  * empty frames fill in one by one. This cache downloads the shows ahead of
- * time and hands the UI a local [File] as the first candidate: entering the
- * explore tab or a collection decodes from disk, with no network round trip.
+ * time and hands the UI a local [File] as the first candidate.
  *
- * One file per original URL (a 1024px display rendition) is shared by the
- * cards, the gallery wall and the collection grid, so a work is never fetched
- * twice just because it appears at three different sizes.
+ * Two deliberate limits keep the cache cheap:
+ * - Only a 640px "wall" rendition is stored, not the high-resolution master.
+ *   Cards and grid tiles never need more; the zoom viewer and the download
+ *   action still request a large rendition from the network on demand.
+ * - Pre-warming runs on unmetered networks only. On mobile data the plan is
+ *   remembered but no bytes are fetched; an unmetered network resumes it.
+ *
+ * One file per original URL is shared by the cards, the gallery wall and the
+ * collection grid, so a work is never fetched twice just because it appears
+ * at three different sizes.
  */
 class ExhibitionImageCache(
     private val directory: File,
@@ -41,9 +47,31 @@ class ExhibitionImageCache(
     private val io: CoroutineDispatcher = Dispatchers.IO
 ) {
 
+    /** Why a hang may still be blank: a metered link holds the warm-up. */
+    data class Status(
+        val metered: Boolean = true,
+        val cached: Int = 0,
+        val total: Int = 0
+    ) {
+        val pending: Int get() = (total - cached).coerceAtLeast(0)
+        val paused: Boolean get() = metered && pending > 0
+    }
+
     /** Bumped (debounced) whenever a new file lands, so open screens repaint. */
     private val _revision = MutableStateFlow(0)
     val revision: StateFlow<Int> = _revision.asStateFlow()
+
+    private val _status = MutableStateFlow(Status())
+    val status: StateFlow<Status> = _status.asStateFlow()
+
+    /** Volatile: the download loop checks it once per 16 KB chunk. */
+    @Volatile
+    private var metered = true
+
+    // Every URL the app has asked to warm, in priority order. Remembered
+    // across network changes so Wi-Fi resumes exactly where data left off.
+    private val desired = LinkedHashSet<String>()
+    private val lock = Any()
 
     private val inFlight = ConcurrentHashMap.newKeySet<String>()
     private val scheduled = ConcurrentHashMap.newKeySet<String>()
@@ -52,13 +80,18 @@ class ExhibitionImageCache(
     @Volatile
     private var notifyScheduled = false
 
+    init {
+        // v3 stores smaller renditions; retire v1/v2 instead of leaving
+        // ~100 MB of obsolete 1024px files behind in cacheDir.
+        scope.launch(io) { pruneOldVersions() }
+    }
+
     /**
      * A local file first; on any decode failure the network chain takes over.
-     * The cached file is one rendition per artwork (see [CACHE_WIDTH]), shared
-     * by tiles, cards and the full-screen viewer — Coil downsamples as needed.
-     * [width] only sizes the network fallback for a screen that has no file yet.
+     * [width] only sizes the network fallback for a screen that has no file
+     * yet — it is intentionally larger than the file kept on disk.
      */
-    fun candidates(originalUrl: String, width: Int = CACHE_WIDTH): List<Any> = buildList {
+    fun candidates(originalUrl: String, width: Int = FALLBACK_WIDTH): List<Any> = buildList {
         cached(originalUrl)?.let { add(it) }
         addAll(CommonsImage.candidates(originalUrl, width))
     }
@@ -77,20 +110,47 @@ class ExhibitionImageCache(
     }
 
     /**
-     * Warm [priority] first (the current show and every card's cover group),
+     * Warm [priority] first (this month's hang and every card's cover group),
      * then [rest]. Re-entrant and cheap: cached files and in-flight URLs are
-     * skipped, so the explore tab can call it on every visit.
+     * skipped. On a metered link the plan is only remembered — [setMetered]
+     * replays it when an unmetered network appears.
      */
     fun warm(priority: List<String>, rest: List<String> = emptyList()) {
         val first = priority.distinct()
         val later = (rest - first.toSet()).distinct()
         if (first.isEmpty() && later.isEmpty()) return
+        synchronized(lock) {
+            desired.addAll(first)
+            desired.addAll(later)
+        }
+        refreshStatus()
+        if (metered) return
+        launchWarm(first, later)
+    }
+
+    /** Warm a single hang, e.g. when its detail screen opens. */
+    fun warm(collection: ArtCollection) = warm(collection.works.map { it.imageUrl })
+
+    /**
+     * Driven by a ConnectivityManager callback. Unknown/metered links pause
+     * the warm-up (in-flight reads stop at their next chunk); an unmetered
+     * link replays the whole remembered plan. Repeated calls are cheap.
+     */
+    fun setMetered(value: Boolean) {
+        if (metered == value) return
+        metered = value
+        _status.value = _status.value.copy(metered = value)
+        refreshStatus()
+        if (!value) {
+            val snapshot = synchronized(lock) { desired.toList() }
+            launchWarm(snapshot, emptyList())
+        }
+    }
+
+    private fun launchWarm(first: List<String>, later: List<String>) {
         // The plan can hold 360 URLs: every `cached()` is a filesystem stat,
         // so the whole scan belongs on IO, never on the calling (main) thread.
         scope.launch(io) {
-            // Only schedule URLs that are neither cached nor already queued.
-            // A failed download drops out of `scheduled`, so the next visit
-            // retries it instead of leaving a blank frame forever.
             warmBatch(first)
             // The deep rows must never delay the visible covers: this batch
             // only starts once this month's hang and every card are on disk.
@@ -100,9 +160,12 @@ class ExhibitionImageCache(
     }
 
     private suspend fun warmBatch(urls: List<String>) {
+        if (metered || urls.isEmpty()) return
         val fresh = urls.filter { url ->
-            cached(url) == null && scheduled.add(key(url))
+            !metered && cached(url) == null && scheduled.add(key(url))
         }
+        // A failed download drops out of `scheduled`, so the next visit
+        // retries it instead of leaving a blank frame forever.
         if (fresh.isEmpty()) return
         coroutineScope {
             fresh.forEach { url ->
@@ -119,15 +182,18 @@ class ExhibitionImageCache(
         }
     }
 
-    /** Warm a single hang, e.g. when its detail screen opens. */
-    fun warm(collection: ArtCollection) = warm(collection.works.map { it.imageUrl })
-
     private suspend fun fetch(originalUrl: String) {
+        if (metered) return
         val id = key(originalUrl)
         if (!inFlight.add(id)) return
         try {
-            if (cached(originalUrl) != null) return
-            for (url in CommonsImage.candidates(originalUrl, CACHE_WIDTH)) {
+            if (metered || cached(originalUrl) != null) return
+            // Prefer the disk-sized rendition; keep the ordinary candidate
+            // chain behind it in case a CDN rejects that particular size.
+            val urls = (listOf(CommonsImage.cacheUrl(originalUrl, CACHE_WIDTH)) +
+                CommonsImage.candidates(originalUrl, CACHE_WIDTH)).distinct()
+            for (url in urls) {
+                if (metered) return
                 if (withContext(io) { download(url, id) }) {
                     scheduleRevision()
                     return
@@ -157,11 +223,14 @@ class ExhibitionImageCache(
                     FileOutputStream(tmp).use { out ->
                         val buffer = ByteArray(16 * 1024)
                         while (true) {
+                            // Wi-Fi lost mid-download: stop at this chunk.
+                            // At most one buffer of mobile data is spent.
+                            if (metered) return false
                             val read = input.read(buffer)
                             if (read < 0) break
                             out.write(buffer, 0, read)
                             written += read
-                            // Museum "originals" can be 40 MB; never cache one.
+                            // A museum "original" can be 16 MB; never cache one.
                             if (written > MAX_SINGLE_BYTES) return false
                         }
                     }
@@ -192,6 +261,16 @@ class ExhibitionImageCache(
             delay(REVISION_DEBOUNCE_MS)
             notifyScheduled = false
             _revision.value = _revision.value + 1
+            refreshStatus()
+        }
+    }
+
+    /** Counting 360 files must stay off the main thread. */
+    private fun refreshStatus() {
+        scope.launch(io) {
+            val snapshot = synchronized(lock) { desired.toList() }
+            val done = snapshot.count { cached(it) != null }
+            _status.value = Status(metered = metered, cached = done, total = snapshot.size)
         }
     }
 
@@ -213,28 +292,42 @@ class ExhibitionImageCache(
         }
     }
 
-    /**
-     * The warm-up order. On a metered link only the covers and this month's
-     * hang are downloaded; unmetered links quietly fill in the rest so any
-     * exhibition the reader opens later is already on disk.
-     */
+    /** Only version folders inside our own exhibitions/ root are eligible. */
+    private fun pruneOldVersions() {
+        val root = directory.parentFile ?: return
+        if (root.name != "exhibitions") return
+        runCatching {
+            root.listFiles()
+                ?.filter { f ->
+                    f.isDirectory && VERSION_FOLDER.matches(f.name) && f.name != directory.name
+                }
+                ?.forEach { f -> runCatching { f.deleteRecursively() } }
+        }
+    }
+
+    /** The warm-up order. The network decision lives in [setMetered], not here. */
     data class WarmPlan(val priority: List<String>, val rest: List<String>)
 
     companion object {
-        // v2: the thematic rebuild ships 12 x 30 = 360 works with entirely new
-        // image URLs. A fresh directory leaves the retired v1 files out of the
-        // budget rather than making trim() evict the new hang to make room.
-        const val CACHE_VERSION = 2
-        const val CACHE_WIDTH = 1024
+        // v3: 640px wall renditions instead of 1024px. A fresh folder also
+        // retires the larger v1/v2 files so the smaller budget is real.
+        const val CACHE_VERSION = 3
+        /** Size of the file kept on disk — enough for a wall or a grid tile. */
+        const val CACHE_WIDTH = 640
+        /** Size asked from the network when no cached file exists yet. */
+        const val FALLBACK_WIDTH = 800
+        /** Rough per-work size at CACHE_WIDTH, for the Wi-Fi notice. */
+        const val AVG_CACHE_KB = 180
+        private val VERSION_FOLDER = Regex("v\\d+")
         /** Real extensions only: Coil derives the MIME type from the name. */
         private val EXTENSIONS = listOf(".jpg", ".png", ".webp", ".gif")
         private const val PARALLEL = 3
         private const val MIN_IMAGE_BYTES = 2048L
-        private const val MAX_SINGLE_BYTES = 12L * 1024 * 1024
-        // Twelve themed shows x thirty 1024px renditions plus headroom. A
-        // smaller cap would evict this month's hang during the deep-row warm-up.
-        private const val MAX_TOTAL_BYTES = 180L * 1024 * 1024
-        private const val MAX_FILES = 420
+        private const val MAX_SINGLE_BYTES = 4L * 1024 * 1024
+        // 360 works at ~170 KB each ≈ 62 MB. 96 MB leaves headroom for the
+        // CDNs that do not honour a width (Cleveland's fixed _web.jpg).
+        private const val MAX_TOTAL_BYTES = 96L * 1024 * 1024
+        private const val MAX_FILES = 400
         private const val REVISION_DEBOUNCE_MS = 300L
         private const val COVERS_PER_SHOW = 4
 
@@ -276,17 +369,17 @@ class ExhibitionImageCache(
         /** Kept for callers that only need a yes/no answer. */
         fun looksLikeImage(file: File): Boolean = extensionOf(file) != null
 
-        fun plan(
-            collections: List<ArtCollection>,
-            month: Int,
-            metered: Boolean = false
-        ): WarmPlan {
+        /**
+         * This month's whole hang plus every card's cover group first, then
+         * the rest of the year. Always complete: on mobile data the cache
+         * remembers this plan and simply does not execute it.
+         */
+        fun plan(collections: List<ArtCollection>, month: Int): WarmPlan {
             val current = collections.firstOrNull { it.month == month }
             // Covers use a spread of works, so every card shows several
             // periods of its theme instead of four near-identical thumbnails.
             val covers = collections.flatMap { coverUrls(it.works.map { w -> w.imageUrl }) }
             val priority = ((current?.works?.map { it.imageUrl } ?: emptyList()) + covers).distinct()
-            if (metered) return WarmPlan(priority, emptyList())
             val all = collections.flatMap { it.works.map { w -> w.imageUrl } }
             return WarmPlan(priority, all - priority.toSet())
         }
