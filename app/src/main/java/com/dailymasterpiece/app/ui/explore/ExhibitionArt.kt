@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,6 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,13 +84,21 @@ fun ExhibitionSeal(month: Int, modifier: Modifier = Modifier) {
             .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(3.dp)),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                romanMonth(month), color = Color.White, fontSize = 11.sp,
-                fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp
-            )
-            Text("月展", color = Color.White.copy(alpha = 0.86f), fontSize = 7.sp, letterSpacing = 1.sp)
-        }
+        // One line, auto-sized. The stamp used to stack "XI" over "月展" at
+        // fixed sizes; at a raised system font scale that column overflowed the
+        // 34dp square and the month read as a clipped smudge. Roman numerals run
+        // from I to XII, so the width has to give, not the box.
+        Text(
+            romanMonth(month),
+            color = Color.White,
+            fontSize = 13.sp,
+            autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = 14.sp),
+            maxLines = 1,
+            fontFamily = FontFamily.Serif,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
+        )
     }
 }
 

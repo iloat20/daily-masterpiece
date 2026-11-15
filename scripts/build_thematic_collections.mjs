@@ -1,6 +1,8 @@
 // Build the twelve monthly exhibitions as *thematic* hangs: one clear
-// art-historical subject per month, exactly thirty works each, 360 works
-// total with no work appearing twice anywhere in the year.
+// art-historical subject per month. A room hangs everything that belongs to it
+// — which is why the sizes run from 29 to 88 — and no work appears twice
+// anywhere in the year. There is no quota: a theme that matched a single work
+// would be hung as a one-picture show rather than padded or dropped.
 //
 // Everything is offline and deterministic. The pool is the data the app
 // already ships: seed_paintings.json (365 daily paintings) and the NGA open
@@ -17,7 +19,7 @@
 // build_collections_v3.mjs (which would phone Yale Lux and swap October back
 // to the Turner show) and does not mutate any other asset.
 //
-// Usage: node scripts/build_thematic_collections.mjs [--dry-run]
+// Usage: node scripts/build_thematic_collections.mjs [--dry-run|--stats]
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +29,7 @@ const DRY_RUN = process.argv.includes('--dry-run');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ASSETS = path.join(ROOT, 'app/src/main/assets');
 
-const TARGET = 30;                 // exactly thirty works per exhibition
+const MIN_WORKS = 1;               // a room may hold a single work: a one-picture show
 const PER_ARTIST_PER_SHOW = 3;     // a hang should not turn into a one-man show
 const PER_ARTIST_TOTAL = 12;       // nor should one artist dominate the year
 const NGA_BASE = 'https://api.nga.gov/iiif';
@@ -306,7 +308,6 @@ function pickForTheme(theme, pool, used, cap) {
   const artistCount = new Map();
   const picked = [];
   for (const w of eligible) {
-    if (picked.length >= TARGET) break;
     // Re-check: two catalogue rows can carry the same artist+title, and the
     // eligible array was frozen before any reservation was made.
     const key = `${w.artist}|${w.title}`;
@@ -335,6 +336,20 @@ const nga = JSON.parse(fs.readFileSync(path.join(ASSETS, 'nga_paintings.json'), 
 const pool = buildPool(seed, nga);
 console.log(`Candidate pool: ${pool.length} signed, dated, reachable works (seed ${seed.length} + NGA ${nga.length})`);
 
+// `--stats`: how large each room would be with no cap at all.
+if (process.argv.includes('--stats')) {
+  for (const theme of THEMES) {
+    const eligible = pool.filter((w) =>
+      w.year >= theme.years[0] && w.year <= theme.years[1] && artistMatches(w.artist, theme.artists));
+    const byArtist = {};
+    for (const w of eligible) byArtist[w.artist] = (byArtist[w.artist] || 0) + 1;
+    const top = Object.entries(byArtist).sort((a, b) => b[1] - a[1]).slice(0, 3)
+      .map(([name, count]) => `${name} ${count}`).join(', ');
+    console.log(String(theme.month).padStart(2), theme.id.padEnd(24), String(eligible.length).padStart(4), '|', top);
+  }
+  process.exit(0);
+}
+
 let used = {
   images: new Set(), ids: new Set(), titleKeys: new Set(), artistTotal: new Map(),
 };
@@ -348,20 +363,13 @@ const order = THEMES.map((theme, index) => ({
   ).length,
 })).sort((a, b) => a.available - b.available);
 
-// A room with a shallow pool (East Asian prints, Northern Renaissance) may
-// need more than three works from its best-documented painter to reach 30.
-const CAPS = [PER_ARTIST_PER_SHOW, 4, 6, 9, 12];
-
+// No quota any more. A room takes every work that belongs to it, which is why
+// the per-artist cap matters more than ever: the American room alone holds 350
+// Catlins, and without the cap the show would be an archive, not a hang.
 const result = new Array(THEMES.length);
 let shortfall = 0;
 for (const { index, theme, available } of order) {
-  let attempt;
-  let capUsed = CAPS[0];
-  for (const cap of CAPS) {
-    attempt = pickForTheme(theme, pool, used, cap);
-    capUsed = cap;
-    if (attempt.picked.length >= TARGET) break;
-  }
+  const attempt = pickForTheme(theme, pool, used, PER_ARTIST_PER_SHOW);
   used = attempt.local;
   const picked = attempt.picked;
   result[index] = {
@@ -375,11 +383,11 @@ for (const { index, theme, available } of order) {
       .sort((a, b) => a.year - b.year || a.title.localeCompare(b.title))
       .map(({ id, title, artist, image, category, year }) => ({ id, title, artist, image, category, year })),
   };
-  if (picked.length < TARGET) shortfall++;
+  if (picked.length < MIN_WORKS) shortfall++;
   console.log(
     `  month ${String(theme.month).padStart(2)} ${theme.id.padEnd(24)}` +
-      ` pool ${String(available).padStart(3)} -> picked ${String(picked.length).padStart(2)}` +
-      ` (cap ${capUsed})  ${theme.title}`
+      ` pool ${String(available).padStart(3)} -> picked ${String(picked.length).padStart(3)}` +
+      `  ${theme.title}`
   );
 }
 
@@ -389,7 +397,7 @@ const allImages = result.flatMap((c) => c.works.map((w) => w.image));
 const allIds = result.flatMap((c) => c.works.map((w) => w.id));
 const allTitleKeys = result.flatMap((c) => c.works.map((w) => `${w.artist}|${w.title}`));
 const problems = [];
-if (shortfall) problems.push(`${shortfall} exhibition(s) below ${TARGET} works`);
+if (shortfall) problems.push(`${shortfall} exhibition(s) with no works`);
 if (new Set(allImages).size !== allImages.length) problems.push('duplicate image URL across the year');
 if (new Set(allIds).size !== allIds.length) problems.push('duplicate work id across the year');
 if (new Set(allTitleKeys).size !== allTitleKeys.length) problems.push('duplicate artist+title across the year');
@@ -397,7 +405,7 @@ if (allImages.some((u) => !u.startsWith('https://') || u.includes('upload.wikime
   problems.push('unreachable image URL in the dataset');
 }
 for (const c of result) {
-  if (c.works.length !== TARGET) problems.push(`${c.id} has ${c.works.length} works`);
+
   const years = c.works.map((w) => w.year);
   if (years.some((y, i) => i > 0 && y < years[i - 1])) problems.push(`${c.id} is not chronological`);
 }
@@ -407,7 +415,7 @@ if (problems.length) {
 }
 
 const total = result.reduce((n, c) => n + c.works.length, 0);
-console.log(`OK: ${result.length} themes × ${TARGET} works = ${total} unique, signed works`);
+console.log(`OK: ${result.length} themes = ${total} unique, signed works`);
 if (DRY_RUN) {
   console.log('Dry run: collections.json untouched');
 } else {

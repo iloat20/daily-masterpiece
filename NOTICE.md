@@ -13,7 +13,7 @@
 |---|---|---|
 | `seed_paintings.json` | 365 | 每日轮播的公开元数据（标题、作者、年代、馆名）+ 指向馆方服务器的图片 URL |
 | `seed_poems.json` | 365 | 中国古典诗词选句、作者、篇名 |
-| `collections.json` | 360 | 12 个主题特展 × 30 件，元数据 + 图片 URL |
+| `collections.json` | 589 | 12 个主题特展，各展 29–88 件（不设名额），元数据 + 图片 URL |
 | `nga_paintings.json` | 2,916 | 华盛顿国家美术馆开放数据派生的检索索引（id / 标题 / 作者 / 年代 / IIIF UUID） |
 | `met_mirror.json` | 6 | 大都会名作指向 Wikimedia Commons 同名公版扫描件的兜底记录 |
 | `covers/*.jpg` | 45 | 12 个特展的封面低清版（256px），12 家馆都有 |

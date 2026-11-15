@@ -5,7 +5,7 @@
     "title": "文艺复兴：人回到画面中央",
     "note": "从乔托的金底祭坛到拉斐尔的圣母，这一展只看一件事：人怎么被放回画面中央。透视把空间量了出来，肖像把个体认了出来，宗教叙事从此有了可辨认的面孔与体温。",
     "tagline": "人，第一次成为尺度",
-    "credit": "16 位名家 · 1 家开放馆藏",
+    "credit": "29 位名家 · 2 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-282",
@@ -78,6 +78,22 @@
         "image": "https://api.nga.gov/iiif/0d202b87-f85d-418a-8462-da6bec43b714/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1345
+      },
+      {
+        "id": "ngaidx-3",
+        "title": "Madonna and Child Enthroned with Twelve Angels, and with the Blessing Christ [middle panel]",
+        "artist": "Agnolo Gaddi",
+        "image": "https://api.nga.gov/iiif/abec1c5b-ee32-450d-9398-5c84f1f8cf14/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1387
+      },
+      {
+        "id": "ngaidx-2",
+        "title": "Saint Andrew and Saint Benedict with the Archangel Gabriel [left panel]",
+        "artist": "Agnolo Gaddi",
+        "image": "https://api.nga.gov/iiif/e8a1acb4-f60a-477a-9bfe-61fa5072c514/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1387
       },
       {
         "id": "ngaidx-344",
@@ -184,10 +200,42 @@
         "year": 1470
       },
       {
+        "id": "ngaidx-46148",
+        "title": "Madonna and Child",
+        "artist": "Domenico Ghirlandaio",
+        "image": "https://api.nga.gov/iiif/244fe732-1479-4963-a716-ab62b8ac4879/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1470
+      },
+      {
+        "id": "ngaidx-41584",
+        "title": "Portrait of a Man",
+        "artist": "Andrea Mantegna",
+        "image": "https://api.nga.gov/iiif/2540c5bf-5185-4c7e-b3f6-f0244ba1a0ec/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1470
+      },
+      {
+        "id": "ngaidx-361",
+        "title": "Ginevra Bentivoglio",
+        "artist": "Ercole de' Roberti",
+        "image": "https://api.nga.gov/iiif/723c7f3c-c4e0-4ecf-8080-5f9012b7e6cb/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1474
+      },
+      {
         "id": "ngaidx-50724",
         "title": "Ginevra de' Benci [obverse]",
         "artist": "Leonardo da Vinci",
         "image": "https://api.nga.gov/iiif/8f29e3c9-a289-4d53-abf0-31a66e9e98fa/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1474
+      },
+      {
+        "id": "ngaidx-360",
+        "title": "Giovanni II Bentivoglio",
+        "artist": "Ercole de' Roberti",
+        "image": "https://api.nga.gov/iiif/5f5c2a70-2986-483f-8e16-b43669dc3e6c/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1474
       },
@@ -198,6 +246,38 @@
         "image": "https://api.nga.gov/iiif/ff62e8d0-45c4-498f-ad36-6358de827e04/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1474
+      },
+      {
+        "id": "ngaidx-37",
+        "title": "Madonna and Child",
+        "artist": "Antonello da Messina",
+        "image": "https://api.nga.gov/iiif/ce218ff9-837d-41f9-80dd-d9578995013c/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1475
+      },
+      {
+        "id": "ngaidx-20",
+        "title": "The Adoration of the Child",
+        "artist": "Filippino Lippi",
+        "image": "https://api.nga.gov/iiif/d80a9e0f-0424-46ba-86f1-afd821e843b4/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1475
+      },
+      {
+        "id": "ngaidx-12134",
+        "title": "The Coronation of the Virgin",
+        "artist": "Filippino Lippi",
+        "image": "https://api.nga.gov/iiif/4f1c0f86-404b-41f3-81e3-75a35fea96eb/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1475
+      },
+      {
+        "id": "ngaidx-370",
+        "title": "Tobias and the Angel",
+        "artist": "Filippino Lippi",
+        "image": "https://api.nga.gov/iiif/17b4aa42-79e9-4356-8231-9299f1c3a279/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1475
       },
       {
         "id": "ngaidx-41671",
@@ -216,10 +296,146 @@
         "year": 1478
       },
       {
+        "id": "ngaidx-496",
+        "title": "Madonna and Child",
+        "artist": "Giovanni Bellini",
+        "image": "https://api.nga.gov/iiif/2ea2d362-7c35-4819-860d-d3c7de2db4b8/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1480
+      },
+      {
+        "id": "ngaidx-33254",
+        "title": "Madonna and Child in a Landscape",
+        "artist": "Giovanni Bellini",
+        "image": "https://api.nga.gov/iiif/f297f282-edcc-4190-88ff-96de868ec881/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1480
+      },
+      {
+        "id": "ngaidx-36",
+        "title": "Portrait of a Young Man in Red",
+        "artist": "Giovanni Bellini",
+        "image": "https://api.nga.gov/iiif/f38f8f22-620e-4ff3-a2bf-22b719002e17/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1480
+      },
+      {
+        "id": "rijks-SK-C-1368",
+        "title": "Giuliano & Francesco Giamberti da Sangallo Piero di Cosimo (1462–1522)",
+        "artist": "Piero di Cosimo",
+        "image": "https://iiif.micr.io/RXrQw/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1482
+      },
+      {
+        "id": "ngaidx-29",
+        "title": "The Crucifixion with the Virgin, Saint John, Saint Jerome, and Saint Mary Magdalene [left panel]",
+        "artist": "Pietro Perugino",
+        "image": "https://api.nga.gov/iiif/b43e331e-ede9-44ca-a276-0b8806630fbd/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1482
+      },
+      {
+        "id": "ngaidx-1177",
+        "title": "Portrait of Lorenzo di Credi",
+        "artist": "Pietro Perugino",
+        "image": "https://api.nga.gov/iiif/7681ffe3-535b-4e75-9d28-a288d7ce0cf5/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1488
+      },
+      {
+        "id": "ngaidx-505",
+        "title": "The Visitation with Saint Nicholas and Saint Anthony Abbot",
+        "artist": "Piero di Cosimo",
+        "image": "https://api.nga.gov/iiif/53a3d42d-c211-4df6-b199-88086fdbd5a9/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1489
+      },
+      {
+        "id": "ngaidx-46138",
+        "title": "The Marriage of the Virgin",
+        "artist": "Luca Signorelli",
+        "image": "https://api.nga.gov/iiif/596dbe75-d5d5-4b89-a983-3ac25fec0c01/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1490
+      },
+      {
+        "id": "ngaidx-50292",
+        "title": "The Wife of Hasdrubal and Her Children",
+        "artist": "Ercole de' Roberti",
+        "image": "https://api.nga.gov/iiif/530f9ddd-be0e-4a5e-9c81-95af7fa67587/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1490
+      },
+      {
+        "id": "ngaidx-33255",
+        "title": "Portrait of a Youth",
+        "artist": "Giovanni Antonio Boltraffio",
+        "image": "https://api.nga.gov/iiif/4e3b9c19-0abc-4d3f-80af-d49b5f6cddef/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1495
+      },
+      {
+        "id": "ngaidx-515",
+        "title": "The Nativity with the Infant Saint John",
+        "artist": "Piero di Cosimo",
+        "image": "https://api.nga.gov/iiif/af776d93-db3e-42ec-905b-5760dcc97bbc/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1495
+      },
+      {
+        "id": "ngaidx-356",
+        "title": "Madonna and Child",
+        "artist": "Pietro Perugino",
+        "image": "https://api.nga.gov/iiif/1ecf0487-06e6-4236-85c3-8f9d55da908c/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1500
+      },
+      {
+        "id": "ngaidx-41690",
+        "title": "The Crucifixion",
+        "artist": "Luca Signorelli",
+        "image": "https://api.nga.gov/iiif/034bc932-e493-4847-8d1f-5c3852696462/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1504
+      },
+      {
+        "id": "ngaidx-288",
+        "title": "Allegory of Chastity",
+        "artist": "Lorenzo Lotto",
+        "image": "https://api.nga.gov/iiif/f4d9f325-69ea-4d61-972e-53c5ee0e2fa4/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1505
+      },
+      {
+        "id": "ngaidx-297",
+        "title": "Allegory of Virtue and Vice",
+        "artist": "Lorenzo Lotto",
+        "image": "https://api.nga.gov/iiif/f0b74955-f395-4fd2-b6c3-d85ea7213e58/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1505
+      },
+      {
+        "id": "ngaidx-46107",
+        "title": "Madonna and Child",
+        "artist": "Vittore Carpaccio",
+        "image": "https://api.nga.gov/iiif/35e1b7b8-2ea3-4c92-a17b-bd7be02880e9/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1505
+      },
+      {
         "id": "ngaidx-1196",
         "title": "The Small Cowper Madonna",
         "artist": "Raphael",
         "image": "https://api.nga.gov/iiif/314c647b-d36f-430c-8450-1ec66c05037a/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1505
+      },
+      {
+        "id": "ngaidx-498",
+        "title": "The Virgin Reading",
+        "artist": "Vittore Carpaccio",
+        "image": "https://api.nga.gov/iiif/49a3ba61-e989-48cd-acb6-b9319de27557/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1505
       },
@@ -240,12 +456,60 @@
         "year": 1508
       },
       {
+        "id": "ngaidx-1162",
+        "title": "Lucrezia Sommaria",
+        "artist": "Ridolfo Ghirlandaio",
+        "image": "https://api.nga.gov/iiif/96a8ace4-a8af-427a-979b-8fcf26cd5402/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1510
+      },
+      {
+        "id": "ngaidx-46186",
+        "title": "Madonna and Child with Saints and Angels",
+        "artist": "Luca Signorelli",
+        "image": "https://api.nga.gov/iiif/123aac2d-f89f-4193-a22c-57ea3739bcda/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1510
+      },
+      {
         "id": "ngaidx-1138",
         "title": "The Feast of the Gods",
         "artist": "Giovanni Bellini and Titian",
         "image": "https://api.nga.gov/iiif/3a640014-a2f0-4cd4-b440-979f62316da2/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1514
+      },
+      {
+        "id": "ngaidx-32",
+        "title": "The Flight into Egypt",
+        "artist": "Vittore Carpaccio",
+        "image": "https://api.nga.gov/iiif/23f1a338-a614-4017-8381-23a7d6eff496/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1515
+      },
+      {
+        "id": "ngaidx-293",
+        "title": "The Madonna of the Carnation",
+        "artist": "Bernardino Luini",
+        "image": "https://api.nga.gov/iiif/7d155b47-3193-4c54-9f91-93fe6f9ea46c/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1515
+      },
+      {
+        "id": "ngaidx-12155",
+        "title": "Cephalus and the Nymphs",
+        "artist": "Bernardino Luini",
+        "image": "https://api.nga.gov/iiif/d9694fd1-44e4-436d-85c2-718e7a4fe1ef/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1520
+      },
+      {
+        "id": "ngaidx-44",
+        "title": "Portrait of a Lady",
+        "artist": "Bernardino Luini",
+        "image": "https://api.nga.gov/iiif/1d9a19ac-3dae-4576-b4f6-39e1ce655fb4/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1520
       }
     ]
   },
@@ -255,7 +519,7 @@
     "title": "北方文艺复兴：细节里的世界",
     "note": "阿尔卑斯以北的画家不追求意大利的宏大比例，他们把整个世界塞进细节：镜子里的一扇窗、桌面上的一枚硬币、远处的半座城。丢勒与勃鲁盖尔让日常之物第一次值得被久久凝视。",
     "tagline": "每一寸都在说话",
-    "credit": "13 位名家 · 3 家开放馆藏",
+    "credit": "14 位名家 · 3 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-50662",
@@ -298,14 +562,6 @@
         "year": 1470
       },
       {
-        "id": "ngaidx-41659",
-        "title": "Saint Veronica [obverse]",
-        "artist": "Hans Memling",
-        "image": "https://api.nga.gov/iiif/8788f9a6-142d-40b7-953b-a9a208ff2eef/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1470
-      },
-      {
         "id": "cleveland-1934.29",
         "title": "Virgin and Child",
         "artist": "Hans Memling",
@@ -338,20 +594,20 @@
         "year": 1485
       },
       {
-        "id": "ngaidx-41599",
-        "title": "Lot and His Daughters [reverse]",
-        "artist": "Albrecht Dürer",
-        "image": "https://api.nga.gov/iiif/7565a449-f82a-414b-9bda-c93f55a51b4d/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1496
-      },
-      {
         "id": "ngaidx-41598",
         "title": "Madonna and Child [obverse]",
         "artist": "Albrecht Dürer",
         "image": "https://api.nga.gov/iiif/878db7e6-10ae-4cae-ba5d-6d6f5c413ae8/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1496
+      },
+      {
+        "id": "ngaidx-41652",
+        "title": "Saint Jerome Penitent [left panel]",
+        "artist": "Jan Gossaert",
+        "image": "https://api.nga.gov/iiif/eea01b49-e215-488c-83f9-916964067d45/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1509
       },
       {
         "id": "smk-KKSgb22407",
@@ -426,14 +682,6 @@
         "year": 1522
       },
       {
-        "id": "ngaidx-45887",
-        "title": "Portrait of a Woman",
-        "artist": "Lucas Cranach the Elder",
-        "image": "https://api.nga.gov/iiif/d40b39f2-306d-48ca-8e14-10562e99c3e7/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1522
-      },
-      {
         "id": "ngaidx-72",
         "title": "Sir Brian Tuke",
         "artist": "Hans Holbein the Younger",
@@ -496,6 +744,14 @@
         "image": "https://iip.smk.dk/iiif/jp2/b5644w74q_kksgb22267.tif.jp2/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1574
+      },
+      {
+        "id": "ngaidx-133837",
+        "title": "Esther and Mordecai",
+        "artist": "Hendrick van Steenwijk the Younger",
+        "image": "https://api.nga.gov/iiif/b4a0805c-66b3-4209-ab44-cb33dc1cb359/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1616
       }
     ]
   },
@@ -505,7 +761,7 @@
     "title": "巴洛克：光与戏剧",
     "note": "十七世纪的画不再平铺直叙：卡拉瓦乔式的强光把人物从暗处拽出来，鲁本斯的斜线让整幅画动起来，普桑又把这份激动收进秩序。看光从哪来、落在谁身上，戏剧性就发生了。",
     "tagline": "一束光就是舞台",
-    "credit": "19 位名家 · 2 家开放馆藏",
+    "credit": "25 位名家 · 2 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-41673",
@@ -652,6 +908,14 @@
         "year": 1624
       },
       {
+        "id": "ngaidx-46119",
+        "title": "Cardinal Francesco Cennini",
+        "artist": "Giovanni Francesco Barbieri, called Guercino",
+        "image": "https://api.nga.gov/iiif/6f4d6afd-4968-4508-b730-f90c89e9d53c/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1625
+      },
+      {
         "id": "ngaidx-231465",
         "title": "Mary Magdalene in Ecstasy",
         "artist": "Artemisia Gentileschi",
@@ -676,6 +940,14 @@
         "year": 1625
       },
       {
+        "id": "ngaidx-111718",
+        "title": "The Rebuke of Adam and Eve",
+        "artist": "Domenichino",
+        "image": "https://api.nga.gov/iiif/3c055a39-8158-4498-9178-74147a5fd385/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1626
+      },
+      {
         "id": "ngaidx-52457",
         "title": "Deborah Kip, Wife of Sir Balthasar Gerbier, and Her Children",
         "artist": "Sir Peter Paul Rubens (and possibly Jacob Jordaens)",
@@ -692,12 +964,28 @@
         "year": 1629
       },
       {
+        "id": "ngaidx-134540",
+        "title": "Still Life with Grapes and Game",
+        "artist": "Frans Snyders",
+        "image": "https://api.nga.gov/iiif/70878c44-5954-4aeb-961e-97d571f4d5ec/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1630
+      },
+      {
         "id": "ngaidx-46470",
         "title": "The Assumption of the Virgin",
         "artist": "Nicolas Poussin",
         "image": "https://api.nga.gov/iiif/c77f8b64-98a2-4b3c-b270-1863ece147c5/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1630
+      },
+      {
+        "id": "ngaidx-72037",
+        "title": "The Martyrdom of Saint Bartholomew",
+        "artist": "Jusepe de Ribera",
+        "image": "https://api.nga.gov/iiif/f68cac7e-19ef-43fb-bd0c-43df04602173/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1634
       },
       {
         "id": "ngaidx-54386",
@@ -714,6 +1002,22 @@
         "image": "https://openaccess-cdn.clevelandart.org/1954.2/1954.2_web.jpg",
         "category": "版画",
         "year": 1637
+      },
+      {
+        "id": "cleveland-1961.219",
+        "title": "Saint Jerome",
+        "artist": "Jusepe de Ribera",
+        "image": "https://openaccess-cdn.clevelandart.org/1961.219/1961.219_web.jpg",
+        "category": "油画",
+        "year": 1638
+      },
+      {
+        "id": "cleveland-1960.117",
+        "title": "Christ and the Virgin in the House at Nazareth",
+        "artist": "Francisco de Zurbarán",
+        "image": "https://openaccess-cdn.clevelandart.org/1960.117/1960.117_web.jpg",
+        "category": "油画",
+        "year": 1640
       },
       {
         "id": "ngaidx-88",
@@ -740,12 +1044,68 @@
         "year": 1645
       },
       {
+        "id": "cleveland-1977.37.3",
+        "title": "Scenes of Witchcraft: Evening",
+        "artist": "Salvator Rosa",
+        "image": "https://openaccess-cdn.clevelandart.org/1977.37.3/1977.37.3_web.jpg",
+        "category": "油画",
+        "year": 1645
+      },
+      {
         "id": "ngaidx-51095",
         "title": "The Judgment of Paris",
         "artist": "Claude Lorrain",
         "image": "https://api.nga.gov/iiif/6f7521dc-a2a8-4c9f-8206-f3db66eccb86/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1645
+      },
+      {
+        "id": "ngaidx-66775",
+        "title": "Amnon and Tamar",
+        "artist": "Giovanni Francesco Barbieri, called Guercino",
+        "image": "https://api.nga.gov/iiif/2fac6801-cfcd-463c-b6e3-5ebf5d124cbe/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1649
+      },
+      {
+        "id": "ngaidx-66776",
+        "title": "Joseph and Potiphar's Wife",
+        "artist": "Giovanni Francesco Barbieri, called Guercino",
+        "image": "https://api.nga.gov/iiif/a6111b5c-d149-475c-a669-5d5f74d04a54/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1649
+      },
+      {
+        "id": "ngaidx-1185",
+        "title": "Two Women at a Window",
+        "artist": "Bartolomé Esteban Murillo",
+        "image": "https://api.nga.gov/iiif/099e8599-3242-46f4-bf5d-1a2e6032eb13/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1655
+      },
+      {
+        "id": "ngaidx-226639",
+        "title": "A Man Cutting Tobacco",
+        "artist": "Mattia Preti",
+        "image": "https://api.nga.gov/iiif/3040e4c8-111b-495c-bae2-a76efd4d8154/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1660
+      },
+      {
+        "id": "ngaidx-34956",
+        "title": "The Return of the Prodigal Son",
+        "artist": "Bartolomé Esteban Murillo",
+        "image": "https://api.nga.gov/iiif/676fa96e-ad4e-4209-b985-ae0c15f5d902/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1667
+      },
+      {
+        "id": "ngaidx-112629",
+        "title": "The Martyrdom of Saint Gennaro",
+        "artist": "Mattia Preti",
+        "image": "https://api.nga.gov/iiif/05d70ba8-5283-44eb-92df-b8e286cf4217/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1685
       }
     ]
   },
@@ -755,7 +1115,7 @@
     "title": "荷兰黄金时代：日常的光",
     "note": "十七世纪的荷兰把画挂进了市民家里：运河、厨房、酒馆与一张张合照。伦勃朗把光收得很紧，哈尔斯让笔触松下来，维米尔则让一间屋子静止。这一展没有神迹，只有被认真看过的日常。",
     "tagline": "光落在普通的一天",
-    "credit": "19 位名家 · 4 家开放馆藏",
+    "credit": "30 位名家 · 4 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-50721",
@@ -966,12 +1326,132 @@
         "year": 1650
       },
       {
+        "id": "ngaidx-70",
+        "title": "An Old Woman Dozing over a Book",
+        "artist": "Nicolaes Maes",
+        "image": "https://api.nga.gov/iiif/c5f5cfa6-6150-435a-bf5d-a0a7a55c52f7/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1655
+      },
+      {
         "id": "ngaidx-1219",
         "title": "Forest Scene",
         "artist": "Jacob van Ruisdael",
         "image": "https://api.nga.gov/iiif/207a1259-910e-4519-87d6-f1ad23e6b209/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1655
+      },
+      {
+        "id": "ngaidx-63",
+        "title": "A Dutch Courtyard",
+        "artist": "Pieter de Hooch",
+        "image": "https://api.nga.gov/iiif/1a1caf2d-5284-4849-9873-4560341a4b25/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1658
+      },
+      {
+        "id": "ngaidx-1172",
+        "title": "The Bedroom",
+        "artist": "Pieter de Hooch",
+        "image": "https://api.nga.gov/iiif/b75ae2ae-7836-4a96-8863-9f2e1e4eea21/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1658
+      },
+      {
+        "id": "ngaidx-65",
+        "title": "The Suitor's Visit",
+        "artist": "Gerard ter Borch the Younger",
+        "image": "https://api.nga.gov/iiif/ffefb1ed-2abf-4121-8476-64c9802667be/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1658
+      },
+      {
+        "id": "ngaidx-1173",
+        "title": "Woman and Child in a Courtyard",
+        "artist": "Pieter de Hooch",
+        "image": "https://api.nga.gov/iiif/383f16c8-9e6c-4565-bfa4-1017989c6310/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1658
+      },
+      {
+        "id": "ngaidx-195497",
+        "title": "Wooded Landscape with Figures",
+        "artist": "Meindert Hobbema",
+        "image": "https://api.nga.gov/iiif/435b1a2c-543e-479d-a642-bcf6aecab5b2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1658
+      },
+      {
+        "id": "cleveland-1967.63",
+        "title": "Low Waterfall in a Wooded Landscape with a Dead Beech Tree",
+        "artist": "Jacob van Ruisdael",
+        "image": "https://openaccess-cdn.clevelandart.org/1967.63/1967.63_web.jpg",
+        "category": "油画",
+        "year": 1660
+      },
+      {
+        "id": "ngaidx-231676",
+        "title": "Portrait of a Woman",
+        "artist": "Ferdinand Bol",
+        "image": "https://api.nga.gov/iiif/397bbd2e-be9b-4216-9a7c-9320e4c0fcab/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1660
+      },
+      {
+        "id": "ngaidx-112264",
+        "title": "Ships in a Gale",
+        "artist": "Willem van de Velde the Younger",
+        "image": "https://api.nga.gov/iiif/3e51ce09-d263-4840-a6b3-6186848f3cb2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1660
+      },
+      {
+        "id": "ngaidx-56291",
+        "title": "Tavern Scene",
+        "artist": "Adriaen van Ostade",
+        "image": "https://api.nga.gov/iiif/4dac0318-8cab-4fc1-b221-a672048a1c52/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1660
+      },
+      {
+        "id": "ngaidx-64",
+        "title": "The Intruder",
+        "artist": "Gabriel Metsu",
+        "image": "https://api.nga.gov/iiif/2e7f0bed-7aa2-4170-be84-1417625ea010/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1660
+      },
+      {
+        "id": "ngaidx-71554",
+        "title": "View of an Italian Port",
+        "artist": "Nicolaes Pietersz Berchem",
+        "image": "https://api.nga.gov/iiif/c835e6ed-d7c4-4f86-aea9-5eaf06b09818/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1660
+      },
+      {
+        "id": "ngaidx-68",
+        "title": "A Wooded Landscape",
+        "artist": "Meindert Hobbema",
+        "image": "https://api.nga.gov/iiif/2e2230e3-0d44-4437-a9b2-e8743f137653/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1663
+      },
+      {
+        "id": "ngaidx-1220",
+        "title": "The Dancing Couple",
+        "artist": "Jan Steen",
+        "image": "https://api.nga.gov/iiif/0dd57cd1-91db-4e04-a709-6fb236d266d1/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1663
+      },
+      {
+        "id": "ngaidx-1169",
+        "title": "Hut among Trees",
+        "artist": "Meindert Hobbema",
+        "image": "https://api.nga.gov/iiif/6be662bf-35bd-4738-a8f5-0ed146f54996/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1664
       },
       {
         "id": "ngaidx-1236",
@@ -990,12 +1470,100 @@
         "year": 1665
       },
       {
+        "id": "cleveland-1944.93",
+        "title": "Portrait of a Woman",
+        "artist": "Gerard ter Borch",
+        "image": "https://openaccess-cdn.clevelandart.org/1944.93/1944.93_web.jpg",
+        "category": "油画",
+        "year": 1665
+      },
+      {
+        "id": "ngaidx-218605",
+        "title": "The Departure for the Hunt",
+        "artist": "Philips Wouwerman",
+        "image": "https://api.nga.gov/iiif/a3f3893a-6169-480f-8330-30f19ddbd989/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1665
+      },
+      {
+        "id": "getty-83.PB.388",
+        "title": "The Drawing Lesson",
+        "artist": "Jan Steen",
+        "image": "https://media.getty.edu/iiif/image/c84af48c-262c-4229-8f0f-4105f07a8d2b/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1665
+      },
+      {
+        "id": "ngaidx-195615",
+        "title": "Gerhard van Suchtelen",
+        "artist": "Gerard ter Borch the Younger",
+        "image": "https://api.nga.gov/iiif/c682d2ee-1837-4e88-b5b2-99d2d7b75b40/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1666
+      },
+      {
+        "id": "ngaidx-178986",
+        "title": "Maria van Suchtelen",
+        "artist": "Gerard ter Borch the Younger",
+        "image": "https://api.nga.gov/iiif/763fd612-2259-4341-a879-94bc103aa8b9/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1666
+      },
+      {
+        "id": "ngaidx-195366",
+        "title": "Ascagnes and Lucelle (The Music Lesson)",
+        "artist": "Jan Steen",
+        "image": "https://api.nga.gov/iiif/5d3dddf6-7279-421b-9e91-75e13ff15be8/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1667
+      },
+      {
+        "id": "ngaidx-65898",
+        "title": "Ships in Distress off a Rocky Coast",
+        "artist": "Ludolf Backhuysen",
+        "image": "https://api.nga.gov/iiif/fd08af53-328d-49b2-902e-e4636c6946ce/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1667
+      },
+      {
         "id": "ngaidx-60",
         "title": "Girl with the Red Hat",
         "artist": "Johannes Vermeer",
         "image": "https://api.nga.gov/iiif/b705a403-3496-42e8-abf5-a37e34c32198/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1669
+      },
+      {
+        "id": "ngaidx-46032",
+        "title": "The Hermit",
+        "artist": "Gerrit Dou",
+        "image": "https://api.nga.gov/iiif/c50ee8c2-db92-4e58-a6b8-0243dfe829d8/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1670
+      },
+      {
+        "id": "ngaidx-214374",
+        "title": "An English Warship Firing a Salute",
+        "artist": "Willem van de Velde the Younger",
+        "image": "https://api.nga.gov/iiif/9ff9bdd7-99fb-4997-a1b6-6a25e1dc7efa/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1673
+      },
+      {
+        "id": "ngaidx-1187",
+        "title": "The Cottage Dooryard",
+        "artist": "Adriaen van Ostade",
+        "image": "https://api.nga.gov/iiif/1b7fec5d-9502-42a2-9939-0457b49b8be7/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1673
+      },
+      {
+        "id": "ngaidx-121137",
+        "title": "Portrait of a Lady",
+        "artist": "Nicolaes Maes",
+        "image": "https://api.nga.gov/iiif/d21d0983-81c8-42bc-bdb9-fa7b9e4961a8/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1676
       }
     ]
   },
@@ -1005,7 +1573,7 @@
     "title": "洛可可与启蒙：优雅的世纪",
     "note": "十八世纪先有华托的游园、布歇的粉云与弗拉戈纳尔的秋千，又有夏尔丹把一只陶罐端端正正摆回桌面；同一时期，庚斯博罗与雷诺兹让英国肖像有了空气。轻快与理性，其实是一枚硬币的两面。",
     "tagline": "轻，也是一种重量",
-    "credit": "14 位名家 · 2 家开放馆藏",
+    "credit": "24 位名家 · 2 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-46149",
@@ -1136,6 +1704,30 @@
         "year": 1744
       },
       {
+        "id": "cleveland-1930.23",
+        "title": "Capriccio: A Palace with a Courtyard by the Lagoon",
+        "artist": "Antonio Canaletto",
+        "image": "https://openaccess-cdn.clevelandart.org/1930.23/1930.23_web.jpg",
+        "category": "版画",
+        "year": 1750
+      },
+      {
+        "id": "ngaidx-50255",
+        "title": "Carlo and Ubaldo Resisting the Enchantments of Armida's Nymphs",
+        "artist": "Gian Antonio Guardi and Francesco Guardi",
+        "image": "https://api.nga.gov/iiif/2eea6d86-1364-44ee-a4fe-cbada9e33087/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1750
+      },
+      {
+        "id": "ngaidx-50256",
+        "title": "Erminia and the Shepherds",
+        "artist": "Gian Antonio Guardi and Francesco Guardi",
+        "image": "https://api.nga.gov/iiif/9bac5daf-11c8-4a6d-a834-0f0ad6406fd2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1750
+      },
+      {
         "id": "ngaidx-46027",
         "title": "The Love Letter",
         "artist": "François Boucher",
@@ -1160,6 +1752,30 @@
         "year": 1753
       },
       {
+        "id": "ngaidx-32686",
+        "title": "Ange Laurent de La Live de Jully",
+        "artist": "Jean-Baptiste Greuze",
+        "image": "https://api.nga.gov/iiif/7b299251-e19d-4c7d-b80d-fcd9acb19799/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1759
+      },
+      {
+        "id": "ngaidx-12148",
+        "title": "Capriccio of a Harbor",
+        "artist": "Francesco Guardi",
+        "image": "https://api.nga.gov/iiif/dff4239e-93ef-4c38-9c2d-c084dc15abb3/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1760
+      },
+      {
+        "id": "ngaidx-129282",
+        "title": "Portrait of a Gentleman",
+        "artist": "Pompeo Batoni",
+        "image": "https://api.nga.gov/iiif/b7030fec-6d28-45f7-a4f4-ed4884c7ce36/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1762
+      },
+      {
         "id": "ngaidx-195461",
         "title": "The Adoration of the Shepherds",
         "artist": "Anton Raphael Mengs",
@@ -1182,6 +1798,22 @@
         "image": "https://api.nga.gov/iiif/2476ae10-777c-43af-b48c-a6bc141aecac/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1769
+      },
+      {
+        "id": "ngaidx-195496",
+        "title": "Santa Maria della Salute",
+        "artist": "Francesco Guardi",
+        "image": "https://api.nga.gov/iiif/67b748de-a1f7-4281-93f6-fa854aaba690/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1770
+      },
+      {
+        "id": "ngaidx-254",
+        "title": "View on the Cannaregio Canal, Venice",
+        "artist": "Francesco Guardi",
+        "image": "https://api.nga.gov/iiif/0b8c1e3b-c1d9-4e67-adac-49af47dc5643/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1775
       },
       {
         "id": "ngaidx-46088",
@@ -1232,10 +1864,50 @@
         "year": 1781
       },
       {
+        "id": "ngaidx-172073",
+        "title": "Madame du Barry",
+        "artist": "Élisabeth Louise Vigée Le Brun",
+        "image": "https://api.nga.gov/iiif/555e69b1-fcf2-420b-8f00-d856e04c188f/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1782
+      },
+      {
+        "id": "ngaidx-112",
+        "title": "Mrs. Davies Davenport",
+        "artist": "George Romney",
+        "image": "https://api.nga.gov/iiif/e7aa77ac-3add-4abc-a978-691d1b2fa3b3/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1782
+      },
+      {
+        "id": "ngaidx-98872",
+        "title": "Study of Clouds over the Roman Campagna",
+        "artist": "Pierre-Henri de Valenciennes",
+        "image": "https://api.nga.gov/iiif/049b735e-a9a4-46d9-9754-ef2a5baa1910/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1782
+      },
+      {
+        "id": "ngaidx-1217",
+        "title": "Lady Arabella Ward",
+        "artist": "George Romney",
+        "image": "https://api.nga.gov/iiif/65f8d5c4-dbbb-4bbd-8a9f-1e87b9b1f2c4/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1783
+      },
+      {
         "id": "ngaidx-114",
         "title": "Mountain Landscape with Bridge",
         "artist": "Thomas Gainsborough",
         "image": "https://api.nga.gov/iiif/2998741e-e4cd-4462-9f8a-685ae0433fea/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1783
+      },
+      {
+        "id": "ngaidx-52277",
+        "title": "Sir William Hamilton",
+        "artist": "George Romney",
+        "image": "https://api.nga.gov/iiif/f6ce380f-82c3-469e-b829-54859d95f881/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1783
       },
@@ -1246,6 +1918,46 @@
         "image": "https://api.nga.gov/iiif/5101996f-eaff-4f6e-80a9-f839f3e503d0/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1787
+      },
+      {
+        "id": "ngaidx-50215",
+        "title": "The Marquise de Pezay, and the Marquise de Rougé with Her Sons Alexis and Adrien",
+        "artist": "Élisabeth-Louise Vigée Le Brun",
+        "image": "https://api.nga.gov/iiif/12aab9ab-9927-40a5-b2fe-9737d1a37f05/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1787
+      },
+      {
+        "id": "ngaidx-32694",
+        "title": "Madame d'Aguesseau de Fresnes",
+        "artist": "Élisabeth-Louise Vigée Le Brun",
+        "image": "https://api.nga.gov/iiif/15ed69f9-a0e8-4582-a7e2-2423baf66686/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1789
+      },
+      {
+        "id": "ngaidx-32580",
+        "title": "John Johnstone, Betty Johnstone, and Miss Wedderburn",
+        "artist": "Sir Henry Raeburn",
+        "image": "https://api.nga.gov/iiif/c7e8c44a-f295-47a3-a8db-646a9f93650f/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1790
+      },
+      {
+        "id": "ngaidx-110",
+        "title": "John Tait and His Grandson",
+        "artist": "Sir Henry Raeburn",
+        "image": "https://api.nga.gov/iiif/a6cc8039-4188-4831-8014-8721f29e5b02/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1793
+      },
+      {
+        "id": "ngaidx-108",
+        "title": "Miss Eleanor Urquhart",
+        "artist": "Sir Henry Raeburn",
+        "image": "https://api.nga.gov/iiif/53cb2ed9-1ed7-4ce3-b88f-d6bd51472456/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1793
       }
     ]
   },
@@ -1255,7 +1967,7 @@
     "title": "浪漫主义：自然的崇高",
     "note": "透纳让光把形体化掉，康斯太勃尔留在同一片云下反复写生，德拉克洛瓦把激情推到画面前沿；美国的哈德逊河派则把壮丽换成了无边的荒野。风景第一次不再只是背景，而是主角。",
     "tagline": "人站在风暴之前",
-    "credit": "16 位名家 · 2 家开放馆藏",
+    "credit": "25 位名家 · 2 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-53161",
@@ -1496,6 +2208,214 @@
         "image": "https://api.nga.gov/iiif/a860a56b-d802-47e7-be0e-41d3e8d3d814/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1850
+      },
+      {
+        "id": "ngaidx-126131",
+        "title": "Newport Mountain, Mount Desert",
+        "artist": "Frederic Edwin Church",
+        "image": "https://api.nga.gov/iiif/6a166f0d-3095-4470-8d99-2cf160c9413b/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1851
+      },
+      {
+        "id": "ngaidx-195785",
+        "title": "Landscape",
+        "artist": "George Inness",
+        "image": "https://api.nga.gov/iiif/f4de4883-f3c5-4018-9265-2db664babe08/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1852
+      },
+      {
+        "id": "ngaidx-34050",
+        "title": "Gouverneur Kemble",
+        "artist": "Asher Brown Durand",
+        "image": "https://api.nga.gov/iiif/2c2f7ec8-59fb-430e-ac34-95bd7c6381b0/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1853
+      },
+      {
+        "id": "ngaidx-50852",
+        "title": "Landing at Sabbath Day Point",
+        "artist": "John Frederick Kensett",
+        "image": "https://api.nga.gov/iiif/68302937-48bd-43e2-a4b1-9a73b8e88ad3/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1853
+      },
+      {
+        "id": "ngaidx-166437",
+        "title": "Tamaca Palms",
+        "artist": "Frederic Edwin Church",
+        "image": "https://api.nga.gov/iiif/10dcd16f-7fc6-4ac4-a93c-f77be29b39ec/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1854
+      },
+      {
+        "id": "ngaidx-56571",
+        "title": "Forest in the Morning Light",
+        "artist": "Asher Brown Durand",
+        "image": "https://api.nga.gov/iiif/fe6a1fdd-1ce6-407c-be01-ae0e414b30cd/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1855
+      },
+      {
+        "id": "ngaidx-46591",
+        "title": "The Farm",
+        "artist": "Charles-François Daubigny",
+        "image": "https://api.nga.gov/iiif/d2472011-e463-44c9-bc5c-dff80fc71082/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1855
+      },
+      {
+        "id": "ngaidx-30776",
+        "title": "The Lackawanna Valley",
+        "artist": "George Inness",
+        "image": "https://api.nga.gov/iiif/41934d82-bfb0-447b-b36e-d06dca991243/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1856
+      },
+      {
+        "id": "ngaidx-42389",
+        "title": "Beacon Rock, Newport Harbor",
+        "artist": "John Frederick Kensett",
+        "image": "https://api.nga.gov/iiif/c31769b8-f5f8-41bd-b204-1e838690c219/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1857
+      },
+      {
+        "id": "ngaidx-178026",
+        "title": "View on the Genesee near Mount Morris",
+        "artist": "John Frederick Kensett",
+        "image": "https://api.nga.gov/iiif/fbeae8d8-16ff-4796-b7df-0d4474f1fbba/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1857
+      },
+      {
+        "id": "ngaidx-71503",
+        "title": "Lake Lucerne",
+        "artist": "Albert Bierstadt",
+        "image": "https://api.nga.gov/iiif/5f1692b3-d8ed-4a65-a4f5-281387550c8d/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1858
+      },
+      {
+        "id": "ngaidx-126147",
+        "title": "Still Life with Wine Glass",
+        "artist": "Martin Johnson Heade",
+        "image": "https://api.nga.gov/iiif/98a93313-dd43-472e-ac4e-ab3d72fb0afc/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1860
+      },
+      {
+        "id": "ngaidx-195862",
+        "title": "The Colza (Harvesting Rapeseed)",
+        "artist": "Jules Breton",
+        "image": "https://api.nga.gov/iiif/989a51f2-9bc7-4e9e-84ee-c1eb44591d45/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1860
+      },
+      {
+        "id": "ngaidx-195117",
+        "title": "Auvers (Washerwomen)",
+        "artist": "Charles-François Daubigny",
+        "image": "https://api.nga.gov/iiif/d0e73fbc-b10f-4ea8-a9a0-04dddc0636c9/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1861
+      },
+      {
+        "id": "ngaidx-126149",
+        "title": "Roses and Heliotrope in a Vase on a Marble Tabletop",
+        "artist": "Martin Johnson Heade",
+        "image": "https://api.nga.gov/iiif/afb82873-16b4-47e8-9f6a-b32c01276872/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1862
+      },
+      {
+        "id": "ngaidx-50281",
+        "title": "Rio de Janeiro Bay",
+        "artist": "Martin Johnson Heade",
+        "image": "https://api.nga.gov/iiif/8175e345-711c-463c-9192-9814abaac5b6/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1864
+      },
+      {
+        "id": "ngaidx-35087",
+        "title": "Washerwomen at the Oise River near Valmondois",
+        "artist": "Charles-François Daubigny",
+        "image": "https://api.nga.gov/iiif/3a27c023-34bd-4171-aeea-1e243969c130/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1865
+      },
+      {
+        "id": "cleveland-1922.684",
+        "title": "Mount Starr King, Yosemite",
+        "artist": "Albert Bierstadt",
+        "image": "https://openaccess-cdn.clevelandart.org/1922.684/1922.684_web.jpg",
+        "category": "油画",
+        "year": 1866
+      },
+      {
+        "id": "ngaidx-125748",
+        "title": "Harvest Scene in the Delaware Valley",
+        "artist": "George Inness",
+        "image": "https://api.nga.gov/iiif/11dc7010-58a3-465a-8134-7a08a563294a/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1867
+      },
+      {
+        "id": "ngaidx-166427",
+        "title": "Buffalo Trail: The Impending Storm",
+        "artist": "Albert Bierstadt",
+        "image": "https://api.nga.gov/iiif/8681fef5-68c8-4449-9a71-4722f0bc2899/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1869
+      },
+      {
+        "id": "ngaidx-168756",
+        "title": "A Chief of Abyssinia",
+        "artist": "Henri Regnault",
+        "image": "https://api.nga.gov/iiif/6d5e3a01-e10d-4817-aae3-c1071d51e0cc/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1870
+      },
+      {
+        "id": "ngaidx-93668",
+        "title": "Landscape in Auvergne",
+        "artist": "Henri-Joseph Harpignies",
+        "image": "https://api.nga.gov/iiif/0d2988a3-7fab-4123-a6b9-31aea299f4b4/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1870
+      },
+      {
+        "id": "ngaidx-35089",
+        "title": "The Old Oak",
+        "artist": "Jules Dupré",
+        "image": "https://api.nga.gov/iiif/e9543336-c733-422c-9c41-913f976218b9/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1870
+      },
+      {
+        "id": "ngaidx-226393",
+        "title": "The Cliff (La Falaise)",
+        "artist": "Jules Breton",
+        "image": "https://api.nga.gov/iiif/8f7a8d86-0a50-4620-8c66-5d873a115368/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1874
+      },
+      {
+        "id": "ngaidx-110114",
+        "title": "The Quarry of Monsieur Pascal near Nanterre",
+        "artist": "Jean-Charles Cazin",
+        "image": "https://api.nga.gov/iiif/8531ee6c-2c7f-4b50-ac0b-e1e64d4e121d/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1875
+      },
+      {
+        "id": "ngaidx-177550",
+        "title": "Landscape",
+        "artist": "Jean-Charles Cazin",
+        "image": "https://api.nga.gov/iiif/3776e036-6d79-41d3-8900-bb5bdd1905cc/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1876
       }
     ]
   },
@@ -1505,7 +2425,7 @@
     "title": "现实主义：人间与土地",
     "note": "库尔贝把采石工人画成历史画的尺寸，米勒让拾穗者有了纪念碑的重量，杜米埃则把市井的荒唐直接搬上画面。俄国的巡回展览画派与大西洋彼岸的荷马、埃金斯，同样坚持让劳动与日常自己说话。",
     "tagline": "不美化，也不转开脸",
-    "credit": "12 位名家 · 2 家开放馆藏",
+    "credit": "20 位名家 · 3 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-166464",
@@ -1652,14 +2572,6 @@
         "year": 1860
       },
       {
-        "id": "ngaidx-195862",
-        "title": "The Colza (Harvesting Rapeseed)",
-        "artist": "Jules Breton",
-        "image": "https://api.nga.gov/iiif/989a51f2-9bc7-4e9e-84ee-c1eb44591d45/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1860
-      },
-      {
         "id": "ngaidx-79933",
         "title": "Home, Sweet Home",
         "artist": "Winslow Homer",
@@ -1682,6 +2594,14 @@
         "image": "https://api.nga.gov/iiif/c3b6258a-5fc9-4815-9491-acde75248a37/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1865
+      },
+      {
+        "id": "ngaidx-46621",
+        "title": "Still Life",
+        "artist": "Henri Fantin-Latour",
+        "image": "https://api.nga.gov/iiif/d038e9a3-c6f1-459c-9662-522288a2f720/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1866
       },
       {
         "id": "ngaidx-89664",
@@ -1716,12 +2636,124 @@
         "year": 1876
       },
       {
+        "id": "ngaidx-137183",
+        "title": "Study for \"Autopsy at the Hôtel-Dieu\"",
+        "artist": "Henri Gervex",
+        "image": "https://api.nga.gov/iiif/03619368-16a1-4888-a7bb-a6d5520f0fc1/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1876
+      },
+      {
+        "id": "getty-2021.67",
+        "title": "Young Man at His Window",
+        "artist": "Gustave Caillebotte",
+        "image": "https://media.getty.edu/iiif/image/3c77a2e9-fc44-4811-9387-ffabc6bddee7/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1876
+      },
+      {
+        "id": "ngaidx-66404",
+        "title": "Skiffs",
+        "artist": "Gustave Caillebotte",
+        "image": "https://api.nga.gov/iiif/3313430c-1c8b-4b56-9563-7b20a070c6ef/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1877
+      },
+      {
         "id": "ngaidx-66413",
         "title": "Study for \"The Dancing Lesson\": The Boy",
         "artist": "Thomas Eakins",
         "image": "https://api.nga.gov/iiif/fe3e5fc8-c028-4099-aacf-c96e806715c6/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1877
+      },
+      {
+        "id": "ngaidx-30214",
+        "title": "Behind the Scenes",
+        "artist": "Jean-Louis Forain",
+        "image": "https://api.nga.gov/iiif/a0fbbe52-b4d3-4884-9612-7d9b72dcc37c/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1880
+      },
+      {
+        "id": "ngaidx-110279",
+        "title": "Still Life with Oranges and Goblet of Wine",
+        "artist": "John Frederick Peto",
+        "image": "https://api.nga.gov/iiif/941f147a-44c6-4d0f-9659-b8078f72bc4a/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1880
+      },
+      {
+        "id": "ngaidx-3238",
+        "title": "Sketch of a Woman",
+        "artist": "Jean-Louis Forain",
+        "image": "https://api.nga.gov/iiif/2ed20848-64ef-47ed-b826-540d3d1d224f/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1885
+      },
+      {
+        "id": "ngaidx-126162",
+        "title": "Take Your Choice",
+        "artist": "John Frederick Peto",
+        "image": "https://api.nga.gov/iiif/3801b5c4-2b72-451b-b29a-fc081ee1baec/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1885
+      },
+      {
+        "id": "ngaidx-177033",
+        "title": "After the Bath",
+        "artist": "Giovanni Boldini",
+        "image": "https://api.nga.gov/iiif/7dd5fd0f-a0cb-4338-8d73-549e6fbe4f1d/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1889
+      },
+      {
+        "id": "ngaidx-110275",
+        "title": "Breakfast",
+        "artist": "John Frederick Peto",
+        "image": "https://api.nga.gov/iiif/8351dc49-79ea-4826-8bd4-ffde17d2e21f/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1890
+      },
+      {
+        "id": "ngaidx-66416",
+        "title": "The Race Track",
+        "artist": "Jean-Louis Forain",
+        "image": "https://api.nga.gov/iiif/bd5664bc-0ccf-4c93-99c7-188b75b2092d/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1891
+      },
+      {
+        "id": "ngaidx-110067",
+        "title": "Dahlias, Garden at Petit Gennevilliers",
+        "artist": "Gustave Caillebotte",
+        "image": "https://api.nga.gov/iiif/db9c0b9a-9e47-45a3-837f-554a8871710f/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1893
+      },
+      {
+        "id": "ngaidx-42929",
+        "title": "Snow in New York",
+        "artist": "Robert Henri",
+        "image": "https://api.nga.gov/iiif/243000de-3236-4cca-b4d5-6f4fe08b5ad7/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1902
+      },
+      {
+        "id": "ngaidx-37005",
+        "title": "Young Woman in White",
+        "artist": "Robert Henri",
+        "image": "https://api.nga.gov/iiif/305ae57e-b305-4961-a981-aafd94fe7e72/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1904
+      },
+      {
+        "id": "ngaidx-166500",
+        "title": "Luxembourg Gardens",
+        "artist": "William James Glackens",
+        "image": "https://api.nga.gov/iiif/f6edcd0b-e9c1-4ed7-9f1c-290b68b1dd92/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1906
       },
       {
         "id": "ngaidx-61247",
@@ -1746,6 +2778,30 @@
         "image": "https://api.nga.gov/iiif/f42689b5-9c2c-42b5-abb7-7598a42988f2/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1907
+      },
+      {
+        "id": "ngaidx-43586",
+        "title": "Edith Reynolds",
+        "artist": "Robert Henri",
+        "image": "https://api.nga.gov/iiif/4c997540-be91-40a8-8503-b67b3986e7ca/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1908
+      },
+      {
+        "id": "ngaidx-52444",
+        "title": "Family Group",
+        "artist": "William Glackens",
+        "image": "https://api.nga.gov/iiif/82934d52-e0c1-4a48-b0fd-d96402b3921c/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1910
+      },
+      {
+        "id": "ngaidx-37626",
+        "title": "The Bersaglieri",
+        "artist": "George Luks",
+        "image": "https://api.nga.gov/iiif/176c2119-2ada-4976-adbd-13699b122c10/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1918
       }
     ]
   },
@@ -1755,7 +2811,7 @@
     "title": "印象派：追着光走",
     "note": "莫奈反复画同一座教堂与同一池睡莲，因为变的从来不是景物而是光；雷诺兹笔下的舞会、德加的排练厅、毕沙罗的街景，都在记录一个瞬间。笔触必须比光更快，阴影也第一次有了颜色。",
     "tagline": "同一处风景，不同的时刻",
-    "credit": "10 位名家 · 3 家开放馆藏",
+    "credit": "23 位名家 · 4 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-92995",
@@ -1798,6 +2854,14 @@
         "year": 1857
       },
       {
+        "id": "ngaidx-61360",
+        "title": "Festival in the Harbor of Honfleur",
+        "artist": "Eugène Boudin",
+        "image": "https://api.nga.gov/iiif/d6f248cf-a24b-4053-9d2a-b22c2276836d/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1858
+      },
+      {
         "id": "getty-2011.53",
         "title": "Portrait of Madame Brunet",
         "artist": "Édouard Manet",
@@ -1806,10 +2870,26 @@
         "year": 1861
       },
       {
+        "id": "ngaidx-61363",
+        "title": "Beach Scene",
+        "artist": "Eugène Boudin",
+        "image": "https://api.nga.gov/iiif/208a01da-c708-4b7e-980b-9dfffb94cbf1/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1862
+      },
+      {
         "id": "ngaidx-46427",
         "title": "Oysters",
         "artist": "Edouard Manet",
         "image": "https://api.nga.gov/iiif/8a702906-1a1f-4f0b-85a9-4d7abecef643/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1862
+      },
+      {
+        "id": "ngaidx-52179",
+        "title": "Pont de la Tournelle, Paris",
+        "artist": "Stanislas Lépine",
+        "image": "https://api.nga.gov/iiif/6f450b5f-4d2d-471a-b74e-24c0a0172707/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1862
       },
@@ -1830,6 +2910,14 @@
         "year": 1862
       },
       {
+        "id": "ngaidx-61364",
+        "title": "Beach Scene at Trouville",
+        "artist": "Eugène Boudin",
+        "image": "https://api.nga.gov/iiif/85f2142e-1b34-4e75-a077-62de44276f88/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1863
+      },
+      {
         "id": "cleveland-1942.1065",
         "title": "Romaine Lacaux",
         "artist": "Pierre-Auguste Renoir",
@@ -1842,6 +2930,14 @@
         "title": "The Dead Toreador",
         "artist": "Edouard Manet",
         "image": "https://api.nga.gov/iiif/5136b9e2-a5e9-406f-9c89-0a36c12a7f19/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1864
+      },
+      {
+        "id": "ngaidx-136018",
+        "title": "The Towpath",
+        "artist": "Johan Barthold Jongkind",
+        "image": "https://api.nga.gov/iiif/1b205f03-ef58-4ce4-9980-ed4a777ff30b/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1864
       },
@@ -1886,12 +2982,36 @@
         "year": 1867
       },
       {
+        "id": "ngaidx-66399",
+        "title": "The Western Ramparts at Aigues-Mortes",
+        "artist": "Frédéric Bazille",
+        "image": "https://api.nga.gov/iiif/97460341-dbc0-4d49-84fa-cf52b6ca7324/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1867
+      },
+      {
         "id": "ngaidx-72886",
         "title": "Landscape at Les Pâtis, Pontoise",
         "artist": "Camille Pissarro",
         "image": "https://api.nga.gov/iiif/39a9ac6c-8098-491f-8a9f-b517567275d5/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1868
+      },
+      {
+        "id": "ngaidx-66400",
+        "title": "Edmond Maître",
+        "artist": "Frédéric Bazille",
+        "image": "https://api.nga.gov/iiif/2db2e4a6-38b8-478f-b32f-fc7df78574bb/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1869
+      },
+      {
+        "id": "ngaidx-46556",
+        "title": "Edouard Blau",
+        "artist": "Frédéric Bazille",
+        "image": "https://api.nga.gov/iiif/c648bb1a-4a20-43c1-8fa9-794c325a787a/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1869
       },
       {
         "id": "ngaidx-89682",
@@ -1918,6 +3038,14 @@
         "year": 1869
       },
       {
+        "id": "ngaidx-89680",
+        "title": "A Plow Horse in a Field",
+        "artist": "Stanislas Lépine",
+        "image": "https://api.nga.gov/iiif/720544de-0654-4239-8b4f-b2d20ca03cd2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1870
+      },
+      {
         "id": "getty-89.PA.41",
         "title": "The Promenade",
         "artist": "Pierre-Auguste Renoir",
@@ -1942,6 +3070,14 @@
         "year": 1872
       },
       {
+        "id": "ngaidx-66421",
+        "title": "View on the Outskirts of Caen",
+        "artist": "Stanislas Lépine",
+        "image": "https://api.nga.gov/iiif/6b9afa63-72ca-4160-8b92-38b8372d4544/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1872
+      },
+      {
         "id": "ngaidx-165887",
         "title": "Eddy Cassatt (Edward Buchanan Cassatt)",
         "artist": "Mary Cassatt",
@@ -1954,6 +3090,14 @@
         "title": "Meadow",
         "artist": "Alfred Sisley",
         "image": "https://api.nga.gov/iiif/1c2440bb-63a8-434b-8cd9-8307226aa917/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1875
+      },
+      {
+        "id": "ngaidx-46630",
+        "title": "The Bridge of Louis Philippe",
+        "artist": "Jean-Baptiste-Armand Guillaumin",
+        "image": "https://api.nga.gov/iiif/ce2e25da-4383-426f-933b-e06c3fabac1f/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1875
       },
@@ -1990,12 +3134,148 @@
         "year": 1881
       },
       {
+        "id": "ngaidx-50257",
+        "title": "Winter Harmony",
+        "artist": "John Henry Twachtman",
+        "image": "https://api.nga.gov/iiif/24f75bef-6596-4eac-8470-719b2f9876ec/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1890
+      },
+      {
+        "id": "ngaidx-164954",
+        "title": "In the Park, Paris",
+        "artist": "Maurice Prendergast",
+        "image": "https://api.nga.gov/iiif/ef0fab65-cbbc-465c-8033-5653fade0472/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1891
+      },
+      {
+        "id": "ngaidx-103172",
+        "title": "Poppies, Isles of Shoals",
+        "artist": "Childe Hassam",
+        "image": "https://api.nga.gov/iiif/eae1e446-f067-4f1e-8eb4-b212b3ea0f35/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1891
+      },
+      {
+        "id": "ngaidx-164921",
+        "title": "The Races at Longchamp",
+        "artist": "Jean-Louis Forain",
+        "image": "https://api.nga.gov/iiif/f396770c-dcc6-4b12-9b4d-294e30edd9f5/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1891
+      },
+      {
         "id": "getty-2012.33",
         "title": "Landscape at Pont-Aven",
         "artist": "Pierre-Auguste Renoir",
         "image": "https://media.getty.edu/iiif/image/84b03361-8493-42a1-afde-fce28b71d10d/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1892
+      },
+      {
+        "id": "ngaidx-71588",
+        "title": "U.S. Thread Company Mills, Willimantic, Connecticut",
+        "artist": "Julian Alden Weir",
+        "image": "https://api.nga.gov/iiif/b587fc1c-9778-425a-9914-7d03cc5fad23/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1893
+      },
+      {
+        "id": "ngaidx-157922",
+        "title": "Gathering Autumn Flowers",
+        "artist": "William Merritt Chase",
+        "image": "https://api.nga.gov/iiif/f516da35-7fce-4699-9eed-b9d7f0df8b27/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1894
+      },
+      {
+        "id": "ngaidx-3205",
+        "title": "A Friendly Call",
+        "artist": "William Merritt Chase",
+        "image": "https://api.nga.gov/iiif/47be487b-b414-4a14-949b-142ba8336779/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1895
+      },
+      {
+        "id": "ngaidx-66417",
+        "title": "The Artist's Wife Fishing",
+        "artist": "Jean-Louis Forain",
+        "image": "https://api.nga.gov/iiif/14223521-0253-4e09-8bee-1b16227bb53b/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1896
+      },
+      {
+        "id": "ngaidx-166452",
+        "title": "A North East Headland",
+        "artist": "Childe Hassam",
+        "image": "https://api.nga.gov/iiif/0dff6c29-1e00-45cb-90ba-49a8ef600e15/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1901
+      },
+      {
+        "id": "ngaidx-92988",
+        "title": "Nude",
+        "artist": "William Merritt Chase",
+        "image": "https://api.nga.gov/iiif/5af60021-4d26-4879-9017-6fd88e043469/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1901
+      },
+      {
+        "id": "ngaidx-52244",
+        "title": "Oyster Sloop, Cos Cob",
+        "artist": "Childe Hassam",
+        "image": "https://api.nga.gov/iiif/09fc94ea-6ce3-4359-8786-2ddf5121d222/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1902
+      },
+      {
+        "id": "mia-2009.71.7",
+        "title": "Ambroise Vollard",
+        "artist": "Pierre Auguste Renoir",
+        "image": "https://img.artsmia.org/web_objects_cache/108000/000/10/108014/mia_2013677_full.jpg",
+        "category": "版画",
+        "year": 1904
+      },
+      {
+        "id": "ngaidx-42927",
+        "title": "Moonlight",
+        "artist": "Julian Alden Weir",
+        "image": "https://api.nga.gov/iiif/e96bebf4-3700-4f94-9903-8cfc4f195719/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1905
+      },
+      {
+        "id": "ngaidx-57651",
+        "title": "The Petition",
+        "artist": "Jean-Louis Forain",
+        "image": "https://api.nga.gov/iiif/18edfc59-c774-427a-be28-bce7aa398da4/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1906
+      },
+      {
+        "id": "ngaidx-176886",
+        "title": "Obweebetuck",
+        "artist": "Julian Alden Weir",
+        "image": "https://api.nga.gov/iiif/f7b63edb-7c72-4afa-832d-1fe89820da2e/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1908
+      },
+      {
+        "id": "ngaidx-66431",
+        "title": "Salem Cove",
+        "artist": "Maurice Prendergast",
+        "image": "https://api.nga.gov/iiif/249223aa-3fd2-4591-ae57-8a472e8ba5fc/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1915
+      },
+      {
+        "id": "mia-2016.33.9",
+        "title": "Garden in Provence (Le Jardin Provençal)",
+        "artist": "Armand Guillaumin",
+        "image": "https://img.artsmia.org/web_objects_cache/124000/600/60/124666/mia_8004517_full.jpg",
+        "category": "油画",
+        "year": 1920
       }
     ]
   },
@@ -2005,7 +3285,7 @@
     "title": "后印象派：色彩的结构",
     "note": "塞尚把风景拆成块面，梵高让笔触带着体温，高更用平涂把想象推到眼前；修拉把颜色并置成科学，雷东与维亚尔则往内走。印象派留住的瞬间，在这里被重新搭成了结构。",
     "tagline": "颜色开始自己承重",
-    "credit": "12 位名家 · 3 家开放馆藏",
+    "credit": "15 位名家 · 4 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-46580",
@@ -2128,6 +3408,14 @@
         "year": 1887
       },
       {
+        "id": "met-67.187.70a",
+        "title": "Self-Portrait with a Straw Hat",
+        "artist": "Vincent van Gogh",
+        "image": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/436532/main-image",
+        "category": "油画",
+        "year": 1887
+      },
+      {
         "id": "ngaidx-46623",
         "title": "Brittany Landscape",
         "artist": "Paul Gauguin",
@@ -2140,14 +3428,6 @@
         "title": "La Mousmé",
         "artist": "Vincent van Gogh",
         "image": "https://api.nga.gov/iiif/a2e6da57-3cd1-4235-b20e-95dcaefed6c8/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1888
-      },
-      {
-        "id": "ngaidx-46506",
-        "title": "Roulin's Baby",
-        "artist": "Vincent van Gogh",
-        "image": "https://api.nga.gov/iiif/c78b52c9-ca48-4e92-8a82-0efec04599f2/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1888
       },
@@ -2184,6 +3464,14 @@
         "year": 1890
       },
       {
+        "id": "ngaidx-61248",
+        "title": "Calanque des Antibois",
+        "artist": "Henri Edmond Cross",
+        "image": "https://api.nga.gov/iiif/b7ab66f0-1522-46e6-b6e0-128875563fbb/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1891
+      },
+      {
         "id": "ngaidx-52236",
         "title": "The Conversation",
         "artist": "Edouard Vuillard",
@@ -2208,12 +3496,44 @@
         "year": 1893
       },
       {
+        "id": "ngaidx-219555",
+        "title": "Denise Maréchal",
+        "artist": "Théo van Rysselberghe",
+        "image": "https://api.nga.gov/iiif/8319cbb0-0cb2-4a26-9943-2baaf62c481b/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1894
+      },
+      {
+        "id": "ngaidx-46538",
+        "title": "Boy on the Rocks",
+        "artist": "Henri Rousseau",
+        "image": "https://api.nga.gov/iiif/c5bb7c2b-675e-4c31-8674-2e229e22a40b/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1895
+      },
+      {
         "id": "getty-99.PA.40",
         "title": "Young Italian Woman at a Table",
         "artist": "Paul Cézanne",
         "image": "https://media.getty.edu/iiif/image/fd907810-4079-49b2-bb0b-92ae4cd51d52/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1895
+      },
+      {
+        "id": "cleveland-1949.186",
+        "title": "Fight Between a Tiger and a Buffalo",
+        "artist": "Henri Rousseau",
+        "image": "https://openaccess-cdn.clevelandart.org/1949.186/1949.186_web.jpg",
+        "category": "油画",
+        "year": 1908
+      },
+      {
+        "id": "ngaidx-66439",
+        "title": "The Wind",
+        "artist": "Félix Vallotton",
+        "image": "https://api.nga.gov/iiif/d667be6d-6d30-47f4-8160-ca5971691ad4/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1910
       },
       {
         "id": "ngaidx-46551",
@@ -2246,6 +3566,22 @@
         "image": "https://api.nga.gov/iiif/b87b09a9-bc5c-4c95-8010-69c7c2abcd05/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1917
+      },
+      {
+        "id": "ngaidx-71458",
+        "title": "The Church of Souain",
+        "artist": "Félix Vallotton",
+        "image": "https://api.nga.gov/iiif/d24bdec0-5069-4768-96bd-583ca9629c0f/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1917
+      },
+      {
+        "id": "ngaidx-46553",
+        "title": "Marigolds and Tangerines",
+        "artist": "Félix Vallotton",
+        "image": "https://api.nga.gov/iiif/68c6a43b-196f-40b2-bfd8-f78d0805e9fd/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1924
       }
     ]
   },
@@ -2255,7 +3591,7 @@
     "title": "英国绘画：从庚斯博罗到透纳",
     "note": "十八世纪的英国肖像讲究体面：庚斯博罗的绸缎、雷诺兹的仪态、罗姆尼与雷伯恩的眼神。到下一代，透纳与康斯太勃尔把目光从人移到天气。这一展看一个国家的趣味怎样从客厅走向旷野。",
     "tagline": "雾里的光与体面",
-    "credit": "13 位名家 · 2 家开放馆藏",
+    "credit": "15 位名家 · 3 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-61392",
@@ -2418,6 +3754,30 @@
         "year": 1790
       },
       {
+        "id": "ngaidx-52274",
+        "title": "Mrs. George Hill",
+        "artist": "Sir Henry Raeburn",
+        "image": "https://api.nga.gov/iiif/f9cb9e95-adf8-4732-a740-62b7885a4f43/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1790
+      },
+      {
+        "id": "ngaidx-1176",
+        "title": "Mrs. Robert Blencowe",
+        "artist": "Sir Thomas Lawrence",
+        "image": "https://api.nga.gov/iiif/e064a5cd-ad93-48e1-bfab-b9edc6920baf/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1792
+      },
+      {
+        "id": "ngaidx-103",
+        "title": "Lady Mary Templetown and Her Eldest Son",
+        "artist": "Sir Thomas Lawrence",
+        "image": "https://api.nga.gov/iiif/03d67dc2-0626-4dab-83a6-c93bb0026f29/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1802
+      },
+      {
         "id": "ngaidx-166478",
         "title": "Boats Carrying Out Anchors to the Dutch Men of War",
         "artist": "Joseph Mallord William Turner",
@@ -2458,6 +3818,14 @@
         "year": 1820
       },
       {
+        "id": "ngaidx-50851",
+        "title": "Francis Charles Seymour-Conway, 3rd Marquess of Hertford",
+        "artist": "Sir Thomas Lawrence",
+        "image": "https://api.nga.gov/iiif/499c34e9-a774-428c-aa8c-98aa3a248f87/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1822
+      },
+      {
         "id": "ngaidx-116",
         "title": "Mortlake Terrace",
         "artist": "Joseph Mallord William Turner",
@@ -2472,6 +3840,14 @@
         "image": "https://api.nga.gov/iiif/bf907138-43ba-4e12-bef6-b82634074555/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1841
+      },
+      {
+        "id": "va-FA.218[O]",
+        "title": "A Chinese Sow",
+        "artist": "James Ward",
+        "image": "https://framemark.vam.ac.uk/collections/2007BP0726/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1855
       },
       {
         "id": "ngaidx-61254",
@@ -2505,8 +3881,24 @@
     "title": "美国绘画：新大陆的目光",
     "note": "斯图亚特画下建国者的面孔，卡特林赶在消失之前记录平原上的部族，科尔与丘奇把荒野画成史诗；再到荷马的海、埃金斯的手术室、萨金特的笔与贝洛斯的城。两百年里，一个新国家学着看自己。",
     "tagline": "从建国肖像到西部荒野",
-    "credit": "10 位名家 · 2 家开放馆藏",
+    "credit": "35 位名家 · 2 家开放馆藏",
     "works": [
+      {
+        "id": "ngaidx-50264",
+        "title": "Dr. Samuel Boude",
+        "artist": "Benjamin West",
+        "image": "https://api.nga.gov/iiif/44f8d806-e2df-45a5-b2d9-97dc55c05552/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1755
+      },
+      {
+        "id": "ngaidx-50265",
+        "title": "Mary Bethel Boude (Mrs. Samuel Boude)",
+        "artist": "Benjamin West",
+        "image": "https://api.nga.gov/iiif/5e2739d4-ac76-4748-993a-234cbc67c29a/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1755
+      },
       {
         "id": "ngaidx-1096",
         "title": "Jane Browne",
@@ -2530,6 +3922,46 @@
         "image": "https://api.nga.gov/iiif/eddc41f9-a570-4408-a046-7d8bde0f1fe4/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1763
+      },
+      {
+        "id": "ngaidx-62968",
+        "title": "John Beale Bordley",
+        "artist": "Charles Willson Peale",
+        "image": "https://api.nga.gov/iiif/83508399-1a72-49c1-bb81-e4f719b01b3c/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1770
+      },
+      {
+        "id": "ngaidx-59964",
+        "title": "John Lothrop",
+        "artist": "John Durand",
+        "image": "https://api.nga.gov/iiif/4bedb9bb-2e4e-43ec-acaf-2b08df285ae5/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1770
+      },
+      {
+        "id": "ngaidx-59899",
+        "title": "Mrs. John Lothrop",
+        "artist": "John Durand",
+        "image": "https://api.nga.gov/iiif/71bff401-25ab-4643-b01e-33970c81f063/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1770
+      },
+      {
+        "id": "ngaidx-1103",
+        "title": "John Philip de Haas",
+        "artist": "Charles Willson Peale",
+        "image": "https://api.nga.gov/iiif/e65af52e-e493-49b8-802e-8a061c959437/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1772
+      },
+      {
+        "id": "ngaidx-177432",
+        "title": "Cupid, Stung by a Bee, Is Cherished by his Mother",
+        "artist": "Benjamin West",
+        "image": "https://api.nga.gov/iiif/8a0da638-ffac-4eed-9099-f9288d1ea5ab/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1774
       },
       {
         "id": "ngaidx-39729",
@@ -2556,12 +3988,100 @@
         "year": 1784
       },
       {
+        "id": "ngaidx-50684",
+        "title": "Benjamin and Eleanor Ridgely Laming",
+        "artist": "Charles Willson Peale",
+        "image": "https://api.nga.gov/iiif/f936e872-785c-443d-83b7-dbbd9c995e93/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1788
+      },
+      {
+        "id": "ngaidx-42435",
+        "title": "Anna Maria Cumpston",
+        "artist": "Charles Peale Polk",
+        "image": "https://api.nga.gov/iiif/96b0b93a-0689-4852-9c3b-83eafd53c647/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1790
+      },
+      {
+        "id": "ngaidx-34045",
+        "title": "General Washington at Princeton",
+        "artist": "Charles Peale Polk",
+        "image": "https://api.nga.gov/iiif/0b4bee4d-350a-4efb-8417-abcff7820fa1/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1790
+      },
+      {
         "id": "ngaidx-66250",
         "title": "Rubens Peale with a Geranium",
         "artist": "Rembrandt Peale",
         "image": "https://api.nga.gov/iiif/4edf65ab-136c-4c73-a6c1-57630a3e8fcb/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1801
+      },
+      {
+        "id": "ngaidx-176396",
+        "title": "Thomas Corcoran",
+        "artist": "Charles Peale Polk",
+        "image": "https://api.nga.gov/iiif/2fa332fd-b739-4390-977b-9d3d4ab1e8a0/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1802
+      },
+      {
+        "id": "ngaidx-42416",
+        "title": "Joseph Leman",
+        "artist": "Jacob Eichholtz",
+        "image": "https://api.nga.gov/iiif/168fa42b-4336-484d-bf66-e055c517e801/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1808
+      },
+      {
+        "id": "ngaidx-42417",
+        "title": "Miss Leman",
+        "artist": "Jacob Eichholtz",
+        "image": "https://api.nga.gov/iiif/50c48289-9683-4464-81b5-5221ad3f6b7b/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1808
+      },
+      {
+        "id": "ngaidx-42414",
+        "title": "Mr. Kline",
+        "artist": "Jacob Eichholtz",
+        "image": "https://api.nga.gov/iiif/ab2c0c19-229e-4435-857f-231e71811b12/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1808
+      },
+      {
+        "id": "ngaidx-32591",
+        "title": "Joseph Dugan",
+        "artist": "Thomas Sully",
+        "image": "https://api.nga.gov/iiif/e021239f-5307-48bb-ba50-f721721a5352/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1810
+      },
+      {
+        "id": "ngaidx-33748",
+        "title": "Captain Charles Stewart",
+        "artist": "Thomas Sully",
+        "image": "https://api.nga.gov/iiif/9f7dbf88-1350-4e14-8bf5-38cffaecdc0c/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1811
+      },
+      {
+        "id": "ngaidx-176888",
+        "title": "Portrait of a Gentleman",
+        "artist": "Ammi Phillips",
+        "image": "https://api.nga.gov/iiif/f8932bcc-9ced-432b-9f01-6cf68acba256/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1812
+      },
+      {
+        "id": "ngaidx-177017",
+        "title": "Portrait of a Lady",
+        "artist": "Ammi Phillips",
+        "image": "https://api.nga.gov/iiif/47771d56-27ce-476b-bf66-0969ff4e3887/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1812
       },
       {
         "id": "ngaidx-110101",
@@ -2572,12 +4092,28 @@
         "year": 1814
       },
       {
+        "id": "ngaidx-34059",
+        "title": "Robert Walsh",
+        "artist": "Thomas Sully",
+        "image": "https://api.nga.gov/iiif/185122b2-a458-437a-b202-89c4fe0f4353/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1814
+      },
+      {
         "id": "ngaidx-34133",
         "title": "Richardson Stuart",
         "artist": "Rembrandt Peale",
         "image": "https://api.nga.gov/iiif/b507e4a2-8c24-4c0e-ae3a-8d3b19738ad0/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1815
+      },
+      {
+        "id": "ngaidx-42456",
+        "title": "Alsa Slade",
+        "artist": "Ammi Phillips",
+        "image": "https://api.nga.gov/iiif/9532824b-2c14-44bc-889c-138047573604/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1816
       },
       {
         "id": "ngaidx-164944",
@@ -2596,6 +4132,14 @@
         "year": 1822
       },
       {
+        "id": "ngaidx-71370",
+        "title": "Fruit Still Life with Chinese Export Basket",
+        "artist": "James Peale",
+        "image": "https://api.nga.gov/iiif/c2c3e6e1-2d82-46a9-81a3-040a0eeae5a3/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1824
+      },
+      {
         "id": "ngaidx-178141",
         "title": "Washington before Yorktown",
         "artist": "Rembrandt Peale",
@@ -2604,12 +4148,84 @@
         "year": 1824
       },
       {
+        "id": "ngaidx-52949",
+        "title": "Biel Le Doyt",
+        "artist": "Erastus Salisbury Field",
+        "image": "https://api.nga.gov/iiif/91c27b58-20be-4a10-bd49-aa7366c7c89d/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1827
+      },
+      {
+        "id": "ngaidx-43450",
+        "title": "Man with Vial",
+        "artist": "Erastus Salisbury Field",
+        "image": "https://api.nga.gov/iiif/d5c1f35b-f828-4eab-b3aa-424b2fca9a37/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1827
+      },
+      {
+        "id": "ngaidx-43451",
+        "title": "Wife of Man with Vial",
+        "artist": "Erastus Salisbury Field",
+        "image": "https://api.nga.gov/iiif/9d2cbcd0-9be6-488c-bb12-61cf96af2095/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1827
+      },
+      {
         "id": "ngaidx-50656",
         "title": "The Female Eagle - Shawano",
         "artist": "George Catlin",
         "image": "https://api.nga.gov/iiif/9330041d-ca38-4319-aa12-6c10a784f88a/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1830
+      },
+      {
+        "id": "ngaidx-1125",
+        "title": "Major Thomas Biddle",
+        "artist": "Thomas Wilcocks Sully and Thomas Sully",
+        "image": "https://api.nga.gov/iiif/4a9d80ee-0d43-4b24-8bc7-cc60ff6691bd/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1832
+      },
+      {
+        "id": "ngaidx-50303",
+        "title": "Connecticut Sea Captain",
+        "artist": "Isaac Sheffield",
+        "image": "https://api.nga.gov/iiif/966daf66-223c-4e5c-9b7a-64b0de6bc83c/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1833
+      },
+      {
+        "id": "ngaidx-50304",
+        "title": "Connecticut Sea Captain's Wife",
+        "artist": "Isaac Sheffield",
+        "image": "https://api.nga.gov/iiif/264337ff-9a77-4837-a58a-e36e8743cddd/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1833
+      },
+      {
+        "id": "ngaidx-166439",
+        "title": "The Departure",
+        "artist": "Thomas Cole",
+        "image": "https://api.nga.gov/iiif/dec22590-2c27-44e7-8a1a-e79a2e2b6e34/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1837
+      },
+      {
+        "id": "cleveland-1961.39",
+        "title": "View of Florence",
+        "artist": "Thomas Cole",
+        "image": "https://openaccess-cdn.clevelandart.org/1961.39/1961.39_web.jpg",
+        "category": "油画",
+        "year": 1837
+      },
+      {
+        "id": "ngaidx-50728",
+        "title": "Sketch for Ohio State Capitol Design",
+        "artist": "Thomas Cole",
+        "image": "https://api.nga.gov/iiif/23f6c82f-a9d5-480c-b675-dc1f4e454bee/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1838
       },
       {
         "id": "ngaidx-50657",
@@ -2628,12 +4244,68 @@
         "year": 1844
       },
       {
+        "id": "ngaidx-166436",
+        "title": "Niagara",
+        "artist": "Frederic Edwin Church",
+        "image": "https://api.nga.gov/iiif/4d6a4fa1-db74-4586-a753-9951bc5945a3/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1857
+      },
+      {
+        "id": "ngaidx-195502",
+        "title": "Fruit",
+        "artist": "Harriet Cany Peale",
+        "image": "https://api.nga.gov/iiif/750f7d6b-ce40-4a69-9548-f936e8a3d16f/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1860
+      },
+      {
         "id": "ngaidx-1238",
         "title": "Grey and Silver: Chelsea Wharf",
         "artist": "James McNeill Whistler",
         "image": "https://api.nga.gov/iiif/c1c74893-90dd-4f36-8201-36db7f2cf241/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1864
+      },
+      {
+        "id": "ngaidx-101282",
+        "title": "View of Marshfield",
+        "artist": "Martin Johnson Heade",
+        "image": "https://api.nga.gov/iiif/bee6f463-f1bb-4362-89e6-632afb7959b5/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1866
+      },
+      {
+        "id": "ngaidx-126146",
+        "title": "Apple Blossoms in a Vase",
+        "artist": "Martin Johnson Heade",
+        "image": "https://api.nga.gov/iiif/078614dc-da67-4ef1-a970-51291ed6b4b8/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1867
+      },
+      {
+        "id": "ngaidx-56574",
+        "title": "Beach at Beverly",
+        "artist": "John Frederick Kensett",
+        "image": "https://api.nga.gov/iiif/e36f10fe-8366-4753-a447-a9467fb4de32/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1869
+      },
+      {
+        "id": "ngaidx-61244",
+        "title": "Cattleya Orchid and Three Hummingbirds",
+        "artist": "Martin Johnson Heade",
+        "image": "https://api.nga.gov/iiif/0dde1c3c-6c08-431d-85e2-7288c2c93f26/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1871
+      },
+      {
+        "id": "ngaidx-53813",
+        "title": "View of the Tiber near Perugia",
+        "artist": "George Inness",
+        "image": "https://api.nga.gov/iiif/4e1c9d12-3f6c-4290-81d4-358b2c0682c7/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1872
       },
       {
         "id": "cleveland-1954.128",
@@ -2658,6 +4330,38 @@
         "image": "https://api.nga.gov/iiif/600fb1fc-c22e-4cb1-a6c1-74044a9fc705/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1873
+      },
+      {
+        "id": "ngaidx-46426",
+        "title": "Lake Albano, Sunset",
+        "artist": "George Inness",
+        "image": "https://api.nga.gov/iiif/9fdba581-b3f5-43c5-977a-f0d4c4835581/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1874
+      },
+      {
+        "id": "ngaidx-178145",
+        "title": "Hillside at Étretat",
+        "artist": "George Inness",
+        "image": "https://api.nga.gov/iiif/7a6e9543-98a0-481f-a9ef-c5abbb0d3103/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1876
+      },
+      {
+        "id": "ngaidx-166428",
+        "title": "Mount Corcoran",
+        "artist": "Albert Bierstadt",
+        "image": "https://api.nga.gov/iiif/b5657933-52bc-4bfa-9bb9-12ea235e7198/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1876
+      },
+      {
+        "id": "ngaidx-50299",
+        "title": "El Rio de Luz (The River of Light)",
+        "artist": "Frederic Edwin Church",
+        "image": "https://api.nga.gov/iiif/9d96691b-10b2-44c9-8670-a642e0cd9ce2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1877
       },
       {
         "id": "ngaidx-66414",
@@ -2732,6 +4436,38 @@
         "year": 1888
       },
       {
+        "id": "ngaidx-124525",
+        "title": "The Last of the Buffalo",
+        "artist": "Albert Bierstadt",
+        "image": "https://api.nga.gov/iiif/d5d978ed-61c4-4c14-8c5d-1c2444d76301/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1888
+      },
+      {
+        "id": "ngaidx-110278",
+        "title": "The Blue Envelope",
+        "artist": "John Frederick Peto",
+        "image": "https://api.nga.gov/iiif/4efb17f3-cbf0-47dd-9610-f780294305b4/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1890
+      },
+      {
+        "id": "ngaidx-110277",
+        "title": "The Old Kettle",
+        "artist": "John Frederick Peto",
+        "image": "https://api.nga.gov/iiif/352c1078-64f2-4097-b403-c856aa247021/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1890
+      },
+      {
+        "id": "ngaidx-54191",
+        "title": "The Old Violin",
+        "artist": "John Frederick Peto",
+        "image": "https://api.nga.gov/iiif/1312dab4-b852-44f8-92f6-472151626200/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1890
+      },
+      {
         "id": "ngaidx-35081",
         "title": "Alice Butt",
         "artist": "James McNeill Whistler",
@@ -2746,6 +4482,110 @@
         "image": "https://api.nga.gov/iiif/c2dca112-8970-4ad5-a96c-e15152e19291/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1899
+      },
+      {
+        "id": "ngaidx-195635",
+        "title": "An English Cod",
+        "artist": "William Merritt Chase",
+        "image": "https://api.nga.gov/iiif/58e2aadf-5b74-4a4c-b2ae-7e602250e7ac/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1904
+      },
+      {
+        "id": "ngaidx-69592",
+        "title": "Elizabeth Virginia Laning Bradner Smith (Mrs. George Cotton Smith)",
+        "artist": "Robert Henri",
+        "image": "https://api.nga.gov/iiif/c9b39027-5b86-43d4-ac30-980475329d7e/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1908
+      },
+      {
+        "id": "ngaidx-69591",
+        "title": "George Cotton Smith",
+        "artist": "Robert Henri",
+        "image": "https://api.nga.gov/iiif/3bb9a72d-d8e0-4364-9423-28aaacdbbb44/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1908
+      },
+      {
+        "id": "ngaidx-46557",
+        "title": "Blue Morning",
+        "artist": "George Bellows",
+        "image": "https://api.nga.gov/iiif/acc96e3f-6b67-443a-b2af-6d6ba7d1b664/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1909
+      },
+      {
+        "id": "cleveland-1922.1133",
+        "title": "Stag at Sharkey's",
+        "artist": "George Bellows",
+        "image": "https://openaccess-cdn.clevelandart.org/1922.1133/1922.1133_web.jpg",
+        "category": "油画",
+        "year": 1909
+      },
+      {
+        "id": "ngaidx-46558",
+        "title": "The Lone Tenement",
+        "artist": "George Bellows",
+        "image": "https://api.nga.gov/iiif/bf35b647-0355-44d7-a684-5a193a937b9d/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1909
+      },
+      {
+        "id": "nga-222",
+        "title": "Volendam Street Scene",
+        "artist": "Robert Henri",
+        "image": "https://api.nga.gov/iiif/fa81f65e-457b-4513-b374-93bc55b19cf2/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1910
+      },
+      {
+        "id": "ngaidx-46631",
+        "title": "Nude Seated",
+        "artist": "Childe Hassam",
+        "image": "https://api.nga.gov/iiif/40d7c2c9-36f2-47d8-be55-889dc6f4e53c/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1912
+      },
+      {
+        "id": "ngaidx-166494",
+        "title": "The New York Window",
+        "artist": "Childe Hassam",
+        "image": "https://api.nga.gov/iiif/4848271f-e2ab-47e6-9055-cfab45b24b66/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1912
+      },
+      {
+        "id": "ngaidx-195727",
+        "title": "Self-Portrait",
+        "artist": "William Merritt Chase",
+        "image": "https://api.nga.gov/iiif/eabc645e-1ee3-49a3-84c9-a9749bad4573/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1915
+      },
+      {
+        "id": "ngaidx-195490",
+        "title": "Old House at East Hampton",
+        "artist": "Childe Hassam",
+        "image": "https://api.nga.gov/iiif/feacc066-4ff8-417c-b2be-f38de838e530/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1916
+      },
+      {
+        "id": "ngaidx-166498",
+        "title": "Landscape with Figures",
+        "artist": "Maurice Prendergast",
+        "image": "https://api.nga.gov/iiif/8386dbf7-9c18-4027-b132-7ad226dead26/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1921
+      },
+      {
+        "id": "ngaidx-42925",
+        "title": "The Fire Boss",
+        "artist": "George Luks",
+        "image": "https://api.nga.gov/iiif/2bab2cfc-3cb6-45e5-a030-1779aedb5981/full/!800,800/0/default.jpg",
+        "category": "油画",
+        "year": 1925
       }
     ]
   },
@@ -2755,7 +4595,7 @@
     "title": "东亚绘画：线条与留白",
     "note": "浮世绘把市井与风景压进平涂的色块，歌川广重的一场骤雨、葛饰北斋的一朵浪，后来漂到欧洲改变了构图；另一边，五牛图与千里江山图用长卷把时间铺开。线条的快慢与留白的宽窄，是这一展的全部。",
     "tagline": "不画满，才看得远",
-    "credit": "20 位名家 · 3 家开放馆藏",
+    "credit": "20 位名家 · 4 家开放馆藏",
     "works": [
       {
         "id": "dpm-6568258676ae43e3ac36ebb8d270ed03",
@@ -2886,34 +4726,10 @@
         "year": 1790
       },
       {
-        "id": "va-D.64-1898",
-        "title": "A Stone Cutter",
-        "artist": "Puqua",
-        "image": "https://framemark.vam.ac.uk/collections/2006AK2268/full/!800,800/0/default.jpg",
-        "category": "其他",
-        "year": 1790
-      },
-      {
         "id": "va-D.85-1898",
         "title": "Applying Paint",
         "artist": "Puqua",
         "image": "https://framemark.vam.ac.uk/collections/2023NM5927/full/!800,800/0/default.jpg",
-        "category": "其他",
-        "year": 1790
-      },
-      {
-        "id": "va-D.66-1898",
-        "title": "Woman Embroidering",
-        "artist": "Puqua",
-        "image": "https://framemark.vam.ac.uk/collections/2023NM5920/full/!800,800/0/default.jpg",
-        "category": "其他",
-        "year": 1790
-      },
-      {
-        "id": "va-D.59-1898",
-        "title": "Woman Spooling",
-        "artist": "Puqua",
-        "image": "https://framemark.vam.ac.uk/collections/2006AG1567/full/!800,800/0/default.jpg",
         "category": "其他",
         "year": 1790
       },
@@ -2940,6 +4756,22 @@
         "image": "https://framemark.vam.ac.uk/collections/2007BL4111/full/!800,800/0/default.jpg",
         "category": "中国画",
         "year": 1825
+      },
+      {
+        "id": "met-JP2960",
+        "title": "South Wind, Clear Sky",
+        "artist": "Katsushika Hokusai",
+        "image": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/55736/main-image",
+        "category": "日本画",
+        "year": 1830
+      },
+      {
+        "id": "met-JP1847",
+        "title": "Under the Wave off Kanagawa",
+        "artist": "Katsushika Hokusai",
+        "image": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/45434/main-image",
+        "category": "日本画",
+        "year": 1831
       },
       {
         "id": "va-E.599-1899",

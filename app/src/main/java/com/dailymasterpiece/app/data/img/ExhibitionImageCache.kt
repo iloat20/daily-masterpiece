@@ -156,7 +156,7 @@ class ExhibitionImageCache(
     }
 
     private fun launchWarm(first: List<String>, later: List<String>) {
-        // The plan can hold 360 URLs: every `cached()` is a filesystem stat,
+        // The plan can hold ~600 URLs: every `cached()` is a filesystem stat,
         // so the whole scan belongs on IO, never on the calling (main) thread.
         scope.launch(io) {
             warmBatch(first)
@@ -273,7 +273,7 @@ class ExhibitionImageCache(
         }
     }
 
-    /** Counting 360 files must stay off the main thread. */
+    /** Counting hundreds of files must stay off the main thread. */
     private fun refreshStatus() {
         scope.launch(io) {
             val snapshot = synchronized(lock) { desired.toList() }
@@ -332,10 +332,12 @@ class ExhibitionImageCache(
         private const val PARALLEL = 3
         private const val MIN_IMAGE_BYTES = 2048L
         private const val MAX_SINGLE_BYTES = 4L * 1024 * 1024
-        // 360 works at ~170 KB each ≈ 62 MB. 96 MB leaves headroom for the
-        // CDNs that do not honour a width (Cleveland's fixed _web.jpg).
-        private const val MAX_TOTAL_BYTES = 96L * 1024 * 1024
-        private const val MAX_FILES = 400
+        // 589 works at ~170 KB each ≈ 100 MB. 140 MB leaves headroom for the
+        // CDNs that do not honour a width (Cleveland's fixed _web.jpg) and for
+        // a dataset that grows again — exhibitions no longer have a quota, so
+        // the count follows the themes rather than a fixed 12 x 30.
+        private const val MAX_TOTAL_BYTES = 140L * 1024 * 1024
+        private const val MAX_FILES = 700
         private const val REVISION_DEBOUNCE_MS = 300L
         private const val COVERS_PER_SHOW = 4
 
@@ -392,7 +394,7 @@ class ExhibitionImageCache(
             return WarmPlan(priority, all - priority.toSet())
         }
 
-        /** Deterministic spread across the hang; every themed show has 30 works. */
+        /** Deterministic spread across the hang, whatever size the show is. */
         fun coverUrls(urls: List<String>, count: Int = COVERS_PER_SHOW): List<String> {
             if (urls.isEmpty()) return emptyList()
             if (urls.size <= count) return urls

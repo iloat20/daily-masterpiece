@@ -81,8 +81,8 @@ class ExhibitionImageCacheTest {
         }
         assertEquals(plan.priority, plan.priority.distinct())
         assertTrue(plan.priority.none { it in plan.rest })
-        // The thematic dataset hangs 12 x 30 = 360 distinct pictures; the
-        // full-year plan must eventually cover every one of them.
+        // The synthetic shows hold 12 x 30 distinct pictures; the full-year
+        // plan must eventually cover every one of them.
         assertEquals(12 * 30, (plan.priority + plan.rest).distinct().size)
         assertTrue(plan.priority.size < 12 * 30)
     }

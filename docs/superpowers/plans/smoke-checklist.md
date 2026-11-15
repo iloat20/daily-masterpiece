@@ -6,10 +6,10 @@
 
 ## 自动化状态（当前）
 - `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleRelease`：BUILD SUCCESSFUL
-- `testDebugUnitTest`：**161 tests / 0 failures / 0 errors / 0 skipped**（新增 `BundledCoversTest` 4 项与 `CommonsImageTest.metApiImageIsHandedBackUntouched`；`DailyScheduleTest` 的「相邻不共享作者」在收紧为具名作者判重后重新通过；`CollectionDatasetTest` 6 项：每月一题、每展恰好 30 件、题名/作者/图片/年代、360 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`CollectionIndexTest` 增补 `tagline/credit/yearFrom/yearTo` 断言；`ExhibitionImageCacheTest` 8 项，含 12×30 预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
-- `collections.json` 校验：**12 个主题展 / 每展 30 件 / 共 360 幅**；图片 URL、work id、作者+题名三项各 360 个全局唯一；无匿名/泛称作者；每展 10–21 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
-- `node scripts/build_thematic_collections.mjs --dry-run`：12 展全部 picked 30，`OK: 12 themes × 30 works = 360 unique, signed works`；重复运行写出的文件字节一致（确定性/幂等）
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（3,762,356 bytes，其中 46 张随包封面 817 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 × 30 件 = 360 幅
+- `testDebugUnitTest`：**162 tests / 0 failures / 0 errors / 0 skipped**（`CollectionDatasetTest` 6 项：每月一题、**每展至少 1 件**（不再有 30 件名额）、题名/作者/图片/年代、589 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`BundledCoversTest` 4 项守住 47 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
+- `collections.json` 校验：**12 个主题展 / 各展 29–88 件 / 共 589 幅**；图片 URL、work id、作者+题名三项各 589 个全局唯一；无匿名/泛称作者；每展 ≥8 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
+- `node scripts/build_thematic_collections.mjs --dry-run`：`OK: 12 themes = 589 unique, signed works`，逐展 63/29/43/56/48/56/47/58/37/35/88/29；重复运行写出的文件字节一致（确定性/幂等）；`--stats` 只打印各主题的候选规模
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（3,800,516 bytes，其中 47 张随包封面 826 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 / 589 幅
 - `apksigner verify --verbose`：V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `423020be…6ab8754519d3b3092f579b8515e4b`
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**10 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
@@ -21,15 +21,15 @@
 - 探索页顶部 12 张卡片：本月大卡 4 幅错落挂画 + 朱红罗马月份印章 + 展签 + 策展短句；其余 11 个小卡各挂 2 幅；展签署名为「N 位名家 · M 家开放馆藏」
 - **探索页顺序：特展 → 检索框 → 展厅 chip → 分类 → 挂画墙**（2026-11-15 用户要求「先看特展」）。它们同处一个 `LazyVerticalGrid`，特展块是第 0 项，检索块带稳定 `key = "filters"`；输入第一个字符时特展块隐藏，检索块上移到页首但不重建（否则输入框会失焦）。
 - 专题详情页首项是一整排 4 幅挂画，下方才是按年代排列的 30 幅作品网格；三种挂画构图按月轮换
-- `ExhibitionImageCache` 在 Application 启动后记住完整 360 幅计划，但**只在非计费网络执行**：`DailyApp` 的 `ConnectivityManager.NetworkCallback` 推送 `setMetered()`，移动数据 / 未知网络完全不下载，Wi-Fi 出现自动续传；下载中掉 Wi-Fi 在下一个 16KB 块停止。目录为 `cacheDir/exhibitions/v3/`，启动时清理 v1/v2 旧大图；预热仍分「本月 30 + 12 组封面 48 → 其余 282」两批
+- `ExhibitionImageCache` 在 Application 启动后记住完整 589 幅计划，但**只在非计费网络执行**：`DailyApp` 的 `ConnectivityManager.NetworkCallback` 推送 `setMetered()`，移动数据 / 未知网络完全不下载，Wi-Fi 出现自动续传；下载中掉 Wi-Fi 在下一个 16KB 块停止。目录为 `cacheDir/exhibitions/v3/`，启动时清理 v1/v2 旧大图；预热分「本月整展 + 12 组封面 48 → 其余」两批；容量 **700 文件 / 140MB**（589 幅 × ~170KB ≈ 100MB）
 - **640px 展墙图，不是最高清主图**：各图片域实测整套约 62MB（1024px 为 112MB，省 45%）；上限单文件 4MB / 96MB / 400 文件。`CommonsImage.cacheUrl()` 把 Mia 的 16.8MB `_full.jpg` 换成 400px 档（原图连旧 12MB 上限都过不了）；高清图仅在详情 / 缩放 / 下载时按需联网，网络回退 800px
 - `CachedArtworkImage` 把本地 `File` 放在 Coil 候选链首位，缓存落盘经 `revision` 流触发重绘；网络候选链兜底。原子写、按魔数识别 `.jpg/.png/.gif/.webp`、CDN 错误页不入缓存
-- 探索页特展条与设置页显示缓存提示：移动数据「已暂停 · 等待 Wi-Fi」/ Wi-Fi「正在缓存 · N/360」，含剩余体积估算，全部就绪后自动消失
+- 探索页特展条与设置页显示缓存提示：移动数据「已暂停 · 等待 Wi-Fi」/ Wi-Fi「正在缓存 · N/589」，含剩余体积估算，全部就绪后自动消失
 - 手动冒烟（逐项）：
   - [ ] 杀进程后首次冷启动（Wi-Fi）：等待数秒再进探索页，本月大卡 4 幅、其余卡片 2 幅均**直接出图**，无转圈 / 无占位闪烁
   - [ ] 清缓存后冷启动（Wi-Fi）：`ExhibitionImageCache` 后台落盘期间已在探索页，图片应从占位自动变为墙上实图（验证 `revision` 重绘）
   - [ ] 纯移动数据冷启动：探索页与设置页显示「已暂停 · 等待 Wi-Fi」，用流量统计确认**没有任何批量图片下载**；用户主动浏览单张仍可按需加载，不出现整墙空白
-  - [ ] 移动数据 → 连上 Wi-Fi（无需重进页面）：提示变为「正在缓存」，剩余张数递减到 0 后提示自动消失；全年 360 幅补齐
+提示变为「正在缓存」，剩余张数递减到 0 后提示自动消失；全年 589 幅补齐
   - [ ] Wi-Fi 预热中途关闭 Wi-Fi / 切到移动数据：下载立即停止，未完成的 `.tmp` 不落成完整文件；恢复 Wi-Fi 后续传不重复下载
   - [ ] 三主题下提示条底色与文字对比度可读（Archive 浅色主题尤甚）；窄屏 360dp 文案不截断溢出
   - [ ] 设置页「特展图片」的体积估算与状态、「关于」中的展数 / 件数与实际数据一致
