@@ -31,4 +31,13 @@ class WidgetCopyTest {
         assertEquals("“水边”", WidgetCopy.quoted(" 水边 "))
         assertEquals("", WidgetCopy.quoted("   "))
     }
+
+    @Test
+    fun creditJoinsMakerAndDate() {
+        assertEquals("透纳 · 1835", WidgetCopy.credit("透纳", "1835"))
+        // A missing half must not leave a dangling separator on the wall.
+        assertEquals("透纳", WidgetCopy.credit("透纳", "  "))
+        assertEquals("1835", WidgetCopy.credit("", "1835"))
+        assertEquals("", WidgetCopy.credit("  ", ""))
+    }
 }

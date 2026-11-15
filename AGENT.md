@@ -31,8 +31,10 @@
 - 特展封面由 `scripts/build_cover_thumbnails.mjs` 生成到 `assets/covers/`（256px、索引 `covers/index.json`、按 sha1 命名）。**不要手工往目录里丢图**：`BundledCoversTest` 会校验索引里的每一条都指向真实小 JPEG、都确实是 256px 档、且都是 UI 真正会挂的封面。本项目为个人自用，**版权不作为排除理由**（故宫两张已随包，页面照常署名）；Cleveland / SMK 只是因为取不到小尺寸档才跳过。加新图源时先确认能取到 ≤64KB 的 thumbnail。
 
 ## 桌面小组件约定（2026-11-15 起）
-- 展签是「标题 / 细线 / 画家 / 馆名 / 年代 + 贴底日期」的固定栈。**日期与星期必须钉在底边**（画家与年代之间放 `Spacer(defaultWeight())`），不要再变回「紧跟年代」。
-- 标题行数由**剩余高度**决定：先算出下方各行占多少像素（`LINE_SPACING = 1.25` 已含余量），再据此求三行能用的字号上限；放不下三行就退回两行。不要写死 3 行——高度不够时 Column 会裁掉最后一个子元素，而被裁的正是日期。
-- `WidgetType` 必须用 **serif** 度量（渲染字体是 `FontFamily.Serif`）。用 sans-serif 量出来的行数偏少，正是「测量说放得下、启动器上却出现省略号」的原因。
-- 画家字号夹到不超过标题（`minOf(artistFit, titleSp)`），否则长标题把标题压到 9sp 后，层级会倒过来。
+- 展签是「标题 / 画家 · 年代 / 馆名 + 贴底日期」的固定栈，标题下方**不再有细线**。日期与星期必须钉在底边（馆名之后放 `Spacer(defaultWeight())`），不要再变回「紧跟馆名」。
+- **度量必须用 `scaledDensity`（`density × fontScale`），不是 `density`**。`sp` 是按 scaledDensity 解析的；用 density 量会系统性偏小，用户把系统字号调大后就是「测量说三行、启动器画四行、最后一行带省略号」。这一条是 2026-11-15 真机复现的根因，改排版先检查它。
+- 行高不要用「字号 × 系数」估算，用 `WidgetType.lineHeight()`（`StaticLayout.height`）。估算会同时多留和多占，把标题的行预算算错。标题字号上限由 `maxHeightPx` 直接校验布局高度，宁可小一号也不能挤掉日期——高度不够时 Column 裁的是最后一个子元素。
+- 标题行数 2–4 由剩余高度算出；**上限 4** 是 4×2 的物理极限，再多的行在最小字号下也放不下。
+- `WidgetType` 必须用 **serif** 度量（渲染字体是 `FontFamily.Serif`），且度量宽度乘 `MEASURE_SLACK`（0.97）留折行余量。sans-serif 或少留余量，都会出现「测量说放得下、启动器上却出现省略号」。
+- 画家字号夹到不超过标题（`minOf(creditSp, titleSp)`），否则长标题把标题压小后，层级会倒过来。
 - 改图文比例、展签内边距或字号后，**必须 bump `RENDER_VERSION`**：裁切缓存的签名含它，不 bump 会在同尺寸下复用旧裁切，升级当天能看到占位图。

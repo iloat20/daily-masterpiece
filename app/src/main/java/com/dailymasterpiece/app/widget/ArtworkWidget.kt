@@ -22,7 +22,6 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.action.clickable
-import androidx.glance.background
 import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -136,41 +135,57 @@ class ArtworkWidget : GlanceAppWidget() {
         val artist = pick?.painting?.artist.orEmpty()
         val museum = pick?.painting?.museum.orEmpty()
         val year = pick?.painting?.year.orEmpty()
+        // Maker and date share a row: the title needs every line it can get, and
+        // the year reads fine beside the name.
+        val credit = WidgetCopy.credit(artist, year)
         val dateText = WidgetCopy.date(today)
         val weekdayText = WidgetCopy.weekday(today)
 
         val density = frame.density
-        val artistFit = WidgetType.fit(artist, captionWidth, density, ARTIST_MAX_SP, ARTIST_MIN_SP, 1, bold = false)
-        // The full institution name is allowed two lines; the year gets its own
-        // line so neither can ellipsise the other away.
-        val museumSp = WidgetType.fit(museum, captionWidth, density, MUSEUM_MAX_SP, MUSEUM_MIN_SP, 2, bold = false)
-        val museumLines = WidgetType.lines(museum, captionWidth, density, museumSp, bold = false).coerceAtMost(2)
+        // sp is resolved against scaledDensity, not density. Measuring with the
+        // raw density under-reports every line, so on a device with the system
+        // font size turned up the fit promised two or three lines and the
+        // launcher drew four — ending in an ellipsis that no amount of layout
+        // tuning upstream could prevent.
+        val textDensity = frame.textDensity
+        // Measure against a slightly narrower column than the one that renders:
+        // StaticLayout and the launcher's TextView can disagree by a hair at a
+        // word break, and when they do the loser is a whole word plus an ellipsis.
+        val measureWidth = (captionWidth * MEASURE_SLACK).toInt().coerceAtLeast(1)
+        val creditSp = WidgetType.fit(credit, measureWidth, textDensity, CREDIT_MAX_SP, CREDIT_MIN_SP, 1, bold = false)
+        // The full institution name is allowed two lines; the year rides with
+        // the artist, so neither can ellipsise the other away.
+        val museumSp = WidgetType.fit(museum, measureWidth, textDensity, MUSEUM_MAX_SP, MUSEUM_MIN_SP, 2, bold = false)
+        val museumLines = WidgetType.lines(museum, measureWidth, textDensity, museumSp, bold = false).coerceAtMost(2)
 
-        // The label is a fixed stack: title, rule, artist, museum, year, and the
-        // date footer pinned to the bottom. Price the rows below the title
-        // first, then let the leftover height decide the title's line budget —
-        // a Column that runs out of height clips its last child, and that child
-        // is the date.
-        fun linePx(sp: Float) = sp * density * LINE_SPACING
-        val reservedPx = (CAPTION_TOP_DP + CAPTION_BOTTOM_DP + RULE_BLOCK_DP + ARTIST_GAP_DP +
-            MUSEUM_GAP_DP + FOOTER_GAP_DP) * density +
-            linePx(artistFit) + museumLines * linePx(museumSp) +
-            linePx(YEAR_SP) + linePx(FOOTER_SP)
-        // The largest size three lines could use and still clear the footer.
-        val threeLineSp = (frame.height - reservedPx) / (3 * density * LINE_SPACING)
-        val titleLines = if (threeLineSp >= TITLE_MIN_SP) 3 else 2
+        // The label is a fixed stack: credit, museum, and the date footer pinned
+        // to the bottom. Price those rows first, then spend what is left on the
+        // title. A Column that runs out of height clips its last child — which
+        // is the date — so the line budget has to be derived, not guessed.
+        fun rowPx(sp: Float, bold: Boolean = false) =
+            WidgetType.lineHeight(textDensity, sp, bold).toFloat()
+        val reservedPx = (CAPTION_TOP_DP + CAPTION_BOTTOM_DP + TITLE_GAP_DP + CREDIT_GAP_DP +
+            FOOTER_GAP_DP) * density +
+            rowPx(creditSp) + museumLines * rowPx(museumSp) + rowPx(FOOTER_SP, bold = true)
+        val titleBudgetPx = (frame.height - reservedPx).coerceAtLeast(0f)
+        // Two lines is the floor, four is as many as a 4x2 wall can carry: past
+        // that the title would sit at the minimum size and still not fit. The
+        // fit then takes the largest size that stays inside the budget, so a
+        // short title is not shrunk just because a long one would be.
+        val titleLines = (titleBudgetPx / rowPx(TITLE_MIN_SP, bold = true)).toInt().coerceIn(2, 4)
         val titleSp = WidgetType.fit(
             title,
-            captionWidth,
-            density,
-            maxSp = if (titleLines == 3) minOf(TITLE_MAX_SP, threeLineSp) else TITLE_MAX_SP,
+            measureWidth,
+            textDensity,
+            maxSp = TITLE_MAX_SP,
             minSp = TITLE_MIN_SP,
             maxLines = titleLines,
-            bold = true
+            bold = true,
+            maxHeightPx = titleBudgetPx.toInt()
         )
-        // A title that had to shrink for a third line must still outrank the
-        // artist, or the label reads bottom-up on long-title days.
-        val artistSp = minOf(artistFit, titleSp)
+        // A title that had to shrink must still outrank the credit, or the label
+        // reads bottom-up on long-title days.
+        val creditDrawSp = minOf(creditSp, titleSp)
 
         if (pick != null && source != null) {
             prefs.edit().putString(signatureKey, signature).apply()
@@ -233,22 +248,22 @@ class ArtworkWidget : GlanceAppWidget() {
                                     fontFamily = FontFamily.Serif
                                 )
                             )
-                            Box(
-                                GlanceModifier.padding(vertical = RULE_GAP_DP.dp)
-                                    .height(1.dp)
-                                    .background(ColorProvider(Color(0xFF4A463F), Color(0xFF4A463F)))
-                            ) {}
-                            if (artist.isNotBlank()) {
+                            // No hairline under the title any more: with the
+                            // system font size turned up it cost thirteen dp of
+                            // height, which is the difference between a fourth
+                            // title line and an ellipsis.
+                            Spacer(GlanceModifier.height(TITLE_GAP_DP.dp))
+                            if (credit.isNotBlank()) {
                                 Text(
-                                    artist,
+                                    credit,
                                     maxLines = 1,
                                     style = TextStyle(
                                         color = ColorProvider(Color(0xFFDDD7C9), Color(0xFFDDD7C9)),
-                                        fontSize = artistSp.sp,
+                                        fontSize = creditDrawSp.sp,
                                         fontFamily = FontFamily.Serif
                                     )
                                 )
-                                Spacer(GlanceModifier.height(ARTIST_GAP_DP.dp))
+                                Spacer(GlanceModifier.height(CREDIT_GAP_DP.dp))
                             }
                             if (museum.isNotBlank()) {
                                 Text(
@@ -260,22 +275,10 @@ class ArtworkWidget : GlanceAppWidget() {
                                         fontFamily = FontFamily.Serif
                                     )
                                 )
-                                Spacer(GlanceModifier.height(MUSEUM_GAP_DP.dp))
-                            }
-                            if (year.isNotBlank()) {
-                                Text(
-                                    year,
-                                    maxLines = 1,
-                                    style = TextStyle(
-                                        color = ColorProvider(Color(0xFFB8B2A6), Color(0xFFB8B2A6)),
-                                        fontSize = YEAR_SP.sp,
-                                        fontFamily = FontFamily.Serif
-                                    )
-                                )
                             }
                             // Eats the leftover height, so the footer always
                             // lands on the bottom edge instead of trailing the
-                            // year wherever the caption happens to end.
+                            // caption wherever it happens to end.
                             Spacer(GlanceModifier.defaultWeight())
                             Spacer(GlanceModifier.height(FOOTER_GAP_DP.dp))
                             Row(GlanceModifier.fillMaxWidth()) {
@@ -353,7 +356,9 @@ class ArtworkWidget : GlanceAppWidget() {
         val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
         val width = (widthDp.coerceIn(180, 640) * metrics.density).toInt()
         val height = (heightDp.coerceIn(90, 320) * metrics.density).toInt()
-        return Frame(max(width, 1), max(height, 1), metrics.density)
+        // dp spacing does not follow the font scale, but sp does.
+        val fontScale = context.resources.configuration.fontScale
+        return Frame(max(width, 1), max(height, 1), metrics.density, metrics.density * fontScale)
     }
 }
 
@@ -377,7 +382,8 @@ class ArtworkWidgetReceiver : GlanceAppWidgetReceiver() {
 private fun cacheFile(context: Context, painting: Painting, width: Int, height: Int): File =
     File(File(context.cacheDir, "widget").apply { mkdirs() }, "${painting.id}_${width}x${height}_v$RENDER_VERSION.jpg")
 
-private data class Frame(val width: Int, val height: Int, val density: Float)
+/** [density] lays out dp, [textDensity] sizes sp — they differ by the system font scale. */
+private data class Frame(val width: Int, val height: Int, val density: Float, val textDensity: Float)
 
 private val TAG = "ArtworkWidget"
 private const val PREFS = "artwork_widget"
@@ -387,15 +393,22 @@ private const val KEY_SIGNATURE = "rendered_signature"
  * Change when WidgetArt.photo/wall output changes — or when the panel geometry
  * moves, which reshapes the crop — so stored bitmaps are not reused.
  */
-private const val RENDER_VERSION = 3
+private const val RENDER_VERSION = 4
 
 /**
- * The photo takes 11 of 20 columns. The old 3:5 split left the caption too
- * narrow for a long English title: three lines still ellipsised, and the label
- * looked crammed against the wall. The art keeps the larger half.
+ * The photo takes half the widget. At three fifths the caption column was too
+ * narrow for a long English title: three lines still ellipsised, and no amount
+ * of line budget fixes a column that only fits nineteen characters.
  */
-private const val PHOTO_WEIGHT_NUM = 11
-private const val PHOTO_WEIGHT_DEN = 20
+private const val PHOTO_WEIGHT_NUM = 1
+private const val PHOTO_WEIGHT_DEN = 2
+
+/**
+ * Shave the measuring column by a few percent. StaticLayout here and the
+ * launcher's TextView can break a line differently by a hair, and the loser is a
+ * whole word plus an ellipsis — which is exactly the bug this guards against.
+ */
+private const val MEASURE_SLACK = 0.97f
 
 /** Caption column padding, horizontal; CAPTION_PADDING_DP is what it costs in width. */
 private const val CAPTION_START_DP = 14f
@@ -406,27 +419,20 @@ private const val CAPTION_PADDING_DP = CAPTION_START_DP + CAPTION_END_DP
 private const val CAPTION_TOP_DP = 10f
 private const val CAPTION_BOTTOM_DP = 8f
 
-/** Hairline under the title: the 1dp rule plus [RULE_GAP_DP] above and below. */
-private const val RULE_GAP_DP = 6f
-private const val RULE_BLOCK_DP = 1f + RULE_GAP_DP * 2
-
-private const val ARTIST_GAP_DP = 3f
-private const val MUSEUM_GAP_DP = 2f
+/** Space under the title, then between the "maker · date" line and the institution. */
+private const val TITLE_GAP_DP = 4f
+private const val CREDIT_GAP_DP = 3f
 
 /** Breathing room the weighted spacer guarantees even when the frame is short. */
 private const val FOOTER_GAP_DP = 4f
 
 private const val TITLE_MAX_SP = 14f
 private const val TITLE_MIN_SP = 9f
-private const val ARTIST_MAX_SP = 9.5f
-private const val ARTIST_MIN_SP = 7.5f
+private const val CREDIT_MAX_SP = 9.5f
+private const val CREDIT_MIN_SP = 7.5f
 private const val MUSEUM_MAX_SP = 9f
 private const val MUSEUM_MIN_SP = 7f
-private const val YEAR_SP = 9f
 private const val FOOTER_SP = 11f
-
-/** Serif line height runs ~1.2x the point size; 1.25 keeps the height budget honest. */
-private const val LINE_SPACING = 1.25f
 
 /** Downloaded once at 1000px: enough for a 4x2 panel on any density, small enough to cache. */
 private const val SOURCE_PX = 1000

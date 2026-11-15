@@ -27,14 +27,18 @@ internal object WidgetType {
         maxSp: Float,
         minSp: Float,
         maxLines: Int,
-        bold: Boolean
+        bold: Boolean,
+        maxHeightPx: Int = Int.MAX_VALUE
     ): Float {
         if (text.isBlank() || widthPx <= 0) return maxSp
         val paint = paint(bold)
         var sp = maxSp
         while (sp >= minSp) {
             val layout = layout(text, paint, sp * density, widthPx)
-            if (layout.lineCount <= maxLines && endsWell(layout)) return sp
+            // Height is checked on the layout itself rather than on a line-count
+            // estimate: the label has to leave the date footer its room, and
+            // "lines x 1.2" is exactly the guess that gets that wrong.
+            if (layout.lineCount <= maxLines && endsWell(layout) && layout.height <= maxHeightPx) return sp
             sp -= STEP
         }
         return minSp
@@ -48,6 +52,16 @@ internal object WidgetType {
         if (text.isBlank() || widthPx <= 0) return 0
         return layout(text, paint(bold), sp * density, widthPx).lineCount
     }
+
+    /**
+     * Height of one row at [sp], straight from the text engine.
+     *
+     * Guessing "1.25 x the point size" was wrong in both directions: it made the
+     * label reserve more height than it used, so the title was denied a line it
+     * could actually have paid for.
+     */
+    fun lineHeight(density: Float, sp: Float, bold: Boolean): Int =
+        layout("Ag", paint(bold), sp * density, PROBE_WIDTH).height
 
     private fun paint(bold: Boolean) = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
         // The same family the Text composable asks for, so the measurement is
@@ -72,4 +86,7 @@ internal object WidgetType {
     }
 
     private const val STEP = 0.5f
+
+    /** Wide enough that the probe string never wraps. */
+    private const val PROBE_WIDTH = 10_000
 }

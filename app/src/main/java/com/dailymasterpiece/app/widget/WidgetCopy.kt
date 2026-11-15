@@ -21,4 +21,11 @@ internal object WidgetCopy {
         val clean = title.trim()
         return if (clean.isEmpty()) "" else "“$clean”"
     }
+
+    /**
+     * Maker and date share one line, the way a museum label sets them:
+     * 透纳 · 1835. Two rows became one, which is height the title needs.
+     */
+    fun credit(artist: String, year: String): String =
+        listOf(artist.trim(), year.trim()).filter { it.isNotEmpty() }.joinToString(" · ")
 }
