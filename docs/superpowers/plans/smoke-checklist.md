@@ -9,10 +9,12 @@
 - `testDebugUnitTest`：**155 tests / 0 failures / 0 errors / 0 skipped**（`CollectionDatasetTest` 6 项：每月一题、每展恰好 30 件、题名/作者/图片/年代、360 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`CollectionIndexTest` 增补 `tagline/credit/yearFrom/yearTo` 断言；`ExhibitionImageCacheTest` 8 项，含 12×30 预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 每展 30 件 / 共 360 幅**；图片 URL、work id、作者+题名三项各 360 个全局唯一；无匿名/泛称作者；每展 10–21 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：12 展全部 picked 30，`OK: 12 themes × 30 works = 360 unique, signed works`；重复运行写出的文件字节一致（确定性/幂等）
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2,916,702 bytes）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中四个类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 × 30 件 = 360 幅
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2,917,238 bytes）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中四个类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 × 30 件 = 360 幅
 - `apksigner verify --verbose`：V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `423020be…6ab8754519d3b3092f579b8515e4b`
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
-- `node scripts/verify_seed.mjs`：365 幅 / 365 句、**10 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留
+- `node scripts/verify_seed.mjs`：365 幅 / 365 句、**9 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
+- `node scripts/replace_met_works.mjs --check`：7 幅替换作品的 800px 与 2400px URL 共 14 条全部 200；重跑为幂等空操作
+- 每日轮播已**不含任何 `upload.wikimedia.org` 链接**（`met_mirror.json` 的 6 条仅服务已撤下的大都会展厅）
 
 ## 2.2 主题特展与图片预缓存
 - 用户决定改为「一题一展」：12 个明确艺术史主题（文艺复兴 / 北方文艺复兴 / 巴洛克 / 荷兰黄金时代 / 洛可可 / 浪漫主义 / 现实主义 / 印象派 / 后印象派 / 英国绘画 / 美国绘画 / 东亚绘画），旧「一馆一展」与 10 月克利夫兰替代展已退役
@@ -49,6 +51,18 @@
   - [ ] 全程移动数据：特展图片流量为 0 B（系统流量统计核对），设置页显示「已暂停 · 等待 Wi-Fi」
   - [ ] 点「保存」后相册出现 `Pictures/每日名画/<标题>`，且应用未请求存储权限（Android 10+）
 - 已知限制：Android 8–9 写入公共相册需要存储权限，本应用未申请，保存会失败（其余功能正常，`PRIVACY.md` 已声明）
+
+## 2.2 大都会撤出与图片域替换
+- 背景：`collectionapi.metmuseum.org` 可达，但图片全部来自 `images.metmuseum.org`（握手被重置），7 幅 Commons 镜像又在被阻断的 `upload.wikimedia.org` 上，那 7 天永远只显示占位
+- 两个候选图源实测不合格：Rawpixel 对普通 HTTP 客户端全站 403（站点、搜索页、爬虫 UA、连 `images.rawpixel.com` 根域都是 403），Artvee 可达但作品页**没有任何馆藏 / 授权 / 来源字段**，无法证明是 Met 同一件藏品，且高清只有 ~2000px
+- 现由可达馆补位：NGA 4 幅（梵高《橄榄园》《自画像》、莫奈《日本桥》、德加《四位舞者》，同作者）、V&A 2 幅（《神奈川冲浪里》《凯风快晴》，同题不同印本）、故宫 1 幅（赵孟頫《秋郊饮马图卷》，接韩干的马题材）
+- 手动冒烟（逐项）：
+  - [ ] 第 213–219 期分别显示上述七幅，不再出现「图像暂时无法载入」占位
+  - [ ] 七张卡片与详情页的作者 / 馆名 / 年代 / 画幅与馆方页面一致（NGA 与 V&A 冲浪里无尺寸数据时，画幅一栏应省略而不是显示 0）
+  - [ ] 详情页「保存」可下载七幅高清（NGA / V&A 走 `!2400,2400`，故宫走 COS 原图）
+  - [ ] 故宫手卷（13.7:1）卡片裁切后主体仍可辨；V&A 两幅版画竖幅不糊
+  - [ ] 设置 →「许可 · 归因 · 隐私」中大都会一行标注「图片域不可达，未参与轮播」
+- 附带修复：Getty 对超出原图尺寸的 `!w,h` 返回 400，一件 1024px 的藏品因此高清下载必失败；`highResUrl` 对 Getty 改用 `full/max`（原生），`CommonsImageTest` 已改断言
 
 ## M2 阶段构建记录（历史）
 - `./gradlew clean :app:assembleDebug :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin`：BUILD SUCCESSFUL，零编译警告

@@ -19,20 +19,33 @@
 
 ## 数据来源
 
-每日推荐共 365 幅，来自十家机构，按馆别配额重建（`scripts/build_v3_seed.mjs`，每年重跑一次）。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
+每日推荐共 365 幅，来自九家机构，按馆别配额重建（`scripts/build_v3_seed.mjs`，每年重跑一次）。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
 
 | 机构 | 数量 | 接口 |
 |---|---|---|
 | 克利夫兰艺术博物馆 | 98 | `openaccess-api.clevelandart.org`（CC0） |
-| 维多利亚与阿尔伯特博物馆 | 66 | `api.vam.ac.uk/v2`（1930 年前作品） |
+| 维多利亚与阿尔伯特博物馆 | 68 | `api.vam.ac.uk/v2`（1930 年前作品） |
 | 荷兰国立博物馆 | 56 | `data.rijksmuseum.nl` Linked Art（仅公有领域绘画） |
-| 华盛顿国家美术馆 | 40 | GitHub `NationalGalleryOfArt/opendata`（CC0）离线索引 |
+| 华盛顿国家美术馆 | 44 | GitHub `NationalGalleryOfArt/opendata`（CC0）离线索引 |
 | 盖蒂博物馆 | 38 | `getty.edu/art/collection/api` + IIIF manifest |
 | 丹麦国家美术馆 | 20 | `api.smk.dk`（匿名，公有领域） |
-| 特列季亚科夫画廊 | 12 | `my.tretyakov.ru`（非正式接口，英文子集） |
 | 明尼阿波利斯艺术学院 | 18 | `search.artsmia.org`（匿名 Elasticsearch，CC0 过滤） |
-| 故宫博物院 | 10 | `digicol.dpm.org.cn` `POST /cultural/queryList`（绘画类目） |
-| 大都会艺术博物馆 | 7 | Wikimedia Commons 策展名作 |
+| 特列季亚科夫画廊 | 12 | `my.tretyakov.ru`（非正式接口，英文子集） |
+| 故宫博物院 | 11 | `digicol.dpm.org.cn` `POST /cultural/queryList`（绘画类目） |
+
+**大都会的七幅已撤出轮播**：它的元数据 API（`collectionapi.metmuseum.org`）可达，但全部图片都从 `images.metmuseum.org` 出，握手在本网络被重置；此前依赖的 7 个 Commons 镜像在 `upload.wikimedia.org`，同样不通，那 7 天永远只能看到占位图。Rawpixel（全站含 CDN 对普通 HTTP 客户端返回 403）与 Artvee（可达，但作品页没有任何馆藏 / 授权信息，无法确认是同一件藏品）都试过，均不合格。现改为由可达馆补位，尽量保留作者：
+
+| 原（大都会） | 现 | 馆 |
+|---|---|---|
+| 梵高《麦田与柏树》 | 梵高《橄榄园》(1889) | 华盛顿国家美术馆 |
+| 梵高《戴草帽的自画像》 | 梵高《自画像》(1889) | 华盛顿国家美术馆 |
+| 莫奈《睡莲》 | 莫奈《日本桥》(1899) | 华盛顿国家美术馆 |
+| 德加《舞蹈课》 | 德加《四位舞者》(约1899) | 华盛顿国家美术馆 |
+| 北斋《神奈川冲浪里》 | 同题，V&A 藏印本 | 维多利亚与阿尔伯特博物馆 |
+| 北斋《凯风快晴》 | 同题（赤富士），V&A 藏印本 | 维多利亚与阿尔伯特博物馆 |
+| 韩干《照夜白图》 | 赵孟頫《秋郊饮马图卷》 | 故宫博物院 |
+
+浮世绘本就一版多印，两幅北斋以 V&A 藏本保住了题目与作者。替换由纯离线的 `scripts/replace_met_works.mjs` 完成（幂等、`--check` 逐条 HEAD 校验、保留原 id 因此诗句配对不变）；`build_v3_seed.mjs` 重跑后需再跑一次它。至此每日轮播**不含任何 `upload.wikimedia.org` 链接**。
 
 每日期号锚定 **2026-01-01**：当天为第 1 期，此后每天 +1，365 天后回到第 1 期开始新一年——数据集每年由脚本重建一次，`DailySelector.ANCHOR_EPOCH_DAY` 是唯一的时间锚点。
 
@@ -197,7 +210,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - **普希金博物馆（可选后续）**：官方 `pushkinmuseum.art/json/masterpieces.json` 可用（97 件杰作、55 幅绘画、双语字段、图片实测 200），量小，可按 NGA 模式做随包离线索引；文化部平台 opendata.mkrf.ru 直连超时，izi.Travel（导览）、PRO.Культура（活动，需 apiKey）、rusmuseumvrm（无 API）、冬宫（无公开 API）均不符合馆藏图片需求。
 - NGA 展厅是随包快照（2,916 幅），不是实时馆藏；新增作品需重跑脚本并重新打包。4,455 件绘画中仅 2,916 件有开放主图，标题与作者保留英文原文。
 - **耶鲁 Lux 的版权解析（历史问题，仍在应用内生效）**：旧的 10 月「英国水彩与透纳」月展曾因构建机静默丢弃全部候选，改用克利夫兰「纸上作品」替代展。根因不是 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement`，旧解析器只查顶层。`scripts/yale_lux.mjs` 已改为全文查找（并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。主题展重建后 `collections.json` 不再依赖 Lux，10 月已是「英国绘画：从庚斯博罗到透纳」；应用内耶鲁展厅走运行时 Lux 请求，与特展数据是两条独立链路。
-- **Wikimedia Commons 图源**：旧 11 月「名作的源头」七幅 Met 名作曾因 `commons.wikimedia.org/wiki/Special:FilePath?width=N` 只是到 `upload.wikimedia.org` 的 302、Commons 主站被阻断时重定向拿不到而整展全黑。现改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图（宽度归一到预生成档位），并由 `CommonsImage.candidates()` 给出「CDN 缩略图 → FilePath → 原图」回退链。**主题特展已完全不含 Commons URL**，但每日轮播里同样的 7 幅 Met 名作仍依赖 Commons；若某网络连 `upload.wikimedia.org` 也阻断，那 7 天的每日画作仍无法显示。
+- **Wikimedia Commons 图源（现已退出数据链路）**：旧的 11 月「名作的源头」与 7 幅 Met 每日画作都依赖 Commons。`Special:FilePath` 只是到 `upload.wikimedia.org` 的 302，主站被阻断时连重定向都拿不到；`CommonsImage` 因此改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图，并给出「CDN 缩略图 → FilePath → 原图」回退链。主题特展与每日轮播现在都**不含任何 Commons URL**，`met_mirror.json` 与相关代码只为已撤下的大都会展厅保留，日常路径不再经过它。
 - **特展预缓存不是随包图片，且需要 Wi-Fi**：`collections.json` 只有 URL，360 幅 640px 展墙图首次启动后在非计费网络下用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v3/`。首次冷启动、清过缓存、全程移动数据或完全离线时，本地文件尚未落盘，UI 会立即回退到网络候选链（仍不可达则显示占位），因此「一进去就能看到」依赖至少一次成功的 Wi-Fi 后台预热；探索页与设置页会提示用户连 Wi-Fi。缓存总量 96MB / 400 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。查看详情 / 缩放 / 下载的高清大图始终走网络，不写入缓存。
 - **主题特展是随包快照**：12×30 幅全部来自随包的 365 幅每日 seed 与 NGA 2,916 幅开放数据索引（其中 291 幅来自 NGA），不是实时馆藏；「知名」由脚本内的名家白名单与主题画家名单决定，未接入外部权威名作榜单。新增或替换作品需重跑 `build_thematic_collections.mjs` 并重新打包。
 - 每日推送与小组件换日都由 `PeriodicWorkRequest` 驱动（小组件为 00:05），Doze 下可能延后到维护窗口。

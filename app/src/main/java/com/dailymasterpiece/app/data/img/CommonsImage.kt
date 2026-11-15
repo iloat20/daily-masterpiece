@@ -47,6 +47,11 @@ object CommonsImage {
             url.contains("media.getty.edu") || url.contains("api.nga.gov") ||
             url.contains("iip.smk.dk") || url.contains("images.collections.yale.edu")
 
+    // Getty refuses any `!w,h` larger than the source (HTTP 400) instead of
+    // capping it, so a 1024px archive scan cannot be asked for at 2400. `max`
+    // is the IIIF spelling of "whatever the file holds" and always answers.
+    fun isGettyUrl(url: String): Boolean = url.contains("media.getty.edu")
+
     fun fileName(originalUrl: String): String = originalUrl.substringAfterLast('/')
 
     /** Split a Commons original (or an existing thumbnail) into hash1/hash2/name. */
@@ -138,6 +143,7 @@ object CommonsImage {
         isSmithsonianUrl(originalUrl) -> withMax(originalUrl, 2400)
         isArtsmiaUrl(originalUrl) -> originalUrl.replace("_400.jpg", "_full.jpg")
         isDpmUrl(originalUrl) -> originalUrl.substringBefore('?') // COS original
+        isGettyUrl(originalUrl) -> originalUrl.replace(IIIF_REGION_RE, "/full/max/")
         isIiifUrl(originalUrl) -> originalUrl.replace(IIIF_2400_RE, "/full/!2400,2400/")
         else -> originalUrl.replace("_web.jpg", "_print.jpg") // Cleveland web -> print
     }

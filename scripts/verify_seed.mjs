@@ -87,7 +87,9 @@ const [cleWeb, clePrint, vaWeb, vaHigh, rijksWeb, rijksHigh, gettyWeb, gettyHigh
   Promise.all(rijksSample.map((p) => headOk(p.commonsUrl))),
   Promise.all(rijksSample.map((p) => headOk(p.commonsUrl.replace('/full/!800,800/', '/full/!2400,2400/')))),
   Promise.all(gettySample.map((p) => headOk(p.commonsUrl))),
-  Promise.all(gettySample.map((p) => headOk(p.commonsUrl.replace('/full/!800,800/', '/full/!2400,2400/')))),
+  // Getty refuses boxes larger than the source, so the app (and this check)
+  // asks for `max` — the native scan — instead of an upscale.
+  Promise.all(gettySample.map((p) => headOk(p.commonsUrl.replace('/full/!800,800/', '/full/max/')))),
 ]);
 const ok = (r) => r.filter(Boolean).length;
 check(ok(cleWeb) === cleSample.length, `Cleveland web: ${ok(cleWeb)}/${cleSample.length} reachable`);

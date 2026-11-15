@@ -11,6 +11,11 @@
 // The in-app anchor is 2026-01-01 (DailySelector.ANCHOR_EPOCH_DAY); the same
 // 365 works cycle every year until the dataset is rebuilt.
 //
+// Immediately afterwards run `node scripts/replace_met_works.mjs`: the Met
+// quota below cannot be shown on this network (images.metmuseum.org resets the
+// handshake, and its Commons mirrors are blocked), so those seven slots are
+// swapped for NGA / V&A / 故宫 works that actually load.
+//
 // seed_poems.json is untouched — the 365 poem lines pair by index.
 // Afterwards `node scripts/refresh_descriptions.mjs` can rewrite the
 // description copy of the new entries.

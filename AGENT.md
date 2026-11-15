@@ -17,3 +17,9 @@
 - 新增馆源时，`NOTICE.md` 的归因表、`LegalScreen` 的 `MUSEUMS`、README「许可与致谢」三处要同时加行，并写清图像权利状态（CC0 / 公有领域 / 馆方版权）与条款链接；没有开放许可的馆（如故宫、特列季亚科夫）必须显式标注，不能混进 CC0 行列。
 - 权限以合并后的 APK 为准（`aapt2 dump permissions`），不要只看 `AndroidManifest.xml`——WorkManager 会引入 `WAKE_LOCK` / `RECEIVE_BOOT_COMPLETED` / `FOREGROUND_SERVICE`。
 - 本项目为个人自用的非商业项目，不追求法律完备性；但不得在文档里把未获授权的内容描述成开放许可。
+
+## 每日轮播数据约定（2026-11-15 起）
+- `seed_paintings.json` 里**不得出现 `upload.wikimedia.org`**（本网络不通）。新增图源前先在构建机 HEAD 一次，确认 200 再写数据。
+- 大都会的 7 幅已由 `scripts/replace_met_works.mjs` 换成 NGA / V&A / 故宫 的可达作品。**重跑 `build_v3_seed.mjs` 后必须再跑一次它**，否则 Met 条目会带着不可达图片回来；该脚本幂等，`--check` 会逐条 HEAD 后才写盘。
+- 替换保留原 `id`（诗句按索引配对），所以**必须同时重写 `description`**，不能留旧画的文案；作者 / 馆名 / 年代 / 画幅要与馆方页面一致，缺数据就留空，不要编。
+- IIIF 高清：Getty 对超出原图尺寸的 `!w,h` 返回 400（有 1024px 的藏品），走 `full/max`；其余馆仍用 `!2400,2400`。改 `highResUrl` / `sizedUrl` 需同步 `CommonsImageTest` 与 `verify_seed.mjs` 的取样断言。

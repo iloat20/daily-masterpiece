@@ -81,9 +81,11 @@ class CommonsImageTest {
 
     private val getty = "https://media.getty.edu/iiif/image/5388c6b9-a0e9-4c0c-96b7-f5f087a29af9/full/!800,800/0/default.jpg"
 
-    @Test fun gettyIiifIsRecognisedAndUpgraded() {
+    @Test fun gettyDownloadAsksForNativeSize() {
         assertTrue(CommonsImage.isIiifUrl(getty))
-        assertTrue(CommonsImage.highResUrl(getty).contains("/full/!2400,2400/"))
+        // Getty answers 400 for any box larger than the source (one archive
+        // scan is 1024px wide), so the download asks for `max` instead.
+        assertTrue(CommonsImage.highResUrl(getty).endsWith("/full/max/0/default.jpg"))
         assertEquals(getty, CommonsImage.displayUrl(getty, 800))
     }
 
