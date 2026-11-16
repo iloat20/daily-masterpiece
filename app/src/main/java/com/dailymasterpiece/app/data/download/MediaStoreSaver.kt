@@ -46,7 +46,7 @@ class MediaStoreSaver(private val context: Context) : Downloader, CardSaver {
      */
     override suspend fun saveJpeg(bytes: ByteArray, fileName: String): Result<Unit> = try {
         withContext(Dispatchers.IO) {
-            toGallery(fileName) { out -> out.write(bytes) }
+            toGallery(fileName, JPEG) { out -> out.write(bytes) }
         }
         Result.success(Unit)
     } catch (e: CancellationException) {
@@ -64,17 +64,34 @@ class MediaStoreSaver(private val context: Context) : Downloader, CardSaver {
             val body = response.body
             val contentLength = response.headers["Content-Length"]?.toLongOrNull()
             val total = if (contentLength != null && contentLength > 0) contentLength else body.contentLength().takeIf { it > 0 } ?: -1L
-            toGallery(fileName) { out -> write(body, out, total, onProgress) }
+            // The 原图 download follows whatever the master actually is. 故宫
+            // answers a PNG while labelling it image/jpeg, so the format has to
+            // come from the bytes: saving a PNG as `.jpg` and tagging it
+            // image/jpeg leaves a file the gallery will not open.
+            val input = body.byteStream()
+            val head = ByteArray(SNIFF_BYTES)
+            var filled = 0
+            while (filled < head.size) {
+                val n = input.read(head, filled, head.size - filled)
+                if (n < 0) break
+                filled += n
+            }
+            val mime = sniff(head, filled)
+            val name = withExtension(fileName, mime)
+            toGallery(name, mime) { out ->
+                out.write(head, 0, filled)
+                write(input, out, total, filled.toLong(), onProgress)
+            }
             onProgress(1f)
         }
     }
 
-    /** Publishes one JPEG into `Pictures/每日一画/`, whichever API level needs it. */
-    private fun toGallery(fileName: String, write: (java.io.OutputStream) -> Unit) {
+    /** Publishes one picture into `Pictures/每日一画/`, whichever API level needs it. */
+    private fun toGallery(fileName: String, mime: String, write: (java.io.OutputStream) -> Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                put(MediaStore.Images.Media.MIME_TYPE, mime)
                 put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/每日一画")
                 put(MediaStore.Images.Media.IS_PENDING, 1)
             }
@@ -102,24 +119,63 @@ class MediaStoreSaver(private val context: Context) : Downloader, CardSaver {
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                 ContentValues().apply {
                     put(MediaStore.Images.Media.DATA, file.absolutePath)
-                    put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                    put(MediaStore.Images.Media.MIME_TYPE, mime)
                 }
             )
         }
     }
 
-    private fun write(body: okhttp3.ResponseBody, out: java.io.OutputStream, total: Long, onProgress: (Float) -> Unit) {
-        body.byteStream().use { input ->
+    private fun write(
+        input: java.io.InputStream,
+        out: java.io.OutputStream,
+        total: Long,
+        already: Long,
+        onProgress: (Float) -> Unit
+    ) {
+        input.use { stream ->
             val buffer = ByteArray(64 * 1024)
-            var written = 0L
-            var read = input.read(buffer)
+            var written = already
+            var read = stream.read(buffer)
             while (read >= 0) {
                 out.write(buffer, 0, read)
                 written += read
                 if (total > 0) onProgress((written.toFloat() / total).coerceIn(0f, 1f))
-                read = input.read(buffer)
+                read = stream.read(buffer)
             }
             out.flush()
         }
+    }
+
+    /**
+     * The real format, from the leading bytes. Every branch of [CommonsImage]
+     * answers a raster image, so an unknown head falls back to JPEG rather than
+     * failing a download over a header nobody trusts.
+     */
+    private fun sniff(head: ByteArray, n: Int): String = when {
+        n >= 4 && head[0] == 0x89.toByte() && head[1] == 0x50.toByte() &&
+            head[2] == 0x4E.toByte() && head[3] == 0x47.toByte() -> "image/png"
+        n >= 3 && head[0] == 0xFF.toByte() && head[1] == 0xD8.toByte() &&
+            head[2] == 0xFF.toByte() -> "image/jpeg"
+        n >= 6 && head[0] == 'G'.code.toByte() && head[1] == 'I'.code.toByte() &&
+            head[2] == 'F'.code.toByte() -> "image/gif"
+        n >= 4 && head[0] == 'R'.code.toByte() && head[1] == 'I'.code.toByte() &&
+            head[2] == 'F'.code.toByte() && head[3] == 'F'.code.toByte() -> "image/webp"
+        else -> JPEG
+    }
+
+    private fun withExtension(fileName: String, mime: String): String {
+        val ext = when (mime) {
+            "image/png" -> ".png"
+            "image/webp" -> ".webp"
+            "image/gif" -> ".gif"
+            else -> ".jpg"
+        }
+        val base = fileName.substringBeforeLast('.', fileName)
+        return base + ext
+    }
+
+    private companion object {
+        const val JPEG = "image/jpeg"
+        const val SNIFF_BYTES = 8
     }
 }

@@ -12,10 +12,10 @@
 | 模块 | 说明 |
 |---|---|
 | 今日 | 整页只有画作、墙签与配对诗句，无标题、无日期控件、无下载按钮；**点画作或墙签「详情」进作品页**，回溯任意一天走时间线 |
-| 详情 | 与今日同一套实体装裱画框，可缩放高清大图（双指缩放至 4×、双击切换、松手不越界）、元数据（作者 / 年代 / 材质 / 尺寸 / 馆藏号）、两段式解读（墙签 + 创作与流传小史）；**作者 / 馆藏 / 分类可直接跳进对应展厅**，可下载原图到相册；页脚居中并排两个动作——**分享成图**与**保存为图片**（同一张卡片，一个发出去、一个进相册，见下文「分享成图」）；不显示诗句 |
+| 详情 | 与今日同一套实体装裱画框，可缩放高清大图（双指缩放至 4×、双击切换、松手不越界）、元数据（作者 / 年代 / 材质 / 尺寸 / 馆藏号）、两段式解读（墙签 + 创作与流传小史）；**作者 / 馆藏 / 分类可直接跳进对应展厅**，可下载馆方母版原图到相册——按钮上标的尺寸就是实际落盘那份文件的像素（见下文「下载原图」）；页脚居中并排两个动作——**分享成图**与**保存为图片**（同一张卡片，一个发出去、一个进相册，见下文「分享成图」）；不显示诗句 |
 | 时间线 | 近 30 天横向滚动日历 chip + 历史列表，点任意一格跳回该日 |
 | 探索 | 九家馆藏的挂画墙：**页首是 12 个每月主题特展**（各展 29–88 幅、全年 598 幅不重复、多图画廊墙、图片预先缓存），检索与分类筛选紧随其后，查询级缓存与离线降级 |
-| 桌面小组件 | 4×2：左侧当日画作（占一半，画面不压任何文字），右侧砖墙展签自上而下为标题 / 「画家 · 年代」/ 馆名，**日期与星期钉在底边**：左端 `11/14`、右端 `星期六`；标题按剩余高度取 2–4 行，并用与渲染一致的 serif、按系统字号实测排版，长标题不再被省略号截断；点按进入今日页 |
+| 桌面小组件 | 4×2：左侧当日画作（占一半，画面不压任何文字），右侧砖墙展签自上而下为标题 / 「画家 · 年代」/ 馆名，**日期与星期钉在底边**：左端 `11/14`、右端 `星期六`；标题按剩余高度取 2–4 行，并用与渲染一致的 serif、按系统字号实测排版，长标题不再被省略号截断；点按进入今日页。当日画作由共享 OkHttp 直接取（不走 Coil），按 `CommonsImage` 的候选链逐条回退，取到的原图裁成面板尺寸后缓存在 `cacheDir/widget/` |
 | 通知 | 每日定时推送当日画名与诗句（时间可改，Android 13+ 首次启动申请权限） |
 | 设置 | 三套主题（Nocturne / Archive / Mineral）、推送开关与时间、下载画质 |
 
@@ -94,6 +94,32 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 - **交付**：`FileProvider`（`${applicationId}.fileprovider`，`res/xml/file_paths.xml` 只暴露 `cache-path share/`）生成 `content://` 地址，`ACTION_SEND` + `EXTRA_STREAM` + `EXTRA_TEXT`，并同时写入 `ClipData`、在 chooser 上加 `FLAG_GRANT_READ_URI_PERMISSION`——只给 `EXTRA_STREAM` 时，微信一类目标会拿到图但读不出来。
 - **保存**：不下载、不联网。`MediaStoreSaver` 的 `toGallery()` 与「下载原图」共用同一条落盘路径（Android 10+ 用 `IS_PENDING` 写入并在失败时删掉孤儿行），卡片字节直接写入相册，文件名为 `每日一画-<标题>.jpg`（标题里的 `/ : * ? " < > |` 等换成 `_`）。成功后按钮变「已存到相册」，失败给一行提示。
 - **落盘**：`cacheDir/share/dailymasterpiece-<id>.jpg`，同一天重复分享/保存复用同一张，启动时清掉 24 小时前的旧卡。
+
+## 下载原图
+
+详情页按钮上的「下载原图」保存的是**馆方母版文件**，不是屏幕上那张 800px 展示图；按钮后面那串 `2924 × 4096` 就是这次真的写进相册那份文件的像素。设置里的三档（原图 / 高清约 2000px / 省流约 800px）只影响这一处。
+
+**各馆的取原图规则**（`CommonsImage.highResUrl()`，`scripts/check_originals.py` 逐馆复核）：
+
+| 馆 | 原图怎么取 | 实测尺寸 |
+|---|---|---|
+| 华盛顿国家美术馆 | IIIF 区域改 `/full/max/` | 2924×4096（该服务把母版压在 4096 长边，`info.json` 里的 12012×16829 取不到） |
+| 盖蒂博物馆 | 同上 | 4872×2872（部分藏品 13484×10005） |
+| 荷兰国立博物馆 | 同上 | 4480×5260 |
+| 维多利亚与阿尔伯特博物馆 | 同上 | 2085×2500 |
+| 克利夫兰艺术博物馆 | `_web.jpg` → `_print.jpg` | 1970×3400（`full` 是 3435×5929 的 TIFF，不做下载目标） |
+| 大都会艺术博物馆 | `collectionapi…/iiif/<id>/main-image`（非 IIIF，原样请求） | ~1200px，该端点能给的最大 |
+| 特列季亚科夫画廊 | 直连 jpg 本身已是母版 | 长边 2048 |
+| 故宫博物院 | 去掉 `?imageMogr2/thumbnail/800x/format/jpg`，取 COS 上的原始对象 | 2520×100（手卷，PNG） |
+
+两个曾经的坑：
+
+- **IIIF 只认 `!2400,2400`**：旧实现只把这一种写法当尺寸段，而 seed 里存的全是 `full/!800,800/…`，于是 NGA / V&A / 荷兰国立的「原图」原样返回 800px 派生图。现在任何 `/full/<尺寸段>/` 都改写成 `/full/max/`——`max` 是 IIIF 的「整份文件」，用固定盒子反而会把大图压到盒子里（NGA 对 12012×16829 的扫描只给 4096 长边，V&A 的 2085×2500 会被 2400 盒裁成 2000×2400）。
+- **故宫认不出域名**：旧判定查 `digicol.dpm.org.cn`，而实际图源在 `shuziwenwu-*.cos.ap-beijing.myqcloud.com`，于是原图走了「其它馆」分支，拿到的是 800×32 的缩略 jpg。现在 COS 域与 `imageMogr2` 参数都算故宫图源。
+
+**尺寸记账**：`imageWidth/imageHeight` 记的是**下载目标那份文件**的像素（克利夫兰记 `print` 的 1970×3400，不是 TIFF，也不是 1915×3333 的 web 派生图）。2.5 之前有 323 条是展示图尺寸（其中 321 条直接写成 `800 × 800`，看起来像每幅画都是正方形），已用 `scripts/measure_master_dims.py` 逐条重测：IIIF 走 `info.json`（NGA 按 4096 盒折算），克利夫兰走开放 API 的 `images.print`，Met / 特列季亚科夫 / 故宫下载后直接量，结果存 `scripts/master_dims.json`，`--write` 写回 seed。
+
+**文件格式按字节判定**：故宫的原图是 PNG，而 COS 的响应头仍写 `image/jpeg`。落盘前读 8 字节魔数决定 MIME 与扩展名，避免出现「扩展名 `.jpg`、内容 PNG、相册标 image/jpeg」的三重错位。
 
 ## 每月特展
 
@@ -200,7 +226,7 @@ adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 169 项单元测试
+./gradlew :app:testDebugUnitTest          # 170 项单元测试
 ./gradlew :app:compileDebugAndroidTestKotlin
 ./gradlew :app:assembleRelease            # 一并验证 R8 全模式下的本地文件解码链路
 ```
@@ -214,6 +240,8 @@ node scripts/build_curated_seed.mjs       # 唯一入口：按 22 个流派配�
 node scripts/verify_seed.mjs              # 校验结构不变量并抽样检查图片
 node scripts/copywriter.mjs               # 重写 365 段解读（build_curated_seed 已会调用）
 python scripts/scan_tretyakov.py          # 重扫特列季亚科夫 1,913 条含 pictureBig 的条目
+python scripts/measure_master_dims.py --write  # 重测 365 件的母版像素并写回 seed（IIIF info.json / 克利夫兰 API / 实测下载）
+python scripts/check_originals.py        # 逐馆取一件按下载规则取字节，核对尺寸与 seed 是否一致
 node scripts/build_thematic_collections.mjs --dry-run  # 试算 12 个主题展，不写文件
 node scripts/build_thematic_collections.mjs            # 重建 collections.json（纯离线、幂等）
 node scripts/build_cover_thumbnails.mjs                # 重新生成随包 44 张 256px 封面（约 825 KB）
@@ -221,7 +249,7 @@ python scripts/preview_share_card.py 0 318 235         # 桌面预览分享卡�
 python scripts/build_nga_index.py nga.zip # 由 NGA 开放数据生成随包索引
 ```
 
-`build_v3_seed.mjs`（旧「按馆别配额」入口）与 `build_m2_seed.mjs` 现在只作历史留存；重建日推一律走 `build_curated_seed.mjs`，它的输入是 `seed_canon.mjs` 里 22 个流派块的策展清单（每条 `[artistEn, 中文名, 标题提示, 来源, 年份?]`，来源取 `seed|nga|cle|va|tre`）。它把每条候选解析成真实馆藏条目、**在解析时就校验图片可达并量出 JPEG 宽高**，因此写进 seed 的 `imageWidth/imageHeight` 就已是实测值；`scripts/image_dims.json` 是全局尺寸缓存，`scripts/tretyakov_dims.json` 是那 18 张慢速量出来的俄国图尺寸，靠它们重建从 10 分钟降到约 1 分钟。
+`build_v3_seed.mjs`（旧「按馆别配额」入口）与 `build_m2_seed.mjs` 现在只作历史留存；重建日推一律走 `build_curated_seed.mjs`，它的输入是 `seed_canon.mjs` 里 22 个流派块的策展清单（每条 `[artistEn, 中文名, 标题提示, 来源, 年份?]`，来源取 `seed|nga|cle|va|tre`）。它把每条候选解析成真实馆藏条目、**在解析时就校验图片可达并量出 JPEG 宽高**；注意它量的是候选里那条 URL 的尺寸——对八个馆来说那就是 800px 展示图，所以量完还要跑 `measure_master_dims.py --write` 换成母版像素（2.5 起这条已成为固定两步，323 条 `imageWidth/imageHeight` 就是这一步纠正的）。`scripts/image_dims.json` 是全局尺寸缓存，`scripts/tretyakov_dims.json` 是那 18 张慢速量出来的俄国图尺寸，靠它们重建从 10 分钟降到约 1 分钟。
 
 特展构建细节见上文「每月特展 · 数据管道」：`build_thematic_collections.mjs` 是唯一入口，输入两份随包数据、输出 12×30 的裸数组；旧的 `expand_collections.mjs` / `build_collections_v3.mjs` 只作历史留存，不再生成 `collections.json`。
 
@@ -235,6 +263,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 
 | 版本 | 主要变化 |
 |---|---|
+| 2.5 | **「下载原图」真的取母版**：IIIF 的尺寸段统一改 `/full/max/`（NGA / V&A / 荷兰国立不再回落 800px），故宫改按 COS 域 + `imageMogr2` 识别并去掉裁剪参数拿 PNG 原件；`imageWidth/imageHeight` 323 条由展示图尺寸改为下载目标像素（原 321 条写成 800×800），按钮标注与实际文件一致；相册落盘按字节魔数定 MIME 与扩展名。桌面小组件改为 OkHttp 直取当日画作（不再经过 Coil），Provider 改 `exported="true"`，缓存被系统清掉后当天也会重取而不是停在占位 |
 | 2.4 | 详情页第二段由通用观看提示改为**创作与流传小史**：322 件据馆方公开文本改写（NGA 210、克利夫兰 89、Getty 18、V&A 5），逐件注明来源与链接，馆方写「可能」处保留推测语气；其余 43 件因缺少可核实文本保留原提示。同步更新 NOTICE / 应用内许可页 / LICENSE 的权利说明 |
 | 2.3 | 详情页「分享成图 / 保存为图片」居中并排：画作 + 元数据 + 诗句合成 1080×1920 卡片，一个走 `FileProvider` 交给系统分享，一个直接写进 `Pictures/每日一画/`；365 幅按 22 个流派重新策展（佚名 0 件、单画家 ≤5 件、每位画家只留代表作），画框与卡纸改黑；放映顺序改为按馆「到期」轮转，消除重策展后出现的「连续 55 天同一家馆」 |
 | 2.2 | 12 个每月主题特展（598 幅不重复）；展墙图降到 640px（缓存总量 −45%）；小组件与每日推送 |

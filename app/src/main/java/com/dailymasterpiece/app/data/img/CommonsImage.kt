@@ -9,7 +9,6 @@ object CommonsImage {
     // called once for every tile, on every recomposition that changes the model.
     private val MAX_PARAM_RE = Regex("[?&]max=\\d+")
     private val MAX_PARAM_CAPTURE_RE = Regex("([?&])max=\\d+")
-    private val IIIF_2400_RE = Regex("/full/!\\d+,\\d+/")
     private val IIIF_REGION_RE = Regex("/full/[^/]+/")
 
     private const val COMMONS_MARKER = "/wikipedia/commons/"
@@ -27,8 +26,11 @@ object CommonsImage {
     // Mia serves two fixed tiers: a 400px `_400` and the unbounded `_full`.
     fun isArtsmiaUrl(url: String): Boolean = url.contains("img.artsmia.org")
 
-    // 故宫 images live on a Tencent COS bucket; the query string is the resizer.
-    fun isDpmUrl(url: String): Boolean = url.contains("digicol.dpm.org.cn")
+    // 故宫 serves its pictures from a Tencent COS bucket and the query string
+    // is the resizer (`?imageMogr2/thumbnail/800x/format/jpg`). Earlier picks
+    // pointed at digicol.dpm.org.cn, so both hosts counts as a DPM image.
+    fun isDpmUrl(url: String): Boolean =
+        url.contains("digicol.dpm.org.cn") || url.contains("shuziwenwu-") || url.contains("imageMogr2")
 
     private fun withMax(url: String, width: Int): String = when {
         url.contains(MAX_PARAM_RE) -> url.replace(MAX_PARAM_CAPTURE_RE, "$1max=$width")
@@ -38,6 +40,12 @@ object CommonsImage {
 
     private fun dpmResized(url: String, width: Int): String =
         "${url.substringBefore('?')}?imageMogr2/thumbnail/${width}x/format/jpg"
+
+    /** The stored object itself: the query is what shrinks it. */
+    private fun dpmOriginal(url: String): String = url.substringBefore('?')
+
+    /** IIIF's own spelling of "the whole file", whatever the source resolution is. */
+    private fun iiifMax(url: String): String = url.replace(IIIF_REGION_RE, "/full/max/")
 
     // V&A, Rijksmuseum, Getty, NGA, SMK and Yale all serve IIIF images: the
     // stored URL is an 800px display variant and the same identifier can be
@@ -172,14 +180,23 @@ object CommonsImage {
         else -> sizedUrl(originalUrl, width)
     }
 
+    /**
+     * The file the download button saves: the master, not a screen derivative.
+     *
+     * The urls in the seed were captured as 800px display variants, so every
+     * branch has to put the size segment back to what the source holds. IIIF
+     * gets no box at all here — `max` means "the whole file", while a box caps
+     * it: NGA answers 2924×4096 for its 12012×16829 scan whatever box is asked,
+     * and V&A returns its 2085×2500 negative pixel for pixel. A fixed `!2400`
+     * box (the old rule) silently downsampled both.
+     */
     fun highResUrl(originalUrl: String): String = when {
         isCommonsUrl(originalUrl) -> originalUrl // Commons original is already full size
         isSmithsonianUrl(originalUrl) -> withMax(originalUrl, 2400)
         isArtsmiaUrl(originalUrl) -> originalUrl.replace("_400.jpg", "_full.jpg")
-        isDpmUrl(originalUrl) -> originalUrl.substringBefore('?') // COS original
-        isGettyUrl(originalUrl) -> originalUrl.replace(IIIF_REGION_RE, "/full/max/")
-        isSmkUrl(originalUrl) -> smkThumb(originalUrl).replace(IIIF_2400_RE, "/full/!2400,2400/")
-        isIiifUrl(originalUrl) -> originalUrl.replace(IIIF_2400_RE, "/full/!2400,2400/")
+        isDpmUrl(originalUrl) -> dpmOriginal(originalUrl)
+        isSmkUrl(originalUrl) -> iiifMax(smkThumb(originalUrl))
+        isIiifUrl(originalUrl) -> iiifMax(originalUrl)
         else -> originalUrl.replace("_web.jpg", "_print.jpg") // Cleveland web -> print
     }
 

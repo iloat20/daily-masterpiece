@@ -47,8 +47,8 @@ class CollectionIndexTest {
     @Test
     fun downloadUrlFollowsEachSourcesRule() {
         val works = CollectionIndex.fromJson(sample).byId("impressionism")!!.works
-        // Cleveland: the print derivative. NGA: the larger IIIF region.
+        // Cleveland: the print derivative. NGA: IIIF's own "whole file".
         assertTrue(works[0].printUrl.endsWith("_print.jpg"))
-        assertTrue(works[1].printUrl.endsWith("/full/!2400,2400/0/default.jpg"))
+        assertTrue(works[1].printUrl.endsWith("/full/max/0/default.jpg"))
     }
 }

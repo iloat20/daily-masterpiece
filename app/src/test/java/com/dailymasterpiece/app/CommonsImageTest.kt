@@ -58,10 +58,10 @@ class CommonsImageTest {
     }
 
     private val iiif = "https://framemark.vam.ac.uk/collections/2006AH1604/full/!800,800/0/default.jpg"
-    private val iiifHigh = "https://framemark.vam.ac.uk/collections/2006AH1604/full/!2400,2400/0/default.jpg"
+    private val iiifHigh = "https://framemark.vam.ac.uk/collections/2006AH1604/full/max/0/default.jpg"
 
     @Test fun iiifDisplayUrlIsAlreadySized() { assertEquals(iiif, CommonsImage.displayUrl(iiif, 800)) }
-    @Test fun iiifHighResDerives2400() {
+    @Test fun iiifHighResAsksForTheWholeFile() {
         assertTrue(CommonsImage.isIiifUrl(iiif))
         assertEquals(iiifHigh, CommonsImage.highResUrl(iiif))
         assertEquals(iiifHigh, CommonsImage.downloadUrl(iiif, Quality.ORIGINAL))
@@ -70,7 +70,7 @@ class CommonsImageTest {
     @Test fun iiifSmallQualityKeeps800() { assertEquals(iiif, CommonsImage.downloadUrl(iiif, Quality.SMALL)) }
 
     private val rijks = "https://iiif.micr.io/KMFvF/full/!800,800/0/default.jpg"
-    private val rijksHigh = "https://iiif.micr.io/KMFvF/full/!2400,2400/0/default.jpg"
+    private val rijksHigh = "https://iiif.micr.io/KMFvF/full/max/0/default.jpg"
 
     @Test fun rijksIiifIsRecognisedAndUpgraded() {
         assertTrue(CommonsImage.isIiifUrl(rijks))
@@ -114,7 +114,8 @@ class CommonsImageTest {
         assertTrue(CommonsImage.sizedUrl(smk, 640).endsWith("/full/!640,640/0/default.jpg"))
         val high = CommonsImage.highResUrl(smk)
         assertTrue(high.startsWith("https://iip-thumb.smk.dk/"))
-        assertTrue(high.endsWith("/full/!2400,2400/0/default.jpg"))
+        // The gateway answers `max` as well, so the download is the whole jp2.
+        assertTrue(high.endsWith("/full/max/0/default.jpg"))
         // An already rewritten url must not be touched twice.
         assertEquals(display, CommonsImage.displayUrl(display, 800))
         assertEquals(high, CommonsImage.highResUrl(high))
@@ -124,7 +125,7 @@ class CommonsImageTest {
 
     @Test fun ngaIiifIsRecognisedAndUpgraded() {
         assertTrue(CommonsImage.isIiifUrl(nga))
-        assertTrue(CommonsImage.highResUrl(nga).endsWith("/full/!2400,2400/0/default.jpg"))
+        assertTrue(CommonsImage.highResUrl(nga).endsWith("/full/max/0/default.jpg"))
         assertEquals(nga, CommonsImage.displayUrl(nga, 800))
     }
 
@@ -145,6 +146,19 @@ class CommonsImageTest {
     @Test fun viewerUrlNeverStacksTwoSizeSegments() {
         val once = CommonsImage.viewerUrl(iiif, 2048)
         assertEquals(once, CommonsImage.viewerUrl(once, 2048))
+    }
+
+    private val dpmCos = "https://shuziwenwu-1259446244.cos.ap-beijing.myqcloud.com/relic/2018620726384656384/61597e4abfcf46e9bb9c9d96d649645a.png?imageMogr2/thumbnail/800x/format/jpg"
+
+    @Test fun dpmCosUrlDropsTheResizerForTheOriginal() {
+        // The picks point at the COS bucket, not the old digicol host. The stored
+        // object is a PNG master and the query is exactly what shrinks it to
+        // 800px, so the download has to drop the whole query.
+        assertTrue(CommonsImage.isDpmUrl(dpmCos))
+        assertTrue(CommonsImage.downloadUrl(dpmCos, Quality.ORIGINAL).endsWith(".png"))
+        assertEquals(dpmCos.substringBefore('?'), CommonsImage.downloadUrl(dpmCos, Quality.ORIGINAL))
+        // The screen still asks the bucket for a bounded width.
+        assertTrue(CommonsImage.sizedUrl(dpmCos, 1080).endsWith("?imageMogr2/thumbnail/1080x/format/jpg"))
     }
 
     private val si = "https://ids.si.edu/ids/deliveryService?id=SAAM-1909.7.35_1"
