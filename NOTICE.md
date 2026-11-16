@@ -66,7 +66,7 @@
 
 | 数据集 | 元数据来源 | 权利状态 |
 |---|---|---|
-| `seed_paintings.json` | 上述各馆开放数据 | 元数据多为 CC0 / 公有领域；`description` 等中文解读为**本项目原创**，随 MIT |
+| `seed_paintings.json` | 上述各馆开放数据 | 元数据多为 CC0 / 公有领域。365 条 `description` 中，322 条的第二段据馆方公开文本改写（NGA 的流传与展览记录、克利夫兰的说明与流传记录、Getty 的作品说明、V&A 的 object history），**不是馆方官方译文**；其余 43 条为本项目原创的观看提示。改写段落的权利随原馆条款，见下节 |
 | `seed_poems.json` | 中国古典诗词 | 原作早已进入**公有领域**；选句、编号与配对为本项目原创，随 MIT |
 | `collections.json` | 由 `scripts/build_thematic_collections.mjs` 从上述两个数据集**纯离线**生成 | 作品元数据同上；12 个展的标题、导语、短句为**本项目原创**，随 MIT |
 | `nga_paintings.json` | NGA 开放数据（CC0） | **CC0**，可自由再分发；本项目仅保留检索必需字段 |
@@ -74,6 +74,21 @@
 | `covers/*.jpg` | NGA / V&A / Getty / 故宫 等馆藏的 256px 缩略图 | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0）；**故宫两张为馆方版权**，仅个人非商业使用 |
 
 再分发时请保留本文件与各馆署名。故宫与特列季亚科夫两馆的条目**不在开放许可范围内**，若要公开发布或商业使用，请自行取得馆方授权或删除这两馆条目。
+
+### 作品小史的文本来源
+
+每日 365 件中，322 件的第二段文字（创作背景、流传经过或展出记录）依据馆方公开文本改写，来源如下；这些段落**不是馆方译文**，也不在 MIT 范围内：
+
+| 来源 | 件数 | 原文本 | 权利状态 |
+|---|---:|---|---|
+| 华盛顿国家美术馆 | 210 | 开放数据 `objects.csv` 的 provenanceText、`objects_text_entries.csv` 的展览史 | CC0 |
+| 克利夫兰艺术博物馆 | 89 | Open Access API 的 `description` 与 `provenance` | CC0 |
+| 盖蒂博物馆 | 18 | 藏品 IIIF manifest 的策展说明 | **CC BY 4.0**，需署名 The J. Paul Getty Museum |
+| 维多利亚与阿尔伯特博物馆 | 5 | API v2 的 `objectHistory`、`briefDescription` | API 限**非商业**用途 |
+
+其余 43 件因馆方未提供可核实的作品史文本（或文本与随包元数据不符），仍使用项目原创的题材与技法提示。改写原则是只保留馆方文本中能核实的创作、流传与展览信息；馆方写作“可能”“据称”的地方，中文同样保留推测语气，不补写来源中没有的细节。
+
+**Getty 署名**：盖蒂的 18 条作品说明改写自 The J. Paul Getty Museum 的开放内容（CC BY 4.0）；如再分发这些段落，请保留馆名与 [Open Content Program](https://www.getty.edu/projects/open-content-program/) 链接。**V&A** 的 5 条仅限非商业使用。
 
 ---
 

@@ -23,9 +23,10 @@ SOFTWARE.
 ---
 
 This license covers the source code and the original writing in this
-repository (curatorial copy, Chinese descriptions, poem selection, UI).
-It does NOT cover the artworks, the museum metadata, or third-party
-components — see NOTICE.md for those.
+repository (curatorial copy, the original viewing notes for works without a
+verifiable museum source, poem selection, UI). It does NOT cover the
+artworks, the museum metadata, the Chinese artwork histories adapted from
+museum text (see NOTICE.md), or third-party components.
 
 Project note: this app is built for personal study and is not used
 commercially — it is not listed on any store, sold, or monetised. That is a

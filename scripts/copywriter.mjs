@@ -1,14 +1,17 @@
 // Copy for the artwork detail page.
 //
-// Everything here is derived from data the seed already stores (title, artist,
-// year, medium, size, museum, department, category). Nothing is invented about
-// an individual work: the interpretive sentences come from the *genre* the
-// title belongs to and from what the *technique* does, both of which are
-// general knowledge rather than claims about this canvas.
-//
-// The previous copy was a single metadata line ("《X》，1889，布面油画。现藏…"),
-// which reads like a database row. This produces a wall label: what the object
-// is, then how to look at it.
+// The first paragraph is derived from data the seed already stores (title,
+// artist, year, medium, size, museum, department, category). The second comes
+// from artwork_history.json: a Chinese summary of the museum's own text on the
+// work's making and provenance. Works with no verifiable museum text keep the
+// older interpretive second paragraph, which speaks only about genre and
+// technique in general terms.
+
+import { readFileSync } from 'node:fs';
+
+const HISTORY = JSON.parse(
+  readFileSync(new URL('./artwork_history.json', import.meta.url), 'utf8'),
+);
 
 const ANONYMOUS = /^(佚名|匿名|无名|unknown|anonymous|anon\.?|unidentified|unbekannt)/i;
 
@@ -220,5 +223,6 @@ const NO_TECHNIQUE = [
 ];
 
 export function describe(painting, { withAccession = false } = {}) {
-  return `${collectionLine(painting, withAccession)}\n\n${lookingLine(painting)}`;
+  const history = HISTORY[String(painting.id)];
+  return `${collectionLine(painting, withAccession)}\n\n${history ? history.text : lookingLine(painting)}`;
 }
