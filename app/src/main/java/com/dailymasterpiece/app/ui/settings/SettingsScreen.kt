@@ -6,7 +6,6 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -91,10 +90,6 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
-        Text("设置", color = c.ink, fontSize = 25.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-        Text("PREFERENCES", color = c.muted, fontSize = 8.sp, letterSpacing = 2.5.sp)
-        Spacer(Modifier.height(10.dp))
-
         SectionHeader("每日推送", "本地通知 · 无需联网")
         Panel {
             Row(
@@ -151,7 +146,6 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
                     Box(
                         Modifier.size(38.dp).clip(RoundedCornerShape(8.dp))
                             .background(opt.wall)
-                            .border(1.5.dp, opt.accent, RoundedCornerShape(8.dp))
                     ) {
                         Box(
                             Modifier.padding(6.dp).fillMaxSize()
@@ -251,7 +245,6 @@ private fun Panel(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
             .background(c.surface)
-            .border(1.dp, c.matte.copy(alpha = 0.28f), RoundedCornerShape(16.dp))
             .padding(horizontal = 14.dp, vertical = 6.dp)
     ) { content() }
 }

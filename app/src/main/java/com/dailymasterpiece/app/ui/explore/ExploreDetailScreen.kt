@@ -1,13 +1,12 @@
 package com.dailymasterpiece.app.ui.explore
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -88,8 +87,8 @@ fun ExploreDetailScreen(sourceId: String, onBack: () -> Unit) {
             .padding(horizontal = 18.dp, vertical = 20.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(
-                onClick = onBack, shape = RoundedCornerShape(999.dp),
+            TextButton(
+                onClick = onBack,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
             ) { Text("‹ 返回", color = c.accent, fontSize = 12.sp) }
             Spacer(Modifier.width(12.dp))
@@ -126,7 +125,6 @@ fun ExploreDetailScreen(sourceId: String, onBack: () -> Unit) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                     .background(c.surface)
-                    .border(1.dp, c.matte.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {

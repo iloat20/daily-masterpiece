@@ -11,8 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ChevronLeft
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -66,18 +64,6 @@ fun institutionShortName(museum: String): String = when {
 }
 
 @Composable
-fun Wordmark(modifier: Modifier = Modifier) {
-    val c = LocalThemeColors.current
-    Column(modifier) {
-        Text(
-            "每日一画", color = c.ink, fontSize = 25.sp,
-            fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, letterSpacing = 3.sp
-        )
-        Text("A PAINTING A DAY", color = c.muted, fontSize = 8.sp, letterSpacing = 2.5.sp)
-    }
-}
-
-@Composable
 fun SectionHeader(title: String, subtitle: String? = null, modifier: Modifier = Modifier) {
     val c = LocalThemeColors.current
     Column(modifier.padding(vertical = 6.dp)) {
@@ -99,7 +85,6 @@ fun SourceBadge(text: String, modifier: Modifier = Modifier) {
         modifier
             .clip(RoundedCornerShape(999.dp))
             .background(c.wall.copy(alpha = 0.86f))
-            .border(1.dp, c.matte.copy(alpha = 0.55f), RoundedCornerShape(999.dp))
             .padding(horizontal = 9.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -110,11 +95,52 @@ fun SourceBadge(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Gallery mounting, built to read as a physical object on the wall:
- * a lit moulding (top-lit bevel via gradient + highlight edge) casts a real
- * drop shadow; inside, the paper mat is cut as a window whose inner edges
- * shade the painting — the depth cue real frames live on.
+ * The physical mounting every hanging of a painting shares: a lit moulding
+ * (top-lit bevel via gradient + highlight edge) casts a real drop shadow;
+ * inside, the paper mat is cut as a window whose inner edges shade the picture
+ * — the depth cue real frames live on. [content] is the picture surface: a
+ * static image on the wall, the zoomable viewer on a detail page.
  */
+@Composable
+fun PaintingMount(
+    modifier: Modifier = Modifier,
+    height: Int = 260,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val c = LocalThemeColors.current
+    Box(
+        modifier.fillMaxWidth().height(height.dp)
+            .shadow(elevation = 12.dp, shape = RoundedCornerShape(3.dp), ambientColor = Color.Black, spotColor = Color.Black)
+            .clip(RoundedCornerShape(3.dp))
+            .background(
+                // Moulding bevel: light falls from above the wall.
+                Brush.verticalGradient(
+                    listOf(lerp(c.frame, Color.White, 0.08f), c.frame, lerp(c.frame, Color.Black, 0.24f))
+                )
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.07f), RoundedCornerShape(3.dp))
+    ) {
+        // Moulding depth: the inner edge sits in shadow before the mat begins.
+        // With a black moulding and a black mat the old black hairlines vanish,
+        // so the recess is drawn with a faint light line instead — the lip of
+        // the mat catching the wall's light.
+        Box(Modifier.matchParentSize().padding(1.dp).border(1.dp, Color.White.copy(alpha = 0.08f), RectangleShape))
+        Box(Modifier.matchParentSize().padding(14.dp)) {
+            // The mat: paper breathing room, its own inner edge shaded.
+            Box(Modifier.matchParentSize().background(c.matBoard).border(1.dp, Color.White.copy(alpha = 0.06f), RectangleShape)) {
+                Box(Modifier.matchParentSize().padding(9.dp)) {
+                    // Mat window: two soft rims shade the painting inward.
+                    Box(Modifier.matchParentSize().border(2.dp, Color.White.copy(alpha = 0.04f), RectangleShape)) {
+                        Box(Modifier.matchParentSize().border(1.dp, Color.White.copy(alpha = 0.10f), RectangleShape)) {
+                            content()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun PaintingFrame(
     url: String,
@@ -142,136 +168,76 @@ fun PaintingFrame(
     var attempt by remember(url) { mutableStateOf(0) }
     val request = candidates[attempt.coerceAtMost(candidates.lastIndex)]
 
-    Box(
-        modifier.fillMaxWidth().height(height.dp)
-            .shadow(elevation = 12.dp, shape = RoundedCornerShape(3.dp), ambientColor = Color.Black, spotColor = Color.Black)
-            .clip(RoundedCornerShape(3.dp))
-            .background(
-                // Moulding bevel: light falls from above the wall.
+    PaintingMount(modifier, height) {
+        onWall?.let { bitmap ->
+            Image(
+                bitmap = bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize()
+            )
+        }
+        AsyncImage(
+            model = request,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            // Deferred read: an animation frame must not
+            // recompose the whole framed-picture subtree.
+            modifier = Modifier.matchParentSize().graphicsLayer { alpha = fade },
+            onLoading = { loading = true; error = false },
+            onSuccess = {
+                loading = false
+                error = false
+                loaded = true
+                // Cache the decoded bitmap so the frame keeps its picture
+                // on the next url change instead of falling back to a spinner.
+                (it.result.image as? coil3.BitmapImage)?.bitmap?.asImageBitmap()?.let { bmp -> onWall = bmp }
+            },
+            onError = {
+                loading = false
+                error = true
+                Log.e("PaintingFrame", "load failed $request", it.result.throwable)
+                if (attempt < candidates.lastIndex) attempt = attempt + 1
+            }
+        )
+        // Spotlight: soft top light + gentle bottom vignette.
+        Box(
+            Modifier.matchParentSize().background(
                 Brush.verticalGradient(
-                    listOf(lerp(c.frame, Color.White, 0.08f), c.frame, lerp(c.frame, Color.Black, 0.24f))
+                    listOf(Color.White.copy(alpha = 0.10f), Color.Transparent, Color.Black.copy(alpha = 0.22f))
                 )
             )
-            .border(1.dp, Color.White.copy(alpha = 0.07f), RoundedCornerShape(3.dp))
-    ) {
-        // Moulding depth: the inner edge sits in shadow before the mat begins.
-        Box(Modifier.matchParentSize().padding(1.dp).border(1.dp, Color.Black.copy(alpha = 0.28f), RectangleShape))
-        Box(Modifier.matchParentSize().padding(14.dp)) {
-            // The mat: paper breathing room, its own inner edge shaded.
-            Box(Modifier.matchParentSize().background(c.matBoard).border(1.dp, Color.Black.copy(alpha = 0.14f), RectangleShape)) {
-                Box(Modifier.matchParentSize().padding(9.dp)) {
-                    // Mat window: two soft rims shade the painting inward.
-                    Box(Modifier.matchParentSize().border(2.dp, Color.Black.copy(alpha = 0.08f), RectangleShape)) {
-                        Box(Modifier.matchParentSize().border(1.dp, Color.Black.copy(alpha = 0.18f), RectangleShape)) {
-                            onWall?.let { bitmap ->
-                                Image(
-                                    bitmap = bitmap,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.matchParentSize()
-                                )
-                            }
-                            AsyncImage(
-                                model = request,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                // Deferred read: an animation frame must not
-                                // recompose the whole framed-picture subtree.
-                                modifier = Modifier.matchParentSize().graphicsLayer { alpha = fade },
-                                onLoading = { loading = true; error = false },
-                                onSuccess = {
-                                    loading = false
-                                    error = false
-                                    loaded = true
-                                    // Cache the decoded bitmap so the frame keeps its picture
-                                    // on the next url change instead of falling back to a spinner.
-                                    (it.result.image as? coil3.BitmapImage)?.bitmap?.asImageBitmap()?.let { bmp -> onWall = bmp }
-                                },
-                                onError = {
-                                    loading = false
-                                    error = true
-                                    Log.e("PaintingFrame", "load failed $request", it.result.throwable)
-                                    if (attempt < candidates.lastIndex) attempt = attempt + 1
-                                }
-                            )
-                            // Spotlight: soft top light + gentle bottom vignette.
-                            Box(
-                                Modifier.matchParentSize().background(
-                                    Brush.verticalGradient(
-                                        listOf(Color.White.copy(alpha = 0.10f), Color.Transparent, Color.Black.copy(alpha = 0.22f))
-                                    )
-                                )
-                            )
-                            if (loading && onWall == null) {
-                                Box(
-                                    Modifier.matchParentSize().background(
-                                        Brush.verticalGradient(listOf(c.surface.copy(alpha = 0.75f), c.frame.copy(alpha = 0.9f)))
-                                    ),
-                                    contentAlignment = Alignment.Center
-                                ) { CircularProgressIndicator(color = c.accent, modifier = Modifier.size(26.dp), strokeWidth = 2.dp) }
-                            }
-                            if (error && onWall == null) {
-                                Box(Modifier.matchParentSize().background(c.wall.copy(alpha = 0.88f)), contentAlignment = Alignment.Center) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("图像暂时无法载入", color = c.ink, fontSize = 12.sp, fontFamily = FontFamily.Serif)
-                                        Spacer(Modifier.height(4.dp))
-                                        Text("请检查网络后返回重试", color = c.muted, fontSize = 10.sp)
-                                    }
-                                }
-                            } else if (error) {
-                                // A stale picture is better than a blank wall, but it must not
-                                // pass itself off as the painting of the day.
-                                Text(
-                                    "图像暂时无法载入",
-                                    color = c.ink,
-                                    fontSize = 9.sp,
-                                    modifier = Modifier.align(Alignment.BottomCenter)
-                                        .padding(bottom = 8.dp)
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .background(c.wall.copy(alpha = 0.72f))
-                                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                                )
-                            }
-                        }
-                    }
+        )
+        if (loading && onWall == null) {
+            Box(
+                Modifier.matchParentSize().background(
+                    Brush.verticalGradient(listOf(c.surface.copy(alpha = 0.75f), c.frame.copy(alpha = 0.9f)))
+                ),
+                contentAlignment = Alignment.Center
+            ) { CircularProgressIndicator(color = c.accent, modifier = Modifier.size(26.dp), strokeWidth = 2.dp) }
+        }
+        if (error && onWall == null) {
+            Box(Modifier.matchParentSize().background(c.wall.copy(alpha = 0.88f)), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("图像暂时无法载入", color = c.ink, fontSize = 12.sp, fontFamily = FontFamily.Serif)
+                    Spacer(Modifier.height(4.dp))
+                    Text("请检查网络后返回重试", color = c.muted, fontSize = 10.sp)
                 }
             }
-        }
-    }
-}
-
-
-@Composable
-fun DateNavigator(
-    dateLabel: String,
-    canForward: Boolean,
-    onPrev: () -> Unit,
-    onNext: () -> Unit,
-    onToday: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val c = LocalThemeColors.current
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        FilledIconButton(
-            onClick = onPrev,
-            colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.surface, contentColor = c.ink)
-        ) { Icon(Icons.Outlined.ChevronLeft, "前一天") }
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(dateLabel, color = c.ink, fontSize = 13.sp, fontFamily = FontFamily.Serif, textAlign = TextAlign.Center)
-            if (canForward) {
-                TextButton(onClick = onToday, contentPadding = PaddingValues(0.dp)) {
-                    Text("回到今天", color = c.accent, fontSize = 10.sp)
-                }
-            }
-        }
-        FilledIconButton(
-            onClick = onNext, enabled = canForward,
-            colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = c.surface, contentColor = c.ink,
-                disabledContainerColor = c.surface.copy(alpha = 0.4f),
-                disabledContentColor = c.muted.copy(alpha = 0.5f)
+        } else if (error) {
+            // A stale picture is better than a blank wall, but it must not
+            // pass itself off as the painting of the day.
+            Text(
+                "图像暂时无法载入",
+                color = c.ink,
+                fontSize = 9.sp,
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .padding(bottom = 8.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(c.wall.copy(alpha = 0.72f))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
             )
-        ) { Icon(Icons.Outlined.ChevronRight, "后一天") }
+        }
     }
 }
 
@@ -424,14 +390,14 @@ fun EmptyState(
     Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier.size(46.dp).clip(RoundedCornerShape(12.dp))
-                .border(1.dp, c.matte.copy(alpha = 0.5f), RoundedCornerShape(12.dp)),
+                .background(c.surface),
             contentAlignment = Alignment.Center
         ) { Text("藏", color = c.accent, fontSize = 20.sp, fontFamily = FontFamily.Serif) }
         Spacer(Modifier.height(12.dp))
         Text(text, color = c.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(10.dp))
-            OutlinedButton(onClick = onAction, shape = RoundedCornerShape(999.dp)) {
+            TextButton(onClick = onAction) {
                 Text(actionLabel, color = c.accent, fontSize = 12.sp)
             }
         }

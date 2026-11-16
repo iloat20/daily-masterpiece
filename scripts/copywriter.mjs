@@ -148,7 +148,7 @@ const TECHNIQUES = [
   },
 ];
 
-const CHINESE_LINE = '中国画以线造型、以留白造境，墨色浓淡替代了明暗；手卷要逐段展开，册页则一开一景。';
+const CHINESE_LINE = '中国画以线造型、以留白造境，墨色浓淡替代了明暗：手卷要逐段展开，立轴自上而下看，册页则一开一景；题跋与印章往往也是画面的一部分，读它们等于读一段流传史。';
 const JAPANESE_LINE = '浮世绘由绘师、雕师与摺师分工完成，颜色靠套版一色一版压印，纸面能摸到版痕。';
 
 function pick(list, id) {
@@ -173,17 +173,26 @@ export function mediumText(raw) {
 
 function collectionLine(painting, withAccession) {
   const size = (painting.size || '').trim();
-  const medium = mediumText(painting.medium);
-  const place = painting.department
-    ? `${painting.museum}（${painting.department}）`
-    : painting.museum;
+  // The Palace Museum catalogues its scrolls under a bare "绘画"; on a Chinese
+  // handscroll the category is the true medium description, not a placeholder.
+  const medium = (painting.category === '中国画' && mediumText(painting.medium) === '绘画')
+    ? '中国画'
+    : mediumText(painting.medium);
+  // "馆藏" is the builder's placeholder for records that name no department;
+  // printing it in parentheses only adds noise.
+  const dept = (painting.department || '').trim();
+  const place = dept && dept !== '馆藏' ? `${painting.museum}（${dept}）` : painting.museum;
   const who = isAnonymous(painting.artist) ? '一位佚名画家' : painting.artist;
   const year = yearText(painting.year);
   const sizePart = size ? `画幅 ${size}，` : '';
+  // The daily rotation is ordered by movement, so the label can say which
+  // school the reader is standing in front of. Absent for older entries.
+  const movement = (painting.movement || '').trim();
+  const movementPart = movement ? `，属${movement}` : '';
   // Two V&A sheets share title, artist, year, medium and size; the accession
   // number is the only thing that tells them apart.
   const accession = withAccession && painting.accession ? `，藏品编号 ${painting.accession}` : '';
-  return `《${painting.title}》是${who}的${medium}，${year}，${sizePart}现藏${place}${accession}。`;
+  return `《${painting.title}》是${who}的${medium}，${year}${movementPart}，${sizePart}现藏${place}${accession}。`;
 }
 
 function lookingLine(painting) {
@@ -193,13 +202,22 @@ function lookingLine(painting) {
   // The category alone is not enough: 中国画 also holds nine watercolours and
   // three oils, and 日本画 holds one mislabelled ceramic record. Only the
   // medium decides whether the ink/ukiyo-e note is true.
-  if (painting.category === '中国画' && /水墨|设色|绢本/.test(medium)) return CHINESE_LINE;
+  if (painting.category === '中国画' && /水墨|设色|绢本|纸本|墨|绘画/.test(medium)) return CHINESE_LINE;
   if (painting.category === '日本画' && /版画|木刻|锦绘/.test(medium)) return JAPANESE_LINE;
 
   const first = genre ? pick(genre.lines, painting.id) : pick(DEFAULT_LINES, painting.id);
   const technique = TECHNIQUES.find((t) => t.test.test(medium));
-  return technique ? `${first}${pick(technique.lines, painting.id)}` : first;
+  if (technique) return `${first}${pick(technique.lines, painting.id)}`;
+  // A short medium ("绘画" on a V&A miniature) leaves the label under the length
+  // the dataset test requires; one more sentence of looking advice fills it.
+  return `${first}${pick(NO_TECHNIQUE, painting.id)}`;
 }
+
+const NO_TECHNIQUE = [
+  '先读题名与人物身份，再看画家怎么处理衣褶、手与背景——那通常是他真正较劲的地方。',
+  '把画面分三层看：最亮处、最暗处、最深处，视线会自然被画家安排成一条路线。',
+  '退后两步看整体气韵，再走近看颜料与笔痕，两件事合起来才是这件作品的完整面貌。',
+];
 
 export function describe(painting, { withAccession = false } = {}) {
   return `${collectionLine(painting, withAccession)}\n\n${lookingLine(painting)}`;

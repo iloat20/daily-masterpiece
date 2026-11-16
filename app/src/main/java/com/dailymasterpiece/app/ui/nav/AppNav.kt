@@ -114,7 +114,6 @@ fun AppNav(jumpToToday: Int = 0) {
                 entry<ArtworkDetailKey> { key ->
                     DetailScreen(
                         id = key.id,
-                        onBack = { pop(todayStack) },
                         onOpenExplore = openExplore
                     )
                 }
@@ -137,7 +136,6 @@ fun AppNav(jumpToToday: Int = 0) {
                 entry<CollectionKey> { key ->
                     CollectionScreen(
                         id = key.id,
-                        onBack = { pop(exploreStack) },
                         onOpenDetail = { exploreStack.add(ExploreDetailKey(it)) }
                     )
                 }

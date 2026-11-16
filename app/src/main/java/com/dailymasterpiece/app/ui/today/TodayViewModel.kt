@@ -18,17 +18,12 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
 
 data class TodayUiState(
     val epochDay: Long = 0,
     val issue: Int = 1,
     val painting: Painting? = null,
     val poem: Poem? = null,
-    val dateLabel: String = "",
-    val canForward: Boolean = false,
     val hasData: Boolean = false,
     val loading: Boolean = true,
     val error: String? = null
@@ -56,14 +51,11 @@ class TodayViewModel(private val repo: DailyRepository) : ViewModel() {
             // with no tick left to trigger retry().
             try {
                 val day = repo.todayEpochDay() + off
-                val d = LocalDate.ofEpochDay(day)
-                val label = "${d.year}年${d.monthValue}月${d.dayOfMonth}日 " +
-                    d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.CHINA)
                 if (!repo.hasData()) {
-                    TodayUiState(day, 1, null, null, label, off < 0, hasData = false, loading = false)
+                    TodayUiState(day, 1, null, null, hasData = false, loading = false)
                 } else {
                     val pick = repo.pickFor(day)
-                    TodayUiState(day, pick.issue, pick.painting, pick.poem, label, off < 0, hasData = true, loading = false)
+                    TodayUiState(day, pick.issue, pick.painting, pick.poem, hasData = true, loading = false)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -75,12 +67,11 @@ class TodayViewModel(private val repo: DailyRepository) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TodayUiState())
 
     /**
-     * URLs of the days the user can walk to next.
+     * URLs of the days adjacent to the one being viewed.
      *
-     * Stepping through the archive used to pay a full network round-trip per
-     * tap; warming these into Coil's cache turns the second ‹ into a decode.
-     * Only adjacent days are fetched, and only backwards-excursion targets the
-     * UI actually allows.
+     * Jumping in from the timeline used to pay a full network round-trip per
+     * tap; warming these into Coil's cache turns the next jump into a decode.
+     * Only adjacent days are fetched, and only inside the archive window.
      */
     val prefetchUrls: StateFlow<List<String>> = state
         .map { it.epochDay }
@@ -99,8 +90,6 @@ class TodayViewModel(private val repo: DailyRepository) : ViewModel() {
 
     /** Re-runs the failed load without restarting the (still live) tick flow. */
     fun retry() { refreshTick.value++ }
-
-    fun shiftDay(delta: Int) { offset.value = (offset.value + delta).coerceIn(-364, 0) }
 
     fun resetToday() {
         offset.value = 0

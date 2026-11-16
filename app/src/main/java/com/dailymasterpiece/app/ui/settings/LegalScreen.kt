@@ -1,7 +1,6 @@
 package com.dailymasterpiece.app.ui.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,8 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,9 +71,8 @@ fun LegalScreen(onBack: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(
+            TextButton(
                 onClick = onBack,
-                shape = RoundedCornerShape(999.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
             ) { Text("‹ 返回", color = c.accent, fontSize = 12.sp) }
             Spacer(Modifier.width(12.dp))
@@ -176,7 +174,6 @@ private fun Panel(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
             .background(c.surface)
-            .border(1.dp, c.matte.copy(alpha = 0.28f), RoundedCornerShape(16.dp))
             .padding(horizontal = 14.dp, vertical = 6.dp)
     ) { content() }
 }

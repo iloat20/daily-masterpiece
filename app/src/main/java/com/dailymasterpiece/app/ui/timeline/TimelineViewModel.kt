@@ -59,7 +59,7 @@ class TimelineViewModel(private val repo: DailyRepository) : ViewModel() {
         if (!repo.hasData()) return TimelineUiState(loading = false)
         val today = repo.todayEpochDay()
         val read = repo.history().map { it.epochDay }.toSet()
-        val cells = (0..6).map { off ->
+        val cells = (0..29).map { off ->
             val day = today - off
             val pick = repo.pickFor(day)
             val d = LocalDate.ofEpochDay(day)

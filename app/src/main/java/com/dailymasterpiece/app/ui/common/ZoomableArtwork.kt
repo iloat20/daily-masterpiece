@@ -3,8 +3,6 @@ package com.dailymasterpiece.app.ui.common
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
@@ -15,8 +13,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,10 +24,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -66,21 +62,34 @@ fun ArtworkViewer(
     height: Int = 380,
     contentDescription: String? = null
 ) {
-    val c = LocalThemeColors.current
-    Box(
-        modifier.fillMaxWidth().height(height.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(c.frame)
-            .border(2.dp, c.matte, RoundedCornerShape(8.dp))
-    ) {
+    // Bare painting: no moulding, no mat, no shadow. A detail page shows the
+    // work itself, so nothing is drawn behind it, around it, or over its
+    // corners — the rectangle is left unclipped and only the zoom surface
+    // remains, which still fits the whole picture inside [height].
+    Box(modifier.fillMaxWidth().height(height.dp)) {
         ZoomableArtwork(
             url = url,
             contentDescription = contentDescription,
-            modifier = Modifier.matchParentSize().padding(9.dp).clip(RoundedCornerShape(3.dp))
+            modifier = Modifier.matchParentSize()
         )
     }
 }
 
+/**
+ * Sampling quality is set explicitly on both tiers, because Compose's default
+ * (`DefaultFilterQuality`, i.e. `FilterQuality.Low`) is bilinear: at MAX_SCALE
+ * the 2048px tier is still upsampled roughly 2x, and bilinear blur is precisely
+ * what erases brushwork — the one thing a painting viewer exists to show. A
+ * cubic (`High`) sample costs nothing while the finger is still, and `Medium`
+ * keeps the base tier cheap during the gesture.
+ *
+ * This matters more than wide-gamut support here: of the ten reachable sources
+ * probed (`tools/probe_all_sources.py`), nine tag their files sRGB (some with an
+ * embedded sRGB profile, some with none at all), so there is no P3 data worth
+ * preserving on them. Only SMK's thumb host ships Adobe RGB (1998) — 26 of the
+ * 969 bundled image URLs — which is the sole place where a P3 decode target
+ * would recover anything.
+ */
 @Composable
 private fun ZoomableArtwork(
     url: String,
@@ -192,6 +201,11 @@ private fun ZoomableArtwork(
                 model = baseRequest,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Fit,
+                // Medium (mipmap + bilinear) rather than Compose's Low default:
+                // the layer is scaled up to MAX_SCALE by the gesture, so every
+                // gesture frame resamples this bitmap well above 1:1. Qualities
+                // are documented in the KDoc above the requests.
+                filterQuality = FilterQuality.Medium,
                 modifier = Modifier.matchParentSize(),
                 onLoading = { loading = true; failed = false },
                 onSuccess = {
@@ -210,6 +224,10 @@ private fun ZoomableArtwork(
                     model = sharpRequest,
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
+                    // High (cubic) on the tier that exists to be inspected: at
+                    // 4x a 2048px painting is upsampled ~2x, and bilinear blur
+                    // is exactly what hides brushwork. See the KDoc note.
+                    filterQuality = FilterQuality.High,
                     // Deferred alpha read keeps each fade frame out of composition.
                     modifier = Modifier.matchParentSize().graphicsLayer { alpha = sharpAlpha },
                     onSuccess = { sharpLoaded = true },

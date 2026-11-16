@@ -1,6 +1,7 @@
 package com.dailymasterpiece.app.ui.today
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,14 +20,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.dailymasterpiece.app.ui.common.DateNavigator
-import com.dailymasterpiece.app.ui.common.DownloadButton
 import com.dailymasterpiece.app.ui.common.EmptyState
 import com.dailymasterpiece.app.ui.common.LoadingState
 import com.dailymasterpiece.app.ui.common.MuseumLabel
 import com.dailymasterpiece.app.ui.common.PaintingFrame
 import com.dailymasterpiece.app.ui.common.PoemCard
-import com.dailymasterpiece.app.ui.common.Wordmark
 import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.theme.LocalAppTheme
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
@@ -76,33 +74,20 @@ fun TodayScreen(vm: TodayViewModel, onOpenDetail: (Int) -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp, vertical = 22.dp)
     ) {
-        Wordmark()
-        Spacer(Modifier.height(14.dp))
-        DateNavigator(
-            dateLabel = s.dateLabel,
-            canForward = s.canForward,
-            onPrev = { vm.shiftDay(-1) },
-            onNext = { vm.shiftDay(1) },
-            onToday = { vm.resetToday() }
-        )
-        Spacer(Modifier.height(18.dp))
-
         val p = s.painting
         val poem = s.poem
         if (p != null && poem != null) {
-            PaintingFrame(p.commonsUrl, height = 280)
+            // The picture is the page: tapping the mounting opens the detail,
+            // so the wall needs no separate "view large / download" control.
+            PaintingFrame(
+                p.commonsUrl,
+                height = 440,
+                modifier = Modifier.clickable(onClickLabel = "查看作品详情") { onOpenDetail(p.id) }
+            )
             Spacer(Modifier.height(14.dp))
             MuseumLabel(p) { onOpenDetail(p.id) }
             Spacer(Modifier.height(12.dp))
             PoemCard(poem, theme)
-            Spacer(Modifier.height(16.dp))
-            DownloadButton(
-                res = "${p.imageWidth} × ${p.imageHeight}",
-                progress = null,
-                done = false,
-                label = "查看大图与下载",
-                onClick = { onOpenDetail(p.id) }
-            )
         } else {
             val failure = s.error
             when {

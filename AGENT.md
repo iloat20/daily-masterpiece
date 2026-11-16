@@ -49,5 +49,17 @@
 
 ## UI 配色约定（2026-11-15 起）
 - **`matte` 是中性暖灰的「发丝线」色，永远不要指向 accent**。三主题曾把 matte 与 accent 设成同一个金色，导致全 app 所有 `c.matte` 描边（搜索框、特展卡片、挂画框、设置面板、缩放查看器的 2dp 画框）渲染成黄框；用户明确不要黄色框。改 `Color.kt` 时必须保持 matte 与 accent 分离。
-- **容器一律「填充、不描边」**：搜索框、chip、提示行只用 surface 填充或完全裸排（缓存提示是一行小红点 + muted 文字），不再加 outline。确需边框时用 ink/muted 的低透明度，不用 accent。
+- **容器一律「填充、不描边」，没有例外**：搜索框、chip、提示行、面板、特展卡、骨架占位只用 surface/wall 填充或完全裸排（缓存提示是一行小红点 + muted 文字）。按钮一律 `TextButton`，不要 `OutlinedButton`。2026-11-15 用户明确要求「所有地方都不要描边」，原先「确需边框时用 ink/muted 低透明度」的口子已关闭。
+- **唯一保留的边框是画作装裱**：`FramedArt` 的框条与卡纸暗线、`ZoomableArtwork` 的 2dp 画框、`ExhibitionArt` 的 `c.frame` 边、`ArtworkTile` 与时间线 `HistoryRow` 的迷你装裱、小组件砖墙框。这些模拟的是实体画框，不是 UI 描边，不要跟着一起删。发丝分隔线（1dp 色块）同样保留。
 - **选中态 = 墨色**：展厅 chip 选中填 `ink`（配 `wall` 色文字）、设置页主题选中用 `ink 7%` 底 + ink ✓，与 BottomNav「激活=墨色」的既有约定一致。金色 accent 只用于文字强调（「本月 · XI」「详情」链接）与功能控件（开关、下载按钮、光标）。
+
+## 页面骨架约定（2026-11-15 起）
+- **今日页只有画作、墙签、诗句三块**：无页首标题、无日期导航（`DateNavigator` / `Wordmark` / `shiftDay` / `dateLabel` / `canForward` 已删）、无「查看大图与下载」按钮。画框 440dp，**点画作即进详情**。回溯日期只走时间线。
+- **时间线与设置页也没有页首标题**。时间线只保留「回到今天」按钮（非今日时右对齐出现），设置页以「每日推送」SectionHeader 开头。
+- **画框只有一套**：`PaintingMount` 是唯一的实体装裱外壳（阴影 + 渐变框条 + 卡纸窗口），`PaintingFrame`（静态）与 `ArtworkViewer`（缩放）都套它。不要给 `ArtworkViewer` 另画平面框，那会让详情页与今日页的框不一致。今日与详情均 440dp，探索详情 300dp。
+- **详情页不显示诗句**：`DetailViewModel` 不再依赖 `PoemSource`，`DetailUiState` 没有 `poem` 字段。诗句只在今日页出现。
+
+## 时间线约定（2026-11-15 起）
+- 时间线回溯 **30 天**（`TimelineViewModel` 的 `(0..29)`），不再是 7 天。`TimelineViewModelTest` 钉住天数与「从今天逐日递减」的顺序。数据层无需改：`pickFor` 对任意 epochDay 都确定性取值。
+- 日历条是**横向滚动**的固定 44dp chip（间距 5dp），选中日自动滚进可视区。不要改回 `weight(1f)` 平分一行——30 个每个只剩约 12dp，字放不下。
+- 列表用 `LazyColumn`，头部与日历条固定、不随列表滚走。改回整屏 `verticalScroll` 会让 30 张缩略图同时进构图、同时发起加载。

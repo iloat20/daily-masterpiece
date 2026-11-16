@@ -371,7 +371,6 @@ private fun LoadingFrames(columns: Int) {
                     Box(
                         Modifier.weight(1f).aspectRatio(0.78f)
                             .background(c.surface.copy(alpha = 0.5f))
-                            .border(1.dp, c.matte.copy(alpha = 0.18f))
                     )
                 }
             }
@@ -495,7 +494,6 @@ private fun CurrentShowCard(
         Modifier.fillMaxWidth()
             .clip(shape)
             .background(exhibitionWallBrush(c.frame, c.wall))
-            .border(1.dp, c.matte.copy(alpha = 0.22f), shape)
             .clickable { onOpen(collection.id) }
     ) {
         // Catalogue rail above the hang.
@@ -551,7 +549,6 @@ private fun CollectionCard(
         Modifier.width(178.dp)
             .clip(shape)
             .background(exhibitionWallBrush(c.frame, c.wall))
-            .border(1.dp, c.matte.copy(alpha = 0.22f), shape)
             .clickable { onOpen(collection.id) }
     ) {
         Box(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 7.dp, vertical = 7.dp)) {

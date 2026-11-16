@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,7 +43,7 @@ import com.dailymasterpiece.app.ui.theme.LocalThemeColors
  * row are already on screen when the reader walks in.
  */
 @Composable
-fun CollectionScreen(id: String, onBack: () -> Unit, onOpenDetail: (String) -> Unit) {
+fun CollectionScreen(id: String, onOpenDetail: (String) -> Unit) {
     val container = (LocalContext.current.applicationContext as DailyApp).container
     val collection = remember(id) { container.collections.byId(id) }
     val cache = container.exhibitionImages
@@ -71,16 +70,6 @@ fun CollectionScreen(id: String, onBack: () -> Unit, onOpenDetail: (String) -> U
                 .fillMaxSize()
                 .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(
-                    onClick = onBack,
-                    shape = RoundedCornerShape(999.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                ) { Text("‹ 返回", color = c.accent, fontSize = 12.sp) }
-                Spacer(Modifier.width(12.dp))
-                Text("策展专题", color = c.muted, fontSize = 12.sp, letterSpacing = 2.sp)
-            }
-
             if (collection == null) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     EmptyState("该专题不存在")
@@ -108,7 +97,7 @@ fun CollectionScreen(id: String, onBack: () -> Unit, onOpenDetail: (String) -> U
                                     Text(
                                         collection.title, color = c.ink, fontSize = 26.sp,
                                         fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
-                                        letterSpacing = 2.sp, maxLines = 1
+                                        letterSpacing = 2.sp, lineHeight = 34.sp, maxLines = 2
                                     )
                                 }
                             }

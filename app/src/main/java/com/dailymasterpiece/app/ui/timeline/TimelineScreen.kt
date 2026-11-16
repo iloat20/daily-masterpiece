@@ -3,16 +3,19 @@ package com.dailymasterpiece.app.ui.timeline
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -22,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,17 +37,20 @@ import com.dailymasterpiece.app.DailyApp
 import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.ui.common.EmptyState
 import com.dailymasterpiece.app.ui.common.LoadingState
-import com.dailymasterpiece.app.ui.common.SectionHeader
 import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import com.dailymasterpiece.app.ui.today.TodayViewModel
 import com.dailymasterpiece.app.ui.vmFactory
+import kotlin.math.roundToInt
+
+private val CHIP_WIDTH = 44.dp
+private val CHIP_GAP = 5.dp
 
 /**
- * The wall of the previous seven days, laid out like an exhibition record:
- * a plain calendar strip, then a catalogue list where each entry hangs its
- * thumbnail in a miniature of the main frame. No read markers — the gallery
- * does not grade the visitor.
+ * The wall of the previous thirty days, laid out like an exhibition record:
+ * a calendar strip that scrolls sideways, then a catalogue list where each
+ * entry hangs its thumbnail in a miniature of the main frame. No read markers
+ * — the gallery does not grade the visitor.
  */
 @Composable
 fun TimelineScreen(todayVm: TodayViewModel, onJump: () -> Unit) {
@@ -55,54 +62,70 @@ fun TimelineScreen(todayVm: TodayViewModel, onJump: () -> Unit) {
 
     Column(
         Modifier.fillMaxSize().background(galleryBrush(c.wall, c.surface))
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            SectionHeader("时间线", "近七日的展出记录")
-            if (today.epochDay != container.dailyRepository.todayEpochDay()) {
+        if (today.epochDay != container.dailyRepository.todayEpochDay()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = { todayVm.resetToday(); onJump() }) {
                     Text("回到今天", color = c.accent, fontSize = 11.sp)
                 }
             }
+            Spacer(Modifier.height(12.dp))
         }
-        Spacer(Modifier.height(12.dp))
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        // Thirty chips cannot share one row, so the strip runs sideways and
+        // brings the day being viewed back into sight on return.
+        val strip = rememberScrollState()
+        val selected = s.days.indexOfFirst { it.epochDay == today.epochDay }
+        val pitchPx = with(LocalDensity.current) { (CHIP_WIDTH + CHIP_GAP).toPx() }
+        LaunchedEffect(selected, s.days.size) {
+            if (selected > 0) strip.animateScrollTo((selected * pitchPx).roundToInt())
+        }
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(strip),
+            horizontalArrangement = Arrangement.spacedBy(CHIP_GAP)
+        ) {
             s.days.forEach { cell ->
                 DayChip(
                     weekday = cell.weekday,
                     dayNum = cell.dayNum,
                     selected = cell.epochDay == today.epochDay,
                     onClick = { todayVm.jumpTo(cell.epochDay); onJump() },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.width(CHIP_WIDTH)
                 )
             }
         }
         Spacer(Modifier.height(18.dp))
 
         if (s.days.isEmpty()) {
-            when {
-                s.loading -> LoadingState()
-                s.error != null -> EmptyState(s.error!!, actionLabel = "重试", onAction = { vm.refresh() })
-                else -> EmptyState("还没有可回溯的展出记录")
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                when {
+                    s.loading -> LoadingState()
+                    s.error != null -> EmptyState(s.error!!, actionLabel = "重试", onAction = { vm.refresh() })
+                    else -> EmptyState("还没有可回溯的展出记录")
+                }
             }
         } else {
-            s.days.forEachIndexed { index, cell ->
-                if (index > 0) {
-                    Box(Modifier.fillMaxWidth().height(1.dp).background(c.ink.copy(alpha = 0.08f)))
+            // Lazy: thirty eager thumbnails would all decode at once on open.
+            LazyColumn(
+                Modifier.fillMaxWidth().weight(1f),
+                contentPadding = PaddingValues(bottom = 20.dp)
+            ) {
+                itemsIndexed(s.days, key = { _, cell -> cell.epochDay }) { index, cell ->
+                    if (index > 0) {
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(c.ink.copy(alpha = 0.08f)))
+                    }
+                    HistoryRow(
+                        dateLabel = "${cell.weekday} ${cell.dayNum} 日",
+                        title = cell.title,
+                        artist = cell.artist,
+                        url = cell.commonsUrl,
+                        onOpen = { todayVm.jumpTo(cell.epochDay); onJump() },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
-                HistoryRow(
-                    dateLabel = "${cell.weekday} ${cell.dayNum} 日",
-                    title = cell.title,
-                    artist = cell.artist,
-                    url = cell.commonsUrl,
-                    onOpen = { todayVm.jumpTo(cell.epochDay); onJump() },
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
         }
-        Spacer(Modifier.height(20.dp))
     }
 }
 
@@ -154,10 +177,10 @@ private fun HistoryRow(
         // Miniature mounting: moulding, mat, then the picture.
         Box(
             Modifier.size(58.dp).background(c.frame)
-                .border(1.dp, Color.Black.copy(alpha = 0.28f), RectangleShape)
+                .border(1.dp, Color.White.copy(alpha = 0.08f), RectangleShape)
         ) {
             Box(Modifier.matchParentSize().padding(4.dp).background(c.matBoard)) {
-                Box(Modifier.matchParentSize().border(1.dp, Color.Black.copy(alpha = 0.14f), RectangleShape)) {
+                Box(Modifier.matchParentSize().border(1.dp, Color.White.copy(alpha = 0.10f), RectangleShape)) {
                     AsyncImage(
                         // displayUrl() only scales Commons; IIIF / SI / Mia
                         // thumbnails need sizedUrl() or a 58dp tile decodes 800px.
