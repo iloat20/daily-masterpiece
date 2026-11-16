@@ -2,6 +2,7 @@ package com.dailymasterpiece.app
 
 import android.content.Context
 import com.dailymasterpiece.app.data.db.AppDatabase
+import com.dailymasterpiece.app.data.download.CardSaver
 import com.dailymasterpiece.app.data.download.MediaStoreSaver
 import com.dailymasterpiece.app.data.net.DpmModule
 import com.dailymasterpiece.app.data.net.GettyModule
@@ -77,7 +78,10 @@ class AppContainer(app: Application, val appScope: CoroutineScope) {
             covers = BundledCovers.fromAssets(applicationContext)
         )
     }
-    val mediaStoreDownloader: Downloader by lazy { MediaStoreSaver(applicationContext) }
+    /** One saver serves both the artwork download and the share card. */
+    private val mediaStoreSaver: MediaStoreSaver by lazy { MediaStoreSaver(applicationContext) }
+    val mediaStoreDownloader: Downloader by lazy { mediaStoreSaver }
+    val cardSaver: CardSaver by lazy { mediaStoreSaver }
     /** Draws the share card: fetches the photograph, writes the JPEG, builds the intent. */
     val shareComposer: com.dailymasterpiece.app.ui.detail.ShareComposer by lazy {
         com.dailymasterpiece.app.ui.detail.ShareComposer(applicationContext)

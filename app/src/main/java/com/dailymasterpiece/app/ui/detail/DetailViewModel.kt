@@ -4,15 +4,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailymasterpiece.app.data.db.Painting
 import com.dailymasterpiece.app.data.db.Poem
+import com.dailymasterpiece.app.data.download.CardSaver
+import com.dailymasterpiece.app.data.download.cardFileName
 import com.dailymasterpiece.app.data.repo.ArtworkRepository
 import com.dailymasterpiece.app.data.repo.PaintingSource
 import com.dailymasterpiece.app.data.repo.PoemSource
 import com.dailymasterpiece.app.ui.theme.ThemeColors
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 data class DetailUiState(
@@ -24,13 +28,18 @@ data class DetailUiState(
     val sharing: Boolean = false,
     /** Set once the JPEG exists; the screen launches the chooser and clears it. */
     val shareCard: File? = null,
-    val shareFailed: Boolean = false
+    val shareFailed: Boolean = false,
+    /** True while the same card is being written into the gallery. */
+    val savingCard: Boolean = false,
+    val cardSaved: Boolean = false,
+    val saveCardFailed: Boolean = false
 )
 
 class DetailViewModel(
     private val paintings: PaintingSource,
     private val poems: PoemSource,
     private val share: ShareCardMaker,
+    private val cardSaver: CardSaver,
     private val artwork: ArtworkRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(DetailUiState())
@@ -76,6 +85,37 @@ class DetailViewModel(
     /** The chooser has been handed the file; do not launch it twice. */
     fun onShareLaunched() {
         _state.update { it.copy(shareCard = null) }
+    }
+
+    /**
+     * Same sheet as the share card, written into `Pictures/每日一画/` instead of
+     * handed to another app — the card is what the reader wants to keep, and
+     * the original artwork already has its own download.
+     */
+    fun save(palette: ThemeColors) {
+        val current = _state.value
+        val painting = current.painting ?: return
+        if (current.savingCard) return
+        _state.update { it.copy(savingCard = true, cardSaved = false, saveCardFailed = false) }
+        viewModelScope.launch {
+            try {
+                val file = share.compose(painting, current.poem, palette)
+                val bytes = withContext(Dispatchers.IO) { file.readBytes() }
+                val result = cardSaver.saveJpeg(bytes, cardFileName(painting.title))
+                _state.update {
+                    it.copy(
+                        savingCard = false,
+                        cardSaved = result.isSuccess,
+                        saveCardFailed = result.isFailure
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("DetailViewModel", "saving card failed for ${painting.id}", e)
+                _state.update { it.copy(savingCard = false, saveCardFailed = true) }
+            }
+        }
     }
 
     fun download(id: Int) = viewModelScope.launch {

@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -53,6 +54,7 @@ fun DetailScreen(
                 RoomPaintingSource(container.db.paintingDao()),
                 RoomPoemSource(container.db.poemDao()),
                 container.shareComposer,
+                container.cardSaver,
                 container.artworkRepository
             )
         }
@@ -147,30 +149,75 @@ fun DetailScreen(
             Spacer(Modifier.height(18.dp))
             DownloadButton("${p.imageWidth} × ${p.imageHeight}", s.progress, s.done) { vm.download(p.id) }
             Spacer(Modifier.height(6.dp))
-            // The card is the label and the verse on one sheet: the detail
-            // page's own facts, so the picture can travel on its own.
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // Both actions belong to the same sheet, so they sit centred under
+            // the artwork as a pair rather than stacked at the left margin.
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 TextButton(
                     onClick = { vm.share(c) },
                     enabled = !s.sharing,
-                    contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp)
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Icon(
                         Icons.Outlined.Share, null,
                         tint = if (s.sharing) c.muted else c.accent,
                         modifier = Modifier.size(16.dp)
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(7.dp))
                     Text(
                         if (s.sharing) "正在制卡…" else "分享成图",
                         color = if (s.sharing) c.muted else c.accent,
                         fontSize = 12.sp
                     )
                 }
-                if (s.shareFailed) {
-                    Spacer(Modifier.width(10.dp))
-                    Text("制卡失败，稍后再试", color = c.muted, fontSize = 11.sp)
+                Text(
+                    "·",
+                    color = c.matte,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(horizontal = 6.dp)
+                )
+                TextButton(
+                    onClick = { vm.save(c) },
+                    enabled = !s.savingCard,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Icon(
+                        Icons.Outlined.SaveAlt, null,
+                        tint = when {
+                            s.savingCard -> c.muted
+                            s.cardSaved -> c.accent
+                            else -> c.ink
+                        },
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(7.dp))
+                    Text(
+                        when {
+                            s.savingCard -> "正在保存…"
+                            s.cardSaved -> "已存到相册"
+                            else -> "保存为图片"
+                        },
+                        color = if (s.cardSaved) c.accent else c.ink,
+                        fontSize = 12.sp
+                    )
                 }
+            }
+            val hint = when {
+                s.shareFailed -> "制卡失败，稍后再试"
+                s.saveCardFailed -> "保存失败，检查相册权限后重试"
+                else -> null
+            }
+            if (hint != null) {
+                Text(
+                    hint,
+                    color = c.muted,
+                    fontSize = 11.sp,
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
             }
         } else {
             EmptyState("未找到该作品，请返回重试")
