@@ -50,11 +50,6 @@ import com.dailymasterpiece.app.data.repo.RoomPoemSource
 import com.dailymasterpiece.app.notify.DailyNotifier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import coil3.imageLoader
-import coil3.request.ImageRequest
-import coil3.request.SuccessResult
-import coil3.request.allowHardware
-import coil3.toBitmap
 import kotlinx.coroutines.CancellationException
 import java.io.File
 import java.time.LocalDate
@@ -78,19 +73,6 @@ class ArtworkWidget : GlanceAppWidget() {
         val frame = frameOf(context, options)
         val today = LocalDate.now()
 
-        // Re-rendering an unchanged widget would decode and re-compose two
-        // bitmaps for nothing: skip the network when the day and size are the
-        // same, and lean on the on-disk crop cache instead.
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        // Bump RENDER_VERSION whenever WidgetArt changes: the on-disk crop is
-        // keyed by painting+size only, so a same-day upgrade would otherwise
-        // keep showing a bitmap baked with the old panel treatment.
-        val signature = "$RENDER_VERSION|${today.toEpochDay()}|${frame.width}x${frame.height}"
-        // One global signature made two differently sized widgets invalidate
-        // each other on every refresh, defeating the crop cache entirely.
-        val signatureKey = "${KEY_SIGNATURE}_$appWidgetId"
-        val changed = prefs.getString(signatureKey, null) != signature
-
         // provideGlance can be reached from a system broadcast as well as the
         // WorkManager path: keep DB work and bitmap baking off that thread.
         val pick = withContext(Dispatchers.Default) {
@@ -112,12 +94,30 @@ class ArtworkWidget : GlanceAppWidget() {
             }
         }
 
-        var source: Bitmap? = null
-        if (pick != null && changed) source = loadPainting(context, pick.painting)
-
         val photoWidth = max(1, frame.width * PHOTO_WEIGHT_NUM / PHOTO_WEIGHT_DEN)
         val wallWidth = max(1, frame.width - photoWidth)
         val captionWidth = max(1, frame.width - photoWidth - (CAPTION_PADDING_DP * frame.density).toInt())
+
+        // Re-rendering an unchanged widget would decode and re-compose two
+        // bitmaps for nothing: skip the network when the day and size are the
+        // same, and lean on the on-disk crop cache instead.
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Bump RENDER_VERSION whenever WidgetArt changes: the on-disk crop is
+        // keyed by painting+size only, so a same-day upgrade would otherwise
+        // keep showing a bitmap baked with the old panel treatment.
+        val signature = "$RENDER_VERSION|${today.toEpochDay()}|${frame.width}x${frame.height}"
+        // One global signature made two differently sized widgets invalidate
+        // each other on every refresh, defeating the crop cache entirely.
+        val signatureKey = "${KEY_SIGNATURE}_$appWidgetId"
+        // A missing crop is not "unchanged": the crops live under cacheDir, so
+        // the system can clear them while the stored signature still claims the
+        // day was drawn — which left the panel on its placeholder until the
+        // date changed.
+        val cropPresent = pick?.painting?.let { cacheFile(context, it, photoWidth, frame.height).exists() } == true
+        val changed = prefs.getString(signatureKey, null) != signature || !cropPresent
+
+        var source: Bitmap? = null
+        if (pick != null && changed) source = loadPainting(context, pick.painting)
 
         val photo = withContext(Dispatchers.Default) {
             if (pick != null) {
@@ -332,23 +332,21 @@ class ArtworkWidget : GlanceAppWidget() {
         if (cached.exists()) {
             BitmapFactory.decodeFile(cached.absolutePath)?.let { return it }
         }
+        // A resize, or a cache sweep, can leave only another crop of the same
+        // painting behind; any of them still fills this panel.
+        cached.parentFile?.listFiles()
+            ?.firstOrNull { it.name.startsWith("${painting.id}_") }
+            ?.let { BitmapFactory.decodeFile(it.absolutePath)?.let { bitmap -> return bitmap } }
         return null
     }
 
-    private suspend fun loadPainting(context: Context, painting: Painting): Bitmap? = try {
-        val request = ImageRequest.Builder(context)
-            .data(CommonsImage.sizedUrl(painting.commonsUrl, SOURCE_PX))
-            .allowHardware(false)
-            .size(SOURCE_PX)
-            .build()
-        val result = context.imageLoader.execute(request)
-        (result as? SuccessResult)?.image?.toBitmap()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Log.w(TAG, "could not load ${painting.id} for the widget", e)
-        null
-    }
+    /**
+     * The panel's painting. Every url the screen would try is tried here too,
+     * so a host that this network blocks costs one failed request instead of a
+     * permanently empty widget.
+     */
+    private suspend fun loadPainting(context: Context, painting: Painting): Bitmap? =
+        WidgetImage.fetch(CommonsImage.candidates(painting.commonsUrl, SOURCE_PX))
 
     private fun frameOf(context: Context, options: Bundle): Frame {
         val metrics = context.resources.displayMetrics
@@ -391,9 +389,12 @@ private const val KEY_SIGNATURE = "rendered_signature"
 
 /**
  * Change when WidgetArt.photo/wall output changes — or when the panel geometry
- * moves, which reshapes the crop — so stored bitmaps are not reused.
+ * moves, which reshapes the crop — so stored bitmaps are not reused. 5 walks
+ * every widget off the 2.4 image path: that build could leave a panel on its
+ * placeholder with a stored signature, which a bump is the cheapest way to
+ * invalidate.
  */
-private const val RENDER_VERSION = 4
+private const val RENDER_VERSION = 5
 
 /**
  * The photo takes half the widget. At three fifths the caption column was too

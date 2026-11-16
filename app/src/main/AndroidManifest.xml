@@ -9,8 +9,11 @@
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
+        <!-- The widget host (the launcher) lives in another app, so the
+             provider has to be exported: with exported="false" the host cannot
+             bind the receiver and the panel stays on its loading layout. -->
         <receiver android:name=".widget.ArtworkWidgetReceiver"
-            android:label="@string/widget_artwork_label" android:exported="false">
+            android:label="@string/widget_artwork_label" android:exported="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_artwork_info"/>
         </receiver>
