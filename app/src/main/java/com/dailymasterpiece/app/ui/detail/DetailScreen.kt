@@ -1,13 +1,16 @@
 package com.dailymasterpiece.app.ui.detail
 
+import android.content.Intent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,26 +34,25 @@ import com.dailymasterpiece.app.ui.common.ArtworkViewer
 import com.dailymasterpiece.app.ui.common.Wings
 import com.dailymasterpiece.app.ui.common.DownloadButton
 import com.dailymasterpiece.app.ui.common.EmptyState
-import com.dailymasterpiece.app.ui.common.PoemCard
 import com.dailymasterpiece.app.ui.common.SourceBadge
 import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.common.institutionShortName
-import com.dailymasterpiece.app.ui.theme.LocalAppTheme
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import com.dailymasterpiece.app.ui.vmFactory
 
 @Composable
 fun DetailScreen(
     id: Int,
-    onBack: () -> Unit,
     onOpenExplore: (source: String, query: String, category: String) -> Unit = { _, _, _ -> }
 ) {
-    val container = (LocalContext.current.applicationContext as DailyApp).container
+    val context = LocalContext.current
+    val container = (context.applicationContext as DailyApp).container
     val vm: DetailViewModel = viewModel(
         factory = vmFactory {
             DetailViewModel(
                 RoomPaintingSource(container.db.paintingDao()),
                 RoomPoemSource(container.db.poemDao()),
+                container.shareComposer,
                 container.artworkRepository
             )
         }
@@ -58,22 +60,29 @@ fun DetailScreen(
     LaunchedEffect(id) { vm.load(id) }
     val s by vm.state.collectAsStateWithLifecycle()
     val c = LocalThemeColors.current
-    val theme = LocalAppTheme.current
+
+    // The card is drawn on a worker thread; the chooser opens here, on the
+    // main thread, and only once per generated file.
+    LaunchedEffect(s.shareCard) {
+        val file = s.shareCard
+        val p = s.painting
+        if (file != null && p != null) {
+            val send = container.shareComposer.shareIntent(file, p, s.poem)
+            // The chooser needs the grant as well; without it the target opens
+            // and the picture fails to load.
+            val chooser = Intent.createChooser(send, "分享今日画作").apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(chooser)
+            vm.onShareLaunched()
+        }
+    }
 
     Column(
         Modifier.fillMaxSize().background(galleryBrush(c.wall, c.surface))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp, vertical = 20.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = onBack, shape = RoundedCornerShape(999.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
-                Text("‹ 返回", color = c.accent, fontSize = 12.sp)
-            }
-            Spacer(Modifier.width(12.dp))
-            Text("作品详情", color = c.muted, fontSize = 12.sp, letterSpacing = 2.sp)
-        }
-        Spacer(Modifier.height(16.dp))
-
         val p = s.painting
         if (p != null) {
             // Where this painting's labels can lead: the wing that holds the
@@ -81,7 +90,7 @@ fun DetailScreen(
             // Chinese name is a local transliteration they never match).
             val wing = Wings.of(p.museum)
             val artistQuery = Discovery.artistQuery(p.artist, p.artistEn)
-            ArtworkViewer(p.commonsUrl, height = 380, contentDescription = p.title)
+            ArtworkViewer(p.commonsUrl, height = 440, contentDescription = p.title)
             Spacer(Modifier.height(18.dp))
             Text(p.title, color = c.ink, fontSize = 26.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
             Text(p.titleEn, color = c.muted, fontSize = 12.sp, fontStyle = FontStyle.Italic)
@@ -107,7 +116,6 @@ fun DetailScreen(
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                     .background(c.surface)
-                    .border(1.dp, c.matte.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -138,9 +146,31 @@ fun DetailScreen(
             Text(p.description, color = c.muted, fontSize = 12.sp, lineHeight = 19.sp)
             Spacer(Modifier.height(18.dp))
             DownloadButton("${p.imageWidth} × ${p.imageHeight}", s.progress, s.done) { vm.download(p.id) }
-            s.poem?.let {
-                Spacer(Modifier.height(14.dp))
-                PoemCard(it, theme, showNote = true)
+            Spacer(Modifier.height(6.dp))
+            // The card is the label and the verse on one sheet: the detail
+            // page's own facts, so the picture can travel on its own.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(
+                    onClick = { vm.share(c) },
+                    enabled = !s.sharing,
+                    contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp)
+                ) {
+                    Icon(
+                        Icons.Outlined.Share, null,
+                        tint = if (s.sharing) c.muted else c.accent,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        if (s.sharing) "正在制卡…" else "分享成图",
+                        color = if (s.sharing) c.muted else c.accent,
+                        fontSize = 12.sp
+                    )
+                }
+                if (s.shareFailed) {
+                    Spacer(Modifier.width(10.dp))
+                    Text("制卡失败，稍后再试", color = c.muted, fontSize = 11.sp)
+                }
             }
         } else {
             EmptyState("未找到该作品，请返回重试")

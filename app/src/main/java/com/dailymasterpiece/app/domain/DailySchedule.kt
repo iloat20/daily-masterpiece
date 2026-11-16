@@ -41,9 +41,21 @@ object DailySchedule {
             .toSortedMap()
             .mapValues { (_, ids) -> ids.shuffled(random).toMutableList() }
 
-        val credit = mutableMapOf<String, Double>()
+        val n = paintings.size
+        // Every hall is due at a fixed interval of n/size days: its works land
+        // in n/size-sized steps across the whole year. Weight *by count* cannot
+        // work here — the curated set gives the National Gallery 210 of 365
+        // works, so a count-driven picker keeps choosing the biggest hall and
+        // then has to spend the remainder in one block (55 days in a row). A
+        // fixed interval never lets a hall fall behind.
+        val step = queues.mapValues { n * 1000L / it.value.size }
+        val dueAt = mutableMapOf<String, Long>()
+        queues.forEach { (museum, ids) -> dueAt[museum] = step.getValue(museum) / 2 }
         var last: Painting? = null
-        val order = ArrayList<Int>(paintings.size)
+        // How many days in a row the running order has come from one hall.
+        var runMuseum: String? = null
+        var runLength = 0
+        val order = ArrayList<Int>(n)
 
         // "佚名" is not one person: a print-shop hand and a draftswoman in the
         // same museum are different makers, so those two only clash when the
@@ -56,25 +68,36 @@ object DailySchedule {
             return candidate.museum == previous.museum && candidate.department == previous.department
         }
 
-        repeat(paintings.size) {
+        repeat(n) {
             val live = queues.filterValues { it.isNotEmpty() }.keys
             if (live.isEmpty()) return@repeat
 
-            // Smooth weighted round-robin: each museum accumulates credit in
-            // proportion to what it still holds, and spends 1.0 when picked.
-            // Picking the largest count instead would drain one museum first.
-            val remaining = live.sumOf { queues.getValue(it).size }.toDouble()
-            live.forEach { queue ->
-                credit[queue] = (credit[queue] ?: 0.0) + queues.getValue(queue).size / remaining
-            }
-            val eligible = live.filter { it != last?.museum }.ifEmpty { live.toList() }
-            // Most credit first; if that hall can only offer yesterday's
-            // painter, try the next one before giving up.
-            val byCredit = eligible.sortedByDescending { credit.getValue(it) }
-            val chosen = byCredit.firstOrNull { museum ->
+            // Whoever is due first goes next. Ties break on the museum name so
+            // the order is reproducible.
+            val byDue = live.sortedWith(compareBy({ dueAt.getValue(it) }, { it }))
+            // If the due hall can only offer yesterday's painter, the next one
+            // in line is tried before the clash is accepted.
+            val servable = byDue.filter { museum ->
                 queues.getValue(museum).any { !clashes(paintings[it], last) }
-            } ?: byCredit.first()
-            credit[chosen] = credit.getValue(chosen) - 1.0
+            }
+            val first = servable.firstOrNull() ?: byDue.first()
+            // Another hall almost as due: let it go first and the repeated
+            // day is avoided without anyone falling behind. Only when nothing
+            // else is close does the same hall legitimately take two days.
+            val alternative = servable.firstOrNull { it != runMuseum }
+            val chosen = when {
+                first != runMuseum -> first
+                runLength >= 2 -> alternative ?: first
+                alternative != null &&
+                    dueAt.getValue(alternative) - dueAt.getValue(first) <= step.getValue(first) / 2 -> alternative
+                else -> first
+            }
+            dueAt[chosen] = dueAt.getValue(chosen) + step.getValue(chosen)
+
+            if (chosen == runMuseum) runLength++ else {
+                runMuseum = chosen
+                runLength = 1
+            }
 
             val queue = queues.getValue(chosen)
             val index = queue.indexOfFirst { !clashes(paintings[it], last) }.takeIf { it >= 0 } ?: 0

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the generated share cards are exposed; nothing else in the app's
+     private storage is reachable through the provider. -->
+<paths>
+    <cache-path name="share" path="share/" />
+</paths>

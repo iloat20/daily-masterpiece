@@ -78,4 +78,8 @@ class AppContainer(app: Application, val appScope: CoroutineScope) {
         )
     }
     val mediaStoreDownloader: Downloader by lazy { MediaStoreSaver(applicationContext) }
+    /** Draws the share card: fetches the photograph, writes the JPEG, builds the intent. */
+    val shareComposer: com.dailymasterpiece.app.ui.detail.ShareComposer by lazy {
+        com.dailymasterpiece.app.ui.detail.ShareComposer(applicationContext)
+    }
 }

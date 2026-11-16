@@ -54,10 +54,31 @@ class DailyScheduleTest {
     @Test
     fun museumsAlternateInsteadOfArrivingInBlocks() {
         val order = DailySchedule.order(real)
-        val runs = order.zipWithNext().count { (a, b) -> real[a].museum == real[b].museum }
-        // The old id order produced 5 blocks (140 Cleveland days in a row);
-        // a proportional interleave leaves at most a handful of repeats.
-        assertTrue("same museum on consecutive days $runs times", runs <= 3)
+        val museums = order.map { real[it].museum }
+        val runs = museums.zipWithNext().count { (a, b) -> a == b }
+        var streak = 1
+        var maxStreak = 1
+        for (i in 1 until museums.size) {
+            streak = if (museums[i] == museums[i - 1]) streak + 1 else 1
+            maxStreak = maxOf(maxStreak, streak)
+        }
+        val counts = museums.groupingBy { it }.eachCount()
+        // No hall may arrive in a block: two days at most, and only where the
+        // numbers force it (the National Gallery holds 210 of 365 works).
+        assertNoBlock(museums, maxStreak, counts)
+        // Repeats cannot be zero: 210 works from one hall across 365 days means
+        // at least 210 - 155 = 55 same-hall neighbours. Per-hall pacing lands a
+        // little above that floor by occasionally letting a small hall take two
+        // days; a quarter of the year is the ceiling that would mean blocks are
+        // creeping back.
+        assertTrue(
+            "same museum on consecutive days $runs times (floor 55, ceiling ${real.size / 4})",
+            runs <= real.size / 4
+        )
+    }
+
+    private fun assertNoBlock(museums: List<String>, maxStreak: Int, counts: Map<String, Int>) {
+        assertTrue("longest block of one museum $maxStreak (counts=$counts)", maxStreak <= 2)
     }
 
     @Test

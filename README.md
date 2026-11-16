@@ -1,19 +1,19 @@
 # 每日一画 · Daily Masterpiece
 
-一款 Android 应用：每天一幅画，配一句古典诗词——**不限于名家名作**，冷门佳作同样上榜。覆盖 365 天不重复的每日推荐、可回溯的时间线、九家博物馆的在线探索，以及一枚 4×2 桌面小组件。
+一款 Android 应用：每天一幅画，配一句古典诗词——**不限于名家名作**，冷门佳作同样上榜。覆盖 365 天不重复的每日推荐、可回溯的时间线、九家博物馆的在线探索、一枚 4×2 桌面小组件，以及详情页的「分享成图」：画作、元数据与诗句排成一张 1080×1920 的竖版卡片，经系统分享面板发到社交平台。
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.2 (versionCode 4)
+- 包名 `com.dailymasterpiece.app` · 版本 2.3 (versionCode 5)
 - minSdk 26 / targetSdk 35 / compileSdk 37 · Kotlin 2.4.21（AGP 9 内建 Kotlin）+ Jetpack Compose
 
 ## 功能
 
 | 模块 | 说明 |
 |---|---|
-| 今日 | 按日期取当日画作与配对诗句；‹ › 可回溯任意一天，「回到今天」复位；显示期号 1–365 与来源机构 |
-| 详情 | 可缩放高清大图（双指缩放至 4×、双击切换、松手不越界）、元数据（作者 / 年代 / 材质 / 尺寸 / 馆藏号）、两段式解读（墙签 + 观看入口）、诗句赏析；**作者 / 馆藏 / 分类可直接跳进对应展厅**，可下载原图到相册 |
-| 时间线 | 近 7 天日历 chip + 历史卡片，已读打点，点任意一格跳回该日 |
+| 今日 | 整页只有画作、墙签与配对诗句，无标题、无日期控件、无下载按钮；**点画作或墙签「详情」进作品页**，回溯任意一天走时间线 |
+| 详情 | 与今日同一套实体装裱画框，可缩放高清大图（双指缩放至 4×、双击切换、松手不越界）、元数据（作者 / 年代 / 材质 / 尺寸 / 馆藏号）、两段式解读（墙签 + 观看入口）；**作者 / 馆藏 / 分类可直接跳进对应展厅**，可下载原图到相册，也可**分享成图**（画作 + 元数据 + 诗句合成一张卡，见下文「分享成图」）；不显示诗句 |
+| 时间线 | 近 30 天横向滚动日历 chip + 历史列表，点任意一格跳回该日 |
 | 探索 | 九家馆藏的挂画墙：**页首是 12 个每月主题特展**（各展 29–88 幅、全年 598 幅不重复、多图画廊墙、图片预先缓存），检索与分类筛选紧随其后，查询级缓存与离线降级 |
 | 桌面小组件 | 4×2：左侧当日画作（占一半，画面不压任何文字），右侧砖墙展签自上而下为标题 / 「画家 · 年代」/ 馆名，**日期与星期钉在底边**：左端 `11/14`、右端 `星期六`；标题按剩余高度取 2–4 行，并用与渲染一致的 serif、按系统字号实测排版，长标题不再被省略号截断；点按进入今日页 |
 | 通知 | 每日定时推送当日画名与诗句（时间可改，Android 13+ 首次启动申请权限） |
@@ -21,20 +21,22 @@
 
 ## 数据来源
 
-每日推荐共 365 幅，来自十家机构，按馆别配额重建（`scripts/build_v3_seed.mjs`，每年重跑一次）。选题从「名画」改成「一画」：**选片不看名气**，只看它是否值得看一天——库因吉的《第聂伯河上的月夜》、萨夫拉索夫的《白嘴鸦归来》这类在本国极重要、在中文世界却少有人提的作品，与莫奈、梵高同样排进 365 天。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
+每日推荐共 365 幅，来自八家机构，**按流派配额重新策展**（`scripts/seed_canon.mjs` + `scripts/build_curated_seed.mjs`，每年重跑一次）。策展规则不是「凑名画」：22 个流派块各有自己的名额，每位画家只取代表作且全年最多 5 件（最多的是莫奈 5 件，透纳 / 康斯特布尔 / 科尔 / 马奈 / 毕沙罗各 4 件），**佚名 0 件**——旧数据里同一画家十几幅、大量「佚名」的问题由此消失。名画与冷门佳作并置：库因吉的《第聂伯河上的月夜》、萨夫拉索夫的《白嘴鸦归来》这类在本国极重要、在中文世界少有人提的作品，与莫奈、梵高同样排进 365 天。365 段解读互不重复（106–220 字），年代统一中文化（`early 1640s` → `1640 年代初`、`winter 1905–6, printed 1913` → `1905–1906（1913 年印制）`）。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
 
 | 机构 | 数量 | 接口 |
 |---|---|---|
-| 克利夫兰艺术博物馆 | 98 | `openaccess-api.clevelandart.org`（CC0） |
-| 维多利亚与阿尔伯特博物馆 | 66 | `api.vam.ac.uk/v2`（1930 年前作品） |
-| 荷兰国立博物馆 | 56 | `data.rijksmuseum.nl` Linked Art（仅公有领域绘画） |
-| 华盛顿国家美术馆 | 41 | GitHub `NationalGalleryOfArt/opendata`（CC0）离线索引 |
-| 盖蒂博物馆 | 38 | `www.getty.edu/art/collection/api/search`（未公开文档的 JSON 检索）+ IIIF manifest |
-| 丹麦国家美术馆 | 20 | `api.smk.dk`（匿名，公有领域）；图片走 `iip-thumb.smk.dk` |
-| 明尼阿波利斯艺术学院 | 18 | `search.artsmia.org`（匿名 Elasticsearch，CC0 过滤） |
-| 特列季亚科夫画廊 | 12 | `my.tretyakov.ru`（非正式接口；遍历全馆 1,763 件后挑选，不再取首页） |
-| 故宫博物院 | 10 | `digicol.dpm.org.cn` `POST /cultural/queryList`（绘画类目） |
+| 华盛顿国家美术馆 | 210 | GitHub `NationalGalleryOfArt/opendata`（CC0）离线索引 |
+| 克利夫兰艺术博物馆 | 95 | `openaccess-api.clevelandart.org`（CC0） |
+| 盖蒂博物馆 | 18 | `www.getty.edu/art/collection/api/search`（未公开文档的 JSON 检索）+ IIIF manifest |
+| 特列季亚科夫画廊 | 17 | `my.tretyakov.ru`（非正式接口；图片走 `cdn.tretyakov.ru` 的 `pictureBig`） |
+| 维多利亚与阿尔伯特博物馆 | 8 | `api.vam.ac.uk/v2`（1930 年前作品） |
+| 荷兰国立博物馆 | 6 | `data.rijksmuseum.nl` Linked Art（仅公有领域绘画） |
 | 大都会艺术博物馆 | 6 | `collectionapi.metmuseum.org`（对象 JSON + 同域图片端点） |
+| 故宫博物院 | 5 | `digicol.dpm.org.cn` `POST /cultural/queryList`（绘画类目） |
+
+流派分布（每块一名额，块内交替馆别）：巴洛克 37、印象派 34、后印象派 28、浪漫主义 27、荷兰黄金时代 22、现实主义 18、中国画·明清 18、文艺复兴早期 / 北方文艺复兴 / 文艺复兴盛期与威尼斯 / 巡回展览画派 / 浮世绘各 16、洛可可 14、美国现实主义与印象派 14、新古典主义 12、哈德逊河派 12、18 世纪英国 10、象征主义 10、现代主义前夜 10、拉斐尔前派与学院派 8、中国画·宋元 6、样式主义 5。按品类：油画 305、中国画 24、版画 20、日本画 16。
+
+丹麦 SMK 与明尼阿波利斯（Mia）去年在每日轮播里各占约 20 格，重策展后退出日推，**只保留在探索页的展厅**（见下方展厅表）。
 
 **大都会的图片不在 `images.metmuseum.org` 上取**：那是 Imperva 后面的一台，DNS 正常（`45.60.83.20`）、TLS 握手直接被丢，HTTP 80 只回空响应，任何改写 URL 的路子都无效。但**同一台 API 主机**也发图片：
 
@@ -44,9 +46,7 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 
 返回 200、`image/jpeg`、长边约 1200px。这条路是社区数据集 `graslowsnail/metmuseum-api-dump-enhanced` 的 `primary_image` 列暴露出来的——它爬官网时存下的正是这个地址（不是 API 文档里的 `primaryImage`）。两个副作用：**不接受任何查询参数**（带 `?x=1` 直接 500），且**冷请求偶发 500**（实测约 1/4），所以 `CachedArtworkImage` 为单候选 URL 保留了一次同址重试。
 
-只有莫奈《睡莲》回不来：Met 把它（437137 与 437127 都是）标为 `isPublicDomain: false`，`primaryImage` 为空、图片端点恒定 500。那一格保留 NGA 的《日本桥》(1899)——同一位画家、同一座花园系列。其余六件已恢复为大都会原作。
-
-图片改写由 `scripts/fix_met_images.mjs` 完成：七格逐一写清著录与图片地址，写盘前对每条 URL 做一次带重试的 GET，保留原 id 因此诗句配对不变，重跑幂等。`build_v3_seed.mjs` 重跑后需再跑一次它。至此每日轮播**不含任何 `upload.wikimedia.org` 链接**。
+只有莫奈《睡莲》回不来：Met 把它（437137 与 437127 都是）标为 `isPublicDomain: false`，`primaryImage` 为空、图片端点恒定 500，因此每日数据集里**没有任何一幅取自这张图**；六件 Met 作品全部指向 API 同域端点，实测 6/6 返回 200。至此每日轮播**不含任何 `upload.wikimedia.org` 链接**。
 
 每日期号锚定 **2026-01-01**：当天为第 1 期，此后每天 +1，365 天后回到第 1 期开始新一年——数据集每年由脚本重建一次，`DailySelector.ANCHOR_EPOCH_DAY` 是唯一的时间锚点。
 
@@ -77,12 +77,22 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 
 ## 内容编排
 
-365 幅数据集按来源成块存储（克利夫兰 140 幅、V&A 90 幅……），直接按 id 取片会出现**连续 140 天同一家馆**、同一位艺术家**连排 16 天**。`DailySchedule` 在取片时重建放映顺序：
+365 幅数据集按流派成块存储（巴洛克 37 幅、印象派 34 幅……），同一流派块内又交替馆别，直接按 id 取片仍会出现连续多天同一家馆、同一位画家。`DailySchedule` 在取片时重建放映顺序：
 
-1. **馆别轮转**：按各馆存量做平滑加权轮转（smooth weighted round-robin），每天换馆、比例不失衡；
+1. **馆别按「到期」轮转**：每家馆以固定的 `365 / 本馆件数` 天为间隔到期（国家美术馆约每 1.7 天、克利夫兰约每 3.8 天、故宫约每 73 天），每次取最早到期的那家，取完把它的到期时间推后一格。用「件数当权重」的加权轮转不行：国家美术馆占 210/365，权重式选法会先把它选到欠账、再一次性还清，实测最后连续 **55 天**同一家馆。
 2. **作者去重**：候选队列里跳过与前一天同一作者的条目，除非该馆当天的剩余作品全出自他一人。
 
-结果是一个 365 天的置换：**任意相邻两天既不同馆也不同作者**，每幅作品一年内恰好出现一次。顺序只由数据集与固定种子决定，同一天在任何设备、任何次启动都指向同一幅画。
+结果是一个 365 天的置换：每幅作品一年内恰好出现一次，**没有成块的重复**——同一家馆最多连续 2 天，全年相邻同馆约 73 次（数学下限是 55 次，210 件对 155 件的必然结果）。顺序只由数据集与固定种子决定，同一天在任何设备、任何次启动都指向同一幅画。
+
+## 分享成图
+
+详情页“下载原图”下的 **分享成图** 会把这一页的信息压成一张竖版卡片（1080×1920 JPEG），交给系统分享面板，图片与文案一起带走。
+
+- **不用截图**：离屏 Compose 需要真实 window 与 layout pass，无法在后台完成。`ShareCard` 直接在一个 `Canvas` 上用 `StaticLayout` 排版，在 IO 线程画完，因此可以后台生成、版式确定、不依赖当前屏幕尺寸与主题。
+- **取图**：`ShareComposer` 走 `CommonsImage.candidates()` 的候选链（最多 3 个 URL），解码上限约 1600px；取不到图不算失败——卡片照画，画框留空，标签本身仍值得分享。
+- **版式**（与 `scripts/preview_share_card.py` 一一对应，可用桌面预览校对）：黑框 + 黑卡纸装裱、顶部「每日一画」与日期、标题（超出 46 字符时摘掉 `…, from 一百景` 这类丛书尾巴）、画家、`年代 · 材质 · 馆藏`；**诗句从底部锚定**（`HEIGHT - 168 - 诗句块高度`），长竖构图也不会被挤掉；描述放在标签与诗句之间的剩余空间，够 2 行才放、最多 3 行，不够整段省略而不是留半句；页脚是「每天一件，慢慢看」与红色「画」印。
+- **交付**：`FileProvider`（`${applicationId}.fileprovider`，`res/xml/file_paths.xml` 只暴露 `cache-path share/`）生成 `content://` 地址，`ACTION_SEND` + `EXTRA_STREAM` + `EXTRA_TEXT`，并同时写入 `ClipData`、在 chooser 上加 `FLAG_GRANT_READ_URI_PERMISSION`——只给 `EXTRA_STREAM` 时，微信一类目标会拿到图但读不出来。
+- **落盘**：`cacheDir/share/dailymasterpiece-<id>.jpg`，同一天重复分享复用同一张，启动时清掉 24 小时前的旧卡。
 
 ## 每月特展
 
@@ -163,6 +173,7 @@ app/src/main/java/com/dailymasterpiece/app/
   data/img/         CommonsImage（各馆 URL 规则、失败回退链与落盘专用的 cacheUrl）、ExhibitionImageCache（Wi-Fi 门控的特展图片磁盘预缓存）
   domain/           每日选片与期号
   ui/today|timeline|explore|detail|settings|nav|theme|common
+  ui/detail/        DetailScreen、ShareCard（Canvas 分享卡排版）、ShareComposer（取图 / 落盘 / Intent）
   ui/explore/       ExploreScreen、CollectionScreen、ExhibitionArt（多图画廊墙 / 印章 / 展签）
   ui/common/        CachedArtworkImage（本地缓存优先的 Coil 图片组件）等共享组件
   ui/settings/      SettingsScreen、LegalScreen（代码许可 / 逐馆归因 / 隐私）
@@ -188,26 +199,28 @@ adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 155 项单元测试
+./gradlew :app:testDebugUnitTest          # 167 项单元测试
 ./gradlew :app:compileDebugAndroidTestKotlin
 ./gradlew :app:assembleRelease            # 一并验证 R8 全模式下的本地文件解码链路
 ```
 
-覆盖：每日选片与期号、图片 URL 规则、仓库缓存与降级、各馆响应解析、NGA 索引与数据完整性、小组件文案格式，以及特展数据集不变量（12 主题 / 各展 1 件以上 / 598 幅三重去重 / 无匿名作者 / 题文与借展署名齐全 / 年代有序 / 图片域可达）与预缓存的 598 幅预热计划、封面取样、魔数校验、640px 落盘 URL、计费网络暂停与 Wi-Fi 续传（离线 OkHttp 拦截器，断言移动数据下零请求）。
+覆盖：每日选片与期号、放映顺序（馆别到期轮转 / 无成块重复 / 相邻两天不撞画家）、图片 URL 规则、仓库缓存与降级、各馆响应解析、NGA 索引与数据完整性、小组件文案格式、详情页分享（诗句缺失不影响打开、制卡只生成一次并在交付后清空），以及特展数据集不变量（12 主题 / 各展 1 件以上 / 598 幅三重去重 / 无匿名作者 / 题文与借展署名齐全 / 年代有序 / 图片域可达）与预缓存的 598 幅预热计划、封面取样、魔数校验、640px 落盘 URL、计费网络暂停与 Wi-Fi 续传（离线 OkHttp 拦截器，断言移动数据下零请求）。
 
 ## 数据管线
 
 ```bash
-node scripts/build_v3_seed.mjs            # 按馆别配额重建 365 幅每日轮播数据集
-node scripts/refresh_descriptions.mjs     # 由 copywriter 重写 365 段解读文案
+node scripts/build_curated_seed.mjs       # 唯一入口：按 22 个流派配额重建 365 幅（内联校验图片并量真实尺寸）
 node scripts/verify_seed.mjs              # 校验结构不变量并抽样检查图片
+node scripts/copywriter.mjs               # 重写 365 段解读（build_curated_seed 已会调用）
+python scripts/scan_tretyakov.py          # 重扫特列季亚科夫 1,913 条含 pictureBig 的条目
 node scripts/build_thematic_collections.mjs --dry-run  # 试算 12 个主题展，不写文件
 node scripts/build_thematic_collections.mjs            # 重建 collections.json（纯离线、幂等）
 node scripts/build_cover_thumbnails.mjs                # 重新生成随包 44 张 256px 封面（约 825 KB）
-node scripts/fix_met_images.mjs                        # 把大都会 6 幅的图片指向 API 端点（重跑 build_v3_seed 后必跑）
-node scripts/fix_tretyakov_works.mjs                   # 遍历特列季亚科夫全馆 1,763 件，重写那 12 格（重跑 build_v3_seed 后必跑）
+python scripts/preview_share_card.py 0 318 235         # 桌面预览分享卡（PIL 近似，坐标与 ShareCard 对齐）
 python scripts/build_nga_index.py nga.zip # 由 NGA 开放数据生成随包索引
 ```
+
+`build_v3_seed.mjs`（旧「按馆别配额」入口）与 `build_m2_seed.mjs` 现在只作历史留存；重建日推一律走 `build_curated_seed.mjs`，它的输入是 `seed_canon.mjs` 里 22 个流派块的策展清单（每条 `[artistEn, 中文名, 标题提示, 来源, 年份?]`，来源取 `seed|nga|cle|va|tre`）。它把每条候选解析成真实馆藏条目、**在解析时就校验图片可达并量出 JPEG 宽高**，因此写进 seed 的 `imageWidth/imageHeight` 就已是实测值；`scripts/image_dims.json` 是全局尺寸缓存，`scripts/tretyakov_dims.json` 是那 18 张慢速量出来的俄国图尺寸，靠它们重建从 10 分钟降到约 1 分钟。
 
 特展构建细节见上文「每月特展 · 数据管道」：`build_thematic_collections.mjs` 是唯一入口，输入两份随包数据、输出 12×30 的裸数组；旧的 `expand_collections.mjs` / `build_collections_v3.mjs` 只作历史留存，不再生成 `collections.json`。
 
@@ -217,11 +230,19 @@ python scripts/build_nga_index.py nga.zip # 由 NGA 开放数据生成随包索�
 curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip/refs/heads/main
 ```
 
+## 版本记录
+
+| 版本 | 主要变化 |
+|---|---|
+| 2.3 | 详情页「分享成图」：画作 + 元数据 + 诗句合成 1080×1920 卡片，走 `FileProvider` 交系统分享；365 幅按 22 个流派重新策展（佚名 0 件、单画家 ≤5 件、每位画家只留代表作），画框与卡纸改黑；放映顺序改为按馆「到期」轮转，消除重策展后出现的「连续 55 天同一家馆」 |
+| 2.2 | 12 个每月主题特展（598 幅不重复）；展墙图降到 640px（缓存总量 −45%）；小组件与每日推送 |
+| 2.1 | 时间线回溯、九馆探索展厅、三套主题 |
+
 ## 已知限制
 
 - **馆源可达性（构建网络实测，两个 TLS 栈交叉验证）**：
   - 克利夫兰 `openaccess-api` / `openaccess-cdn`：可用；
-  - 大都会：元数据 200，`images.metmuseum.org` 握手被重置（ECONNRESET），图片全部不可取——每日推荐中的 7 幅 Met 作品依赖 Commons 镜像，展厅已撤下（代码路径保留）；
+  - 大都会：元数据 200，`images.metmuseum.org` 握手被重置（ECONNRESET），图片全部不可取——每日推荐中的 6 幅 Met 作品改走 `collectionapi.metmuseum.org` 同域端点（实测 6/6 为 200），展厅已撤下（代码路径保留）；
   - 芝加哥艺术博物馆：`api.artic.edu` 与 `www.artic.edu/iiif` 均返回 Cloudflare 403（换 UA、Referer、HTTP/1.1 均无效），暂不可接入；
   - 第二轮候选（全部不可接入）：**惠特尼**接口匿名可用（27,438 件、图片域 `whitneymedia.org` 可达），但 API **没有任何版权字段**，抽样里明确在版权期的作品（利希滕斯坦等）连 © 都不写，无法机器筛出公版——其强项恰是 20 世纪美国现代艺术，为守住“公共领域绘画”的定位而不接入；**MoMA** 需申请 Key（无 Key 一律 404）；**SFMOMA** 的三个 API 域名 DNS 已全部失效（接口下线）；**普林斯顿** 藏品站重建后旧 API 路径全部 404/403，页面为 JS 壳无接口线索；**沃尔特斯** `api.thewalters.org` 对浏览器 UA 也返回 Cloudflare 403。第三轮候选同样全部出局：**巴黎博物馆联盟** GraphQL 端点 403（需申请 token）；**泰特** GitHub 元数据集（CC0）仍在，但**不含图片**（泰特图像本体受版权限制），对图片优先的应用无意义；**芬兰国家美术馆** `api.fng.fi` DNS 失效、v1 端点 403（需 GitHub 申请 Key）；**挪威国家博物馆** V1 已退役、V2 未上线，DigitaltMuseum 接口 404 且多为 CC BY-NC-ND；**阿尔贝蒂娜** 未发现公开 API（藏品页路径均 404）；**Europeana** 需免费 Key（`api2demo` 仅限测试），且作为聚合器图片分散在各机构服务器，接入前必须按 `edm:rights` 只留 CC0 并逐域验证图片可达。**哈佛艺术博物馆**（第四轮，待 Key）：元数据 API 401（需免费 Key，官网表单申请、邮件发放）；真正的图片域是 `images.harvardartmuseums.org`（IIIF，`ids.…` 那个域不存在），图片由 CloudFront 签名 Cookie 保护——从任意 `harvardartmuseums.org` 页面取 `CloudFront-Policy/Signature/Key-Pair-Id` 三枚 Cookie（`domain=.harvardartmuseums.org`、`Max-Age=3600`）后图片即 200，已实测。`imagepermissionlevel=0` 可筛公版；IIIF manifest 匿名可读但内嵌图片同样要签名。**结论：拿到 Key 即可接**，实现需带"Cookie 过期自动重取"的图片拦截器。另外：荷兰国立官方 Search API **需要 Key**（匿名不可用，匿名 Linked Art 端点的 `q/text/search/query` 参数全部 400，因此第 III 展厅维持"仅浏览"）。
   - 史密森尼：已接入为常驻展厅（SAAM / 国家肖像馆 / 赫希洪三个艺术馆，4,904 幅有图绘画）。Key 来自 api.data.gov，写入 `local.properties`（git 忽略）经 `BuildConfig` 注入——**没有 Key 时该展厅自动隐藏**，不会出现空房间。两个坑已绕过：`fq` 参数被端点忽略，所有限制必须写进 `q`；Freer 亚洲馆在此接口下一张图都没有。
@@ -230,7 +251,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - **普希金博物馆（可选后续）**：官方 `pushkinmuseum.art/json/masterpieces.json` 可用（97 件杰作、55 幅绘画、双语字段、图片实测 200），量小，可按 NGA 模式做随包离线索引；文化部平台 opendata.mkrf.ru 直连超时，izi.Travel（导览）、PRO.Культура（活动，需 apiKey）、rusmuseumvrm（无 API）、冬宫（无公开 API）均不符合馆藏图片需求。
 - NGA 展厅是随包快照（2,916 幅），不是实时馆藏；新增作品需重跑脚本并重新打包。4,455 件绘画中仅 2,916 件有开放主图，标题与作者保留英文原文。
 - **耶鲁 Lux 的版权解析（历史问题，仍在应用内生效）**：旧的 10 月「英国水彩与透纳」月展曾因构建机静默丢弃全部候选，改用克利夫兰「纸上作品」替代展。根因不是 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement`，旧解析器只查顶层。`scripts/yale_lux.mjs` 已改为全文查找（并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。主题展重建后 `collections.json` 不再依赖 Lux，10 月已是「英国绘画：从庚斯博罗到透纳」；应用内耶鲁展厅走运行时 Lux 请求，与特展数据是两条独立链路。
-- **Wikimedia Commons 图源（现已退出数据链路）**：旧的 11 月「名作的源头」与 7 幅 Met 每日画作都依赖 Commons。`Special:FilePath` 只是到 `upload.wikimedia.org` 的 302，主站被阻断时连重定向都拿不到；`CommonsImage` 因此改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图，并给出「CDN 缩略图 → FilePath → 原图」回退链。主题特展与每日轮播现在都**不含任何 Commons URL**，`met_mirror.json` 与相关代码只为已撤下的大都会展厅保留，日常路径不再经过它。
+- **Wikimedia Commons 图源（现已退出数据链路）**：旧的 11 月「名作的源头」与早年的 Met 每日画作都依赖 Commons。`Special:FilePath` 只是到 `upload.wikimedia.org` 的 302，主站被阻断时连重定向都拿不到；`CommonsImage` 因此改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图，并给出「CDN 缩略图 → FilePath → 原图」回退链。主题特展与每日轮播现在都**不含任何 Commons URL**，`met_mirror.json` 与相关代码只为已撤下的大都会展厅保留，日常路径不再经过它。
 - **特展预缓存需要 Wi-Fi，只有封面随包**：`collections.json` 只有 URL，598 幅 640px 展墙图首次启动后在非计费网络下用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v3/`。首次冷启动、清过缓存、全程移动数据或完全离线时，本地文件尚未落盘，UI 会回退到网络候选链；**44 张随包封面在此刻接管**，特展条不再是空的，但看不清细节——那是 256px 占位图，不是正式展墙。只有克利夫兰的 4 格没有占位，仍靠网络。缓存总量 140MB / 700 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。查看详情 / 缩放 / 下载的高清大图始终走网络，不写入缓存。
 - **主题特展是随包快照**：12×30 幅全部来自随包的 365 幅每日 seed 与 NGA 2,916 幅开放数据索引（其中 291 幅来自 NGA），不是实时馆藏；「知名」由脚本内的名家白名单与主题画家名单决定，未接入外部权威名作榜单。新增或替换作品需重跑 `build_thematic_collections.mjs` 并重新打包。
 - 每日推送与小组件换日都由 `PeriodicWorkRequest` 驱动（小组件为 00:05），Doze 下可能延后到维护窗口。
