@@ -170,4 +170,28 @@ class CommonsImageTest {
         // A stored URL already carrying a max is rewritten, never doubled.
         assertEquals("$si&max=1080", CommonsImage.sizedUrl("$si&max=800", 1080))
     }
+
+    @Test fun widgetCandidatesGiveMuseumHostsAFallbackToo() {
+        // `candidates` only widens for Commons, and no row in the daily seed
+        // uses that host: an NGA day used to have exactly one url to try. The
+        // widget's chain therefore has to widen the museum hosts itself —
+        // bounded box, the stored display variant, then a smaller box.
+        val nga = "https://api.nga.gov/iiif/60f57752-0e44-477c-94e7-18cbf3a7d80f/full/!800,800/0/default.jpg"
+        assertEquals(
+            listOf(
+                "https://api.nga.gov/iiif/60f57752-0e44-477c-94e7-18cbf3a7d80f/full/!1000,1000/0/default.jpg",
+                nga,
+                "https://api.nga.gov/iiif/60f57752-0e44-477c-94e7-18cbf3a7d80f/full/!500,500/0/default.jpg"
+            ),
+            CommonsImage.widgetCandidates(nga, 1000)
+        )
+        assertEquals(
+            CommonsImage.candidates(orig, 1000),
+            CommonsImage.widgetCandidates(orig, 1000)
+        )
+        // Met's endpoint rejects a query string with a 500 and Cleveland's `_web`
+        // file has no size syntax, so both keep only the url they were given.
+        assertEquals(listOf(metApi), CommonsImage.widgetCandidates(metApi, 1000))
+        assertEquals(listOf(cdn), CommonsImage.widgetCandidates(cdn, 1000))
+    }
 }

@@ -7,7 +7,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,18 +38,9 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.dailymasterpiece.app.MainActivity
-import com.dailymasterpiece.app.data.db.AppDatabase
-import com.dailymasterpiece.app.data.db.Painting
-import com.dailymasterpiece.app.data.db.SeedImporter
-import com.dailymasterpiece.app.data.img.CommonsImage
-import com.dailymasterpiece.app.data.repo.DailyRepository
-import com.dailymasterpiece.app.data.repo.RoomHistorySource
-import com.dailymasterpiece.app.data.repo.RoomPaintingSource
-import com.dailymasterpiece.app.data.repo.RoomPoemSource
 import com.dailymasterpiece.app.notify.DailyNotifier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.CancellationException
 import java.io.File
 import java.time.LocalDate
 import kotlin.math.max
@@ -60,8 +50,9 @@ import kotlin.math.max
  *
  * [SizeMode.Exact] re-runs [provideGlance] at the widget's real pixel size —
  * and again on every resize — which is what the hand-baked panels need. All
- * heavy work happens inside [provideGlance] (the composition itself only
- * places already-decoded bitmaps), keeping bitmap work off the main thread.
+ * bitmap work stays inside [provideGlance] on a background dispatcher, and the
+ * network is deliberately *not* part of it: the painting is fetched by
+ * [WidgetUpdateWorker] and this composition only paints what is already cached.
  */
 class ArtworkWidget : GlanceAppWidget() {
 
@@ -72,69 +63,40 @@ class ArtworkWidget : GlanceAppWidget() {
         val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
         val frame = frameOf(context, options)
         val today = LocalDate.now()
-
-        // provideGlance can be reached from a system broadcast as well as the
-        // WorkManager path: keep DB work and bitmap baking off that thread.
-        val pick = withContext(Dispatchers.Default) {
-            try {
-                val db = AppDatabase.get(context)
-                SeedImporter.importIfNeeded(context, db)
-                val repo = DailyRepository(
-                    RoomPaintingSource(db.paintingDao()),
-                    RoomPoemSource(db.poemDao()),
-                    RoomHistorySource(db.historyDao()),
-                    kotlinx.coroutines.CompletableDeferred(Unit)
-                )
-                if (repo.hasData()) repo.pickFor(repo.todayEpochDay()) else null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "could not prepare today's pick for the widget", e)
-                null
-            }
-        }
+        // Prefs first: on a routine tick that is the whole of the data work.
+        // Room is opened only when the stored record belongs to an earlier day,
+        // which is the one cold path per day — and the path that also covers a
+        // nightly run WorkManager let slip past midnight under Doze.
+        val snapshot = resolveTodaySnapshot(context)
 
         val photoWidth = max(1, frame.width * PHOTO_WEIGHT_NUM / PHOTO_WEIGHT_DEN)
         val wallWidth = max(1, frame.width - photoWidth)
         val captionWidth = max(1, frame.width - photoWidth - (CAPTION_PADDING_DP * frame.density).toInt())
 
-        // Re-rendering an unchanged widget would decode and re-compose two
-        // bitmaps for nothing: skip the network when the day and size are the
-        // same, and lean on the on-disk crop cache instead.
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        // Bump RENDER_VERSION whenever WidgetArt changes: the on-disk crop is
-        // keyed by painting+size only, so a same-day upgrade would otherwise
-        // keep showing a bitmap baked with the old panel treatment.
-        val signature = "$RENDER_VERSION|${today.toEpochDay()}|${frame.width}x${frame.height}"
-        // One global signature made two differently sized widgets invalidate
-        // each other on every refresh, defeating the crop cache entirely.
-        val signatureKey = "${KEY_SIGNATURE}_$appWidgetId"
-        // A missing crop is not "unchanged": the crops live under cacheDir, so
-        // the system can clear them while the stored signature still claims the
-        // day was drawn — which left the panel on its placeholder until the
-        // date changed.
-        val cropPresent = pick?.painting?.let { cacheFile(context, it, photoWidth, frame.height).exists() } == true
-        val changed = prefs.getString(signatureKey, null) != signature || !cropPresent
-
-        var source: Bitmap? = null
-        if (pick != null && changed) source = loadPainting(context, pick.painting)
-
+        // This composition touches the disk only. Anything that waits on the
+        // network here is shown by the launcher as an empty cell for the whole
+        // wait — which is the "the widget takes ages to show a painting" report.
+        // The download lives in WidgetUpdateWorker instead: a render paints the
+        // crop already on disk, or the gallery placeholder, which reads as
+        // intentional rather than broken.
         val photo = withContext(Dispatchers.Default) {
-            if (pick != null) {
-                photoFor(context, pick.painting, source, photoWidth, frame.height)
-                    ?: WidgetArt.placeholder(photoWidth, frame.height, frame.density)
-            } else {
-                WidgetArt.placeholder(photoWidth, frame.height, frame.density)
-            }
+            snapshot?.let { photoFor(context, it, photoWidth, frame.height) }
+                ?: WidgetArt.placeholder(photoWidth, frame.height, frame.density)
+        }
+
+        if (snapshot != null && !WidgetImageStore.hasSource(context, snapshot.paintingId)) {
+            // Placement, a new day and a swept cache all land here; KEEP inside
+            // refreshNow collapses the burst a resize emits into one fetch.
+            runCatching { WidgetSchedule.refreshNow(context) }
         }
         val wall = withContext(Dispatchers.Default) {
             WidgetArt.wall(wallWidth, frame.height, frame.density)
         }
 
-        val title = pick?.painting?.title?.let(WidgetCopy::quoted).orEmpty()
-        val artist = pick?.painting?.artist.orEmpty()
-        val museum = pick?.painting?.museum.orEmpty()
-        val year = pick?.painting?.year.orEmpty()
+        val title = snapshot?.title?.let(WidgetCopy::quoted).orEmpty()
+        val artist = snapshot?.artist.orEmpty()
+        val museum = snapshot?.museum.orEmpty()
+        val year = snapshot?.year.orEmpty()
         // Maker and date share a row: the title needs every line it can get, and
         // the year reads fine beside the name.
         val credit = WidgetCopy.credit(artist, year)
@@ -187,10 +149,6 @@ class ArtworkWidget : GlanceAppWidget() {
         // reads bottom-up on long-title days.
         val creditDrawSp = minOf(creditSp, titleSp)
 
-        if (pick != null && source != null) {
-            prefs.edit().putString(signatureKey, signature).apply()
-        }
-
         // Sizes the panels were baked at, replayed as dp inside the layout.
         val photoDp = (photoWidth / density).dp
         val wallDp = (wallWidth / density).dp
@@ -213,7 +171,7 @@ class ArtworkWidget : GlanceAppWidget() {
                 Box(GlanceModifier.width(photoDp).fillMaxHeight()) {
                     Image(
                         provider = ImageProvider(photo),
-                        contentDescription = pick?.painting?.title,
+                        contentDescription = snapshot?.title,
                         contentScale = ContentScale.Crop,
                         modifier = GlanceModifier.fillMaxSize()
                     )
@@ -311,42 +269,57 @@ class ArtworkWidget : GlanceAppWidget() {
         }
     }
 
-    /** Downloaded, then centre-cropped to the panel. Falls back to the last render; null when neither exists. */
-    private fun photoFor(context: Context, painting: Painting, source: Bitmap?, width: Int, height: Int): Bitmap? {
-        if (source != null && !source.isRecycled) {
-            val composed = WidgetArt.photo(source, width, height)
-            val target = cacheFile(context, painting, width, height)
-            runCatching {
-                target.outputStream().use {
-                    composed.compress(Bitmap.CompressFormat.JPEG, 88, it)
-                }
-                // SizeMode.Exact creates a new WxH file on every resize; keep
-                // only the current crop for this painting.
-                target.parentFile?.listFiles()
-                    ?.filter { it.name.startsWith("${painting.id}_") && it != target }
-                    ?.forEach { it.delete() }
-            }
-            return composed
+    /**
+     * The panel's painting, from disk only.
+     *
+     * Order: the exact crop already baked for this size, then a crop of the
+     * cached source, then any other crop of the same painting. Null means the
+     * panel keeps its placeholder until the worker has a source — never a
+     * network call on the composition path.
+     */
+    private fun photoFor(context: Context, snapshot: WidgetSnapshot, width: Int, height: Int): Bitmap? {
+        val target = cacheFile(context, snapshot.paintingId, width, height)
+        if (target.isFile) {
+            BitmapFactory.decodeFile(target.absolutePath)?.let { return it }
+            // Unreadable crop (truncated write, a system sweep mid-file): drop
+            // it so this render bakes a fresh one below.
+            runCatching { target.delete() }
         }
-        val cached = cacheFile(context, painting, width, height)
-        if (cached.exists()) {
-            BitmapFactory.decodeFile(cached.absolutePath)?.let { return it }
+        val source = WidgetImageStore.decodeSource(context, snapshot.paintingId)
+        if (source == null) {
+            // No source yet means the worker has nothing cached; a source that
+            // will not decode must not keep `hasSource` true forever either.
+            WidgetImageStore.dropSource(context, snapshot.paintingId)
+        } else {
+            val composed = WidgetArt.photo(source, width, height)
+            writeCrop(target, composed)
+            return composed
         }
         // A resize, or a cache sweep, can leave only another crop of the same
         // painting behind; any of them still fills this panel.
-        cached.parentFile?.listFiles()
-            ?.firstOrNull { it.name.startsWith("${painting.id}_") }
-            ?.let { BitmapFactory.decodeFile(it.absolutePath)?.let { bitmap -> return bitmap } }
-        return null
+        return cacheDir(context).listFiles()
+            ?.firstOrNull { it.name.startsWith("${snapshot.paintingId}_") }
+            ?.let { BitmapFactory.decodeFile(it.absolutePath) }
     }
 
-    /**
-     * The panel's painting. Every url the screen would try is tried here too,
-     * so a host that this network blocks costs one failed request instead of a
-     * permanently empty widget.
-     */
-    private suspend fun loadPainting(context: Context, painting: Painting): Bitmap? =
-        WidgetImage.fetch(CommonsImage.candidates(painting.commonsUrl, SOURCE_PX))
+    private fun writeCrop(target: File, bitmap: Bitmap) {
+        runCatching {
+            // Temp + rename: the worker's updateAll and a launcher tick can bake
+            // the same crop at the same time, and a reader must never pick up a
+            // half-written JPEG.
+            val tmp = File(target.parentFile, target.name + ".part")
+            tmp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+            if (!tmp.renameTo(target) && tmp.isFile) {
+                target.delete()
+                tmp.renameTo(target)
+            }
+            // SizeMode.Exact creates a new WxH file on every resize; keep only
+            // the current crop for this painting.
+            target.parentFile?.listFiles()
+                ?.filter { it.name.startsWith("${target.name.substringBefore('_')}_") && it != target }
+                ?.forEach { it.delete() }
+        }
+    }
 
     private fun frameOf(context: Context, options: Bundle): Frame {
         val metrics = context.resources.displayMetrics
@@ -377,24 +350,13 @@ class ArtworkWidgetReceiver : GlanceAppWidgetReceiver() {
     }
 }
 
-private fun cacheFile(context: Context, painting: Painting, width: Int, height: Int): File =
-    File(File(context.cacheDir, "widget").apply { mkdirs() }, "${painting.id}_${width}x${height}_v$RENDER_VERSION.jpg")
+private fun cacheDir(context: Context): File = File(context.cacheDir, "widget").apply { mkdirs() }
+
+private fun cacheFile(context: Context, paintingId: Int, width: Int, height: Int): File =
+    File(cacheDir(context), "${paintingId}_${width}x${height}_v$WIDGET_RENDER_VERSION.jpg")
 
 /** [density] lays out dp, [textDensity] sizes sp — they differ by the system font scale. */
 private data class Frame(val width: Int, val height: Int, val density: Float, val textDensity: Float)
-
-private val TAG = "ArtworkWidget"
-private const val PREFS = "artwork_widget"
-private const val KEY_SIGNATURE = "rendered_signature"
-
-/**
- * Change when WidgetArt.photo/wall output changes — or when the panel geometry
- * moves, which reshapes the crop — so stored bitmaps are not reused. 5 walks
- * every widget off the 2.4 image path: that build could leave a panel on its
- * placeholder with a stored signature, which a bump is the cheapest way to
- * invalidate.
- */
-private const val RENDER_VERSION = 5
 
 /**
  * The photo takes half the widget. At three fifths the caption column was too
@@ -434,6 +396,3 @@ private const val CREDIT_MIN_SP = 7.5f
 private const val MUSEUM_MAX_SP = 9f
 private const val MUSEUM_MIN_SP = 7f
 private const val FOOTER_SP = 11f
-
-/** Downloaded once at 1000px: enough for a 4x2 panel on any density, small enough to cache. */
-private const val SOURCE_PX = 1000

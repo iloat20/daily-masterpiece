@@ -76,21 +76,42 @@ internal object WidgetSchedule {
 class WidgetUpdateWorker(context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {
 
+    /**
+     * Fetch first, compose second.
+     *
+     * `provideGlance` paints from disk only, so an update that ran before the
+     * image was cached would publish a placeholder. Ordering the download here
+     * also means the composition that follows is the cheap one — and that the
+     * request gets a worker's minutes instead of a broadcast's ten seconds.
+     */
     override suspend fun doWork(): Result = try {
         withContext(Dispatchers.IO) {
-            if (!WidgetSchedule.hasWidgets(applicationContext)) return@withContext
-            // Re-runs provideGlance for every placed widget at its exact size.
+            if (!WidgetSchedule.hasWidgets(applicationContext)) return@withContext Result.success()
+            val snapshot = resolveTodaySnapshot(applicationContext)
+            val ready = snapshot != null &&
+                WidgetImageStore.ensure(applicationContext, snapshot.paintingId, snapshot.imageUrl)
+            // Always re-render: even a failed fetch leaves the placeholder on a
+            // panel that would otherwise still be showing yesterday's crop.
             ArtworkWidget().updateAll(applicationContext)
+            when {
+                snapshot != null && ready -> Result.success()
+                // An empty table is usually a seed import that has not finished
+                // yet; retrying is what turns it into a painting.
+                runAttemptCount >= RETRY_LIMIT -> Result.failure()
+                else -> Result.retry()
+            }
         }
-        Result.success()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         Log.e(TAG, "widget refresh failed (attempt $runAttemptCount)", e)
-        if (runAttemptCount >= 3) Result.failure() else Result.retry()
+        if (runAttemptCount >= RETRY_LIMIT) Result.failure() else Result.retry()
     }
 
     private companion object {
         const val TAG = "WidgetUpdateWorker"
+
+        /** ~30 s, 60 s, 120 s, 240 s of exponential backoff before giving up. */
+        const val RETRY_LIMIT = 4
     }
 }

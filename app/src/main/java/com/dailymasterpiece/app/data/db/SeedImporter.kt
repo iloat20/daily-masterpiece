@@ -19,6 +19,14 @@ object SeedImporter {
     // competing Room transactions at the same time on a cold start.
     private val importMutex = Mutex()
 
+    // Once this process has verified the seed, the check does not need to run
+    // again. It costs two asset reads plus a SHA-256 of ~510 KB, and the widget
+    // pays it inside a render — that is time the launcher spends on an empty
+    // cell. Nothing else in the process rewrites the tables, so a memo per
+    // process is safe; a cold start simply re-verifies.
+    @Volatile
+    private var verified = false
+
     /**
      * Reads the two assets cheaply and only deserialises them when the content
      * digest or the row counts say the database is stale.
@@ -29,6 +37,7 @@ object SeedImporter {
      * probe fails once and re-imports — the intended one-time migration.
      */
     suspend fun importIfNeeded(context: Context, db: AppDatabase) = importMutex.withLock {
+        if (verified) return@withLock
         val paintingText = context.assets.open("seed_paintings.json").bufferedReader().use { it.readText() }
         val poemText = context.assets.open("seed_poems.json").bufferedReader().use { it.readText() }
         val digest = digestOf(paintingText, poemText)
@@ -38,7 +47,10 @@ object SeedImporter {
 
         if (stored == digest && expected > 0 &&
             db.paintingDao().count() == expected && db.poemDao().count() == expected
-        ) return@withLock
+        ) {
+            verified = true
+            return@withLock
+        }
 
         // Parse before opening a transaction so malformed assets cannot abort
         // a partially written import.
@@ -54,6 +66,7 @@ object SeedImporter {
             .putString(KEY_DIGEST, digest)
             .putInt(KEY_COUNT, paintings.size)
             .apply()
+        verified = true
     }
 
     private fun digestOf(paintings: String, poems: String): String {

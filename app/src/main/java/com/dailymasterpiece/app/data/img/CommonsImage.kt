@@ -166,6 +166,37 @@ object CommonsImage {
     }
 
     /**
+     * Ordered URLs the widget's background fetch may try for one painting.
+     *
+     * [candidates] only widens for Commons, but every row in the daily seed is
+     * a museum host (210 NGA, 95 Cleveland, 18 Getty, 17 Tretyakov, 8 V&A, …),
+     * so a widget that lost its single URL stayed empty until midnight. Widening
+     * here costs nothing: the second entry is the stored display variant — the
+     * very URL the row was captured with — and the third is half the box for a
+     * host that answers slowly.
+     */
+    fun widgetCandidates(originalUrl: String, width: Int): List<String> = when {
+        isCommonsUrl(originalUrl) -> candidates(originalUrl, width)
+        isIiifUrl(originalUrl) -> listOf(
+            sizedUrl(originalUrl, width),
+            originalUrl,
+            sizedUrl(originalUrl, width / 2)
+        ).distinct()
+        isSmkUrl(originalUrl) -> listOf(
+            sizedUrl(originalUrl, width),
+            originalUrl,
+            sizedUrl(originalUrl, width / 2)
+        ).distinct()
+        isSmithsonianUrl(originalUrl) || isDpmUrl(originalUrl) -> listOf(
+            sizedUrl(originalUrl, width),
+            sizedUrl(originalUrl, width / 2)
+        ).distinct()
+        // Met's endpoint rejects any query string (500) and Cleveland's `_web`
+        // file has no size syntax: both hand back the stored URL untouched.
+        else -> listOf(originalUrl)
+    }
+
+    /**
      * Rendition that the exhibition pre-warm stores on disk.
      *
      * A cached frame only has to fill a gallery wall or a grid tile, so it is

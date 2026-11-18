@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 4x2 home-screen widget: today's painting on the left, caption on the right. -->
+<!-- 4x2 home-screen widget: today's painting on the left, caption on the right.
+
+     updatePeriodMillis: the nightly WorkManager run is the real schedule; this
+     tick is the safety net for a device that spent the night in Doze and had
+     that run deferred past midnight. It is cheap to answer now — the render
+     reads one prefs record and a cached crop, and only a day that has actually
+     rolled over opens the database or the network. 1800000 is the platform's
+     shortest allowed period. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
     android:minHeight="110dp"
@@ -7,7 +14,7 @@
     android:minResizeHeight="100dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
-    android:updatePeriodMillis="0"
+    android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"

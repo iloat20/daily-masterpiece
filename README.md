@@ -4,7 +4,7 @@
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.4 (versionCode 7)
+- 包名 `com.dailymasterpiece.app` · 版本 2.6 (versionCode 9)
 - minSdk 26 / targetSdk 35 / compileSdk 37 · Kotlin 2.4.21（AGP 9 内建 Kotlin）+ Jetpack Compose
 
 ## 功能
@@ -263,6 +263,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 
 | 版本 | 主要变化 |
 |---|---|
+| 2.6 | **桌面小组件不再在渲染里联网**：`provideGlance` 只读磁盘（一次 prefs 快照 + 一份裁切缓存），下载挪到 `WidgetUpdateWorker`，先取图再 `updateAll`；落盘改为「当日一幅源图 + 每个尺寸一份裁切」，改尺寸不再重下；网络预算从广播的 10 秒放宽到 worker 的 30 秒，并补了馆方主机的候选回退（NGA / 克利夫兰 / 盖蒂 / V&A 等，原来只有一条 URL）；种子 SHA-256 校验按进程记忆；小组件 `updatePeriodMillis` 改 30 分钟，兜住 Doze 把零点刷新推迟的情况 |
 | 2.5 | **「下载原图」真的取母版**：IIIF 的尺寸段统一改 `/full/max/`（NGA / V&A / 荷兰国立不再回落 800px），故宫改按 COS 域 + `imageMogr2` 识别并去掉裁剪参数拿 PNG 原件；`imageWidth/imageHeight` 323 条由展示图尺寸改为下载目标像素（原 321 条写成 800×800），按钮标注与实际文件一致；相册落盘按字节魔数定 MIME 与扩展名。桌面小组件改为 OkHttp 直取当日画作（不再经过 Coil），Provider 改 `exported="true"`，缓存被系统清掉后当天也会重取而不是停在占位 |
 | 2.4 | 详情页第二段由通用观看提示改为**创作与流传小史**：322 件据馆方公开文本改写（NGA 210、克利夫兰 89、Getty 18、V&A 5），逐件注明来源与链接，馆方写「可能」处保留推测语气；其余 43 件因缺少可核实文本保留原提示。同步更新 NOTICE / 应用内许可页 / LICENSE 的权利说明 |
 | 2.3 | 详情页「分享成图 / 保存为图片」居中并排：画作 + 元数据 + 诗句合成 1080×1920 卡片，一个走 `FileProvider` 交给系统分享，一个直接写进 `Pictures/每日一画/`；365 幅按 22 个流派重新策展（佚名 0 件、单画家 ≤5 件、每位画家只留代表作），画框与卡纸改黑；放映顺序改为按馆「到期」轮转，消除重策展后出现的「连续 55 天同一家馆」 |

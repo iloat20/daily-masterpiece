@@ -1,0 +1,125 @@
+package com.dailymasterpiece.app.widget
+
+import android.content.Context
+import android.util.Log
+import com.dailymasterpiece.app.data.db.AppDatabase
+import com.dailymasterpiece.app.data.db.SeedImporter
+import com.dailymasterpiece.app.data.repo.DailyPick
+import com.dailymasterpiece.app.data.repo.DailyRepository
+import com.dailymasterpiece.app.data.repo.RoomHistorySource
+import com.dailymasterpiece.app.data.repo.RoomPaintingSource
+import com.dailymasterpiece.app.data.repo.RoomPoemSource
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+
+/**
+ * Today's painting, flattened into prefs so a routine render never opens Room.
+ *
+ * A widget update almost always runs in a freshly started process: opening the
+ * database, verifying the seed digest and reading all 365 rows cost more than
+ * the composition itself, and every one of those milliseconds is time the
+ * launcher spends showing an empty cell. The worker writes this record once a
+ * day; every later render — a launcher tick, a resize, a re-placement — reads
+ * seven strings instead.
+ *
+ * [imageUrl] is carried as well, because the background fetch needs the source
+ * without the row that produced it.
+ */
+internal data class WidgetSnapshot(
+    val dayEpoch: Long,
+    val paintingId: Int,
+    val title: String,
+    val artist: String,
+    val museum: String,
+    val year: String,
+    val imageUrl: String,
+) {
+    companion object {
+        private const val PREFS = "artwork_widget_pick"
+        private const val KEY_DAY = "day"
+        private const val KEY_ID = "painting_id"
+        private const val KEY_TITLE = "title"
+        private const val KEY_ARTIST = "artist"
+        private const val KEY_MUSEUM = "museum"
+        private const val KEY_YEAR = "year"
+        private const val KEY_URL = "image_url"
+
+        fun of(pick: DailyPick): WidgetSnapshot = WidgetSnapshot(
+            dayEpoch = pick.epochDay,
+            paintingId = pick.painting.id,
+            title = pick.painting.title,
+            artist = pick.painting.artist,
+            museum = pick.painting.museum,
+            year = pick.painting.year,
+            imageUrl = pick.painting.commonsUrl,
+        )
+
+        /** Null when nothing has been resolved yet, or the record is incomplete. */
+        fun read(context: Context): WidgetSnapshot? {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val day = prefs.getLong(KEY_DAY, Long.MIN_VALUE)
+            val id = prefs.getInt(KEY_ID, 0)
+            val url = prefs.getString(KEY_URL, null)
+            if (day == Long.MIN_VALUE || id <= 0 || url.isNullOrBlank()) return null
+            return WidgetSnapshot(
+                dayEpoch = day,
+                paintingId = id,
+                title = prefs.getString(KEY_TITLE, null).orEmpty(),
+                artist = prefs.getString(KEY_ARTIST, null).orEmpty(),
+                museum = prefs.getString(KEY_MUSEUM, null).orEmpty(),
+                year = prefs.getString(KEY_YEAR, null).orEmpty(),
+                imageUrl = url,
+            )
+        }
+
+        fun write(context: Context, snapshot: WidgetSnapshot) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(KEY_DAY, snapshot.dayEpoch)
+                .putInt(KEY_ID, snapshot.paintingId)
+                .putString(KEY_TITLE, snapshot.title)
+                .putString(KEY_ARTIST, snapshot.artist)
+                .putString(KEY_MUSEUM, snapshot.museum)
+                .putString(KEY_YEAR, snapshot.year)
+                .putString(KEY_URL, snapshot.imageUrl)
+                .apply()
+        }
+    }
+}
+
+/**
+ * The pick for [LocalDate.now], memoised in prefs across processes.
+ *
+ * The database is only touched when the stored record belongs to an earlier
+ * day — the one cold path per day, and the one that also covers a day
+ * WorkManager let slip past midnight under Doze.
+ */
+internal suspend fun resolveTodaySnapshot(context: Context): WidgetSnapshot? {
+    val epochDay = LocalDate.now().toEpochDay()
+    WidgetSnapshot.read(context)?.let { cached ->
+        if (cached.dayEpoch == epochDay) return cached
+    }
+    val fresh = withContext(Dispatchers.Default) {
+        try {
+            val db = AppDatabase.get(context)
+            SeedImporter.importIfNeeded(context, db)
+            val repo = DailyRepository(
+                RoomPaintingSource(db.paintingDao()),
+                RoomPoemSource(db.poemDao()),
+                RoomHistorySource(db.historyDao()),
+                CompletableDeferred(Unit)
+            )
+            if (repo.hasData()) repo.pickFor(epochDay) else null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "could not resolve today's pick for the widget", e)
+            null
+        }
+    } ?: return null
+    return WidgetSnapshot.of(fresh).also { WidgetSnapshot.write(context, it) }
+}
+
+private const val TAG = "WidgetSnapshot"
