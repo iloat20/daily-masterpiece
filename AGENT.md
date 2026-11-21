@@ -52,6 +52,7 @@
 - 广播只做两件事：`enqueueToday`（expedited one-time work）与 `rearm`。`DailyPushReceiver` 同时接 `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED` / `TIME_SET` / `TIMEZONE_CHANGED`，开机和更新后必须能重排——闹铃在重启和 force-stop 后都会丢。
 - 没有申请 `SCHEDULE_EXACT_ALARM`，`setAndAllowWhileIdle` 是非精确闹钟，接受几分钟的系统对齐；**不要**为了「精确到秒」引入 exact alarm 权限。`millisUntilNext` 在时间点后 60 分钟内返回 30 秒后的补发，`show()` 用 `last_day` 去重，所以进程恰好在 08:00 启动不会把当天推送顶到明天、也不会发两条。
 - `reschedule` 每次进程启动都会调用（DataStore 首次收集即发射），这是有意的：它同时修复被 force-stop 清掉的闹铃。改这里前先想清楚「重排」与「去重」的配合。
+- **推送发出后要顺带刷新小组件（2026-11-21 起）**：`NotificationWorker` 在 `DailyNotifier.show` 之后调 `WidgetSchedule.refreshNow`。零点闹铃正常时它只是一次廉价重绘；零点刷新丢了或取图失败时，小组件就在通知到达那一刻换成当天画。别把这段放进 `DailyNotifier.show` 里——`show` 会因通知权限关闭而提前返回，小组件不该跟着不刷新。小组件刷新失败不得影响通知的 `Result`。
 
 ## 选题定位：每日一画，不是每日名画（2026-11-15 起）
 - 用户把产品定位从「每天一幅名画」改成「每天一幅画」：**名气不是入选条件**，冷门佳作同样要推送、进特展。判断标准是「这幅画值不值得看一天」，不是「它够不够有名」。

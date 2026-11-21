@@ -10,6 +10,7 @@ import com.dailymasterpiece.app.data.repo.DailyRepository
 import com.dailymasterpiece.app.data.repo.RoomHistorySource
 import com.dailymasterpiece.app.data.repo.RoomPaintingSource
 import com.dailymasterpiece.app.data.repo.RoomPoemSource
+import com.dailymasterpiece.app.widget.WidgetSchedule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +37,11 @@ class NotificationWorker(context: Context, params: WorkerParameters) : Coroutine
                 val pick = repo.pickFor(repo.todayEpochDay())
                 DailyNotifier.show(applicationContext, pick.painting.title, pick.poem.line)
             }
+            // The push is the moment the reader looks at the panel. Reconcile
+            // the widget here too: if the midnight alarm was lost or its fetch
+            // failed, the painting still changes when the notification arrives.
+            runCatching { WidgetSchedule.refreshNow(applicationContext) }
+                .onFailure { Log.w(TAG, "widget reconcile after the push failed", it) }
         }
         Result.success()
     } catch (e: CancellationException) {

@@ -1,6 +1,6 @@
 # 每日一画 · 集成冒烟清单
 
-> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.8 (versionCode 11)**，最新状态以下面「自动化状态」和「2.8 换日与推送」为准。
+> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.8.1 (versionCode 12)**，最新状态以下面「自动化状态」和「2.8 换日与推送」为准。
 
 无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 173 项单元测试、数据校验脚本均已通过（见下）。
 
@@ -9,12 +9,14 @@
 - 小组件零点改由 `AlarmManager` 在 00:05 发 `ACTION_WIDGET_FLIP` → `WidgetFlipReceiver` → 先重排下一次、再 `refreshNow`；`artwork_widget_daily` 周期任务保留作兜底。
 - **画作源图提前一天预下载**：`WidgetPrewarmWorker`（每日 20:00 周期 + `refreshIfStale` 判定当日已就绪时）把明天的图写成 `next_<id>_v6.img` 并记 `prewarm_day/prewarm_id`；零点 `ensure` 直接 rename 成 `src_<id>`，不再联网。预热门失败时零点回退到联网取图。`WidgetUpdateWorker` 在 `updateAll` 之后也会 best-effort 预热明天。
 - `ensureDaily` 改用 prefs 的 `placed` 标记判断「曾经放过小组件」，开机瞬间 `getAppWidgetIds` 为空也不会误取消闹铃。
+- **推送发出时同步刷新小组件（2.8.1）**：`NotificationWorker` 在通知之后调 `WidgetSchedule.refreshNow`；零点刷新失败时，通知到达的那一刻会把画补上。
 - 已知限制：`setAndAllowWhileIdle` 不是精确闹钟（未申请 `SCHEDULE_EXACT_ALARM`），系统可能做几分钟的整点对齐；厂商省电策略可再延后。推送在时间点后 60 分钟内会补发（`millisUntilNext` 返回 30 秒后），`show()` 按 `last_day` 去重，不会发两条。
 - 手动冒烟（逐项）：
   - [ ] 把推送时间设到 5 分钟后并锁屏：通知在 ±3 分钟内到达（Doze 下不应再出现 90 分钟级延后）；通知点开进入今日页
   - [ ] 同一时段强制停止应用再打开：闹铃被重排，次日仍能收到；`adb shell dumpsys alarm` 能看到 `com.dailymasterpiece.app` 的 `DAILY_PUSH`
   - [ ] 重启手机（不打开 App）：`BOOT_COMPLETED` 后次日 00:05 与 08:00 的闹铃都在（`dumpsys alarm`）；桌面小组件跨零点换成当天画作
   - [ ] 22:00 前放置小组件并保持联网，`dumpsys jobscheduler` / 等待到 20:00 后：`cacheDir/widget/next_<id>_v6.img` 存在；00:05 后变成 `src_<id>_v6.img`，面板在 1–2 秒内换画、无占位图
+  - [ ] 跨零点前 `adb shell am force-stop com.dailymasterpiece.app`（模拟零点闹铃丢失），次日推送到达时小组件自动换成当天画作（2.8.1 的推送补刷），无需打开 App
   - [ ] 飞行模式跨零点：面板先显示深色占位（不崩溃），恢复网络后进一次 App（`onResume`）自动补齐当天画作
   - [ ] 升级覆盖安装 2.7 → 2.8：首次打开后 `dumpsys jobscheduler | grep daily_masterpiece_push` 为空（旧周期任务已清），`dumpsys alarm` 有 `DAILY_PUSH`
   - [ ] 删除全部小组件：`dumpsys alarm` 中 `WIDGET_FLIP` 消失，`placed` 标记被清除；重新放置后恢复
