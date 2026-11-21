@@ -69,8 +69,19 @@ internal object WidgetImageStore {
     fun sourceFile(context: Context, paintingId: Int): File =
         File(dir(context), "src_${paintingId}_v$WIDGET_RENDER_VERSION.img")
 
+    /**
+     * Tomorrow's source, downloaded during the evening so the midnight flip
+     * does not have to wait on the network. Kept under its own name so a
+     * pre-warm never masquerades as today's painting.
+     */
+    fun prewarmFile(context: Context, paintingId: Int): File =
+        File(dir(context), "next_${paintingId}_v$WIDGET_RENDER_VERSION.img")
+
     fun hasSource(context: Context, paintingId: Int): Boolean =
         sourceFile(context, paintingId).let { it.isFile && it.length() > 0L }
+
+    fun hasPrewarm(context: Context, paintingId: Int): Boolean =
+        prewarmFile(context, paintingId).let { it.isFile && it.length() > 0L }
 
     fun dropSource(context: Context, paintingId: Int) {
         runCatching { sourceFile(context, paintingId).delete() }
@@ -79,6 +90,9 @@ internal object WidgetImageStore {
     /**
      * Downloads the source unless it is already cached. True when the bytes are
      * on disk afterwards, so the caller knows whether to schedule another try.
+     *
+     * A pre-warmed file for the same painting is promoted instead of fetched:
+     * that is the path the midnight flip takes, and it is disk-only.
      */
     suspend fun ensure(context: Context, paintingId: Int, url: String): Boolean =
         withContext(Dispatchers.IO) {
@@ -86,6 +100,12 @@ internal object WidgetImageStore {
             mutex.withLock {
                 if (hasSource(context, paintingId)) return@withContext true
                 val target = sourceFile(context, paintingId)
+                val warmed = prewarmFile(context, paintingId)
+                if (warmed.isFile && warmed.length() > 0L && warmed.renameTo(target)) {
+                    pruneOthers(context, paintingId)
+                    return@withContext true
+                }
+                if (warmed.isFile) runCatching { warmed.delete() }
                 for (candidate in CommonsImage.widgetCandidates(url, SOURCE_PX)) {
                     if (download(candidate, target)) {
                         // Only today's painting is ever on screen; keeping the
@@ -100,10 +120,46 @@ internal object WidgetImageStore {
             }
         }
 
+    /**
+     * Fetches tomorrow's painting while the device is likely on Wi-Fi and awake.
+     *
+     * This is what keeps the midnight change instant: by the time the date
+     * rolls over, the bytes are already on disk, so the flip only has to
+     * decode and bake the crop. Without it every rollover pays a 2–20 s
+     * museum-host download and the panel sits on its placeholder.
+     */
+    suspend fun prewarm(context: Context, paintingId: Int, url: String): Boolean =
+        withContext(Dispatchers.IO) {
+            if (hasSource(context, paintingId) || hasPrewarm(context, paintingId)) {
+                return@withContext true
+            }
+            mutex.withLock {
+                if (hasSource(context, paintingId) || hasPrewarm(context, paintingId)) {
+                    return@withContext true
+                }
+                val target = prewarmFile(context, paintingId)
+                for (candidate in CommonsImage.widgetCandidates(url, SOURCE_PX)) {
+                    if (download(candidate, target)) {
+                        // One day of warmth is all the panel can use; an
+                        // abandoned pre-warm from an older day would linger.
+                        dir(context).listFiles()
+                            ?.filter { it.name.startsWith("next_") && it != target }
+                            ?.forEach { it.delete() }
+                        return@withContext true
+                    }
+                }
+                Log.w(TAG, "could not pre-warm painting $paintingId")
+                false
+            }
+        }
+
     /** Null when the file is absent or unreadable; a corrupt file is deleted. */
     fun decodeSource(context: Context, paintingId: Int): Bitmap? {
-        val file = sourceFile(context, paintingId)
-        if (!file.isFile) return null
+        val file = sourceFile(context, paintingId).takeIf { it.isFile }
+            // A pre-warm that the worker has not promoted yet is still the
+            // right painting for this id; a render may use it as-is.
+            ?: prewarmFile(context, paintingId).takeIf { it.isFile }
+            ?: return null
         return runCatching { decode(file.readBytes()) }
             .onFailure { Log.w(TAG, "cached source unreadable for painting $paintingId", it) }
             .getOrNull()
@@ -182,13 +238,16 @@ internal object WidgetImageStore {
         val source = "src_${keepPaintingId}_v$WIDGET_RENDER_VERSION"
         val cropPrefix = "${keepPaintingId}_"
         val cropSuffix = "_v$WIDGET_RENDER_VERSION.jpg"
+        val warmSuffix = "_v$WIDGET_RENDER_VERSION.img"
         runCatching {
             dir(context).listFiles()?.forEach { file ->
                 val name = file.name
                 // Sources and crops baked by an earlier version are pruned too:
                 // they can never be rendered again, and a stale v5 crop of this
-                // very painting would otherwise survive the bump.
+                // very painting would otherwise survive the bump. The single
+                // `next_` source is tomorrow's pre-warm and must survive.
                 val ours = name.startsWith(source) ||
+                    (name.startsWith("next_") && name.endsWith(warmSuffix)) ||
                     (name.startsWith(cropPrefix) && name.endsWith(cropSuffix))
                 if (!ours) file.delete()
             }

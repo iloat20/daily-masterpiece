@@ -3,6 +3,9 @@
     <!-- Lets the exhibition warm-up pause on metered links and resume on Wi-Fi. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- The push alarm and the midnight widget flip are restored after a
+         reboot from prefs, so the app has to hear about it. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application android:name=".DailyApp" android:label="每日一画"
         android:enableOnBackInvokedCallback="true"
         android:icon="@android:drawable/ic_menu_gallery" android:theme="@android:style/Theme.Material.NoActionBar">
@@ -16,6 +19,21 @@
             android:label="@string/widget_artwork_label" android:exported="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_artwork_info"/>
+        </receiver>
+        <!-- The daily push: an AlarmManager trigger wakes this receiver, which
+             only enqueues the worker and re-arms tomorrow. -->
+        <receiver android:name=".notify.DailyPushReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="com.dailymasterpiece.app.action.DAILY_PUSH"/>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+        </receiver>
+        <!-- The midnight flip is an explicit broadcast, so it stays unexported. -->
+        <receiver android:name=".widget.WidgetFlipReceiver" android:exported="false">
+            <intent-filter><action android:name="com.dailymasterpiece.app.action.WIDGET_FLIP"/></intent-filter>
         </receiver>
         <!-- Sharing a card hands the receiving app a content:// URI for one
              cached JPEG; FileProvider is the only way to do that on API 26+. -->

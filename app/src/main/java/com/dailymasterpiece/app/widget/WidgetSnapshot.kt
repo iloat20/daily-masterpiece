@@ -46,6 +46,8 @@ internal data class WidgetSnapshot(
         private const val KEY_MUSEUM = "museum"
         private const val KEY_YEAR = "year"
         private const val KEY_URL = "image_url"
+        private const val KEY_PREWARM_DAY = "prewarm_day"
+        private const val KEY_PREWARM_ID = "prewarm_id"
 
         fun of(pick: DailyPick): WidgetSnapshot = WidgetSnapshot(
             dayEpoch = pick.epochDay,
@@ -86,6 +88,21 @@ internal data class WidgetSnapshot(
                 .putString(KEY_URL, snapshot.imageUrl)
                 .apply()
         }
+
+        /** The day whose painting the worker has already warmed on disk; 0 when none. */
+        fun prewarmDay(context: Context): Long =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_PREWARM_DAY, 0L)
+
+        fun prewarmId(context: Context): Int =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_PREWARM_ID, 0)
+
+        /** Records the day the on-disk `next_` source belongs to, so a resume can skip the check. */
+        fun writePrewarm(context: Context, snapshot: WidgetSnapshot) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(KEY_PREWARM_DAY, snapshot.dayEpoch)
+                .putInt(KEY_PREWARM_ID, snapshot.paintingId)
+                .apply()
+        }
     }
 }
 
@@ -93,13 +110,27 @@ internal data class WidgetSnapshot(
  * The pick for [LocalDate.now], memoised in prefs across processes.
  *
  * The database is only touched when the stored record belongs to an earlier
- * day — the one cold path per day, and the one that also covers a day
- * WorkManager let slip past midnight under Doze.
+ * day — the one cold path per day, and the one that also covers a day the
+ * alarm or the launcher let slip past midnight.
  */
-internal suspend fun resolveTodaySnapshot(context: Context): WidgetSnapshot? {
-    val epochDay = LocalDate.now().toEpochDay()
-    WidgetSnapshot.read(context)?.let { cached ->
-        if (cached.dayEpoch == epochDay) return cached
+internal suspend fun resolveTodaySnapshot(context: Context): WidgetSnapshot? =
+    resolveSnapshot(context, LocalDate.now().toEpochDay(), persist = true)
+
+/**
+ * Tomorrow's pick, used to warm its image before the date changes.
+ *
+ * Deliberately never written to the widget record: that record is what every
+ * render reads as "today", and storing a future day there would make the panel
+ * show tomorrow's painting a day early.
+ */
+internal suspend fun resolveTomorrowSnapshot(context: Context): WidgetSnapshot? =
+    resolveSnapshot(context, LocalDate.now().plusDays(1).toEpochDay(), persist = false)
+
+private suspend fun resolveSnapshot(context: Context, epochDay: Long, persist: Boolean): WidgetSnapshot? {
+    if (persist) {
+        WidgetSnapshot.read(context)?.let { cached ->
+            if (cached.dayEpoch == epochDay) return cached
+        }
     }
     val fresh = withContext(Dispatchers.Default) {
         try {
@@ -115,11 +146,11 @@ internal suspend fun resolveTodaySnapshot(context: Context): WidgetSnapshot? {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "could not resolve today's pick for the widget", e)
+            Log.e(TAG, "could not resolve the pick for day $epochDay", e)
             null
         }
     } ?: return null
-    return WidgetSnapshot.of(fresh).also { WidgetSnapshot.write(context, it) }
+    return WidgetSnapshot.of(fresh).also { if (persist) WidgetSnapshot.write(context, it) }
 }
 
 private const val TAG = "WidgetSnapshot"

@@ -43,6 +43,15 @@
 - 改 `updatePeriodMillis`（现 1800000）前先确认渲染足够便宜：它每半小时叫醒一次 `provideGlance`，是 Doze 把零点刷新推迟时的兜底，不是刷新主路径。
 - **App 前台是换日的最后一道兜底（2026-11-21 起）**：`DailyApp.onCreate` 只在进程新建时跑，进程夜里没被回收就不会再触发小组件；因此 `MainActivity.onResume` 调 `WidgetSchedule.refreshIfStale`（一次 prefs 读取 + 一次源图 stat），当日快照或源图缺失才 enqueue worker。不要再把「打开 App 会顺带修小组件」依赖在 `onCreate` 上。
 - 今日页的回溯选中日是**绝对 epochDay + 选择当日**（`TodayViewModel.Selection`），不要改回相对 offset：相对值跨零点会整体偏移一天，第二天第一次进入就会把「昨天」当成今天。
+- **零点换画走 `AlarmManager`，周期任务只当兜底（2026-11-21 起）**：`WidgetSchedule.scheduleFlip` 用 `setAndAllowWhileIdle(RTC_WAKEUP)` 在 00:05 发 `ACTION_WIDGET_FLIP` 给 `WidgetFlipReceiver`，收到后先重排下一次、再 `refreshNow`。`artwork_widget_daily` 的 `PeriodicWorkRequest` 保留，用于闹铃被 force-stop / 厂商清理掉的情况；两者都是幂等的。`ensureDaily` 用 prefs 里的 `placed` 标记而不是实时 `getAppWidgetIds`——开机瞬间启动器还没绑定，实时查询为空会把闹铃误取消。
+- **明天的源图必须提前落盘（2026-11-21 起）**：`WidgetPrewarmWorker`（每日 20:00 + 每次 `refreshIfStale` 判为当日已就绪时）调 `prewarmNext`，把明天的图存成 `next_<id>_v<ver>.img` 并记 `prewarm_day/prewarm_id`；零点 `WidgetImageStore.ensure` 发现 `src_` 缺失就把 `next_` 直接 rename 提升，**不许再在零点等联网**。预热门失败只回退到联网，不算换日失败；`pruneOthers` 必须保留 `next_*`，否则预热门会被自己的清理删掉。`refreshIfStale` 只在当日已就绪时才预热明天——两者共用一把下载锁，先热明天会让当天的空白更久。
+- `WidgetUpdateWorker` 在 `updateAll` 之后顺带 `runCatching { prewarmNext }`，这就是每日的正常预热点；预热门失败不得影响今天的 `Result`（今天已经画上去了）。
+
+## 推送调度约定（2026-11-21 起）
+- 每日推送的**触发**是 `AlarmManager.setAndAllowWhileIdle`（`DailyNotifier.reschedule`），`NotificationWorker` 只负责取当天那一幅并发通知。原来的 `PeriodicWorkRequest("daily_masterpiece_push")` 在 Doze 下会被推到维护窗口（08:00 → 9:30 的实测），升级时在 `reschedule` 里显式 `cancelUniqueWork` 清掉它，不要退回去。
+- 广播只做两件事：`enqueueToday`（expedited one-time work）与 `rearm`。`DailyPushReceiver` 同时接 `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED` / `TIME_SET` / `TIMEZONE_CHANGED`，开机和更新后必须能重排——闹铃在重启和 force-stop 后都会丢。
+- 没有申请 `SCHEDULE_EXACT_ALARM`，`setAndAllowWhileIdle` 是非精确闹钟，接受几分钟的系统对齐；**不要**为了「精确到秒」引入 exact alarm 权限。`millisUntilNext` 在时间点后 60 分钟内返回 30 秒后的补发，`show()` 用 `last_day` 去重，所以进程恰好在 08:00 启动不会把当天推送顶到明天、也不会发两条。
+- `reschedule` 每次进程启动都会调用（DataStore 首次收集即发射），这是有意的：它同时修复被 force-stop 清掉的闹铃。改这里前先想清楚「重排」与「去重」的配合。
 
 ## 选题定位：每日一画，不是每日名画（2026-11-15 起）
 - 用户把产品定位从「每天一幅名画」改成「每天一幅画」：**名气不是入选条件**，冷门佳作同样要推送、进特展。判断标准是「这幅画值不值得看一天」，不是「它够不够有名」。

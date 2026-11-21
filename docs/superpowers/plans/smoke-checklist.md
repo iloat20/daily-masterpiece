@@ -1,8 +1,23 @@
 # 每日一画 · 集成冒烟清单
 
-> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.7 (versionCode 10)**，最新状态以下面「自动化状态」和「2.2 主题特展与图片预缓存」为准。
+> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.8 (versionCode 11)**，最新状态以下面「自动化状态」和「2.8 换日与推送」为准。
 
 无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 173 项单元测试、数据校验脚本均已通过（见下）。
+
+## 2.8 换日与推送（2026-11-21）
+- 推送触发改为 `AlarmManager.setAndAllowWhileIdle`（`DailyNotifier.reschedule`），`DailyPushReceiver` 收 `ACTION_DAILY_PUSH` 后只做「入队 + 重排」；旧的 `PeriodicWorkRequest("daily_masterpiece_push")` 在升级时被 `cancelUniqueWork` 清掉。`BOOT_COMPLETED` / `MY_PACKAGE_REPLACED` / `TIME_SET` / `TIMEZONE_CHANGED` 都会重排。
+- 小组件零点改由 `AlarmManager` 在 00:05 发 `ACTION_WIDGET_FLIP` → `WidgetFlipReceiver` → 先重排下一次、再 `refreshNow`；`artwork_widget_daily` 周期任务保留作兜底。
+- **画作源图提前一天预下载**：`WidgetPrewarmWorker`（每日 20:00 周期 + `refreshIfStale` 判定当日已就绪时）把明天的图写成 `next_<id>_v6.img` 并记 `prewarm_day/prewarm_id`；零点 `ensure` 直接 rename 成 `src_<id>`，不再联网。预热门失败时零点回退到联网取图。`WidgetUpdateWorker` 在 `updateAll` 之后也会 best-effort 预热明天。
+- `ensureDaily` 改用 prefs 的 `placed` 标记判断「曾经放过小组件」，开机瞬间 `getAppWidgetIds` 为空也不会误取消闹铃。
+- 已知限制：`setAndAllowWhileIdle` 不是精确闹钟（未申请 `SCHEDULE_EXACT_ALARM`），系统可能做几分钟的整点对齐；厂商省电策略可再延后。推送在时间点后 60 分钟内会补发（`millisUntilNext` 返回 30 秒后），`show()` 按 `last_day` 去重，不会发两条。
+- 手动冒烟（逐项）：
+  - [ ] 把推送时间设到 5 分钟后并锁屏：通知在 ±3 分钟内到达（Doze 下不应再出现 90 分钟级延后）；通知点开进入今日页
+  - [ ] 同一时段强制停止应用再打开：闹铃被重排，次日仍能收到；`adb shell dumpsys alarm` 能看到 `com.dailymasterpiece.app` 的 `DAILY_PUSH`
+  - [ ] 重启手机（不打开 App）：`BOOT_COMPLETED` 后次日 00:05 与 08:00 的闹铃都在（`dumpsys alarm`）；桌面小组件跨零点换成当天画作
+  - [ ] 22:00 前放置小组件并保持联网，`dumpsys jobscheduler` / 等待到 20:00 后：`cacheDir/widget/next_<id>_v6.img` 存在；00:05 后变成 `src_<id>_v6.img`，面板在 1–2 秒内换画、无占位图
+  - [ ] 飞行模式跨零点：面板先显示深色占位（不崩溃），恢复网络后进一次 App（`onResume`）自动补齐当天画作
+  - [ ] 升级覆盖安装 2.7 → 2.8：首次打开后 `dumpsys jobscheduler | grep daily_masterpiece_push` 为空（旧周期任务已清），`dumpsys alarm` 有 `DAILY_PUSH`
+  - [ ] 删除全部小组件：`dumpsys alarm` 中 `WIDGET_FLIP` 消失，`placed` 标记被清除；重新放置后恢复
 
 ## 自动化状态（当前）
 - `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleRelease`：BUILD SUCCESSFUL
@@ -165,6 +180,6 @@
 - 中文标题为规则化译写，未命中规则时保留英文/荷兰语原题；简介为结构化真实馆藏信息，非人工撰写的赏析
 - NGA 是**随包索引**而非实时接口：`assets/nga_paintings.json` 为 2,916 幅快照，新增藏品需重跑 `scripts/build_nga_index.py` 再打包；4,455 件绘画中只有 2,916 件有开放主图；标题与作者保留英文原文，未做翻译
 - 探索页关键词检索覆盖 Cleveland / Met / V&A / Getty；荷兰国立的 Linked Art 检索接口明确拒绝 `q`（400 Unsupported query parameter），因此该展厅为**仅浏览**，搜索时在已取回的浏览池里本地过滤，并在 UI 标注「该展厅仅可浏览」；Met 搜索每个 objectID 一次请求，Getty 每件作品一次 manifest 请求，首屏约 1–3 秒
-- `PeriodicWorkRequest` 不保证精确整点推送；archive 主题诗句暂横排
-- 小组件圆角由启动器裁切（Android 12+），Android 11 及以下为直角；小组件每日刷新同样走 `PeriodicWorkRequest`（00:05），Doze 下可能延后到维护窗口，清晨极少数情况下仍显示前一日画作，**打开 App 即恢复**（2.7 起每次 `onResume` 都会校验并补齐）
+- 推送与小组件换日改用 `AlarmManager.setAndAllowWhileIdle`（2.8 起）。它能穿透 Doze，但不是精确闹钟（未申请 `SCHEDULE_EXACT_ALARM`），系统仍可能做几分钟的整点对齐，厂商省电策略也可能再延后；这比 2.7 的 90 分钟级延后好得多，但不承诺秒级准点。
+- 小组件圆角由启动器裁切（Android 12+），Android 11 及以下为直角；零点换画由 `WidgetFlipReceiver` 触发，源图在前一天预下载，正常情况 1–2 秒出图；预下载失败时会回退联网（2–20 秒占位），**打开 App 即补齐**（2.7 起每次 `onResume` 都会校验并补齐）。
 - 无设备，connected 测试与上述手动冒烟未实机验证
