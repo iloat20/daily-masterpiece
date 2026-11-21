@@ -1,15 +1,15 @@
 # 每日一画 · 集成冒烟清单
 
-> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.2 (versionCode 4)**，最新状态以下面「自动化状态」和「2.2 主题特展与图片预缓存」为准。
+> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.7 (versionCode 10)**，最新状态以下面「自动化状态」和「2.2 主题特展与图片预缓存」为准。
 
-无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 161 项单元测试、数据校验脚本均已通过（见下）。
+无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 173 项单元测试、数据校验脚本均已通过（见下）。
 
 ## 自动化状态（当前）
 - `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleRelease`：BUILD SUCCESSFUL
-- `testDebugUnitTest`：**162 tests / 0 failures / 0 errors / 0 skipped**（`CollectionDatasetTest` 6 项：每月一题、**每展至少 1 件**（不再有 30 件名额）、题名/作者/图片/年代、598 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
+- `testDebugUnitTest`：**173 tests / 0 failures / 0 errors / 0 skipped**（新增 `TodayViewModelTest` 2 项钉住换日语义：回溯选中在当天内保持、跨零点后第一次进入回到今天；`CollectionDatasetTest` 6 项：每月一题、**每展至少 1 件**（不再有 30 件名额）、题名/作者/图片/年代、598 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 各展 29–88 件 / 共 598 幅**；图片 URL、work id、作者+题名三项各 598 个全局唯一；无匿名/泛称作者；每展 ≥8 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：`OK: 12 themes = 598 unique, signed works`，逐展 63/29/43/56/48/56/56/58/37/35/88/29（现实主义厅 56 件，含库因吉/萨夫拉索夫/谢罗夫）；重复运行写出的文件字节一致（确定性/幂等）；`--stats` 只打印各主题的候选规模
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（3,801,636 bytes，其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 / 598 幅
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（3,855,664 bytes，其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 / 598 幅
 - `apksigner verify --verbose`：V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `423020be…6ab8754519d3b3092f579b8515e4b`
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**10 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
@@ -128,7 +128,7 @@
 - [ ] 底栏：四项等分、56dp 高、选中项顶部有 16×2dp 金线；切页后各 Tab 状态保留；三主题下选中/未选中色可辨
 - [ ] 小组件：长按桌面 → 小组件 → 「今日一画」（4×2）；放置后 1–3 秒内出画，画面上无文字；右侧展签标题完整（换行 2–4 行，**长标题不得出现 `…`**）/ 「画家 · 年代」/ 馆名齐全，**日期与星期贴着面板底边**，左端 `11/14`、右端 `星期六`（无时钟）
 - [ ] 小组件（大字号）：系统设置把字体调大后重放小组件，标题仍完整、日期不被挤出面板；这是 `scaledDensity` 修复的回归点
-- [ ] 小组件换日：跨过 00:05 后自动换成当天画作与日期；未换时打开一次 App 回桌面也会刷新
+- [ ] 小组件换日：跨过 00:05 后自动换成当天画作与日期；未换时打开一次 App（不必冷启动）回桌面也会刷新——2.7 起 `MainActivity.onResume` 每次都会校验当日快照
 - [ ] 小组件缩放：拉成 3×2 / 5×2 后位图按新尺寸重新生成，不拉伸变形；点小组件进入今日页
 - [ ] 小组件离线：断网放置时图片位为深色空墙 + 金线边框、文字仍正确；联网后再进 App 恢复真实画作
 - [ ] 详情页缩放：双指放大到 4× 时不糊（1.5× 后换 2048px 图源）、画面跟手不漂移、松手后边缘不越界留白
@@ -166,5 +166,5 @@
 - NGA 是**随包索引**而非实时接口：`assets/nga_paintings.json` 为 2,916 幅快照，新增藏品需重跑 `scripts/build_nga_index.py` 再打包；4,455 件绘画中只有 2,916 件有开放主图；标题与作者保留英文原文，未做翻译
 - 探索页关键词检索覆盖 Cleveland / Met / V&A / Getty；荷兰国立的 Linked Art 检索接口明确拒绝 `q`（400 Unsupported query parameter），因此该展厅为**仅浏览**，搜索时在已取回的浏览池里本地过滤，并在 UI 标注「该展厅仅可浏览」；Met 搜索每个 objectID 一次请求，Getty 每件作品一次 manifest 请求，首屏约 1–3 秒
 - `PeriodicWorkRequest` 不保证精确整点推送；archive 主题诗句暂横排
-- 小组件圆角由启动器裁切（Android 12+），Android 11 及以下为直角；小组件每日刷新同样走 `PeriodicWorkRequest`（00:05），Doze 下可能延后到维护窗口，清晨极少数情况下仍显示前一日画作，打开 App 即恢复
+- 小组件圆角由启动器裁切（Android 12+），Android 11 及以下为直角；小组件每日刷新同样走 `PeriodicWorkRequest`（00:05），Doze 下可能延后到维护窗口，清晨极少数情况下仍显示前一日画作，**打开 App 即恢复**（2.7 起每次 `onResume` 都会校验并补齐）
 - 无设备，connected 测试与上述手动冒烟未实机验证

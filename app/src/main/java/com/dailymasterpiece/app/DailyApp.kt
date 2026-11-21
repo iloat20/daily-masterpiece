@@ -69,9 +69,10 @@ class DailyApp : Application() {
                         .onFailure { Log.e(TAG, "notification reschedule failed", it) }
                 }
         }
-        // Paintings are ready: refresh the home-screen widget with today's
-        // pick (the worker no-ops when nothing changed since the last run).
-        runCatching { WidgetSchedule.refreshNow(this@DailyApp) }
+        // Paintings are ready: reconcile the home-screen widget with today's
+        // pick. The call no-ops when the panel already holds today's painting,
+        // so a cold start does not re-render it for nothing.
+        runCatching { WidgetSchedule.refreshIfStale(this@DailyApp) }
             .onFailure { Log.e(TAG, "failed to queue widget refresh", it) }
         runCatching { WidgetSchedule.ensureDaily(this@DailyApp) }
             .onFailure { Log.e(TAG, "failed to schedule the nightly widget refresh", it) }

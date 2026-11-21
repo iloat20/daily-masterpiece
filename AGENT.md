@@ -41,6 +41,8 @@
 - **`provideGlance` 里不许联网**（2026-11-18 起）：渲染只做三件事——读 `WidgetSnapshot`（prefs 里当日那一幅）、解磁盘裁切、烤砖墙；取图由 `WidgetUpdateWorker` 先 `WidgetImageStore.ensure` 再 `updateAll`。在渲染里等网络，启动器就把这段时间当空白格显示，V&A 那种 12–20 秒的主机还会超过广播预算、直接停在占位。要加取图逻辑，加到 worker 里。
 - 磁盘缓存是「当日一幅源图 + 每个尺寸一份裁切」（`src_<id>_v<ver>.img` 与 `<id>_<w>x<h>_v<ver>.jpg`），**不要退回只存裁切**：只存裁切会让每次改尺寸、每次被系统清缓存都重新下载。源图与裁切都按当日 id 做清理，别让缓存按天累积。
 - 改 `updatePeriodMillis`（现 1800000）前先确认渲染足够便宜：它每半小时叫醒一次 `provideGlance`，是 Doze 把零点刷新推迟时的兜底，不是刷新主路径。
+- **App 前台是换日的最后一道兜底（2026-11-21 起）**：`DailyApp.onCreate` 只在进程新建时跑，进程夜里没被回收就不会再触发小组件；因此 `MainActivity.onResume` 调 `WidgetSchedule.refreshIfStale`（一次 prefs 读取 + 一次源图 stat），当日快照或源图缺失才 enqueue worker。不要再把「打开 App 会顺带修小组件」依赖在 `onCreate` 上。
+- 今日页的回溯选中日是**绝对 epochDay + 选择当日**（`TodayViewModel.Selection`），不要改回相对 offset：相对值跨零点会整体偏移一天，第二天第一次进入就会把「昨天」当成今天。
 
 ## 选题定位：每日一画，不是每日名画（2026-11-15 起）
 - 用户把产品定位从「每天一幅名画」改成「每天一幅画」：**名气不是入选条件**，冷门佳作同样要推送、进特展。判断标准是「这幅画值不值得看一天」，不是「它够不够有名」。

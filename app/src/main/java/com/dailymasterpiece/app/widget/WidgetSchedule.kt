@@ -17,6 +17,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.concurrent.TimeUnit
@@ -42,6 +43,31 @@ internal object WidgetSchedule {
         AppWidgetManager.getInstance(context)
             .getAppWidgetIds(ComponentName(context, ArtworkWidgetReceiver::class.java))
             .isNotEmpty()
+
+    /**
+     * Repairs a panel that is still holding an earlier day's pick.
+     *
+     * The nightly run is the schedule, but Doze can defer it past the moment
+     * the reader first picks the phone up, and a launcher is free to skip its
+     * updatePeriodMillis tick — which left yesterday's painting on the wall
+     * until something happened to render again. Opening the app is the one
+     * signal we are sure of, so it also reconciles the widget. A process that
+     * stayed warm overnight never runs DailyApp.onCreate; this check is what
+     * makes "first entry of the day" show today's painting either way.
+     *
+     * Cheap enough to run on every resume: one prefs read and one file stat.
+     */
+    fun refreshIfStale(context: Context) {
+        if (!hasWidgets(context)) return
+        val snapshot = WidgetSnapshot.read(context)
+        val today = LocalDate.now().toEpochDay()
+        // A missing source is the other stale state: the day rolled over but
+        // the nightly fetch never landed (or the system swept the cache), so
+        // the crop on disk belongs to the previous painting.
+        val ready = snapshot != null && snapshot.dayEpoch == today &&
+            WidgetImageStore.hasSource(context, snapshot.paintingId)
+        if (!ready) refreshNow(context)
+    }
 
     fun ensureDaily(context: Context) {
         // Without a placed widget this ran a daily DB open + seed check for

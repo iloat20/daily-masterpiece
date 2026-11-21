@@ -4,7 +4,7 @@
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.6 (versionCode 9)
+- 包名 `com.dailymasterpiece.app` · 版本 2.7 (versionCode 10)
 - minSdk 26 / targetSdk 35 / compileSdk 37 · Kotlin 2.4.21（AGP 9 内建 Kotlin）+ Jetpack Compose
 
 ## 功能
@@ -226,12 +226,12 @@ adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 170 项单元测试
+./gradlew :app:testDebugUnitTest          # 173 项单元测试
 ./gradlew :app:compileDebugAndroidTestKotlin
 ./gradlew :app:assembleRelease            # 一并验证 R8 全模式下的本地文件解码链路
 ```
 
-覆盖：每日选片与期号、放映顺序（馆别到期轮转 / 无成块重复 / 相邻两天不撞画家）、图片 URL 规则、仓库缓存与降级、各馆响应解析、NGA 索引与数据完整性、小组件文案格式、详情页的分享与保存（诗句缺失不影响打开、制卡只生成一次并在交付后清空、卡片以 `每日一画-<标题>.jpg` 写进相册、保存失败只提示不丢页面），以及特展数据集不变量（12 主题 / 各展 1 件以上 / 598 幅三重去重 / 无匿名作者 / 题文与借展署名齐全 / 年代有序 / 图片域可达）与预缓存的 598 幅预热计划、封面取样、魔数校验、640px 落盘 URL、计费网络暂停与 Wi-Fi 续传（离线 OkHttp 拦截器，断言移动数据下零请求）。
+覆盖：每日选片与期号、放映顺序（馆别到期轮转 / 无成块重复 / 相邻两天不撞画家）、**今日页的换日语义（回溯选中当天内保持、跨零点第一次进入回到今天）**、图片 URL 规则、仓库缓存与降级、各馆响应解析、NGA 索引与数据完整性、小组件文案格式、详情页的分享与保存（诗句缺失不影响打开、制卡只生成一次并在交付后清空、卡片以 `每日一画-<标题>.jpg` 写进相册、保存失败只提示不丢页面），以及特展数据集不变量（12 主题 / 各展 1 件以上 / 598 幅三重去重 / 无匿名作者 / 题文与借展署名齐全 / 年代有序 / 图片域可达）与预缓存的 598 幅预热计划、封面取样、魔数校验、640px 落盘 URL、计费网络暂停与 Wi-Fi 续传（离线 OkHttp 拦截器，断言移动数据下零请求）。
 
 ## 数据管线
 
@@ -263,6 +263,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 
 | 版本 | 主要变化 |
 |---|---|
+| 2.7 | **换日兜底移到 App 前台**：进程夜里没被回收时 `DailyApp.onCreate` 不会再跑，小组件就可能一直停在昨天的画作上。现在每次 `MainActivity.onResume` 都会校验一遍（一次 prefs 读取 + 一次文件 stat），发现当日快照或源图缺失就补一次 worker；今日页的「回溯选中日」从相对 offset 改为「绝对日期 + 选择日」，跨零点不再把昨天顶成今天，新一天第一次进入始终是当天的画 |
 | 2.6 | **桌面小组件不再在渲染里联网**：`provideGlance` 只读磁盘（一次 prefs 快照 + 一份裁切缓存），下载挪到 `WidgetUpdateWorker`，先取图再 `updateAll`；落盘改为「当日一幅源图 + 每个尺寸一份裁切」，改尺寸不再重下；网络预算从广播的 10 秒放宽到 worker 的 30 秒，并补了馆方主机的候选回退（NGA / 克利夫兰 / 盖蒂 / V&A 等，原来只有一条 URL）；种子 SHA-256 校验按进程记忆；小组件 `updatePeriodMillis` 改 30 分钟，兜住 Doze 把零点刷新推迟的情况 |
 | 2.5 | **「下载原图」真的取母版**：IIIF 的尺寸段统一改 `/full/max/`（NGA / V&A / 荷兰国立不再回落 800px），故宫改按 COS 域 + `imageMogr2` 识别并去掉裁剪参数拿 PNG 原件；`imageWidth/imageHeight` 323 条由展示图尺寸改为下载目标像素（原 321 条写成 800×800），按钮标注与实际文件一致；相册落盘按字节魔数定 MIME 与扩展名。桌面小组件改为 OkHttp 直取当日画作（不再经过 Coil），Provider 改 `exported="true"`，缓存被系统清掉后当天也会重取而不是停在占位 |
 | 2.4 | 详情页第二段由通用观看提示改为**创作与流传小史**：322 件据馆方公开文本改写（NGA 210、克利夫兰 89、Getty 18、V&A 5），逐件注明来源与链接，馆方写「可能」处保留推测语气；其余 43 件因缺少可核实文本保留原提示。同步更新 NOTICE / 应用内许可页 / LICENSE 的权利说明 |
@@ -286,7 +287,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - **Wikimedia Commons 图源（现已退出数据链路）**：旧的 11 月「名作的源头」与早年的 Met 每日画作都依赖 Commons。`Special:FilePath` 只是到 `upload.wikimedia.org` 的 302，主站被阻断时连重定向都拿不到；`CommonsImage` 因此改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图，并给出「CDN 缩略图 → FilePath → 原图」回退链。主题特展与每日轮播现在都**不含任何 Commons URL**，`met_mirror.json` 与相关代码只为已撤下的大都会展厅保留，日常路径不再经过它。
 - **特展预缓存需要 Wi-Fi，只有封面随包**：`collections.json` 只有 URL，598 幅 640px 展墙图首次启动后在非计费网络下用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v3/`。首次冷启动、清过缓存、全程移动数据或完全离线时，本地文件尚未落盘，UI 会回退到网络候选链；**44 张随包封面在此刻接管**，特展条不再是空的，但看不清细节——那是 256px 占位图，不是正式展墙。只有克利夫兰的 4 格没有占位，仍靠网络。缓存总量 140MB / 700 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。查看详情 / 缩放 / 下载的高清大图始终走网络，不写入缓存。
 - **主题特展是随包快照**：12×30 幅全部来自随包的 365 幅每日 seed 与 NGA 2,916 幅开放数据索引（其中 291 幅来自 NGA），不是实时馆藏；「知名」由脚本内的名家白名单与主题画家名单决定，未接入外部权威名作榜单。新增或替换作品需重跑 `build_thematic_collections.mjs` 并重新打包。
-- 每日推送与小组件换日都由 `PeriodicWorkRequest` 驱动（小组件为 00:05），Doze 下可能延后到维护窗口。
+- 每日推送与小组件换日都由 `PeriodicWorkRequest` 驱动（小组件为 00:05），Doze 下可能延后到维护窗口；推迟期间桌面会保留前一天的画作，打开 App 会立即补齐（2.7 起每次 `onResume` 校验当日快照与源图）。
 - 小组件圆角由启动器裁切（Android 12+），Android 11 及以下为直角。
 
 ## 许可与致谢

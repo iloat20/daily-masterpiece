@@ -17,6 +17,7 @@ import com.dailymasterpiece.app.data.repo.AppTheme
 import com.dailymasterpiece.app.data.repo.SettingsRepository
 import com.dailymasterpiece.app.ui.nav.AppNav
 import com.dailymasterpiece.app.ui.theme.AppTheme
+import com.dailymasterpiece.app.widget.WidgetSchedule
 
 class MainActivity : ComponentActivity() {
     private val notifPermissionLauncher =
@@ -44,6 +45,15 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.data != null) jumpToToday.intValue++
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // A warm process never re-runs DailyApp.onCreate, so opening the app
+        // has to be the point where a widget left on yesterday's painting gets
+        // today's. No-op when the panel is already current.
+        runCatching { WidgetSchedule.refreshIfStale(this) }
+            .onFailure { android.util.Log.w("MainActivity", "widget day check failed", it) }
     }
 
     private fun requestNotificationPermissionIfNeeded() {
