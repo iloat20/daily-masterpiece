@@ -18,7 +18,10 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Duration
 import java.time.LocalDate
@@ -42,6 +45,17 @@ internal object WidgetSchedule {
     private const val FLIP_REQUEST = 11
     private const val PREFS = "widget_schedule"
     private const val KEY_PLACED = "placed"
+
+    /**
+     * The foreground fetch runs on the app's process, not on a job: one at a
+     * time, and outliving the activity that triggered it. Twenty seconds is
+     * enough for the slowest museum file this app ships (a 420 KB Cleveland
+     * `_web` JPEG measures ~7 s here).
+     */
+    private val foregroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Volatile
+    private var inlineFetching = false
+    private const val INLINE_FETCH_BUDGET_MS = 20_000L
 
     /** The midnight alarm's action; handled by [WidgetFlipReceiver]. */
     const val ACTION_WIDGET_FLIP = "com.dailymasterpiece.app.action.WIDGET_FLIP"
@@ -91,6 +105,42 @@ internal object WidgetSchedule {
             prewarmIfNeeded(context)
         } else {
             refreshNow(context)
+            // Second, independent channel: the reader is in the app, so the
+            // process is foreground and no Doze window, frozen job queue or
+            // ten-second broadcast clock can stop this one. Opening the app is
+            // the one signal a widget can count on.
+            refreshInline(context)
+        }
+    }
+
+    /**
+     * Fetches today's source on the app's own coroutine.
+     *
+     * The worker has a longer budget than a render and survives the screen
+     * being off, but it is still a scheduled job: OEM battery managers and a
+     * force-stopped app can postpone it for days. A foreground process is not
+     * subject to any of that, so an app that has just been opened is the
+     * cheapest place to repair a panel that never got its painting.
+     */
+    fun refreshInline(context: Context) {
+        if (!hasWidgets(context)) return
+        if (inlineFetching) return
+        inlineFetching = true
+        foregroundScope.launch {
+            try {
+                val snapshot = resolveTodaySnapshot(context) ?: return@launch
+                if (WidgetImageStore.hasSource(context, snapshot.paintingId)) return@launch
+                WidgetImageStore.ensure(
+                    context,
+                    snapshot.paintingId,
+                    snapshot.imageUrl,
+                    INLINE_FETCH_BUDGET_MS
+                )
+                runCatching { ArtworkWidget().updateAll(context) }
+                runCatching { prewarmNext(context) }
+            } finally {
+                inlineFetching = false
+            }
         }
     }
 
@@ -251,7 +301,12 @@ class WidgetUpdateWorker(context: Context, params: WorkerParameters) :
             if (!WidgetSchedule.hasWidgets(applicationContext)) return@withContext Result.success()
             val snapshot = resolveTodaySnapshot(applicationContext)
             val ready = snapshot != null &&
-                WidgetImageStore.ensure(applicationContext, snapshot.paintingId, snapshot.imageUrl)
+                WidgetImageStore.ensure(
+                    applicationContext,
+                    snapshot.paintingId,
+                    snapshot.imageUrl,
+                    WidgetImageStore.WORKER_FETCH_BUDGET_MS
+                ).state == WidgetFetchState.READY
             // Always re-render: even a failed fetch leaves the placeholder on a
             // panel that would otherwise still be showing yesterday's crop.
             ArtworkWidget().updateAll(applicationContext)

@@ -226,7 +226,7 @@ adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 173 项单元测试
+./gradlew :app:testDebugUnitTest          # 178 项单元测试
 ./gradlew :app:compileDebugAndroidTestKotlin
 ./gradlew :app:assembleRelease            # 一并验证 R8 全模式下的本地文件解码链路
 ```

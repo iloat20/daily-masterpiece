@@ -1,6 +1,7 @@
 package com.dailymasterpiece.app
 import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.data.repo.Quality
+import com.dailymasterpiece.app.widget.WidgetImageStore
 import org.junit.Assert.*
 import org.junit.Test
 class CommonsImageTest {
@@ -193,5 +194,22 @@ class CommonsImageTest {
         // file has no size syntax, so both keep only the url they were given.
         assertEquals(listOf(metApi), CommonsImage.widgetCandidates(metApi, 1000))
         assertEquals(listOf(cdn), CommonsImage.widgetCandidates(cdn, 1000))
+    }
+
+    @Test fun widgetAsksForItsOwnWidthFirst() {
+        // The widget's source width is 800, and that is exactly the variant the
+        // NGA rows already store: the first request must be the stored url
+        // itself, not a second render of the same pixels, and the fallback must
+        // shrink rather than grow. The pixel bus is the slow part of a widget
+        // update on a mobile network.
+        val nga = "https://api.nga.gov/iiif/60f57752-0e44-477c-94e7-18cbf3a7d80f/full/!800,800/0/default.jpg"
+        assertEquals(800, WidgetImageStore.SOURCE_PX)
+        assertEquals(
+            listOf(
+                nga,
+                "https://api.nga.gov/iiif/60f57752-0e44-477c-94e7-18cbf3a7d80f/full/!400,400/0/default.jpg"
+            ),
+            CommonsImage.widgetCandidates(nga, WidgetImageStore.SOURCE_PX)
+        )
     }
 }

@@ -37,8 +37,8 @@ android {
         applicationId = "com.dailymasterpiece.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "2.8.1"
+        versionCode = 13
+        versionName = "2.9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Empty when no key is configured: the Smithsonian hall hides itself
         // instead of opening an empty room.

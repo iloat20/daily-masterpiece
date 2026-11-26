@@ -3,16 +3,20 @@ package com.dailymasterpiece.app.widget
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.SystemClock
 import android.util.Log
 import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.data.net.NetModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.util.concurrent.TimeUnit
 import kotlin.math.max
 
@@ -22,47 +26,84 @@ import kotlin.math.max
  * source file are both keyed by it, so an unbumped install would keep serving
  * bitmaps baked by the previous build.
  *
- * 6 moved the download out of `provideGlance` and into the worker, and changed
- * the cache from "one crop per size" to "one source per painting plus a crop
- * per size".
+ * 7 is the render-path fetch: a missing source is now filled by the widget
+ * itself (bounded), not only by the worker, and a failed fetch is remembered
+ * so the panel can say why instead of showing a silent placeholder.
  */
-internal const val WIDGET_RENDER_VERSION = 6
+internal const val WIDGET_RENDER_VERSION = 7
 
 /**
  * The painting's source bytes on disk, and the only place the widget network
  * request lives.
  *
- * The widget used to download inside `provideGlance`, which meant the launcher
- * showed nothing until the request, the decode and the crop had all finished —
- * and a slow host (V&A answers a 145 KB JPEG in 12–20 s from this network)
- * blew the 10 s call timeout and left the panel on its placeholder. Fetching
- * here, from [WidgetUpdateWorker], gives the request a worker's budget instead
- * of a broadcast's, and leaves the composition with a pure disk read.
+ * The download has two callers. [WidgetUpdateWorker] is the main path: a
+ * worker gets minutes, so it can try every candidate and pre-warm tomorrow.
+ * The second caller is the render itself, and it exists because a panel that
+ * relies on WorkManager alone can stay blank forever on a device whose jobs
+ * are frozen — the composition is the one widget code path the launcher
+ * definitely runs. That fetch is strictly bounded ([RENDER_FETCH_BUDGET_MS])
+ * and only fires when the disk has no source, so the normal render still
+ * touches nothing but prefs and files.
  */
 internal object WidgetImageStore {
 
-    /** The widget asks for a 1000px derivative; panels are at most ~640dp wide. */
-    const val SOURCE_PX = 1000
+    /**
+     * The width the widget asks for. 800px is deliberate: NGA and most IIIF
+     * hosts store an `!800,800` display variant, so the sized request *is* the
+     * stored URL — one fast request instead of a needless second variant. The
+     * photo panel is at most ~640dp wide; 800px covers it on a 2x screen and
+     * degrades gracefully above that.
+     */
+    const val SOURCE_PX = 800
 
     /** Decoded longest edge, whatever the host actually served. */
     private const val MAX_PX = 1200
 
-    /** A 1000px JPEG is well under this; the cap only guards a bad URL. */
+    /** A 800px JPEG is well under this; the cap only guards a bad URL. */
     private const val MAX_BYTES = 16L * 1024 * 1024
 
-    /** One fetch at a time: placement, a resize and the nightly run collide. */
+    /** Below this there is no point opening a socket; keeps the budget honest. */
+    private const val MIN_CALL_MS = 800L
+
+    /**
+     * A render may spend this long on the network before it paints the
+     * placeholder. The launcher tolerates ~10 s for an appwidget update, and
+     * the bake that follows costs well under a second; a museum CDN that needs
+     * longer than this (Cleveland answers 420 KB in ~7 s from this network) is
+     * left to the worker, which has minutes.
+     */
+    const val RENDER_FETCH_BUDGET_MS = 5_000L
+
+    /** A worker has minutes: every candidate, at full size, then pre-warm. */
+    const val WORKER_FETCH_BUDGET_MS = 90_000L
+
+    /** One automatic retry per minute: a resize burst must not re-download. */
+    private const val RETRY_GAP_MS = 60_000L
+
+    /** One fetch at a time: placement, a resize, the nightly run and the
+     *  render all collide. */
     private val mutex = Mutex()
 
-    private val client by lazy {
-        // A worker has minutes, not the ~10 s a widget broadcast is given, so
-        // the budget is deliberately larger than the old one. The shared
-        // client's RetryInterceptor still replays transient failures inside it.
+    private fun client(timeout: Long, unit: TimeUnit): OkHttpClient =
         NetModule.shared.newBuilder()
-            .connectTimeout(6, TimeUnit.SECONDS)
-            .readTimeout(10, TimeUnit.SECONDS)
-            .callTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(timeout, unit)
+            .readTimeout(timeout, unit)
+            .callTimeout(timeout, unit)
             .build()
-    }
+
+    /**
+     * Tight budget for the render: a museum host that is merely slow must not
+     * hold the launcher's update, and the shared client's RetryInterceptor
+     * still replays one transient failure inside it.
+     */
+    private val renderClient by lazy { client(3, TimeUnit.SECONDS) }
+
+    /**
+     * A worker has minutes, not the ~10 s a widget broadcast is given. The
+     * shared client's RetryInterceptor still replays transient failures inside
+     * it.
+     */
+    private val workerClient by lazy { client(10, TimeUnit.SECONDS) }
 
     private fun dir(context: Context): File = File(context.cacheDir, "widget").apply { mkdirs() }
 
@@ -87,38 +128,135 @@ internal object WidgetImageStore {
         runCatching { sourceFile(context, paintingId).delete() }
     }
 
+    // ---- the fetch's own record -------------------------------------------
+
     /**
-     * Downloads the source unless it is already cached. True when the bytes are
-     * on disk afterwards, so the caller knows whether to schedule another try.
+     * Why the last fetch ended the way it did. Written by both callers and
+     * read by the composition, which prints it on the placeholder. Without
+     * this a blank panel is indistinguishable from a widget that never ran,
+     * and every remote guess about the cause is the same guess.
+     */
+    fun lastFetch(context: Context): WidgetFetchRecord? {
+        val prefs = context.getSharedPreferences(FETCH_PREFS, Context.MODE_PRIVATE)
+        val name = prefs.getString(KEY_STATE, null) ?: return null
+        val state = runCatching { WidgetFetchState.valueOf(name) }.getOrNull() ?: return null
+        return WidgetFetchRecord(
+            state = state,
+            detail = prefs.getString(KEY_DETAIL, null).orEmpty(),
+            atMillis = prefs.getLong(KEY_AT, 0L)
+        )
+    }
+
+    private fun record(context: Context, state: WidgetFetchState, detail: String = ""): WidgetFetchRecord {
+        val record = WidgetFetchRecord(state, detail, System.currentTimeMillis())
+        context.getSharedPreferences(FETCH_PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY_STATE, state.name)
+            .putString(KEY_DETAIL, detail)
+            .putLong(KEY_AT, record.atMillis)
+            .apply()
+        return record
+    }
+
+    /**
+     * The render's last-resort fetch.
+     *
+     * Returns what the panel should say. [WidgetFetchState.READY] means the
+     * bytes are on disk now; anything else is a reason, not an error to throw.
+     */
+    suspend fun fetchForRender(
+        context: Context,
+        paintingId: Int,
+        url: String,
+    ): WidgetFetchRecord {
+        if (hasSource(context, paintingId)) return record(context, WidgetFetchState.READY)
+        val last = lastFetch(context)
+        val now = System.currentTimeMillis()
+        // A resize emits several compositions back to back; the first one
+        // already spent the budget, so the rest read its verdict. A `READY`
+        // record without a file means the cache was swept after that success,
+        // which must not suppress the retry.
+        val since = now - (last?.atMillis ?: 0L)
+        if (last != null && last.state != WidgetFetchState.READY && since > 0L && since < RETRY_GAP_MS) {
+            return last
+        }
+        if (!online(context)) return record(context, WidgetFetchState.OFFLINE)
+        return ensure(context, paintingId, url, RENDER_FETCH_BUDGET_MS, renderPath = true)
+    }
+
+    /**
+     * Downloads the source unless it is already cached, and reports the
+     * outcome. `READY` means the bytes are on disk afterwards, so the caller
+     * knows whether to schedule another try.
      *
      * A pre-warmed file for the same painting is promoted instead of fetched:
      * that is the path the midnight flip takes, and it is disk-only.
      */
-    suspend fun ensure(context: Context, paintingId: Int, url: String): Boolean =
-        withContext(Dispatchers.IO) {
-            if (hasSource(context, paintingId)) return@withContext true
-            mutex.withLock {
-                if (hasSource(context, paintingId)) return@withContext true
-                val target = sourceFile(context, paintingId)
-                val warmed = prewarmFile(context, paintingId)
-                if (warmed.isFile && warmed.length() > 0L && warmed.renameTo(target)) {
-                    pruneOthers(context, paintingId)
-                    return@withContext true
-                }
-                if (warmed.isFile) runCatching { warmed.delete() }
-                for (candidate in CommonsImage.widgetCandidates(url, SOURCE_PX)) {
-                    if (download(candidate, target)) {
+    suspend fun ensure(
+        context: Context,
+        paintingId: Int,
+        url: String,
+        budgetMs: Long = WORKER_FETCH_BUDGET_MS,
+        renderPath: Boolean = false,
+    ): WidgetFetchRecord = withContext(Dispatchers.IO) {
+        if (hasSource(context, paintingId)) return@withContext record(context, WidgetFetchState.READY)
+        if (!online(context)) return@withContext record(context, WidgetFetchState.OFFLINE)
+        // Another render or the worker owns the socket; report what is known
+        // instead of queueing behind it and blowing the broadcast budget.
+        if (!mutex.tryLock()) {
+            return@withContext lastFetch(context) ?: record(context, WidgetFetchState.FETCHING)
+        }
+        try {
+            if (hasSource(context, paintingId)) return@withContext record(context, WidgetFetchState.READY)
+            val target = sourceFile(context, paintingId)
+            val warmed = prewarmFile(context, paintingId)
+            if (warmed.isFile && warmed.length() > 0L && warmed.renameTo(target)) {
+                pruneOthers(context, paintingId)
+                return@withContext record(context, WidgetFetchState.READY)
+            }
+            if (warmed.isFile) runCatching { warmed.delete() }
+            val deadline = SystemClock.elapsedRealtime() + budgetMs
+            var failure = WidgetFetchState.TIMEOUT
+            var detail = ""
+            for (candidate in CommonsImage.widgetCandidates(url, SOURCE_PX)) {
+                val remaining = deadline - SystemClock.elapsedRealtime()
+                if (remaining < MIN_CALL_MS) break
+                // A blank or malformed row URL throws in OkHttp's builder;
+                // that must fail this candidate, not the whole render.
+                val attempt = runCatching {
+                    download(if (renderPath) renderClient else workerClient, candidate, target, remaining)
+                }.getOrElse { Attempt.Failure }
+                when (attempt) {
+                    is Attempt.Ok -> {
                         // Only today's painting is ever on screen; keeping the
                         // previous days' sources would grow the cache by ~200 KB
                         // per day for the life of the install.
                         pruneOthers(context, paintingId)
-                        return@withContext true
+                        return@withContext record(context, WidgetFetchState.READY)
+                    }
+                    is Attempt.Http -> {
+                        failure = WidgetFetchState.HTTP
+                        detail = attempt.code.toString()
+                    }
+                    Attempt.NotImage -> {
+                        failure = WidgetFetchState.NOT_IMAGE
+                        detail = ""
+                    }
+                    Attempt.Timeout -> {
+                        failure = WidgetFetchState.TIMEOUT
+                        detail = ""
+                    }
+                    Attempt.Failure -> {
+                        failure = WidgetFetchState.ERROR
+                        detail = ""
                     }
                 }
-                Log.w(TAG, "no candidate url answered for painting $paintingId")
-                false
             }
+            Log.w(TAG, "no candidate answered for painting $paintingId ($failure $detail)")
+            record(context, failure, detail)
+        } finally {
+            mutex.unlock()
         }
+    }
 
     /**
      * Fetches tomorrow's painting while the device is likely on Wi-Fi and awake.
@@ -133,13 +271,17 @@ internal object WidgetImageStore {
             if (hasSource(context, paintingId) || hasPrewarm(context, paintingId)) {
                 return@withContext true
             }
-            mutex.withLock {
+            if (!mutex.tryLock()) return@withContext hasPrewarm(context, paintingId)
+            try {
                 if (hasSource(context, paintingId) || hasPrewarm(context, paintingId)) {
                     return@withContext true
                 }
                 val target = prewarmFile(context, paintingId)
+                val deadline = SystemClock.elapsedRealtime() + WORKER_FETCH_BUDGET_MS
                 for (candidate in CommonsImage.widgetCandidates(url, SOURCE_PX)) {
-                    if (download(candidate, target)) {
+                    val remaining = deadline - SystemClock.elapsedRealtime()
+                    if (remaining < MIN_CALL_MS) break
+                    if (download(workerClient, candidate, target, remaining) is Attempt.Ok) {
                         // One day of warmth is all the panel can use; an
                         // abandoned pre-warm from an older day would linger.
                         dir(context).listFiles()
@@ -150,6 +292,8 @@ internal object WidgetImageStore {
                 }
                 Log.w(TAG, "could not pre-warm painting $paintingId")
                 false
+            } finally {
+                mutex.unlock()
             }
         }
 
@@ -185,23 +329,41 @@ internal object WidgetImageStore {
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
     }
 
+    private sealed interface Attempt {
+        object Ok : Attempt
+        data class Http(val code: Int) : Attempt
+        object NotImage : Attempt
+        object Timeout : Attempt
+        object Failure : Attempt
+    }
+
     /**
      * Streams one candidate into [target] via a `.part` file.
      *
-     * Streaming, not `body.bytes()`: the retry interceptor may replay this call,
-     * and a single 16 MB spike on a low-end device is exactly the allocation an
-     * app with a widget should not make.
+     * Streaming, not `body.bytes()`: the retry interceptor may replay this
+     * call, and a single 16 MB spike on a low-end device is exactly the
+     * allocation an app with a widget should not make.
+     *
+     * The body is checked before it is promoted: a captive portal, a museum
+     * error page or a Cloudflare challenge answers 200 with HTML, and accepting
+     * that would fill the cache with bytes no decoder can read.
      */
-    private fun download(url: String, target: File): Boolean {
+    private fun download(client: OkHttpClient, url: String, target: File, budgetMs: Long): Attempt {
         val tmp = File(target.parentFile, target.name + ".part")
         var ok = false
         try {
-            client.newCall(Request.Builder().url(url).build()).execute().use { response ->
-                if (!response.isSuccessful) return false
+            // The budget is per call, not per candidate list: a host that
+            // answered nothing for three seconds must not get another three
+            // while the launcher is waiting on this render.
+            val bounded = client.newBuilder()
+                .callTimeout(budgetMs.coerceAtLeast(MIN_CALL_MS), TimeUnit.MILLISECONDS)
+                .build()
+            bounded.newCall(Request.Builder().url(url).build()).execute().use { response ->
+                if (!response.isSuccessful) return Attempt.Http(response.code)
                 val declared = response.body.contentLength()
                 if (declared > MAX_BYTES) {
                     Log.w(TAG, "refusing a $declared byte body from $url")
-                    return false
+                    return Attempt.Http(413)
                 }
                 tmp.outputStream().use { out ->
                     response.body.byteStream().use { input ->
@@ -217,21 +379,44 @@ internal object WidgetImageStore {
                     }
                 }
             }
-            if (tmp.length() == 0L) return false
+            if (tmp.length() == 0L) return Attempt.NotImage
+            if (!isImage(tmp)) {
+                Log.w(TAG, "not an image: $url (${tmp.length()} bytes)")
+                return Attempt.NotImage
+            }
             // Temp + rename: the worker and a concurrent render can both be
             // writing, and a reader must never see a half-written file.
             if (!tmp.renameTo(target)) {
                 target.delete()
-                if (!tmp.renameTo(target)) return false
+                if (!tmp.renameTo(target)) return Attempt.Failure
             }
             ok = true
-            return true
+            return Attempt.Ok
+        } catch (e: InterruptedIOException) {
+            Log.w(TAG, "candidate timed out: $url (${e.message})")
+            return Attempt.Timeout
         } catch (e: IOException) {
             Log.w(TAG, "candidate failed: $url (${e.message})")
-            return false
+            return Attempt.Failure
         } finally {
             if (!ok) runCatching { tmp.delete() }
         }
+    }
+
+    /** Bounds-only decode: costs a header, not the pixels. */
+    private fun isImage(file: File): Boolean {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
+        return bounds.outWidth > 0 && bounds.outHeight > 0
+    }
+
+    private fun online(context: Context): Boolean {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return true
+        val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        // INTERNET, not VALIDATED: a VPN that has not been probed still
+        // carries the request, and a failed probe must not become a permanent
+        // "no network" on the panel.
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     private fun pruneOthers(context: Context, keepPaintingId: Int) {
@@ -243,7 +428,7 @@ internal object WidgetImageStore {
             dir(context).listFiles()?.forEach { file ->
                 val name = file.name
                 // Sources and crops baked by an earlier version are pruned too:
-                // they can never be rendered again, and a stale v5 crop of this
+                // they can never be rendered again, and a stale v6 crop of this
                 // very painting would otherwise survive the bump. The single
                 // `next_` source is tomorrow's pre-warm and must survive.
                 val ours = name.startsWith(source) ||
@@ -255,4 +440,20 @@ internal object WidgetImageStore {
     }
 
     private const val TAG = "WidgetImageStore"
+    private const val FETCH_PREFS = "widget_fetch"
+    private const val KEY_STATE = "state"
+    private const val KEY_DETAIL = "detail"
+    private const val KEY_AT = "at"
 }
+
+/**
+ * How the last fetch ended, and when. Kept free of Android types so the status
+ * line can be unit-tested on the JVM.
+ */
+internal enum class WidgetFetchState { READY, FETCHING, OFFLINE, TIMEOUT, HTTP, NOT_IMAGE, ERROR }
+
+internal data class WidgetFetchRecord(
+    val state: WidgetFetchState,
+    val detail: String,
+    val atMillis: Long,
+)

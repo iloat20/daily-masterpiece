@@ -50,9 +50,14 @@ import kotlin.math.max
  *
  * [SizeMode.Exact] re-runs [provideGlance] at the widget's real pixel size —
  * and again on every resize — which is what the hand-baked panels need. All
- * bitmap work stays inside [provideGlance] on a background dispatcher, and the
- * network is deliberately *not* part of it: the painting is fetched by
- * [WidgetUpdateWorker] and this composition only paints what is already cached.
+ * bitmap work stays inside [provideGlance] on a background dispatcher.
+ *
+ * The painting normally comes from the disk cache, filled by
+ * [WidgetUpdateWorker] and [WidgetSchedule.refreshInline]. When the cache is
+ * empty the composition spends a bounded moment on the network itself
+ * ([WidgetImageStore.RENDER_FETCH_BUDGET_MS]) instead of trusting a scheduled
+ * job that this device may never run — and if even that fails, the placeholder
+ * says why.
  */
 class ArtworkWidget : GlanceAppWidget() {
 
@@ -73,22 +78,54 @@ class ArtworkWidget : GlanceAppWidget() {
         val wallWidth = max(1, frame.width - photoWidth)
         val captionWidth = max(1, frame.width - photoWidth - (CAPTION_PADDING_DP * frame.density).toInt())
 
-        // This composition touches the disk only. Anything that waits on the
-        // network here is shown by the launcher as an empty cell for the whole
-        // wait — which is the "the widget takes ages to show a painting" report.
-        // The download lives in WidgetUpdateWorker instead: a render paints the
-        // crop already on disk, or the gallery placeholder, which reads as
-        // intentional rather than broken.
-        val photo = withContext(Dispatchers.Default) {
-            snapshot?.let { photoFor(context, it, photoWidth, frame.height) }
-                ?: WidgetArt.placeholder(photoWidth, frame.height, frame.density)
+        // Two fetchers, one disk. The worker gets a worker's budget and warms
+        // tomorrow; the composition gets a bounded last resort. The render
+        // only pays for the network when the cache is empty — the normal tick
+        // still reads prefs, decodes a crop and bakes the wall.
+        //
+        // The composition-side fetch exists because WorkManager is not a
+        // guarantee on every launcher/OEM: a frozen job queue leaves the panel
+        // on the placeholder indefinitely, while the launcher keeps calling
+        // this method every half hour. Four seconds of bounded download is
+        // cheaper than a painting that never appears.
+        val paintingReady = snapshot != null && WidgetImageStore.hasSource(context, snapshot.paintingId)
+        val fetch = if (snapshot != null && !paintingReady) {
+            withContext(Dispatchers.IO) {
+                WidgetImageStore.fetchForRender(context, snapshot.paintingId, snapshot.imageUrl)
+            }
+        } else {
+            null
+        }
+        val painting = withContext(Dispatchers.Default) {
+            runCatching { snapshot?.let { photoFor(context, it, photoWidth, frame.height) } }.getOrNull()
+        }
+        val photo = painting ?: withContext(Dispatchers.Default) {
+            WidgetArt.placeholder(photoWidth, frame.height, frame.density)
         }
 
-        if (snapshot != null && !WidgetImageStore.hasSource(context, snapshot.paintingId)) {
-            // Placement, a new day and a swept cache all land here; KEEP inside
-            // refreshNow collapses the burst a resize emits into one fetch.
-            runCatching { WidgetSchedule.refreshNow(context) }
+        // What the empty panel is waiting for. Only printed on the
+        // placeholder; a painting needs no caption.
+        val status = if (painting == null) {
+            WidgetCopy.fetchStatus(
+                state = fetch?.state,
+                detail = fetch?.detail.orEmpty(),
+                atMillis = fetch?.atMillis ?: 0L,
+                nowMillis = System.currentTimeMillis()
+            )
+        } else {
+            ""
         }
+
+        when {
+            // The worker is the one with minutes, with every candidate and the
+            // tomorrow pre-warm; hand it the retry instead of spending the
+            // next tick's budget here.
+            painting == null -> runCatching { WidgetSchedule.refreshNow(context) }
+            // Painted: spend the wake-up on tomorrow, so the midnight flip is
+            // disk-only.
+            else -> runCatching { WidgetSchedule.prewarmIfNeeded(context) }
+        }
+
         val wall = withContext(Dispatchers.Default) {
             WidgetArt.wall(wallWidth, frame.height, frame.density)
         }
@@ -175,6 +212,25 @@ class ArtworkWidget : GlanceAppWidget() {
                         contentScale = ContentScale.Crop,
                         modifier = GlanceModifier.fillMaxSize()
                     )
+                    if (status.isNotBlank()) {
+                        // The gallery placeholder already reads as "no image";
+                        // one line of label text turns it into a reason.
+                        Column(
+                            GlanceModifier.fillMaxSize()
+                                .padding(PHOTO_STATUS_PADDING_DP.dp)
+                        ) {
+                            Spacer(GlanceModifier.defaultWeight())
+                            Text(
+                                status,
+                                maxLines = 1,
+                                style = TextStyle(
+                                    color = ColorProvider(Color(0xB3C9A35C), Color(0xB3C9A35C)),
+                                    fontSize = PHOTO_STATUS_SP.sp,
+                                    fontFamily = FontFamily.Serif
+                                )
+                            )
+                        }
+                    }
                 }
                 // The wall carries the whole label: the artwork's caption sits
                 // at the top, the date footer is pinned to the bottom edge, and
@@ -365,6 +421,15 @@ private data class Frame(val width: Int, val height: Int, val density: Float, va
  */
 private const val PHOTO_WEIGHT_NUM = 1
 private const val PHOTO_WEIGHT_DEN = 2
+
+/**
+ * The waiting line on the placeholder. Small and gold on the dark ground:
+ * readable at 4x2 without competing with the wall label, and gone the moment
+ * the painting is there. The bottom padding clears the placeholder's 12dp
+ * frame, so the line sits inside the picture rather than on the hairline.
+ */
+private const val PHOTO_STATUS_SP = 8.5f
+private const val PHOTO_STATUS_PADDING_DP = 14f
 
 /**
  * Shave the measuring column by a few percent. StaticLayout here and the

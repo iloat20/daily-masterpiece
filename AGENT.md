@@ -1,9 +1,11 @@
 ## 最小化原则
+
 - 围绕用户原始目标，在项目职责范围内采用满足要求的最小充分方案，优先复用已有协议、契约和工具。将修改、验证及新增产物限制在完成当前任务所必需的范围，保留适用协议要求的核验、批准和必要保护。
 - 每一步继承结论时，也继承它的假设、不确定性和适用范围；每次扩大修复范围，都重新对照原始目标和项目职责。
 - 发现可复现问题后，先核定其对当前目标的实际影响及责任归属，再决定是否修复。禁止仅因问题存在就扩大项目职责，或为穷尽假设风险而重复实现语言运行时、操作系统或依赖组件的既有保障，或进行未授权的网络访问。
 
 ## 特展数据约定（2026-11-15 起）
+
 - 用户决定改为「一题一展」：12 个明确艺术史主题，**每展件数由主题决定（不设名额，当前 29–88 件）、全年全局不重复、全部署名名家**，题文与作品同主题。旧「一馆一展」与 10 月克利夫兰「纸上作品」替代展已退役。
 - `app/src/main/assets/collections.json` **只能**由 `scripts/build_thematic_collections.mjs` 生成（纯离线、确定性、幂等，输入 `seed_paintings.json` + `nga_paintings.json`，`--dry-run` 只试算）。任一展为空、出现重复作品或不可达 URL 会直接构建失败——不要放宽过滤去凑数。**不要重新引入「每展 N 件」的名额**：用户明确要求「同主题的都可以放进来」，只有 1 件也算一个展。
 - 不要用旧的 `build_collections_v3.mjs`（会调 Yale Lux）或 `expand_collections.mjs`（只补旧馆别展件数）生成数据，它们仅作历史留存。
@@ -12,6 +14,7 @@
 - 改 Coil 本地 `File` 链路需同步 `app/proguard-rules.pro` 的 keep 规则，并用 release `mapping.txt` 核验类是否被混淆。
 
 ## 许可与隐私约定（2026-11-15 起）
+
 - 三份仓库级文件是**发布前必查项**，任何一项与实现不符都算 bug：`LICENSE`（MIT，只覆盖代码与本项目原创文字）、`NOTICE.md`（逐馆归因 + 数据集再分发）、`PRIVACY.md`（权限、相册、本地存储、联网暴露面）。
 - 应用内 `ui/settings/LegalScreen.kt` 是同一份清单的离线副本。**改馆源、改图片域、加权限、加 SMB/统计 SDK、改相册或缓存路径时，必须同步这三份文件与 LegalScreen**，否则用户看到的声明会与代码不符。
 - 新增馆源时，`NOTICE.md` 的归因表、`LegalScreen` 的 `MUSEUMS`、README「许可与致谢」三处要同时加行，并写清图像权利状态（CC0 / 公有领域 / 馆方版权）与条款链接；没有开放许可的馆（如故宫、特列季亚科夫）必须显式标注，不能混进 CC0 行列。
@@ -20,6 +23,7 @@
 - **定位是「不商用、只用于学习」**：README 开头、AGENT 本节、NOTICE 免责、PRIVACY 结尾、`LICENSE` 末尾的 project note、应用内 LegalScreen（许可段 + 页脚）都要能查到这句话。因此不要引入付费、内购、广告、统计/崩溃 SDK、应用商店元数据，也不要写「上架后如何变现」这类内容。
 
 ## 每日轮播数据约定（2026-11-15 起）
+
 - `seed_paintings.json` 里**不得出现 `upload.wikimedia.org`**（本网络不通）。新增图源前先在构建机 HEAD 一次，确认 200 再写数据。
 - 大都会的图片走 `https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image`（与 JSON 同域、返回 ~1200px JPEG），**不是** `images.metmuseum.org`（Imperva 后，TLS 直接断）。`primaryImage` 字段与各类镜像数据集都指向后者，别用。
 - **重跑 `build_v3_seed.mjs` 后必须再跑 `scripts/fix_met_images.mjs`**，否则 Met 条目会带着 Commons 链接回来。该脚本幂等，写盘前逐条 GET 校验（该端点冷请求偶发 500，脚本与 `CachedArtworkImage` 都带一次重试）。莫奈《睡莲》在 Met 是 restricted 无图，那一格固定为 NGA《日本桥》。
@@ -31,6 +35,7 @@
 - 特展封面由 `scripts/build_cover_thumbnails.mjs` 生成到 `assets/covers/`（256px、索引 `covers/index.json`、按 sha1 命名）。**不要手工往目录里丢图**：`BundledCoversTest` 会校验索引里的每一条都指向真实小 JPEG、都确实是 256px 档、且都是 UI 真正会挂的封面。本项目为个人自用，**版权不作为排除理由**（故宫两张已随包，页面照常署名）；Cleveland / SMK 只是因为取不到小尺寸档才跳过。加新图源时先确认能取到 ≤64KB 的 thumbnail。
 
 ## 桌面小组件约定（2026-11-15 起）
+
 - 展签是「标题 / 画家 · 年代 / 馆名 + 贴底日期」的固定栈，标题下方**不再有细线**。日期与星期必须钉在底边（馆名之后放 `Spacer(defaultWeight())`），不要再变回「紧跟馆名」。
 - **度量必须用 `scaledDensity`（`density × fontScale`），不是 `density`**。`sp` 是按 scaledDensity 解析的；用 density 量会系统性偏小，用户把系统字号调大后就是「测量说三行、启动器画四行、最后一行带省略号」。这一条是 2026-11-15 真机复现的根因，改排版先检查它。
 - 行高不要用「字号 × 系数」估算，用 `WidgetType.lineHeight()`（`StaticLayout.height`）。估算会同时多留和多占，把标题的行预算算错。标题字号上限由 `maxHeightPx` 直接校验布局高度，宁可小一号也不能挤掉日期——高度不够时 Column 裁的是最后一个子元素。
@@ -38,8 +43,11 @@
 - `WidgetType` 必须用 **serif** 度量（渲染字体是 `FontFamily.Serif`），且度量宽度乘 `MEASURE_SLACK`（0.97）留折行余量。sans-serif 或少留余量，都会出现「测量说放得下、启动器上却出现省略号」。
 - 画家字号夹到不超过标题（`minOf(creditSp, titleSp)`），否则长标题把标题压小后，层级会倒过来。
 - 改图文比例、展签内边距或字号后，**必须 bump `RENDER_VERSION`**：裁切缓存的签名含它，不 bump 会在同尺寸下复用旧裁切，升级当天能看到占位图。该常量现在是 `WIDGET_RENDER_VERSION`（`WidgetImageStore`），源图与裁切两套文件名都含它。
-- **`provideGlance` 里不许联网**（2026-11-18 起）：渲染只做三件事——读 `WidgetSnapshot`（prefs 里当日那一幅）、解磁盘裁切、烤砖墙；取图由 `WidgetUpdateWorker` 先 `WidgetImageStore.ensure` 再 `updateAll`。在渲染里等网络，启动器就把这段时间当空白格显示，V&A 那种 12–20 秒的主机还会超过广播预算、直接停在占位。要加取图逻辑，加到 worker 里。
+- **取图有三条独立通道（2026-11-26 起）**：① `WidgetUpdateWorker`（`ensure`）先取图再 `updateAll`，budget 90 秒，是主路径；② `WidgetSchedule.refreshInline`（`MainActivity.onResume` → `refreshIfStale` 判为当日未就绪时触发）在 App 自己的协程里取，budget 20 秒，不受 Doze、后台任务冻结、广播 10 秒上限影响——打开 App 是小组件唯一能确定等到的信号；③ `provideGlance` 在**磁盘上没有源图时**做一次有界兜底取图（`WidgetImageStore.RENDER_FETCH_BUDGET_MS` 5 秒，`renderClient` 3 秒超时），因为渲染是启动器必然会调的唯一代码路径。三者共用一把 `Mutex` + 60 秒重试间隔（`RETRY_GAP_MS`），不会互相重复下载。
+- **`provideGlance` 里只允许这一种联网**：正常渲染（源图已在盘）仍然只做三件事——读 `WidgetSnapshot`、解磁盘裁切、烤砖墙；只有 `hasSource == false` 时才允许上面那 5 秒兜底。**不要**把兜底改成无上限等待：V&A 那种 12–20 秒的主机会超广播预算，启动器就一直停在旧画面。要更长预算就放到 worker / `refreshInline` 里。
+- **占位图必须说明原因（2026-11-26 起）**：源图缺失时面板左下角打印 `WidgetCopy.fetchStatus`（「取图中…」「无网络 · 待联网」「取图超时 · 21:44」「取图失败 403 · 21:44」「图片无法解码」），状态以 `WidgetFetchState` 存进 `widget_fetch` prefs（`state/detail/at`）。这样一张用户截图就能区分「任务没跑」「没网」「主机 4xx」和「拿到 200 但正文不是图片」，不要退回到无信息的纯色占位。有画时该行不出现。
 - 磁盘缓存是「当日一幅源图 + 每个尺寸一份裁切」（`src_<id>_v<ver>.img` 与 `<id>_<w>x<h>_v<ver>.jpg`），**不要退回只存裁切**：只存裁切会让每次改尺寸、每次被系统清缓存都重新下载。源图与裁切都按当日 id 做清理，别让缓存按天累积。
+- 小组件源图宽度是 **800px**（`WidgetImageStore.SOURCE_PX`）：NGA 等 IIIF 馆存的就是 `!800,800` 展示档，请求与原 URL 相同，能少一次变体请求；4×2 的照片面板最宽约 640dp，800px 在 2x 屏上够用。候选链由 `CommonsImage.widgetCandidates` 出（IIIF 馆依次是 800 / 原 URL / 400），**下载落盘前必须用 `BitmapFactory` 只读 bounds 验一遍正文是图片**：门户页、Cloudflare 挑战页、馆方错误页都会以 200 + HTML 返回，不能进缓存。
 - 改 `updatePeriodMillis`（现 1800000）前先确认渲染足够便宜：它每半小时叫醒一次 `provideGlance`，是 Doze 把零点刷新推迟时的兜底，不是刷新主路径。
 - **App 前台是换日的最后一道兜底（2026-11-21 起）**：`DailyApp.onCreate` 只在进程新建时跑，进程夜里没被回收就不会再触发小组件；因此 `MainActivity.onResume` 调 `WidgetSchedule.refreshIfStale`（一次 prefs 读取 + 一次源图 stat），当日快照或源图缺失才 enqueue worker。不要再把「打开 App 会顺带修小组件」依赖在 `onCreate` 上。
 - 今日页的回溯选中日是**绝对 epochDay + 选择当日**（`TodayViewModel.Selection`），不要改回相对 offset：相对值跨零点会整体偏移一天，第二天第一次进入就会把「昨天」当成今天。
@@ -48,6 +56,7 @@
 - `WidgetUpdateWorker` 在 `updateAll` 之后顺带 `runCatching { prewarmNext }`，这就是每日的正常预热点；预热门失败不得影响今天的 `Result`（今天已经画上去了）。
 
 ## 推送调度约定（2026-11-21 起）
+
 - 每日推送的**触发**是 `AlarmManager.setAndAllowWhileIdle`（`DailyNotifier.reschedule`），`NotificationWorker` 只负责取当天那一幅并发通知。原来的 `PeriodicWorkRequest("daily_masterpiece_push")` 在 Doze 下会被推到维护窗口（08:00 → 9:30 的实测），升级时在 `reschedule` 里显式 `cancelUniqueWork` 清掉它，不要退回去。
 - 广播只做两件事：`enqueueToday`（expedited one-time work）与 `rearm`。`DailyPushReceiver` 同时接 `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED` / `TIME_SET` / `TIMEZONE_CHANGED`，开机和更新后必须能重排——闹铃在重启和 force-stop 后都会丢。
 - 没有申请 `SCHEDULE_EXACT_ALARM`，`setAndAllowWhileIdle` 是非精确闹钟，接受几分钟的系统对齐；**不要**为了「精确到秒」引入 exact alarm 权限。`millisUntilNext` 在时间点后 60 分钟内返回 30 秒后的补发，`show()` 用 `last_day` 去重，所以进程恰好在 08:00 启动不会把当天推送顶到明天、也不会发两条。
@@ -55,26 +64,32 @@
 - **推送发出后要顺带刷新小组件（2026-11-21 起）**：`NotificationWorker` 在 `DailyNotifier.show` 之后调 `WidgetSchedule.refreshNow`。零点闹铃正常时它只是一次廉价重绘；零点刷新丢了或取图失败时，小组件就在通知到达那一刻换成当天画。别把这段放进 `DailyNotifier.show` 里——`show` 会因通知权限关闭而提前返回，小组件不该跟着不刷新。小组件刷新失败不得影响通知的 `Result`。
 
 ## 选题定位：每日一画，不是每日名画（2026-11-15 起）
+
 - 用户把产品定位从「每天一幅名画」改成「每天一幅画」：**名气不是入选条件**，冷门佳作同样要推送、进特展。判断标准是「这幅画值不值得看一天」，不是「它够不够有名」。
 - 因此**不要**再按 `TIER1` 名人榜做硬过滤（它目前只用于排序，这是对的）；新增图源、替换作品时，优先补那些「本国重要、中文世界少人知」的作品，例如库因吉、萨夫拉索夫、列维坦、弗鲁贝尔。
 - 特列季亚科夫那 12 格**必须**由 `scripts/fix_tretyakov_works.mjs` 写入：`build_v3_seed.mjs` 只取 `my.tretyakov.ru` 首页，前九条是「现代艺术沙龙」室内照片、后三条是三张重复的《云》——那不是画。该脚本遍历全馆 1,763 件（36 页，带节流与重试），按 API id 精确取件，重跑 `build_v3_seed.mjs` 后必跑。
 - 应用名、通知渠道、相册目录、设置页文案统一为「每日一画」（包名 `com.dailymasterpiece.app` 与 `Daily Masterpiece` 的工程名不变）。相册目录改成 `Pictures/每日一画/`，升级前已保存的图仍在旧目录。
-
 - **大都会探索页的图片与轮播同源**：一律走 `CommonsImage.metApiImage(objectID)`（API 同域端点）。`MetMirror.resolve` / `primaryImageSmall` 两条老链路（Commons 与 images.metmuseum.org）在本网络都不可达，不要再改回去；`met_mirror.json` 只剩「id 列表」一个用途。
 
 ## UI 配色约定（2026-11-15 起）
+
 - **`matte` 是中性暖灰的「发丝线」色，永远不要指向 accent**。三主题曾把 matte 与 accent 设成同一个金色，导致全 app 所有 `c.matte` 描边（搜索框、特展卡片、挂画框、设置面板、缩放查看器的 2dp 画框）渲染成黄框；用户明确不要黄色框。改 `Color.kt` 时必须保持 matte 与 accent 分离。
 - **容器一律「填充、不描边」，没有例外**：搜索框、chip、提示行、面板、特展卡、骨架占位只用 surface/wall 填充或完全裸排（缓存提示是一行小红点 + muted 文字）。按钮一律 `TextButton`，不要 `OutlinedButton`。2026-11-15 用户明确要求「所有地方都不要描边」，原先「确需边框时用 ink/muted 低透明度」的口子已关闭。
 - **唯一保留的边框是画作装裱**：`FramedArt` 的框条与卡纸暗线、`ZoomableArtwork` 的 2dp 画框、`ExhibitionArt` 的 `c.frame` 边、`ArtworkTile` 与时间线 `HistoryRow` 的迷你装裱、小组件砖墙框。这些模拟的是实体画框，不是 UI 描边，不要跟着一起删。发丝分隔线（1dp 色块）同样保留。
 - **选中态 = 墨色**：展厅 chip 选中填 `ink`（配 `wall` 色文字）、设置页主题选中用 `ink 7%` 底 + ink ✓，与 BottomNav「激活=墨色」的既有约定一致。金色 accent 只用于文字强调（「本月 · XI」「详情」链接）与功能控件（开关、下载按钮、光标）。
 
 ## 页面骨架约定（2026-11-15 起）
+
 - **今日页只有画作、墙签、诗句三块**：无页首标题、无日期导航（`DateNavigator` / `Wordmark` / `shiftDay` / `dateLabel` / `canForward` 已删）、无「查看大图与下载」按钮。画框 440dp，**点画作即进详情**。回溯日期只走时间线。
 - **时间线与设置页也没有页首标题**。时间线只保留「回到今天」按钮（非今日时右对齐出现），设置页以「每日推送」SectionHeader 开头。
 - **画框只有一套**：`PaintingMount` 是唯一的实体装裱外壳（阴影 + 渐变框条 + 卡纸窗口），`PaintingFrame`（静态）与 `ArtworkViewer`（缩放）都套它。不要给 `ArtworkViewer` 另画平面框，那会让详情页与今日页的框不一致。今日与详情均 440dp，探索详情 300dp。
 - **详情页不显示诗句**：`DetailViewModel` 不再依赖 `PoemSource`，`DetailUiState` 没有 `poem` 字段。诗句只在今日页出现。
 
 ## 时间线约定（2026-11-15 起）
+
 - 时间线回溯 **30 天**（`TimelineViewModel` 的 `(0..29)`），不再是 7 天。`TimelineViewModelTest` 钉住天数与「从今天逐日递减」的顺序。数据层无需改：`pickFor` 对任意 epochDay 都确定性取值。
 - 日历条是**横向滚动**的固定 44dp chip（间距 5dp），选中日自动滚进可视区。不要改回 `weight(1f)` 平分一行——30 个每个只剩约 12dp，字放不下。
 - 列表用 `LazyColumn`，头部与日历条固定、不随列表滚走。改回整屏 `verticalScroll` 会让 30 张缩略图同时进构图、同时发起加载。
+
+
+

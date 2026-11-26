@@ -1,8 +1,23 @@
 # 每日一画 · 集成冒烟清单
 
-> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.8.1 (versionCode 12)**，最新状态以下面「自动化状态」和「2.8 换日与推送」为准。
+> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.9 (versionCode 13)**，最新状态以下面「自动化状态」和「2.9 取图三通道」为准。
 
-无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与 173 项单元测试、数据校验脚本均已通过（见下）。
+无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与单元测试、数据校验脚本均已通过（见下）。
+
+## 2.9 取图三通道与占位回执（2026-11-26）
+反复出现的「小组件只显示深棕占位 + 文字」是一个取图从未落盘的症状：文字由渲染路径自己 `resolveTodaySnapshot` 写好，所以日期与展签永远是对的，而源图只在三条后台路径里取，任一条没跑成都只剩占位。2.9 把取图拆成三条互不依赖的通道，并让占位图自己说明原因。
+
+- ① `WidgetUpdateWorker`：先 `WidgetImageStore.ensure`（90 秒预算）再 `updateAll`，仍是主路径；② `WidgetSchedule.refreshInline`：`MainActivity.onResume` → `refreshIfStale` 判为未就绪时，在 App 自己的协程里取（20 秒预算），不受 Doze / 厂商冻结 / 广播 10 秒上限影响；③ `provideGlance` 在**磁盘无源图时**做 5 秒有界兜底（`renderClient` 3 秒超时），因为渲染是启动器必然会调的路径。三者共用一把 `Mutex` + 60 秒 `RETRY_GAP_MS`。
+- 源图宽度改 800px（`SOURCE_PX`）；下载前用 `BitmapFactory` 只读 bounds 校验正文确实是图片，200 + HTML 的门户页/挑战页不入缓存；IIIF 候选链依次 800 / 原 URL / 400。
+- 源图缺失时占位左下角打印 `WidgetCopy.fetchStatus`：`取图中…` / `无网络 · 待联网` / `取图超时 · 21:44` / `取图失败 403 · 21:44` / `图片无法解码 · 21:44`；状态存 `widget_fetch` prefs（`state/detail/at`）。**这是排查线上问题的第一手证据**，比 `adb logcat` 更直接（本项目长期无 adb 设备）。
+- `WIDGET_RENDER_VERSION` → 7，升级后旧裁切与旧源图全部作废，首帧必然重新取图。
+- 手动冒烟（逐项）：
+  - [ ] 覆盖安装 2.8.1 → 2.9，**不打开 App**，等一次 30 分钟 tick（或改系统时间跳过）：面板应出画；未出画时占位左下角必须有一行状态（说明原因），而不是纯色
+  - [ ] 飞行模式放置小组件：占位显示「无网络 · 待联网」；连上网后进一次 App（`onResume` → `refreshInline`）自动出画
+  - [ ] 强停 App（`force-stop`）后只靠桌面 tick：若占位仍空，状态行应显示 `取图超时` 或 `取图失败 <code>`，据此判断是主机慢还是被拦
+  - [ ] 断点验证通道②：Wi-Fi 下打开 App，首页停留 3 秒再回桌面，小组件已换画（`refreshInline` 有 20 秒预算）
+  - [ ] 状态行不超过 16 字，窄到 4×2 不裁切；有画时该行不出现
+  - [ ] NGA（800px）、Cleveland（`_web` 420KB ≈ 7 秒）、V&A、Rijks 各挑一天：前两者走通道①/②可出画，通道③对 Cleveland 允许超时但不得留下坏文件
 
 ## 2.8 换日与推送（2026-11-21）
 - 推送触发改为 `AlarmManager.setAndAllowWhileIdle`（`DailyNotifier.reschedule`），`DailyPushReceiver` 收 `ACTION_DAILY_PUSH` 后只做「入队 + 重排」；旧的 `PeriodicWorkRequest("daily_masterpiece_push")` 在升级时被 `cancelUniqueWork` 清掉。`BOOT_COMPLETED` / `MY_PACKAGE_REPLACED` / `TIME_SET` / `TIMEZONE_CHANGED` 都会重排。
@@ -23,11 +38,11 @@
 
 ## 自动化状态（当前）
 - `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleRelease`：BUILD SUCCESSFUL
-- `testDebugUnitTest`：**173 tests / 0 failures / 0 errors / 0 skipped**（新增 `TodayViewModelTest` 2 项钉住换日语义：回溯选中在当天内保持、跨零点后第一次进入回到今天；`CollectionDatasetTest` 6 项：每月一题、**每展至少 1 件**（不再有 30 件名额）、题名/作者/图片/年代、598 幅三重去重、无匿名作者且每展 ≥8 位画家、年代有序；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
+- `testDebugUnitTest`：**178 tests / 0 failures / 0 errors / 0 skipped**（2.9 新增 `WidgetCopyTest` 4 项：无画时不打状态行、状态行说的是失败不是异常、隔天只报日期、整行足够短；`CommonsImageTest` 新增 1 项钉住小组件的 800px 首请求就是存量 URL、回退只缩小不放大。此前：`TodayViewModelTest` 2 项钉住换日语义；`CollectionDatasetTest` 6 项；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 各展 29–88 件 / 共 598 幅**；图片 URL、work id、作者+题名三项各 598 个全局唯一；无匿名/泛称作者；每展 ≥8 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：`OK: 12 themes = 598 unique, signed works`，逐展 63/29/43/56/48/56/56/58/37/35/88/29（现实主义厅 56 件，含库因吉/萨夫拉索夫/谢罗夫）；重复运行写出的文件字节一致（确定性/幂等）；`--stats` 只打印各主题的候选规模
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（3,855,664 bytes，其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 / 598 幅
-- `apksigner verify --verbose`：V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `423020be…6ab8754519d3b3092f579b8515e4b`
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2.9：**3,855,892 bytes**，已按历史命名复制为 `releases/DailyMasterpiece-v2.9-widget-paint-arm64.apk`；其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 / 598 幅
+- `apksigner verify --verbose`：2.9 包 V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `7bdad67e1a41bc0a06d05217c9096f0e464a036e2d6a4bdb32373af2bad214ec`；`aapt2 dump badging` 为 `versionCode=13 versionName=2.9`，`mapping.txt` 里 `WidgetSchedule$refreshInline$1` 与 `WidgetImageStore.fetchForRender` 均在（R8 未摘掉新链路）
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**10 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
 - `node scripts/fix_met_images.mjs`：七格写盘前逐条 GET 校验，六条 Met API 端点 + 一条 NGA IIIF 全部 200；重跑为幂等空操作
