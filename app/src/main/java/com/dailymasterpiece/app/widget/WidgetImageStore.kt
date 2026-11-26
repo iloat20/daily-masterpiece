@@ -29,8 +29,12 @@ import kotlin.math.max
  * 7 is the render-path fetch: a missing source is now filled by the widget
  * itself (bounded), not only by the worker, and a failed fetch is remembered
  * so the panel can say why instead of showing a silent placeholder.
+ *
+ * 8 is the 7:3 split with the black brick wall and the narrower caption
+ * gutter: the crops are baked against a panel width that no longer exists in
+ * 7, and the wall is no longer the colour it was.
  */
-internal const val WIDGET_RENDER_VERSION = 7
+internal const val WIDGET_RENDER_VERSION = 8
 
 /**
  * The painting's source bytes on disk, and the only place the widget network

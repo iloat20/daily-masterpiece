@@ -61,9 +61,14 @@ internal object WidgetArt {
     }
 
     /**
-     * Caption panel: a dark brick wall. Bricks are laid in a running bond with a
+     * Caption panel: a black brick wall. Bricks are laid in a running bond with a
      * deterministic jitter so the wall never looks like wallpaper, then lit from
      * the top-right like the reference.
+     *
+     * The palette is charcoal, not brown (2026-11-26): red, green and blue are
+     * one and two levels apart so a warm display profile cannot drift the wall
+     * toward olive, and the highlight is neutral white rather than the old cream
+     * radial, which was what actually made the bricks look wooden.
      */
     fun wall(width: Int, height: Int, density: Float): Bitmap {
         val key = "${width}x${height}@$density"
@@ -86,13 +91,15 @@ internal object WidgetArt {
         while (y < height) {
             var x = if (row % 2 == 0) -brickW * 0.25f else -brickW * 0.75f
             while (x < width) {
-                val tone = 0x17 + random.nextInt(0x0D)
-                // A brick is lit from above: the 6-level vertical ramp is what
-                // separates it from flat vector rectangles.
+                val tone = 0x11 + random.nextInt(0x09)
+                // A brick is lit from above: the vertical ramp is what
+                // separates it from flat vector rectangles. The green/blue
+                // bias is deliberate — it is the difference between black
+                // brick and a blackout panel.
                 brick.shader = LinearGradient(
                     x, y, x, y + brickH,
-                    Color.rgb(tone + 7, tone + 8, tone + 10),
-                    Color.rgb(max(tone - 3, 0), max(tone - 2, 0), tone),
+                    Color.rgb(tone + 8, tone + 9, tone + 11),
+                    Color.rgb(max(tone - 5, 0), max(tone - 4, 0), max(tone - 3, 0)),
                     Shader.TileMode.CLAMP
                 )
                 canvas.drawRect(
@@ -123,7 +130,7 @@ internal object WidgetArt {
         val light = Paint(Paint.DITHER_FLAG).apply {
             shader = RadialGradient(
                 width * 0.8f, -height * 0.3f, width * 1.45f,
-                intArrayOf(0x24FFF3DE, 0x08FFF3DE, 0x00FFF3DE),
+                intArrayOf(0x14FFFFFF, 0x06FFFFFF, 0x00FFFFFF),
                 floatArrayOf(0f, 0.42f, 1f),
                 Shader.TileMode.CLAMP
             )
@@ -147,9 +154,11 @@ internal object WidgetArt {
         val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         val back = Paint().apply {
+            // Same black as the brick wall beside it: a brown placeholder next to
+            // a black wall read as a broken panel rather than a waiting one.
             shader = LinearGradient(
                 0f, 0f, width.toFloat(), height.toFloat(),
-                intArrayOf(0xFF241D15.toInt(), 0xFF14100C.toInt()),
+                intArrayOf(0xFF1C1C1E.toInt(), 0xFF0B0B0D.toInt()),
                 null, Shader.TileMode.CLAMP
             )
         }
@@ -164,5 +173,6 @@ internal object WidgetArt {
         return out
     }
 
-    private const val MORTAR = 0xFF0F1012.toInt()
+    /** Mortar between the black bricks: a shade under the darkest brick. */
+    private const val MORTAR = 0xFF07080A.toInt()
 }

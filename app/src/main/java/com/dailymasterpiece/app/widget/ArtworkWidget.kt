@@ -415,12 +415,17 @@ private fun cacheFile(context: Context, paintingId: Int, width: Int, height: Int
 private data class Frame(val width: Int, val height: Int, val density: Float, val textDensity: Float)
 
 /**
- * The photo takes half the widget. At three fifths the caption column was too
- * narrow for a long English title: three lines still ellipsised, and no amount
- * of line budget fixes a column that only fits nineteen characters.
+ * The photo takes seven tenths of the widget; the wall keeps three.
+ *
+ * This is the owner's call (2026-11-26) and it is the widest the painting has
+ * been: at 4x2 the photo is ~748px of 1068, the wall ~320px. The caption
+ * column is consequently the narrowest constraint in the widget — 88dp of
+ * text width — so the title's fit floor (9sp) and its four-line budget are
+ * what keep a long English title off an ellipsis. Widening the photo further
+ * would trade the label for the picture; three tenths is the floor.
  */
-private const val PHOTO_WEIGHT_NUM = 1
-private const val PHOTO_WEIGHT_DEN = 2
+private const val PHOTO_WEIGHT_NUM = 7
+private const val PHOTO_WEIGHT_DEN = 10
 
 /**
  * The waiting line on the placeholder. Small and gold on the dark ground:
@@ -438,9 +443,13 @@ private const val PHOTO_STATUS_PADDING_DP = 14f
  */
 private const val MEASURE_SLACK = 0.97f
 
-/** Caption column padding, horizontal; CAPTION_PADDING_DP is what it costs in width. */
-private const val CAPTION_START_DP = 14f
-private const val CAPTION_END_DP = 12f
+/**
+ * Caption column padding, horizontal; CAPTION_PADDING_DP is what it costs in width.
+ * Two dp were given back when the split went 1:1 -> 7:3: at 88dp of text width,
+ * every dp of gutter is a character of title.
+ */
+private const val CAPTION_START_DP = 12f
+private const val CAPTION_END_DP = 10f
 private const val CAPTION_PADDING_DP = CAPTION_START_DP + CAPTION_END_DP
 
 /** Caption column padding, vertical. */
