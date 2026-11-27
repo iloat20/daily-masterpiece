@@ -95,8 +95,13 @@ internal object WidgetSchedule {
         // A missing source is the other stale state: the day rolled over but
         // the nightly fetch never landed (or the system swept the cache), so
         // the crop on disk belongs to the previous painting.
-        val ready = snapshot != null && snapshot.dayEpoch == today &&
-            WidgetImageStore.hasSource(context, snapshot.paintingId)
+        val ready = snapshot != null &&
+            widgetPickIsFresh(
+                cachedDay = snapshot.dayEpoch,
+                cachedStamp = snapshot.datasetStamp,
+                todayEpoch = today,
+                currentStamp = WidgetSnapshot.currentStamp(context),
+            ) && WidgetImageStore.hasSource(context, snapshot.paintingId)
         if (ready) {
             // The panel is already right; spend the open app on tomorrow so the
             // next midnight does not pay for the download. Only when today is
@@ -155,8 +160,12 @@ internal object WidgetSchedule {
         if (!hasWidgets(context)) return
         val tomorrow = LocalDate.now().plusDays(1).toEpochDay()
         val id = WidgetSnapshot.prewarmId(context)
-        val warmed = WidgetSnapshot.prewarmDay(context) == tomorrow && id > 0 &&
-            WidgetImageStore.hasPrewarm(context, id)
+        val warmed = id > 0 && widgetPrewarmIsFresh(
+            warmDay = WidgetSnapshot.prewarmDay(context),
+            warmStamp = WidgetSnapshot.prewarmStamp(context),
+            targetDay = tomorrow,
+            currentStamp = WidgetSnapshot.currentStamp(context),
+        ) && WidgetImageStore.hasPrewarm(context, id)
         if (!warmed) prewarmNow(context)
     }
 
@@ -273,7 +282,13 @@ internal suspend fun prewarmNext(context: Context): Boolean {
     val targetDay = LocalDate.now().plusDays(1).toEpochDay()
     val cachedDay = WidgetSnapshot.prewarmDay(context)
     val cachedId = WidgetSnapshot.prewarmId(context)
-    if (cachedDay == targetDay && cachedId > 0 && WidgetImageStore.hasPrewarm(context, cachedId)) {
+    if (cachedId > 0 && widgetPrewarmIsFresh(
+            warmDay = cachedDay,
+            warmStamp = WidgetSnapshot.prewarmStamp(context),
+            targetDay = targetDay,
+            currentStamp = WidgetSnapshot.currentStamp(context),
+        ) && WidgetImageStore.hasPrewarm(context, cachedId)
+    ) {
         return true
     }
     val snapshot = resolveTomorrowSnapshot(context) ?: return false

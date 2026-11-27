@@ -2,6 +2,7 @@ package com.dailymasterpiece.app.widget
 
 import android.content.Context
 import android.util.Log
+import com.dailymasterpiece.app.BuildConfig
 import com.dailymasterpiece.app.data.db.AppDatabase
 import com.dailymasterpiece.app.data.db.SeedImporter
 import com.dailymasterpiece.app.data.repo.DailyPick
@@ -36,6 +37,13 @@ internal data class WidgetSnapshot(
     val museum: String,
     val year: String,
     val imageUrl: String,
+    /**
+     * Which dataset produced this pick: the APK version plus the digest of the
+     * seed last imported into Room. The date alone is not an identity — a
+     * release can ship a different dataset, and the same day then resolves to
+     * another painting while the panel still holds yesterday's pick.
+     */
+    val datasetStamp: String,
 ) {
     companion object {
         private const val PREFS = "artwork_widget_pick"
@@ -46,10 +54,12 @@ internal data class WidgetSnapshot(
         private const val KEY_MUSEUM = "museum"
         private const val KEY_YEAR = "year"
         private const val KEY_URL = "image_url"
+        private const val KEY_STAMP = "dataset_stamp"
         private const val KEY_PREWARM_DAY = "prewarm_day"
         private const val KEY_PREWARM_ID = "prewarm_id"
+        private const val KEY_PREWARM_STAMP = "prewarm_stamp"
 
-        fun of(pick: DailyPick): WidgetSnapshot = WidgetSnapshot(
+        fun of(pick: DailyPick, datasetStamp: String): WidgetSnapshot = WidgetSnapshot(
             dayEpoch = pick.epochDay,
             paintingId = pick.painting.id,
             title = pick.painting.title,
@@ -57,6 +67,7 @@ internal data class WidgetSnapshot(
             museum = pick.painting.museum,
             year = pick.painting.year,
             imageUrl = pick.painting.commonsUrl,
+            datasetStamp = datasetStamp,
         )
 
         /** Null when nothing has been resolved yet, or the record is incomplete. */
@@ -74,6 +85,7 @@ internal data class WidgetSnapshot(
                 museum = prefs.getString(KEY_MUSEUM, null).orEmpty(),
                 year = prefs.getString(KEY_YEAR, null).orEmpty(),
                 imageUrl = url,
+                datasetStamp = prefs.getString(KEY_STAMP, null).orEmpty(),
             )
         }
 
@@ -86,6 +98,7 @@ internal data class WidgetSnapshot(
                 .putString(KEY_MUSEUM, snapshot.museum)
                 .putString(KEY_YEAR, snapshot.year)
                 .putString(KEY_URL, snapshot.imageUrl)
+                .putString(KEY_STAMP, snapshot.datasetStamp)
                 .apply()
         }
 
@@ -96,15 +109,50 @@ internal data class WidgetSnapshot(
         fun prewarmId(context: Context): Int =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_PREWARM_ID, 0)
 
+        fun prewarmStamp(context: Context): String =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PREWARM_STAMP, null).orEmpty()
+
         /** Records the day the on-disk `next_` source belongs to, so a resume can skip the check. */
         fun writePrewarm(context: Context, snapshot: WidgetSnapshot) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putLong(KEY_PREWARM_DAY, snapshot.dayEpoch)
                 .putInt(KEY_PREWARM_ID, snapshot.paintingId)
+                .putString(KEY_PREWARM_STAMP, snapshot.datasetStamp)
                 .apply()
         }
+
+        /**
+         * The identity of the data a pick was computed from. `VERSION_CODE`
+         * catches a newly installed release before the app has imported its
+         * assets; the seed digest catches same-version dataset changes (dev
+         * builds, or a re-import triggered by the app). Reading the digest is
+         * one prefs lookup — the asset is not hashed again.
+         */
+        fun currentStamp(context: Context): String =
+            "${BuildConfig.VERSION_CODE}:${SeedImporter.importedDigest(context).orEmpty()}"
     }
 }
+
+/**
+ * Whether a persisted pick still describes [todayEpoch] under [currentStamp].
+ *
+ * Kept free of Android types so the two failure modes — the day rolled over,
+ * and the release changed the dataset — can be unit-tested on the JVM.
+ */
+internal fun widgetPickIsFresh(
+    cachedDay: Long,
+    cachedStamp: String,
+    todayEpoch: Long,
+    currentStamp: String,
+): Boolean = cachedDay == todayEpoch && cachedStamp == currentStamp
+
+/** The same test for tomorrow's pre-warmed image. */
+internal fun widgetPrewarmIsFresh(
+    warmDay: Long,
+    warmStamp: String,
+    targetDay: Long,
+    currentStamp: String,
+): Boolean = warmDay == targetDay && warmStamp == currentStamp
 
 /**
  * The pick for [LocalDate.now], memoised in prefs across processes.
@@ -129,7 +177,13 @@ internal suspend fun resolveTomorrowSnapshot(context: Context): WidgetSnapshot? 
 private suspend fun resolveSnapshot(context: Context, epochDay: Long, persist: Boolean): WidgetSnapshot? {
     if (persist) {
         WidgetSnapshot.read(context)?.let { cached ->
-            if (cached.dayEpoch == epochDay) return cached
+            if (widgetPickIsFresh(
+                    cachedDay = cached.dayEpoch,
+                    cachedStamp = cached.datasetStamp,
+                    todayEpoch = epochDay,
+                    currentStamp = WidgetSnapshot.currentStamp(context),
+                )
+            ) return cached
         }
     }
     val fresh = withContext(Dispatchers.Default) {
@@ -150,7 +204,8 @@ private suspend fun resolveSnapshot(context: Context, epochDay: Long, persist: B
             null
         }
     } ?: return null
-    return WidgetSnapshot.of(fresh).also { if (persist) WidgetSnapshot.write(context, it) }
+    return WidgetSnapshot.of(fresh, WidgetSnapshot.currentStamp(context))
+        .also { if (persist) WidgetSnapshot.write(context, it) }
 }
 
 private const val TAG = "WidgetSnapshot"

@@ -69,6 +69,17 @@ object SeedImporter {
         verified = true
     }
 
+    /**
+     * The digest of the seed last written into Room, or null before the first
+     * import. Read by the widget to tell whether its cached pick predates a
+     * dataset change — the digest is recorded at import time, so this is a
+     * prefs lookup, never a re-hash of the asset.
+     */
+    fun importedDigest(context: Context): String? =
+        runCatching {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_DIGEST, null)
+        }.getOrNull()
+
     private fun digestOf(paintings: String, poems: String): String {
         val md = MessageDigest.getInstance("SHA-256")
         md.update(paintings.toByteArray(Charsets.UTF_8))
