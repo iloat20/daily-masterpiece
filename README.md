@@ -4,7 +4,7 @@
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.11 (versionCode 16)
+- 包名 `com.dailymasterpiece.app` · 版本 2.12 (versionCode 17)
 - minSdk 26 / targetSdk 35 / compileSdk 37 · Kotlin 2.4.21（AGP 9 内建 Kotlin）+ Jetpack Compose
 
 ## 功能
@@ -270,6 +270,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 
 | 版本 | 主要变化 |
 |---|---|
+| 2.12 | **每日推荐换进 40 件名作**：12 件 SMK（并把 1870–1905 的丹麦单独立为 `丹麦现实主义` 块）、8 件 Getty 油画、4 件 V&A 油画、6 件特列季亚科夫、10 件荷兰国立（《夜巡》《倒牛奶的女仆》等）；只换不扩容，365 与配诗的一比一契约不变，NGA 占比 54% → 43.0%，九馆 296 位画家；工具链收口为 `scripts/seed.mjs`（`build`/`verify`/`rebalance`/`add`/`batches`/`new`），换片走通用引擎 `apply_swaps.mjs` + `scripts/swaps/<batch>.mjs`，17 个一次性脚本归档到 `scripts/archive/` |
 | 2.8.1 | **推送发出时同步刷新小组件**：`NotificationWorker` 在发出当日通知后调一次 `WidgetSchedule.refreshNow`。零点闹铃正常时这一步只是一次廉价重绘；零点被 force-stop / 厂商清理掉、或预下载失败时，小组件会在通知到达的那一刻换成当天画作，不再等到下一次打开 App |
 | 2.8 | **推送和小组件换日改用 `AlarmManager` 触发**：原来的 `PeriodicWorkRequest` 在 Doze 下会被推迟到维护窗口，08:00 的推送常拖到 9:30，00:05 的换画也会晚。现在推送由 `DailyPushReceiver` 收闹铃后只做「入队 + 重排」，通知本身仍在 `NotificationWorker` 里执行；小组件由 `WidgetFlipReceiver` 在 00:05 触发热更新，原来的每日周期任务保留作兜底。**画作源图提前一天预下载**：`WidgetPrewarmWorker`（每日 20:00 + 每次 App 前台刷新后）把明天的图存成 `next_<id>`，零点 `ensure` 直接改名为 `src_<id>`，不再等 2–20 秒的馆方响应，小组件不再停在占位图；预热门失败时仍有联网回退，不会空着。开机 / 应用更新 / 改时间都会重排闹铃 |
 | 2.7 | **换日兜底移到 App 前台**：进程夜里没被回收时 `DailyApp.onCreate` 不会再跑，小组件就可能一直停在昨天的画作上。现在每次 `MainActivity.onResume` 都会校验一遍（一次 prefs 读取 + 一次文件 stat），发现当日快照或源图缺失就补一次 worker；今日页的「回溯选中日」从相对 offset 改为「绝对日期 + 选择日」，跨零点不再把昨天顶成今天，新一天第一次进入始终是当天的画 |
