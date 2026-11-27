@@ -1,8 +1,23 @@
 # 每日一画 · 集成冒烟清单
 
-> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.12 (versionCode 17)**，最新状态以下面「自动化状态」「2.12 数据集五批换片」「2.11 收藏」「2.10 数据集再平衡」为准。
+> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.12.1 (versionCode 18)**，最新状态以下面「自动化状态」「2.12.1 小组件快照」「2.12 数据集五批换片」「2.11 收藏」「2.10 数据集再平衡」为准。
 
 无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与单元测试、数据校验脚本均已通过（见下）。
+
+## 2.12.1 小组件快照按数据集失效（2026-11-27）
+
+- **症状**：装上 2.12 后当天，小组件仍显示换片前的画，App 里「今天」已经是新数据集的那一件。
+- **根因**：`WidgetSnapshot` 的有效性只比 `dayEpoch`。2.12 换进 40 件后，同一个 epochDay 在新数据集里解析到另一幅画；面板拿着旧 `painting_id`，盘上又有旧 `src_`，`refreshIfStale` 因此判「当日已就绪」，一整天既不重解析也不重绘。
+- **修复**：快照新增 `datasetStamp = "${BuildConfig.VERSION_CODE}:${SeedImporter.importedDigest(context)}"`。`resolveTodaySnapshot` 的缓存命中、`refreshIfStale` 的就绪判定、`prewarmNext` / `prewarmIfNeeded` 的预热判定全部改为 `widgetPickIsFresh` / `widgetPrewarmIsFresh`（日期 **且** 数据集戳都相等）。戳不匹配 → 重新解析（必要时顺带导入种子）→ 重取新图 → 重绘；新图落盘后 `pruneOthers` 清掉旧 `src_`。
+- **迁移**：旧安装的快照没有 `datasetStamp`（读到空串），升级后首次解析即视为失效，自动重写一次，无破坏性操作。
+- **测试**：新增 `WidgetSnapshotTest` 5 项（同日同数据集新鲜、同日换数据集失效、跨日失效、预热明天有效、预热跨数据集失效），单测 **187 / 0 failures / 0 errors / 0 skipped**。
+- 包：`releases/DailyMasterpiece-v2.12.1-widget-stamp-arm64.apk`，3,887,940 bytes，`versionCode=18 versionName=2.12.1`，V2 单签，SHA-256 `0e48b62c…c6b724`。
+- 手动冒烟（逐项）：
+  - [ ] 覆盖安装 2.12 → 2.12.1：**不打开 App**，等一次启动器 tick（`updatePeriodMillis` 30 分钟）或手动放一次小组件，面板应换成新数据集里今天的画，展签标题/画家/馆名同步换
+  - [ ] 或打开 App：`onResume` 的 `refreshIfStale` 应立即判失效并触发 `refreshInline`，几秒内换成今天的画（不是旧画，也不是占位）
+  - [ ] 新画与 App 今日页一致；旧画的 `src_*` 在下载完成后被清理，缓存目录里只剩新 `src_` 与 `next_`
+  - [ ] 当晚 20:00 后预热的是新数据集的明天，`prewarm_stamp` 与 `dataset_stamp` 一致；零点不出现「昨天的画」
+  - [ ] 覆盖安装不清库：收藏、时间线历史、设置、主题、推送时间都保持
 
 ## 2.12 数据集五批换片（2026-11-27）
 
@@ -97,14 +112,14 @@
 
 ## 自动化状态（当前）
 - `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleRelease`：BUILD SUCCESSFUL
-- `testDebugUnitTest`：**182 tests / 0 failures / 0 errors / 0 skipped**（2.11 新增 4 项：`FavoritesRepositoryTest` 3 项——toggle 写/删并回报新状态、同一幅 REPLACE 成一行且置顶、画作已不在数据集时隐藏孤儿行；`DetailViewModelTest` 1 项——心形翻转后换一个页面重进仍读回已收藏，再点取消后库为空。此前：2.9 新增 `WidgetCopyTest` 4 项：无画时不打状态行、状态行说的是失败不是异常、隔天只报日期、整行足够短；`CommonsImageTest` 新增 1 项钉住小组件的 800px 首请求就是存量 URL、回退只缩小不放大。`TodayViewModelTest` 2 项钉住换日语义；`CollectionDatasetTest` 6 项；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
+- `testDebugUnitTest`：**187 tests / 0 failures / 0 errors / 0 skipped**（2.12.1 新增 `WidgetSnapshotTest` 5 项：同日同数据集新鲜、同日换数据集失效、跨日失效、预热明天有效、预热跨数据集失效。2.11 新增 4 项：`FavoritesRepositoryTest` 3 项——toggle 写/删并回报新状态、同一幅 REPLACE 成一行且置顶、画作已不在数据集时隐藏孤儿行；`DetailViewModelTest` 1 项——心形翻转后换一个页面重进仍读回已收藏，再点取消后库为空。此前：2.9 新增 `WidgetCopyTest` 4 项：无画时不打状态行、状态行说的是失败不是异常、隔天只报日期、整行足够短；`CommonsImageTest` 新增 1 项钉住小组件的 800px 首请求就是存量 URL、回退只缩小不放大。`TodayViewModelTest` 2 项钉住换日语义；`CollectionDatasetTest` 6 项；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 各展 29–88 件 / 共 598 幅**；图片 URL、work id、作者+题名三项各 598 个全局唯一；无匿名/泛称作者；每展 ≥8 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：`OK: 12 themes = 598 unique, signed works`，逐展 63/29/43/56/48/56/56/58/37/35/88/29（现实主义厅 56 件，含库因吉/萨夫拉索夫/谢罗夫）；重复运行写出的文件字节一致（确定性/幂等）；`--stats` 只打印各主题的候选规模
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2.12：**3,887,936 bytes**，已按历史命名复制为 `releases/DailyMasterpiece-v2.12-museums-arm64.apk`；其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内解包核对 `assets/seed_paintings.json` = 365 件 / 9 馆 / 296 画家 / 24 流派（431,753 bytes），`assets/collections.json` = 12 展 / 598 幅
-- `apksigner verify --verbose`：2.12 包 V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `c17cb51f64ffa4a7c199839987c5033a4781a6fcb13fcaedbaeee9a4813e993c`；`aapt2 dump badging` 为 `versionCode=17 versionName=2.12`，`mapping.txt` 里 `WidgetSchedule$refreshInline$1` 与 `WidgetImageStore.fetchForRender` 均在（R8 未摘掉取图链路）
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2.12.1：**3,887,940 bytes**，已按历史命名复制为 `releases/DailyMasterpiece-v2.12.1-widget-stamp-arm64.apk`；其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内解包核对 `assets/seed_paintings.json` = 365 件 / 9 馆 / 296 画家 / 24 流派（431,753 bytes），`assets/collections.json` = 12 展 / 598 幅
+- `apksigner verify --verbose`：2.12.1 包 V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `0e48b62c8fbfea3056b9ddd653d025377117b3e8c03a413001511c94f4c6b724`；`aapt2 dump badging` 为 `versionCode=18 versionName=2.12.1`，`mapping.txt` 里 `WidgetSchedule$refreshInline$1` 与 `WidgetImageStore.fetchForRender` 均在（R8 未摘掉取图链路）
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**9 个机构**（NGA 157 · Cleveland 95 · Getty 26 · SMK 25 · 特列季亚科夫 23 · 荷兰国立 16 · V&A 12 · Met 6 · 故宫 5）、296 位画家、24 个流派块、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
-- `node scripts/verify_all.mjs`：一条命令三阶段——数据集不变量（含"方形像素占比 ≤5%"，旧的 800×800 假尺寸会在这里爆）+ 9 馆各抽 2 张真图验 JPEG 魔数 + `testDebugUnitTest`，末行 `PASS — 365 paintings, 9 institutions, 279 painters`。Met 端点拒绝 Range（400），探测会自动回落到整取前 8 字节
+- `node scripts/verify_all.mjs`：一条命令三阶段——数据集不变量（含"方形像素占比 ≤5%"，旧的 800×800 假尺寸会在这里爆）+ 9 馆各抽 2 张真图验 JPEG 魔数 + `testDebugUnitTest`，末行 `PASS — 365 paintings, 9 institutions, 296 painters`。Met 端点拒绝 Range（400），探测会自动回落到整取前 8 字节
 - `node scripts/fix_met_images.mjs`：七格写盘前逐条 GET 校验，六条 Met API 端点 + 一条 NGA IIIF 全部 200；重跑为幂等空操作
 - 每日轮播已**不含任何 `upload.wikimedia.org` 链接**（`met_mirror.json` 的 6 条仅作备用镜像）
 
