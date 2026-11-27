@@ -4,7 +4,7 @@
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.8.1 (versionCode 12)
+- 包名 `com.dailymasterpiece.app` · 版本 2.10 (versionCode 15)
 - minSdk 26 / targetSdk 35 / compileSdk 37 · Kotlin 2.4.21（AGP 9 内建 Kotlin）+ Jetpack Compose
 
 ## 功能
@@ -21,22 +21,23 @@
 
 ## 数据来源
 
-每日推荐共 365 幅，来自八家机构，**按流派配额重新策展**（`scripts/seed_canon.mjs` + `scripts/build_curated_seed.mjs`，每年重跑一次）。策展规则不是「凑名画」：22 个流派块各有自己的名额，每位画家只取代表作且全年最多 5 件（最多的是莫奈 5 件，透纳 / 康斯特布尔 / 科尔 / 马奈 / 毕沙罗各 4 件），**佚名 0 件**——旧数据里同一画家十几幅、大量「佚名」的问题由此消失。名画与冷门佳作并置：库因吉的《第聂伯河上的月夜》、萨夫拉索夫的《白嘴鸦归来》这类在本国极重要、在中文世界少有人提的作品，与莫奈、梵高同样排进 365 天。365 段解读互不重复（108–322 字），每件的第二段讲创作与流传：其中 322 条据馆方公开文本改写（NGA 210、克利夫兰 89、Getty 18、V&A 5，均标明来源与权利，不是馆方官方译文），其余 43 条因缺少可核实文本，仍用项目原创的题材与技法提示。年代统一中文化（`early 1640s` → `1640 年代初`、`winter 1905–6, printed 1913` → `1905–1906（1913 年印制）`）。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，Getty 作品说明为 CC BY 4.0，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
+每日推荐共 365 幅，来自九家机构，**按流派配额重新策展**（`scripts/seed_canon.mjs` + `scripts/build_curated_seed.mjs`，每年重跑一次）。策展规则不是「凑名画」：23 个流派块各有自己的名额，每位画家只取代表作且全年最多 5 件（最多的是莫奈 5 件，透纳 / 康斯特布尔 / 科尔 / 马奈 / 毕沙罗各 4 件），**佚名 0 件**——旧数据里同一画家十几幅、大量「佚名」的问题由此消失。名画与冷门佳作并置：库因吉的《第聂伯河上的月夜》、萨夫拉索夫的《白嘴鸦归来》这类在本国极重要、在中文世界少有人提的作品，与莫奈、梵高同样排进 365 天。2.10 起，13 个「同一画家在国家美术馆还有第二件」的冗余槽被等量替换为丹麦国立美术馆（SMK）的黄金时代真迹——不扩容，所以 365 与配诗句数的一比一契约原样保留。365 段解读互不重复（108–322 字），每件的第二段讲创作与流传：其中 309 条据馆方公开文本改写（NGA 197、克利夫兰 89、Getty 18、V&A 5，均标明来源与权利，不是馆方官方译文），其余 56 条因缺少可核实文本，改用项目原创的题材与技法提示（其中 13 条按下载后逐张看过的画面写）。年代统一中文化（`early 1640s` → `1640 年代初`、`winter 1905–6, printed 1913` → `1905–1906（1913 年印制）`）。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，Getty 作品说明为 CC BY 4.0，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
 
 | 机构 | 数量 | 接口 |
 |---|---|---|
-| 华盛顿国家美术馆 | 210 | GitHub `NationalGalleryOfArt/opendata`（CC0）离线索引 |
+| 华盛顿国家美术馆 | 197 | GitHub `NationalGalleryOfArt/opendata`（CC0）离线索引 |
 | 克利夫兰艺术博物馆 | 95 | `openaccess-api.clevelandart.org`（CC0） |
 | 盖蒂博物馆 | 18 | `www.getty.edu/art/collection/api/search`（未公开文档的 JSON 检索）+ IIIF manifest |
 | 特列季亚科夫画廊 | 17 | `my.tretyakov.ru`（非正式接口；图片走 `cdn.tretyakov.ru` 的 `pictureBig`） |
+| 丹麦国立美术馆（SMK） | 13 | `api.smk.dk/api/v1/art/search` + `iip.smk.dk` IIIF（公有领域油画） |
 | 维多利亚与阿尔伯特博物馆 | 8 | `api.vam.ac.uk/v2`（1930 年前作品） |
 | 荷兰国立博物馆 | 6 | `data.rijksmuseum.nl` Linked Art（仅公有领域绘画） |
 | 大都会艺术博物馆 | 6 | `collectionapi.metmuseum.org`（对象 JSON + 同域图片端点） |
 | 故宫博物院 | 5 | `digicol.dpm.org.cn` `POST /cultural/queryList`（绘画类目） |
 
-流派分布（每块一名额，块内交替馆别）：巴洛克 37、印象派 34、后印象派 28、浪漫主义 27、荷兰黄金时代 22、现实主义 18、中国画·明清 18、文艺复兴早期 / 北方文艺复兴 / 文艺复兴盛期与威尼斯 / 巡回展览画派 / 浮世绘各 16、洛可可 14、美国现实主义与印象派 14、新古典主义 12、哈德逊河派 12、18 世纪英国 10、象征主义 10、现代主义前夜 10、拉斐尔前派与学院派 8、中国画·宋元 6、样式主义 5。按品类：油画 305、中国画 24、版画 20、日本画 16。
+流派分布（每块一名额，块内交替馆别，2.10 实测 23 块）：巴洛克 37、印象派 30、浪漫主义 24、后印象派 24、荷兰黄金时代 22、现实主义 19、中国画·明清 18、文艺复兴早期 / 北方文艺复兴 / 文艺复兴盛期与威尼斯 / 巡回展览画派 / 浮世绘各 16、洛可可 14、美国现实主义与印象派 14、新古典主义 / 象征主义 / 现代主义前夜 / 哈德逊河派各 12、18 世纪英国 10、拉斐尔前派与学院派 9、中国画·宋元 6、样式主义 5、丹麦黄金时代 5。按品类：油画 305、中国画 24、版画 20、日本画 16。
 
-丹麦 SMK 与明尼阿波利斯（Mia）去年在每日轮播里各占约 20 格，重策展后退出日推，**只保留在探索页的展厅**（见下方展厅表）。
+明尼阿波利斯（Mia）在每日轮播里没有位置：它的图片只有 400px 与 52MB 两档，没有适合 748px 小组件主图的中间档，因此只保留在探索页的展厅（见下方展厅表）。Art Institute（Cloudflare 403）、Yale LUX（空响应）同样只做过探测、未接入。
 
 **大都会的图片不在 `images.metmuseum.org` 上取**：那是 Imperva 后面的一台，DNS 正常（`45.60.83.20`）、TLS 握手直接被丢，HTTP 80 只回空响应，任何改写 URL 的路子都无效。但**同一台 API 主机**也发图片：
 
@@ -226,9 +227,10 @@ adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 178 项单元测试
+./gradlew :app:testDebugUnitTest          # 178 项单元测试（执行 3.9s）
 ./gradlew :app:compileDebugAndroidTestKotlin
 ./gradlew :app:assembleRelease            # 一并验证 R8 全模式下的本地文件解码链路
+node scripts/verify_all.mjs               # 一键验收：数据集不变量 + 9 馆真图可达 + 单测（--fast 跳过 Gradle）
 ```
 
 覆盖：每日选片与期号、放映顺序（馆别到期轮转 / 无成块重复 / 相邻两天不撞画家）、**今日页的换日语义（回溯选中当天内保持、跨零点第一次进入回到今天）**、图片 URL 规则、仓库缓存与降级、各馆响应解析、NGA 索引与数据完整性、小组件文案格式、详情页的分享与保存（诗句缺失不影响打开、制卡只生成一次并在交付后清空、卡片以 `每日一画-<标题>.jpg` 写进相册、保存失败只提示不丢页面），以及特展数据集不变量（12 主题 / 各展 1 件以上 / 598 幅三重去重 / 无匿名作者 / 题文与借展署名齐全 / 年代有序 / 图片域可达）与预缓存的 598 幅预热计划、封面取样、魔数校验、640px 落盘 URL、计费网络暂停与 Wi-Fi 续传（离线 OkHttp 拦截器，断言移动数据下零请求）。
@@ -236,8 +238,10 @@ adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ## 数据管线
 
 ```bash
-node scripts/build_curated_seed.mjs       # 唯一入口：按 22 个流派配额重建 365 幅（内联校验图片并量真实尺寸）
+node scripts/build_curated_seed.mjs       # 唯一入口：按 23 个流派配额重建 365 幅（内联校验图片并量真实尺寸）
 node scripts/verify_seed.mjs              # 校验结构不变量并抽样检查图片
+node scripts/verify_all.mjs --fast        # 改过 seed 之后必跑：数据集 + 9 馆真图
+node scripts/rebalance_seed.mjs --dry-run # 等量替换冗余槽（本轮把 13 个 NGA 冗余槽换成 SMK；幂等，可重复跑）
 node scripts/copywriter.mjs               # 重写 365 段解读（build_curated_seed 已会调用）
 python scripts/scan_tretyakov.py          # 重扫特列季亚科夫 1,913 条含 pictureBig 的条目
 python scripts/measure_master_dims.py --write  # 重测 365 件的母版像素并写回 seed（IIIF info.json / 克利夫兰 API / 实测下载）

@@ -1,8 +1,22 @@
 # 每日一画 · 集成冒烟清单
 
-> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.9.1 (versionCode 14)**，最新状态以下面「自动化状态」和「2.9.1 版式」「2.9 取图三通道」为准。
+> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.10 (versionCode 15)**，最新状态以下面「自动化状态」「2.10 数据集再平衡」「2.9.1 版式」「2.9 取图三通道」为准。
 
 无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与单元测试、数据校验脚本均已通过（见下）。
+
+## 2.10 数据集再平衡 + 构建提速（2026-11-27）
+
+- **构建**：`gradle.properties` 开配置缓存（`org.gradle.configuration-cache=true`）、构建缓存、`parallel`，并把 Gradle 堆 2G→4G、Kotlin daemon 3G。`:app:help`（只配置不编译）**41s → 24s（存缓存）→ 13s（复用）**，固定开机费降到 1/3。`-q` 下单测执行 **3.9s**（178 项）。
+- **来源再平衡**：`scripts/rebalance_seed.mjs` 做等量替换，13 个「同一画家在 NGA 还有第二件」的冗余槽换成丹麦国立美术馆（SMK）公有领域油画：布洛赫《罗马小酒馆》、埃克斯伯格《亚速号》《画室里的尤利乌斯》、克布克《花园门》《苏珊娜肖像》、马斯特兰德《瑙西卡》、埃克斯纳《一封电报》《人体教室》、L.A. 林《梅尔比教堂·夏夜》、克罗耶《二重奏》《室内》、哈默斯霍伊《艾达与茶杯》《客厅的傍晚》。**365 与配诗句数不变**，机构 8→9，NGA 210→197。
+- 写盘前的 6 类不变量：365 件、id 连续、URL 唯一、描述唯一、描述 ≥90 字且含 `\n\n`、被删画家仍在别处；每张图先 `GET` + 前 3 字节 JPEG 魔数校验才落盘。
+- 新片用 `丹麦黄金时代`（5 件）与 `拉斐尔前派与学院派`（并入 1 件）两个块名，流派块 22→23；`verify_all.mjs --fast` 实测 9 馆各抽 2 张全部可达（故宫 0.23s，V&A 1.9s）。
+- 包：`releases/DailyMasterpiece-v2.10-smk-arm64.apk`，3,859,040 bytes，`versionCode=15 versionName=2.10`，V2 单签，SHA-256 `c7b609d5…ecbb81`；APK 内 `seed_paintings.json` 解包核对为 365 件 / 9 馆 / SMK 13 件。
+- 手动冒烟（逐项）：
+  - [ ] 覆盖安装 2.9.1 → 2.10：首启有一次重导入（`SeedImporter` 的 SHA-256 变了），约 0.3–0.5s；**今天这幅画会换成新顺序里的那一件**（数据集变了，放映顺序就是数据集的函数），这是预期
+  - [ ] 轮到 SMK 的那天：小组件 800px 源图 276–481KB（比 NGA 的 166KB 重），仍应在 20s 预算内落盘；占位状态行不应出现
+  - [ ] 详情页对 SMK 作品：画家 / 年代（如 1843–1844）/ 馆藏号 KMS6827 齐全，解读两段且第二段讲画面而非编造递藏
+  - [ ] 时间线里往回翻 13 天：原来那些 NGA 作品应已被 SMK 替换，且没有一天空白
+  - [ ] 探索页 SMK 展厅仍可用（SMK 同时是日推来源与展厅来源，别把两处搞混）
 
 ## 2.9.1 画作 7 : 展签 3，砖墙改黑砖（2026-11-26）
 
@@ -55,10 +69,11 @@
 - `testDebugUnitTest`：**178 tests / 0 failures / 0 errors / 0 skipped**（2.9 新增 `WidgetCopyTest` 4 项：无画时不打状态行、状态行说的是失败不是异常、隔天只报日期、整行足够短；`CommonsImageTest` 新增 1 项钉住小组件的 800px 首请求就是存量 URL、回退只缩小不放大。此前：`TodayViewModelTest` 2 项钉住换日语义；`CollectionDatasetTest` 6 项；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 各展 29–88 件 / 共 598 幅**；图片 URL、work id、作者+题名三项各 598 个全局唯一；无匿名/泛称作者；每展 ≥8 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：`OK: 12 themes = 598 unique, signed works`，逐展 63/29/43/56/48/56/56/58/37/35/88/29（现实主义厅 56 件，含库因吉/萨夫拉索夫/谢罗夫）；重复运行写出的文件字节一致（确定性/幂等）；`--stats` 只打印各主题的候选规模
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2.9.1：**3,855,888 bytes**，已按历史命名复制为 `releases/DailyMasterpiece-v2.9.1-black-brick-arm64.apk`；其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内 `assets/collections.json` 解包核对为 12 展 / 598 幅
-- `apksigner verify --verbose`：2.9.1 包 V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `b3e7ade120186e37ce93dbc142e32cfdcf0ce2493f0b4202d049a295e4f4377b`；`aapt2 dump badging` 为 `versionCode=14 versionName=2.9.1`，`mapping.txt` 里 `WidgetSchedule$refreshInline$1` 与 `WidgetImageStore.fetchForRender` 均在（R8 未摘掉取图链路）
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2.10：**3,859,040 bytes**，已按历史命名复制为 `releases/DailyMasterpiece-v2.10-smk-arm64.apk`；其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内解包核对 `assets/seed_paintings.json` = 365 件 / 9 馆 / SMK 13 件，`assets/collections.json` = 12 展 / 598 幅
+- `apksigner verify --verbose`：2.10 包 V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `c7b609d55b87251bd3e15623c9285fff7f1adbcfa1cee73ac1097ae728ecbb81`；`aapt2 dump badging` 为 `versionCode=15 versionName=2.10`，`mapping.txt` 里 `WidgetSchedule$refreshInline$1` 与 `WidgetImageStore.fetchForRender` 均在（R8 未摘掉取图链路）
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
-- `node scripts/verify_seed.mjs`：365 幅 / 365 句、**10 个机构**、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
+- `node scripts/verify_seed.mjs`：365 幅 / 365 句、**9 个机构**（NGA 197 · Cleveland 95 · Getty 18 · Tretyakov 17 · **SMK 13** · V&A 8 · Rijks 6 · Met 6 · 故宫 5）、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
+- `node scripts/verify_all.mjs`：一条命令三阶段——数据集不变量（含"方形像素占比 ≤5%"，旧的 800×800 假尺寸会在这里爆）+ 9 馆各抽 2 张真图验 JPEG 魔数 + `testDebugUnitTest`，末行 `PASS — 365 paintings, 9 institutions, 279 painters`。Met 端点拒绝 Range（400），探测会自动回落到整取前 8 字节
 - `node scripts/fix_met_images.mjs`：七格写盘前逐条 GET 校验，六条 Met API 端点 + 一条 NGA IIIF 全部 200；重跑为幂等空操作
 - 每日轮播已**不含任何 `upload.wikimedia.org` 链接**（`met_mirror.json` 的 6 条仅作备用镜像）
 

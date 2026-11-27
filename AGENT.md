@@ -33,6 +33,9 @@
 - **Getty 的检索端点未公开文档**（`/art/collection/api/search`，2026-11-15 实测 200 且结构未变）；官方发布的是 Linked Art + SPARQL。该端点若变更，展厅会整体失效，改走 SPARQL 需要重写解析。
 - Harvard / Europeana 均需免费 Key（实测无 Key 分别 401 / 401），**未接入**；Harvard 的 IIIF manifest 虽然免 Key，但拿不到 object id 就无法检索。
 - 特展封面由 `scripts/build_cover_thumbnails.mjs` 生成到 `assets/covers/`（256px、索引 `covers/index.json`、按 sha1 命名）。**不要手工往目录里丢图**：`BundledCoversTest` 会校验索引里的每一条都指向真实小 JPEG、都确实是 256px 档、且都是 UI 真正会挂的封面。本项目为个人自用，**版权不作为排除理由**（故宫两张已随包，页面照常署名）；Cleveland / SMK 只是因为取不到小尺寸档才跳过。加新图源时先确认能取到 ≤64KB 的 thumbnail。
+- **加来源只能"等量替换"，不能扩容**（2026-11-27 起）：365 与配诗句数是一比一契约（`SeedImporter.require`、`SeedDatasetTest`、`poem_corpus.mjs` 三处都钉着），把总数改成 400 会同时打断导入、测试与诗库。正确的加法是 `scripts/rebalance_seed.mjs`：只替换"同一画家在本馆还有第二件"的冗余槽，新作年代必须落在原槽的时代块内。2.10 用它把 13 个 NGA 冗余槽换成了 SMK。
+- **改 seed 之后必跑 `node scripts/verify_all.mjs --fast`**（数据集 6 类不变量 + 9 馆各抽 2 张真图）。它比 `verify_seed.mjs` 多一条"方形像素占比 ≤5%"——旧的 `800×800` 假尺寸 bug 会在这里立刻爆出来。
+- 新增流派块要同步 `README.md` 的流派分布表（2.10 起 23 块：`丹麦黄金时代` 5 件）。单个块的件数不要留 1 件——那看着像没做完，2.10 就把孤零零的 `学院派` 并进了 `拉斐尔前派与学院派`。
 
 ## 桌面小组件约定（2026-11-15 起）
 
