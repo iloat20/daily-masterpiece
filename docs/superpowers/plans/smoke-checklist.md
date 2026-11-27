@@ -1,8 +1,29 @@
 # 每日一画 · 集成冒烟清单
 
-> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.12.1 (versionCode 18)**，最新状态以下面「自动化状态」「2.12.1 小组件快照」「2.12 数据集五批换片」「2.11 收藏」「2.10 数据集再平衡」为准。
+> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.12.2 (versionCode 19)**，最新状态以下面「自动化状态」「2.12.2 小组件取图」「2.12.1 小组件快照」「2.12 数据集五批换片」「2.11 收藏」「2.10 数据集再平衡」为准。
 
 无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与单元测试、数据校验脚本均已通过（见下）。
+
+## 2.12.2 小组件取图不再被慢馆拖死（2026-11-27）
+
+- **症状**：小组件有时整块停在占位（取图超时/失败），有时要等很久才出现画；换片后轮到 Rijks、特列季亚科夫的日子更明显。
+- **根因**：
+  - 渲染兜底只有 5 秒（`RENDER_FETCH_BUDGET_MS`），而候选链的第一个 800px 请求会拿走整段预算。Rijks 的 `iiif.micr.io` 在冷缓存下把 14645px 母版缩到 800 需要 **2.6–7.7 秒**（本次实测 10 个 code：1.26 / 1.64 / 2.02 / 2.62 / 2.74 / 3.59 / 4.31 / 5.70 / 7.51 / 7.75 s），第一个候选超时后预算已见底，640/400 兜底从未被尝试。
+  - 候选链里还放着存量的 `full/max` 母版（Rijks 种子 URL 就是 max），一旦它比 800 先答完，会下载几十 MB。
+  - 特列季亚科夫种子存的是 `big`（2048px、270–450KB），而同一目录有 `thumb/<name>_x2.jpg`（约 35KB、1–2 秒）；widget 只知道 big。
+  - `WidgetSnapshot.read` 用 `id <= 0` 当缺失哨兵，但数据集 id 是 0..364：轮到第 0 幅那天，每次渲染都会判快照无效并重解析。
+- **修复**：
+  - `CommonsImage.widgetCandidates`：IIIF 依次 **800 / 640 / 400**，删掉 `full/max` 母版候选；`cdn.tretyakov.ru` 先 `thumb/<name>_x2.jpg` 再 big。
+  - `WidgetImageStore.ensure` / `prewarm`：候选预算**均分**（`remaining / slotsLeft`），最后一个候选拿剩余全部；worker 90 秒下每候选 30 秒，渲染 5 秒下每候选约 1.67 秒。
+  - `WidgetSnapshot.read` 缺失哨兵改 **-1**，`id = 0` 合法。
+- **测试**：`CommonsImageTest` 更新 3 项（NGA 1000 档候选为 1000/640/500、800 档为 800/640/400、Tretyakov thumb 优先且不重复 `/thumb/`）；单测 **188 / 0 failures / 0 errors / 0 skipped**。
+- 包：`releases/DailyMasterpiece-v2.12.2-widget-fetch-arm64.apk`，3,887,944 bytes，`versionCode=19 versionName=2.12.2`，V2 单签，SHA-256 `b13803f0…4add208`。
+- 手动冒烟（逐项）：
+  - [ ] 覆盖安装 2.12.1 → 2.12.2：当天轮到 Getty/Rijks 时，打开 App 后 20 秒内小组件应出画（先出 640/400 也算成功，worker 会补 800）
+  - [ ] 轮到 Rijks 的那天（本轮为 11-28《快乐的一家》）：`iiif.micr.io` 800px 冷请求 2–8 秒，小组件不再整块空白；占位状态行不应长期停在「取图超时」
+  - [ ] 轮到特列季亚科夫的那天：先请求 `thumb/<name>_x2.jpg`（约 35KB），小组件应快速出画，而不是等 300KB+ 的 big
+  - [ ] 第 0 幅那天（issue 1 / 2027-01-01）：不出现「每次启动都重解析」；`painting_id=0` 能正常缓存与渲染
+  - [ ] 装包后不打开 App，仅等启动器 tick：也应能在 worker 完成后出画；不必手动移除/重加小组件
 
 ## 2.12.1 小组件快照按数据集失效（2026-11-27）
 
@@ -112,11 +133,11 @@
 
 ## 自动化状态（当前）
 - `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleRelease`：BUILD SUCCESSFUL
-- `testDebugUnitTest`：**187 tests / 0 failures / 0 errors / 0 skipped**（2.12.1 新增 `WidgetSnapshotTest` 5 项：同日同数据集新鲜、同日换数据集失效、跨日失效、预热明天有效、预热跨数据集失效。2.11 新增 4 项：`FavoritesRepositoryTest` 3 项——toggle 写/删并回报新状态、同一幅 REPLACE 成一行且置顶、画作已不在数据集时隐藏孤儿行；`DetailViewModelTest` 1 项——心形翻转后换一个页面重进仍读回已收藏，再点取消后库为空。此前：2.9 新增 `WidgetCopyTest` 4 项：无画时不打状态行、状态行说的是失败不是异常、隔天只报日期、整行足够短；`CommonsImageTest` 新增 1 项钉住小组件的 800px 首请求就是存量 URL、回退只缩小不放大。`TodayViewModelTest` 2 项钉住换日语义；`CollectionDatasetTest` 6 项；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
+- `testDebugUnitTest`：**188 tests / 0 failures / 0 errors / 0 skipped**（2.12.2 更新 `CommonsImageTest` 3 项：NGA 1000 档候选为 1000/640/500、800 档为 800/640/400、Tretyakov thumb 优先且不重复 `/thumb/`。2.12.1 新增 `WidgetSnapshotTest` 5 项：同日同数据集新鲜、同日换数据集失效、跨日失效、预热明天有效、预热跨数据集失效。2.11 新增 4 项：`FavoritesRepositoryTest` 3 项——toggle 写/删并回报新状态、同一幅 REPLACE 成一行且置顶、画作已不在数据集时隐藏孤儿行；`DetailViewModelTest` 1 项——心形翻转后换一个页面重进仍读回已收藏，再点取消后库为空。此前：2.9 新增 `WidgetCopyTest` 4 项：无画时不打状态行、状态行说的是失败不是异常、隔天只报日期、整行足够短；`CommonsImageTest` 新增 1 项钉住小组件的 800px 首请求就是存量 URL、回退只缩小不放大。`TodayViewModelTest` 2 项钉住换日语义；`CollectionDatasetTest` 6 项；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 各展 29–88 件 / 共 598 幅**；图片 URL、work id、作者+题名三项各 598 个全局唯一；无匿名/泛称作者；每展 ≥8 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：`OK: 12 themes = 598 unique, signed works`，逐展 63/29/43/56/48/56/56/58/37/35/88/29（现实主义厅 56 件，含库因吉/萨夫拉索夫/谢罗夫）；重复运行写出的文件字节一致（确定性/幂等）；`--stats` 只打印各主题的候选规模
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2.12.1：**3,887,940 bytes**，已按历史命名复制为 `releases/DailyMasterpiece-v2.12.1-widget-stamp-arm64.apk`；其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内解包核对 `assets/seed_paintings.json` = 365 件 / 9 馆 / 296 画家 / 24 流派（431,753 bytes），`assets/collections.json` = 12 展 / 598 幅
-- `apksigner verify --verbose`：2.12.1 包 V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `0e48b62c8fbfea3056b9ddd653d025377117b3e8c03a413001511c94f4c6b724`；`aapt2 dump badging` 为 `versionCode=18 versionName=2.12.1`，`mapping.txt` 里 `WidgetSchedule$refreshInline$1` 与 `WidgetImageStore.fetchForRender` 均在（R8 未摘掉取图链路）
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2.12.2：**3,887,944 bytes**，已按历史命名复制为 `releases/DailyMasterpiece-v2.12.2-widget-fetch-arm64.apk`；其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内解包核对 `assets/seed_paintings.json` = 365 件 / 9 馆 / 296 画家 / 24 流派（431,753 bytes），`assets/collections.json` = 12 展 / 598 幅
+- `apksigner verify --verbose`：2.12.2 包 V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `b13803f07265e615df17109cc8819bf2402934c985f63ed78407ab4664add208`；`aapt2 dump badging` 为 `versionCode=19 versionName=2.12.2`，`mapping.txt` 里 `WidgetSchedule$refreshInline$1` 与 `WidgetImageStore.fetchForRender` 均在（R8 未摘掉取图链路）
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**9 个机构**（NGA 157 · Cleveland 95 · Getty 26 · SMK 25 · 特列季亚科夫 23 · 荷兰国立 16 · V&A 12 · Met 6 · 故宫 5）、296 位画家、24 个流派块、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
 - `node scripts/verify_all.mjs`：一条命令三阶段——数据集不变量（含"方形像素占比 ≤5%"，旧的 800×800 假尺寸会在这里爆）+ 9 馆各抽 2 张真图验 JPEG 魔数 + `testDebugUnitTest`，末行 `PASS — 365 paintings, 9 institutions, 296 painters`。Met 端点拒绝 Range（400），探测会自动回落到整取前 8 字节

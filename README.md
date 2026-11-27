@@ -4,7 +4,7 @@
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.12.1 (versionCode 18)
+- 包名 `com.dailymasterpiece.app` · 版本 2.12.2 (versionCode 19)
 - minSdk 26 / targetSdk 35 / compileSdk 37 · Kotlin 2.4.21（AGP 9 内建 Kotlin）+ Jetpack Compose
 
 ## 功能
@@ -227,7 +227,7 @@ adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 187 项单元测试（执行 3.9s）
+./gradlew :app:testDebugUnitTest          # 188 项单元测试（执行 3.9s）
 ./gradlew :app:compileDebugAndroidTestKotlin
 ./gradlew :app:assembleRelease            # 一并验证 R8 全模式下的本地文件解码链路
 node scripts/verify_all.mjs               # 一键验收：数据集不变量 + 9 馆真图可达 + 单测（--fast 跳过 Gradle）
@@ -270,6 +270,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 
 | 版本 | 主要变化 |
 |---|---|
+| 2.12.2 | **小组件取图不再被慢馆拖死**：候选链改为 800 / 640 / 400 并把渲染预算按候选均分——Rijks 的 `iiif.micr.io` 冷缓存下 800px 要 2.6–7.7 秒，旧逻辑让第一个候选吃完整段、640/400 从未有机会；同时特列季亚科夫先取同目录 `thumb/<name>_x2.jpg`（约 35KB，1–2 秒）再回 270–450KB 的 big 文件；不再把存量的 `full/max` 母版当作小组件候选。修掉 `painting_id = 0` 被当成缺失哨兵的 bug（数据集 id 从 0 开始，那一天会每次渲染都重解析） |
 | 2.12.1 | **小组件快照按数据集失效**：此前只比日期，2.12 换进 40 件后同一天在新数据集里已指向另一幅画，面板却拿着旧 `painting_id` 与盘上旧 `src_` 判「已就绪」，当天一直不刷新。快照新增数据集戳 `versionCode:seedDigest`，`refreshIfStale` / `resolveTodaySnapshot` 任一不匹配就重解析并重取图；明天的预下载同样带戳，零点不再把旧数据集的 `next_` 提升为今天 |
 | 2.12 | **每日推荐换进 40 件名作**：12 件 SMK（并把 1870–1905 的丹麦单独立为 `丹麦现实主义` 块）、8 件 Getty 油画、4 件 V&A 油画、6 件特列季亚科夫、10 件荷兰国立（《夜巡》《倒牛奶的女仆》等）；只换不扩容，365 与配诗的一比一契约不变，NGA 占比 54% → 43.0%，九馆 296 位画家；工具链收口为 `scripts/seed.mjs`（`build`/`verify`/`rebalance`/`add`/`batches`/`new`），换片走通用引擎 `apply_swaps.mjs` + `scripts/swaps/<batch>.mjs`，17 个一次性脚本归档到 `scripts/archive/` |
 | 2.8.1 | **推送发出时同步刷新小组件**：`NotificationWorker` 在发出当日通知后调一次 `WidgetSchedule.refreshNow`。零点闹铃正常时这一步只是一次廉价重绘；零点被 force-stop / 厂商清理掉、或预下载失败时，小组件会在通知到达的那一刻换成当天画作，不再等到下一次打开 App |
