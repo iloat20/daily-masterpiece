@@ -8,7 +8,7 @@
 
 - 用户决定改为「一题一展」：12 个明确艺术史主题，**每展件数由主题决定（不设名额，当前 29–88 件）、全年全局不重复、全部署名名家**，题文与作品同主题。旧「一馆一展」与 10 月克利夫兰「纸上作品」替代展已退役。
 - `app/src/main/assets/collections.json` **只能**由 `scripts/build_thematic_collections.mjs` 生成（纯离线、确定性、幂等，输入 `seed_paintings.json` + `nga_paintings.json`，`--dry-run` 只试算）。任一展为空、出现重复作品或不可达 URL 会直接构建失败——不要放宽过滤去凑数。**不要重新引入「每展 N 件」的名额**：用户明确要求「同主题的都可以放进来」，只有 1 件也算一个展。
-- 不要用旧的 `build_collections_v3.mjs`（会调 Yale Lux）或 `expand_collections.mjs`（只补旧馆别展件数）生成数据，它们仅作历史留存。
+- 不要用 `scripts/archive/build_collections_v3.mjs`（会调 Yale Lux）或 `scripts/archive/expand_collections.mjs`（只补旧馆别展件数）生成数据，它们仅作历史留存。
 - 特展图片必须来自已实测可达的馆方 CDN / NGA IIIF；`upload.wikimedia.org` 在构建机不通，`collections.json` 里不要出现 Commons URL。
 - 特展缓存**只在非计费网络预热**（移动数据暂停、Wi-Fi 自动续传），落盘 640px 展墙图而非最高清主图；高清图仅在详情 / 缩放 / 下载时按需联网，不写缓存。当前基线：598 幅 / `v3` / 单文件 4MB / 140MB / 700 文件。调整宽度或容量前先按各图片域实测体积估算整套大小，并同步 `CACHE_VERSION` 以清理旧大图目录。
 - 改 Coil 本地 `File` 链路需同步 `app/proguard-rules.pro` 的 keep 规则，并用 release `mapping.txt` 核验类是否被混淆。
@@ -34,7 +34,7 @@
 ## 每日轮播数据约定（2026-11-15 起）
 - `seed_paintings.json` 里**不得出现 `upload.wikimedia.org`**（本网络不通）。新增图源前先在构建机 HEAD 一次，确认 200 再写数据。
 - 大都会的图片走 `https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image`（与 JSON 同域、返回 ~1200px JPEG），**不是** `images.metmuseum.org`（Imperva 后，TLS 直接断）。`primaryImage` 字段与各类镜像数据集都指向后者，别用。
-- **重跑 `build_v3_seed.mjs` 后必须再跑 `scripts/fix_met_images.mjs`**，否则 Met 条目会带着 Commons 链接回来。该脚本幂等，写盘前逐条 GET 校验（该端点冷请求偶发 500，脚本与 `CachedArtworkImage` 都带一次重试）。莫奈《睡莲》在 Met 是 restricted 无图，那一格固定为 NGA《日本桥》。
+- **Met 条目由 `build_curated_seed.mjs` 原样重指，不再需要 `fix_met_images`**（它随 `build_v3_seed.mjs` 一起归档到 `scripts/archive/`）。莫奈《睡莲》在 Met 是 restricted 无图，那一格固定为 NGA《日本桥》。
 - 替换保留原 `id`（诗句按索引配对），所以**必须同时重写 `description`**，不能留旧画的文案；作者 / 馆名 / 年代 / 画幅要与馆方页面一致，缺数据就留空，不要编。
 - IIIF 高清：Getty 对超出原图尺寸的 `!w,h` 返回 400（有 1024px 的藏品），走 `full/max`；其余馆仍用 `!2400,2400`。改 `highResUrl` / `sizedUrl` 需同步 `CommonsImageTest` 与 `verify_seed.mjs` 的取样断言。
 - **SMK 的图片主机要换**：`iip.smk.dk` 在此网络 TCP 连上后无响应，`iip-thumb.smk.dk` 同 id 可用且支持到 `!2400,2400`。`CommonsImage.isSmkUrl/smkThumb` 已在 display/sized/highRes 三处统一改写，数据里保留原 URL，不要手工改数据。
@@ -43,7 +43,7 @@
 - 特展封面由 `scripts/build_cover_thumbnails.mjs` 生成到 `assets/covers/`（256px、索引 `covers/index.json`、按 sha1 命名）。**不要手工往目录里丢图**：`BundledCoversTest` 会校验索引里的每一条都指向真实小 JPEG、都确实是 256px 档、且都是 UI 真正会挂的封面。本项目为个人自用，**版权不作为排除理由**（故宫两张已随包，页面照常署名）；Cleveland / SMK 只是因为取不到小尺寸档才跳过。加新图源时先确认能取到 ≤64KB 的 thumbnail。
 - **加来源只能"等量替换"，不能扩容**（2026-11-27 起）：365 与配诗句数是一比一契约（`SeedImporter.require`、`SeedDatasetTest`、`poem_corpus.mjs` 三处都钉着），把总数改成 400 会同时打断导入、测试与诗库。正确的加法是 `scripts/rebalance_seed.mjs`：只替换"同一画家在本馆还有第二件"的冗余槽，新作年代必须落在原槽的时代块内。2.10 用它把 13 个 NGA 冗余槽换成了 SMK。
 - **改 seed 之后必跑 `node scripts/verify_all.mjs --fast`**（数据集 6 类不变量 + 9 馆各抽 2 张真图）。它比 `verify_seed.mjs` 多一条"方形像素占比 ≤5%"——旧的 `800×800` 假尺寸 bug 会在这里立刻爆出来。
-- 新增流派块要同步 `README.md` 的流派分布表（2.12 起 24 块：`丹麦黄金时代` 8 件、`丹麦现实主义` 9 件、`拉斐尔前派与学院派` 11 件、`巡回展览画派` 20 件；V&A 12 件、特列季亚科夫 23 件、NGA 167 件）。单个块的件数不要留 1 件——那看着像没做完，2.10 就把孤零零的 `学院派` 并进了 `拉斐尔前派与学院派`。加来源只走 `scripts/apply_swaps.mjs --batch <name>`（先 `--dry-run --report`），不要手改 `seed_paintings.json`：它把图字节、slot 类型、画家不消失、块不留 1 件这些不变量写在了脚本里。
+- 新增流派块要同步 `README.md` 的流派分布表（2.12 起 24 块：`丹麦黄金时代` 8 件、`丹麦现实主义` 9 件、`拉斐尔前派与学院派` 11 件、`巡回展览画派` 20 件；V&A 12 件、特列季亚科夫 23 件、NGA 167 件）。单个块的件数不要留 1 件——那看着像没做完，2.10 就把孤零零的 `学院派` 并进了 `拉斐尔前派与学院派`。加来源只走 `node scripts/seed.mjs add <batch> --dry-run --report`（引擎是 `scripts/apply_swaps.mjs`，批次在 `scripts/swaps/<batch>.mjs`），不要手改 `seed_paintings.json`：它把图字节、slot 类型、画家不消失、块不留 1 件这些不变量写在了脚本里。批次本身可用 `node scripts/seed.mjs new <batch>` 起步（会列出当前可退役的 NGA 冗余槽）。
 
 ## 桌面小组件约定（2026-11-15 起）
 
@@ -79,7 +79,7 @@
 
 - 用户把产品定位从「每天一幅名画」改成「每天一幅画」：**名气不是入选条件**，冷门佳作同样要推送、进特展。判断标准是「这幅画值不值得看一天」，不是「它够不够有名」。
 - 因此**不要**再按 `TIER1` 名人榜做硬过滤（它目前只用于排序，这是对的）；新增图源、替换作品时，优先补那些「本国重要、中文世界少人知」的作品，例如库因吉、萨夫拉索夫、列维坦、弗鲁贝尔。
-- 特列季亚科夫那 12 格**必须**由 `scripts/fix_tretyakov_works.mjs` 写入：`build_v3_seed.mjs` 只取 `my.tretyakov.ru` 首页，前九条是「现代艺术沙龙」室内照片、后三条是三张重复的《云》——那不是画。该脚本遍历全馆 1,763 件（36 页，带节流与重试），按 API id 精确取件，重跑 `build_v3_seed.mjs` 后必跑。
+- 特列季亚科夫条目现在由 `scripts/apply_swaps.mjs` 的批次按 API id 精确写入；旧 `fix_tretyakov_works.mjs` 已随 `build_v3_seed.mjs` 归档到 `scripts/archive/`。别再走首页取件：`my.tretyakov.ru` 首页前九条是「现代艺术沙龙」室内照片，后三条是三张重复的《云》——那不是画。
 - 应用名、通知渠道、相册目录、设置页文案统一为「每日一画」（包名 `com.dailymasterpiece.app` 与 `Daily Masterpiece` 的工程名不变）。相册目录改成 `Pictures/每日一画/`，升级前已保存的图仍在旧目录。
 - **大都会探索页的图片与轮播同源**：一律走 `CommonsImage.metApiImage(objectID)`（API 同域端点）。`MetMirror.resolve` / `primaryImageSmall` 两条老链路（Commons 与 images.metmuseum.org）在本网络都不可达，不要再改回去；`met_mirror.json` 只剩「id 列表」一个用途。
 

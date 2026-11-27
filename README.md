@@ -91,7 +91,7 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 
 - **不用截图**：离屏 Compose 需要真实 window 与 layout pass，无法在后台完成。`ShareCard` 直接在一个 `Canvas` 上用 `StaticLayout` 排版，在 IO 线程画完，因此可以后台生成、版式确定、不依赖当前屏幕尺寸与主题。
 - **取图**：`ShareComposer` 走 `CommonsImage.candidates()` 的候选链（最多 3 个 URL），解码上限约 1600px；取不到图不算失败——卡片照画，画框留空，标签本身仍值得分享。
-- **版式**（与 `scripts/preview_share_card.py` 一一对应，可用桌面预览校对）：黑框 + 黑卡纸装裱、顶部「每日一画」与日期、标题（超出 46 字符时摘掉 `…, from 一百景` 这类丛书尾巴）、画家、`年代 · 材质 · 馆藏`；**诗句从底部锚定**（`HEIGHT - 168 - 诗句块高度`），长竖构图也不会被挤掉；描述放在标签与诗句之间的剩余空间，够 2 行才放、最多 3 行，不够整段省略而不是留半句；页脚是「每天一件，慢慢看」与红色「画」印。
+- **版式**（与 `scripts/archive/preview_share_card.py`（已归档，仅作版式对照） 一一对应，可用桌面预览校对）：黑框 + 黑卡纸装裱、顶部「每日一画」与日期、标题（超出 46 字符时摘掉 `…, from 一百景` 这类丛书尾巴）、画家、`年代 · 材质 · 馆藏`；**诗句从底部锚定**（`HEIGHT - 168 - 诗句块高度`），长竖构图也不会被挤掉；描述放在标签与诗句之间的剩余空间，够 2 行才放、最多 3 行，不够整段省略而不是留半句；页脚是「每天一件，慢慢看」与红色「画」印。
 - **交付**：`FileProvider`（`${applicationId}.fileprovider`，`res/xml/file_paths.xml` 只暴露 `cache-path share/`）生成 `content://` 地址，`ACTION_SEND` + `EXTRA_STREAM` + `EXTRA_TEXT`，并同时写入 `ClipData`、在 chooser 上加 `FLAG_GRANT_READ_URI_PERMISSION`——只给 `EXTRA_STREAM` 时，微信一类目标会拿到图但读不出来。
 - **保存**：不下载、不联网。`MediaStoreSaver` 的 `toGallery()` 与「下载原图」共用同一条落盘路径（Android 10+ 用 `IS_PENDING` 写入并在失败时删掉孤儿行），卡片字节直接写入相册，文件名为 `每日一画-<标题>.jpg`（标题里的 `/ : * ? " < > |` 等换成 `_`）。成功后按钮变「已存到相册」，失败给一行提示。
 - **落盘**：`cacheDir/share/dailymasterpiece-<id>.jpg`，同一天重复分享/保存复用同一张，启动时清掉 24 小时前的旧卡。
@@ -168,7 +168,7 @@ UI 通过 `CachedArtworkImage` 把本地文件放在候选链首位，缓存落�
 
 数据管道：
 - `scripts/build_thematic_collections.mjs`：**唯一**的特展构建入口。纯离线、确定性、幂等，输入 `seed_paintings.json` + `nga_paintings.json`，输出裸数组 `collections.json`；`--dry-run` 只试算不写文件。任一展为空、出现重复作品或不可达 URL 都会直接构建失败，不会静默凑数；`--stats` 可以只看各主题的候选规模。
-- `scripts/expand_collections.mjs` / `scripts/build_collections_v3.mjs`：旧「一馆一展」时代的历史脚本，**不要再用于生成 `collections.json`**（后者会调 Yale Lux）。
+- `scripts/archive/expand_collections.mjs` / `scripts/archive/build_collections_v3.mjs`：旧「一馆一展」时代的历史脚本，**不要再用于生成 `collections.json`**（后者会调 Yale Lux）。
 - `CollectionDatasetTest` 守住每月一题、每展至少 1 件、全年 598 幅全局唯一（图片 / id / 作者+题名三重去重）、无匿名作者、题文与借展署名齐全、年代有序、图片域可达。
 
 ## 从标签继续
@@ -183,7 +183,7 @@ UI 通过 `CachedArtworkImage` 把本地文件放在候选链首位，缓存落�
 
 ## 技术栈
 
-Kotlin 2.4.21（AGP 9.5.1 内建 Kotlin，不再应用 `org.jetbrains.kotlin.android`）· Compose BOM 2026.09.00 · **Navigation 3 1.2.1**（类型化 NavKey 路由 + 每页签独立回退栈）· **Glance 1.2.0**（桌面小组件）· Room 2.8.5（KSP 2.3.14）· DataStore 1.3.0 · WorkManager 2.12.0 · Retrofit 3.0 + OkHttp 5.5.1 · Coil 3.6.3（KMP，网络栈为独立构件）· kotlinx.serialization 1.13.0 · coroutines 1.11.0 · Gradle 9.9.1 / JDK 17。全部为各仓库当前最新稳定版（`scripts/check_versions.sh` 一键复核）。
+Kotlin 2.4.21（AGP 9.5.1 内建 Kotlin，不再应用 `org.jetbrains.kotlin.android`）· Compose BOM 2026.09.00 · **Navigation 3 1.2.1**（类型化 NavKey 路由 + 每页签独立回退栈）· **Glance 1.2.0**（桌面小组件）· Room 2.8.5（KSP 2.3.14）· DataStore 1.3.0 · WorkManager 2.12.0 · Retrofit 3.0 + OkHttp 5.5.1 · Coil 3.6.3（KMP，网络栈为独立构件）· kotlinx.serialization 1.13.0 · coroutines 1.11.0 · Gradle 9.9.1 / JDK 17。全部为各仓库当前最新稳定版（`scripts/archive/check_versions.sh` 一键复核，已归档）。
 
 **Coil 3 迁移代价**：3.6 起 `OkHttpNetworkFetcher` 被标为 `@Deprecated(HIDDEN)`，无法再给图片请求注入自定义 OkHttp 客户端——图片走 ServiceLoader 默认栈，UA / 重试拦截器仅保留在 Retrofit 元数据链路上。特展的预下载因此走自建 `ExhibitionImageCache`（复用 `NetModule.shared`），UI 把本地 `File` 交给 Coil 解码；`proguard-rules.pro` 显式保留 `FileMapper` / `FileUriFetcher` / ServiceLoader 目标，避免 R8 把这条运行时模型链路裁掉。
 
@@ -227,7 +227,7 @@ adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 178 项单元测试（执行 3.9s）
+./gradlew :app:testDebugUnitTest          # 182 项单元测试（执行 3.9s）
 ./gradlew :app:compileDebugAndroidTestKotlin
 ./gradlew :app:assembleRelease            # 一并验证 R8 全模式下的本地文件解码链路
 node scripts/verify_all.mjs               # 一键验收：数据集不变量 + 9 馆真图可达 + 单测（--fast 跳过 Gradle）
@@ -238,24 +238,27 @@ node scripts/verify_all.mjs               # 一键验收：数据集不变量 + 
 ## 数据管线
 
 ```bash
-node scripts/build_curated_seed.mjs       # 唯一入口：按 23 个流派配额重建 365 幅（内联校验图片并量真实尺寸）
-node scripts/verify_seed.mjs              # 校验结构不变量并抽样检查图片
-node scripts/verify_all.mjs --fast        # 改过 seed 之后必跑：数据集 + 9 馆真图
-node scripts/rebalance_seed.mjs --dry-run # 等量替换冗余槽（本轮把 13 个 NGA 冗余槽换成 SMK；幂等，可重复跑）
+node scripts/seed.mjs build               # 唯一入口：按 24 个流派配额重建 365 幅（内联校验图片并量真实尺寸）
+node scripts/seed.mjs verify --fast       # 改过 seed 之后必跑：数据集 + 9 馆真图 + 单测
+node scripts/seed.mjs add <batch> --dry-run --report   # 加来源：先试算再落盘（批次在 scripts/swaps/<batch>.mjs）
+node scripts/seed.mjs new <batch>         # 起一个新批次：生成脚手架，并列出可退役的 NGA 冗余槽
+node scripts/seed.mjs batches             # 列出已有批次与各自的换片数
 node scripts/copywriter.mjs               # 重写 365 段解读（build_curated_seed 已会调用）
-python scripts/scan_tretyakov.py          # 重扫特列季亚科夫 1,913 条含 pictureBig 的条目
+python scripts/archive/scan_tretyakov.py          # 重扫特列季亚科夫 1,913 条含 pictureBig 的条目
 python scripts/measure_master_dims.py --write  # 重测 365 件的母版像素并写回 seed（IIIF info.json / 克利夫兰 API / 实测下载）
 python scripts/check_originals.py        # 逐馆取一件按下载规则取字节，核对尺寸与 seed 是否一致
 node scripts/build_thematic_collections.mjs --dry-run  # 试算 12 个主题展，不写文件
 node scripts/build_thematic_collections.mjs            # 重建 collections.json（纯离线、幂等）
 node scripts/build_cover_thumbnails.mjs                # 重新生成随包 44 张 256px 封面（约 825 KB）
-python scripts/preview_share_card.py 0 318 235         # 桌面预览分享卡（PIL 近似，坐标与 ShareCard 对齐）
+python scripts/archive/preview_share_card.py 0 318 235         # 桌面预览分享卡（PIL 近似，坐标与 ShareCard 对齐）
 python scripts/build_nga_index.py nga.zip # 由 NGA 开放数据生成随包索引
 ```
 
-`build_v3_seed.mjs`（旧「按馆别配额」入口）与 `build_m2_seed.mjs` 现在只作历史留存；重建日推一律走 `build_curated_seed.mjs`，它的输入是 `seed_canon.mjs` 里 22 个流派块的策展清单（每条 `[artistEn, 中文名, 标题提示, 来源, 年份?]`，来源取 `seed|nga|cle|va|tre`）。它把每条候选解析成真实馆藏条目、**在解析时就校验图片可达并量出 JPEG 宽高**；注意它量的是候选里那条 URL 的尺寸——对八个馆来说那就是 800px 展示图，所以量完还要跑 `measure_master_dims.py --write` 换成母版像素（2.5 起这条已成为固定两步，323 条 `imageWidth/imageHeight` 就是这一步纠正的）。`scripts/image_dims.json` 是全局尺寸缓存，`scripts/tretyakov_dims.json` 是那 18 张慢速量出来的俄国图尺寸，靠它们重建从 10 分钟降到约 1 分钟。
+`scripts/seed.mjs` 是这套管线的唯一入口，它只做转调，不复制逻辑：`build` → `build_curated_seed.mjs`、`verify` → `verify_seed.mjs` / `verify_all.mjs`、`rebalance` → `rebalance_seed.mjs`、`add` → `apply_swaps.mjs`。加**新来源**必须走 `add`，因为只有 `apply_swaps.mjs` 会在写盘前逐张校验图片魔数/字节数，并守「365 不扩容、画家不整位消失、流派块不留 1 件」这些不变量。
 
-特展构建细节见上文「每月特展 · 数据管道」：`build_thematic_collections.mjs` 是唯一入口，输入两份随包数据、输出 12×30 的裸数组；旧的 `expand_collections.mjs` / `build_collections_v3.mjs` 只作历史留存，不再生成 `collections.json`。
+`scripts/archive/build_v3_seed.mjs`（旧「按馆别配额」入口）与 `scripts/archive/build_m2_seed.mjs` 只作历史留存（已归档）；重建日推一律走 `build_curated_seed.mjs`，它的输入是 `seed_canon.mjs` 里 22 个流派块的策展清单（每条 `[artistEn, 中文名, 标题提示, 来源, 年份?]`，来源取 `seed|nga|cle|va|tre`）。它把每条候选解析成真实馆藏条目、**在解析时就校验图片可达并量出 JPEG 宽高**；注意它量的是候选里那条 URL 的尺寸——对八个馆来说那就是 800px 展示图，所以量完还要跑 `measure_master_dims.py --write` 换成母版像素（2.5 起这条已成为固定两步，323 条 `imageWidth/imageHeight` 就是这一步纠正的）。`scripts/image_dims.json` 是全局尺寸缓存，`scripts/tretyakov_dims.json` 是那 18 张慢速量出来的俄国图尺寸，靠它们重建从 10 分钟降到约 1 分钟。
+
+特展构建细节见上文「每月特展 · 数据管道」：`build_thematic_collections.mjs` 是唯一入口，输入两份随包数据、输出 12×30 的裸数组；旧的 `scripts/archive/expand_collections.mjs` / `build_collections_v3.mjs` 只作历史留存（已归档），不再生成 `collections.json`。
 
 `build_nga_index.py` 的输入取自 `github.com/NationalGalleryOfArt/opendata`（CC0）：
 
@@ -289,7 +292,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - **明尼阿波利斯（Mia）**：`search.artsmia.org/{query}` 匿名 Elasticsearch，查询词是路径段；响应不带图片链接，需用 `Cache_Location` + `Primary_RenditionNumber` 拼 `img.artsmia.org/web_objects_cache/...`（`_400.jpg` 网格 / `_full.jpg` 原图，实测可达）。每条查询客户端过滤 `public_access=1 + image=valid + rights_type="Public Domain"`（`painting` 检索前 200 条里仅约 138 条满足）。
 - **普希金博物馆（可选后续）**：官方 `pushkinmuseum.art/json/masterpieces.json` 可用（97 件杰作、55 幅绘画、双语字段、图片实测 200），量小，可按 NGA 模式做随包离线索引；文化部平台 opendata.mkrf.ru 直连超时，izi.Travel（导览）、PRO.Культура（活动，需 apiKey）、rusmuseumvrm（无 API）、冬宫（无公开 API）均不符合馆藏图片需求。
 - NGA 展厅是随包快照（2,916 幅），不是实时馆藏；新增作品需重跑脚本并重新打包。4,455 件绘画中仅 2,916 件有开放主图，标题与作者保留英文原文。
-- **耶鲁 Lux 的版权解析（历史问题，仍在应用内生效）**：旧的 10 月「英国水彩与透纳」月展曾因构建机静默丢弃全部候选，改用克利夫兰「纸上作品」替代展。根因不是 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement`，旧解析器只查顶层。`scripts/yale_lux.mjs` 已改为全文查找（并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。主题展重建后 `collections.json` 不再依赖 Lux，10 月已是「英国绘画：从庚斯博罗到透纳」；应用内耶鲁展厅走运行时 Lux 请求，与特展数据是两条独立链路。
+- **耶鲁 Lux 的版权解析（历史问题，仍在应用内生效）**：旧的 10 月「英国水彩与透纳」月展曾因构建机静默丢弃全部候选，改用克利夫兰「纸上作品」替代展。根因不是 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement`，旧解析器只查顶层。`scripts/archive/yale_lux.mjs` 曾改为全文查找（已归档）（并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。主题展重建后 `collections.json` 不再依赖 Lux，10 月已是「英国绘画：从庚斯博罗到透纳」；应用内耶鲁展厅走运行时 Lux 请求，与特展数据是两条独立链路。
 - **Wikimedia Commons 图源（现已退出数据链路）**：旧的 11 月「名作的源头」与早年的 Met 每日画作都依赖 Commons。`Special:FilePath` 只是到 `upload.wikimedia.org` 的 302，主站被阻断时连重定向都拿不到；`CommonsImage` 因此改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图，并给出「CDN 缩略图 → FilePath → 原图」回退链。主题特展与每日轮播现在都**不含任何 Commons URL**，`met_mirror.json` 与相关代码只为已撤下的大都会展厅保留，日常路径不再经过它。
 - **特展预缓存需要 Wi-Fi，只有封面随包**：`collections.json` 只有 URL，598 幅 640px 展墙图首次启动后在非计费网络下用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v3/`。首次冷启动、清过缓存、全程移动数据或完全离线时，本地文件尚未落盘，UI 会回退到网络候选链；**44 张随包封面在此刻接管**，特展条不再是空的，但看不清细节——那是 256px 占位图，不是正式展墙。只有克利夫兰的 4 格没有占位，仍靠网络。缓存总量 140MB / 700 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。查看详情 / 缩放 / 下载的高清大图始终走网络，不写入缓存。
 - **主题特展是随包快照**：12×30 幅全部来自随包的 365 幅每日 seed 与 NGA 2,916 幅开放数据索引（其中 291 幅来自 NGA），不是实时馆藏；「知名」由脚本内的名家白名单与主题画家名单决定，未接入外部权威名作榜单。新增或替换作品需重跑 `build_thematic_collections.mjs` 并重新打包。
