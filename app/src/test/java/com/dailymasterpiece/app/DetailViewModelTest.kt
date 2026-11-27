@@ -1,9 +1,11 @@
 package com.dailymasterpiece.app
 
+import com.dailymasterpiece.app.data.db.FavoriteDao
 import com.dailymasterpiece.app.data.db.Painting
 import com.dailymasterpiece.app.data.db.Poem
 import com.dailymasterpiece.app.data.download.CardSaver
 import com.dailymasterpiece.app.data.repo.ArtworkRepository
+import com.dailymasterpiece.app.data.repo.FavoritesRepository
 import com.dailymasterpiece.app.data.repo.PoemSource
 import com.dailymasterpiece.app.data.repo.Quality
 import com.dailymasterpiece.app.ui.detail.DetailViewModel
@@ -63,13 +65,15 @@ class DetailViewModelTest {
         poem: Poem? = null,
         share: StubShare = StubShare(),
         saver: StubSaver = StubSaver(),
+        favorites: FavoriteDao = FakeFavoriteDao(),
         vararg paintings: Painting
     ): Triple<DetailViewModel, StubShare, StubPoems> {
         val source = FakePaintings(paintings.toList())
         val poems = StubPoems(poem)
         val vm = DetailViewModel(
             source, poems, share, saver,
-            ArtworkRepository(source, FakeSettings(Quality.ORIGINAL), FakeDownloader())
+            ArtworkRepository(source, FakeSettings(Quality.ORIGINAL), FakeDownloader()),
+            FavoritesRepository(source, favorites)
         )
         return Triple(vm, share, poems)
     }
@@ -137,5 +141,29 @@ class DetailViewModelTest {
         val state = withTimeout(10_000) { vm.state.first { it.saveCardFailed } }
         assertFalse(state.cardSaved)
         assertNotNull(state.painting)
+    }
+
+    @Test
+    fun heartTogglesOnTheWallAndTheNextVisitReadsItBack() = runBlocking {
+        // Two screens over one dao: the second must read the row, not a flag.
+        val dao = FakeFavoriteDao()
+        val (vm, _, _) = viewModel(favorites = dao, paintings = arrayOf(painting(21)))
+        vm.load(21)
+        withTimeout(10_000) { vm.state.first { it.painting != null } }
+        assertFalse(vm.state.value.saved)
+
+        vm.toggleSaved()
+        withTimeout(10_000) { vm.state.first { it.saved && !it.togglingSave } }
+        assertTrue(vm.state.value.saved)
+
+        val (again, _, _) = viewModel(favorites = dao, paintings = arrayOf(painting(21)))
+        again.load(21)
+        val state = withTimeout(10_000) { again.state.first { it.painting != null } }
+        assertTrue(state.saved)
+
+        again.toggleSaved()
+        withTimeout(10_000) { again.state.first { !it.saved && !it.togglingSave } }
+        assertFalse(again.state.value.saved)
+        assertTrue(dao.stored.isEmpty())
     }
 }

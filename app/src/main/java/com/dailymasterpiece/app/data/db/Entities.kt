@@ -45,6 +45,16 @@ data class DailyHistory(
     val viewedAt: Long
 )
 
+/**
+ * A painting the reader kept. Keyed by painting, not by day: the same work can
+ * come back in a later year, and saving it twice should not create two rows.
+ */
+@Entity(tableName = "favorites")
+data class Favorite(
+    @PrimaryKey val paintingId: Int,
+    val savedAt: Long
+)
+
 @Entity(tableName = "explore_cache")
 data class ExploreCache(
     @PrimaryKey val sourceId: String,

@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,10 +55,13 @@ private val CHIP_GAP = 5.dp
  * — the gallery does not grade the visitor.
  */
 @Composable
-fun TimelineScreen(todayVm: TodayViewModel, onJump: () -> Unit) {
+fun TimelineScreen(todayVm: TodayViewModel, onJump: () -> Unit, onOpenDetail: (Int) -> Unit) {
     val container = (LocalContext.current.applicationContext as DailyApp).container
-    val vm: TimelineViewModel = viewModel(factory = vmFactory { TimelineViewModel(container.dailyRepository) })
+    val vm: TimelineViewModel = viewModel(
+        factory = vmFactory { TimelineViewModel(container.dailyRepository, container.favorites) }
+    )
     val s by vm.state.collectAsStateWithLifecycle()
+    val saved by vm.saved.collectAsStateWithLifecycle()
     val today by todayVm.state.collectAsStateWithLifecycle()
     val c = LocalThemeColors.current
 
@@ -71,6 +76,27 @@ fun TimelineScreen(todayVm: TodayViewModel, onJump: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(12.dp))
+        }
+
+        // The reader's own wall sits above the calendar: it is the only part of
+        // this page they built themselves, and it stays empty until they do.
+        if (saved.isNotEmpty()) {
+            Text(
+                "收藏 · ${saved.size}",
+                color = c.muted, fontSize = 9.sp, letterSpacing = 1.sp
+            )
+            Spacer(Modifier.height(8.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(saved, key = { it.painting.id }) { item ->
+                    SavedPlate(
+                        title = item.painting.title,
+                        artist = item.painting.artist,
+                        url = item.painting.commonsUrl,
+                        onClick = { onOpenDetail(item.painting.id) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(18.dp))
         }
 
         // Thirty chips cannot share one row, so the strip runs sideways and
@@ -151,6 +177,46 @@ private fun DayChip(
         Text(
             dayNum.toString(), color = if (selected) c.surface else c.ink,
             fontSize = 16.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+/**
+ * A saved painting on the reader's wall: the same miniature mounting as a
+ * catalogue row, one line of title and one of artist beneath it. Sized to
+ * about a third of a phone width so four or five are visible at once.
+ */
+@Composable
+private fun SavedPlate(
+    title: String,
+    artist: String,
+    url: String,
+    onClick: () -> Unit
+) {
+    val c = LocalThemeColors.current
+    Column(Modifier.width(78.dp).clickable(onClick = onClick)) {
+        Box(
+            Modifier.size(78.dp).background(c.frame)
+                .border(1.dp, Color.White.copy(alpha = 0.08f), RectangleShape)
+        ) {
+            Box(Modifier.matchParentSize().padding(4.dp).background(c.matBoard)) {
+                Box(Modifier.matchParentSize().border(1.dp, Color.White.copy(alpha = 0.10f), RectangleShape)) {
+                    AsyncImage(
+                        model = CommonsImage.sizedUrl(url, 200),
+                        contentDescription = title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.matchParentSize()
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            title, color = c.ink, fontSize = 9.5.sp, fontFamily = FontFamily.Serif,
+            maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            artist, color = c.muted, fontSize = 8.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
         )
     }
 }

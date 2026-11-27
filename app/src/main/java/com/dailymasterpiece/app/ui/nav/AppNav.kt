@@ -123,6 +123,13 @@ fun AppNav(jumpToToday: Int = 0) {
                         onJump = {
                             popToRoot(todayStack)
                             currentTab = Tab.TODAY.ordinal
+                        },
+                        // A saved painting opens on Today's stack so that back
+                        // returns to today's painting, not to the timeline.
+                        onOpenDetail = { id ->
+                            popToRoot(todayStack)
+                            todayStack.add(ArtworkDetailKey(id))
+                            currentTab = Tab.TODAY.ordinal
                         }
                     )
                 }

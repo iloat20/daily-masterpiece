@@ -29,7 +29,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dailymasterpiece.app.DailyApp
 import com.dailymasterpiece.app.data.repo.RoomPaintingSource
 import com.dailymasterpiece.app.data.repo.RoomPoemSource
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import com.dailymasterpiece.app.domain.Discovery
 import com.dailymasterpiece.app.ui.common.ArtworkViewer
 import com.dailymasterpiece.app.ui.common.Wings
@@ -55,7 +59,8 @@ fun DetailScreen(
                 RoomPoemSource(container.db.poemDao()),
                 container.shareComposer,
                 container.cardSaver,
-                container.artworkRepository
+                container.artworkRepository,
+                container.favorites
             )
         }
     )
@@ -92,7 +97,27 @@ fun DetailScreen(
             // Chinese name is a local transliteration they never match).
             val wing = Wings.of(p.museum)
             val artistQuery = Discovery.artistQuery(p.artist, p.artistEn)
-            ArtworkViewer(p.commonsUrl, height = 440, contentDescription = p.title)
+            // The heart rides on the mount's top-right corner rather than in a
+            // toolbar: this page has no chrome, and the gesture belongs to the
+            // artwork. A 38dp disc with a hairline reads as a museum label dot.
+            Box(Modifier.fillMaxWidth()) {
+                ArtworkViewer(p.commonsUrl, height = 440, contentDescription = p.title)
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(12.dp).size(38.dp)
+                        .clip(CircleShape)
+                        .background(c.surface.copy(alpha = 0.92f))
+                        .border(1.dp, c.ink.copy(alpha = 0.10f), CircleShape)
+                        .clickable(enabled = !s.togglingSave) { vm.toggleSaved() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        if (s.saved) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                        contentDescription = if (s.saved) "取消收藏" else "收藏",
+                        tint = if (s.saved) c.accent else c.ink,
+                        modifier = Modifier.size(17.dp)
+                    )
+                }
+            }
             Spacer(Modifier.height(18.dp))
             Text(p.title, color = c.ink, fontSize = 26.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
             Text(p.titleEn, color = c.muted, fontSize = 12.sp, fontStyle = FontStyle.Italic)

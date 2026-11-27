@@ -37,8 +37,8 @@ android {
         applicationId = "com.dailymasterpiece.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
-        versionName = "2.10"
+        versionCode = 16
+        versionName = "2.11"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Empty when no key is configured: the Smithsonian hall hides itself
         // instead of opening an empty room.
@@ -118,4 +118,10 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+}
+
+// Emit Room's schema so a hand-written migration can be diffed against the
+// table Room itself would generate (the v1 -> v2 favorites table).
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }

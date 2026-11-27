@@ -19,6 +19,7 @@ import com.dailymasterpiece.app.data.repo.ArtworkRepository
 import com.dailymasterpiece.app.data.repo.DailyRepository
 import com.dailymasterpiece.app.data.repo.Downloader
 import com.dailymasterpiece.app.data.repo.ExploreRepository
+import com.dailymasterpiece.app.data.repo.FavoritesRepository
 import com.dailymasterpiece.app.data.repo.FlowQualitySource
 import com.dailymasterpiece.app.data.repo.CollectionIndex
 import com.dailymasterpiece.app.data.repo.MetMirror
@@ -45,6 +46,7 @@ class AppContainer(app: Application, val appScope: CoroutineScope) {
 
     val seedReady = CompletableDeferred<Unit>()
     val dailyRepository: DailyRepository by lazy { DailyRepository(paintingSource, poemSource, historySource, seedReady) }
+    val favorites: FavoritesRepository by lazy { FavoritesRepository(paintingSource, db.favoriteDao()) }
     val artworkRepository: ArtworkRepository by lazy {
         ArtworkRepository(paintingSource, FlowQualitySource(settings), MediaStoreSaver(applicationContext))
     }

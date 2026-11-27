@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PaintingDao {
@@ -39,6 +40,22 @@ interface HistoryDao {
 
     @Query("SELECT * FROM history")
     suspend fun getAll(): List<DailyHistory>
+}
+
+@Dao
+interface FavoriteDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun add(f: Favorite)
+
+    @Query("DELETE FROM favorites WHERE paintingId = :id")
+    suspend fun remove(id: Int)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE paintingId = :id)")
+    suspend fun exists(id: Int): Boolean
+
+    /** Newest first: the strip on the timeline leads with what was just kept. */
+    @Query("SELECT * FROM favorites ORDER BY savedAt DESC")
+    fun observe(): Flow<List<Favorite>>
 }
 
 @Dao

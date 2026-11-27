@@ -3,6 +3,7 @@ package com.dailymasterpiece.app
 import com.dailymasterpiece.app.data.db.Painting
 import com.dailymasterpiece.app.data.db.Poem
 import com.dailymasterpiece.app.data.repo.DailyRepository
+import com.dailymasterpiece.app.data.repo.FavoritesRepository
 import com.dailymasterpiece.app.ui.timeline.TimelineViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +42,10 @@ class TimelineViewModelTest {
     @Test
     fun timelineCoversTheThirtyDaysEndingToday() = runBlocking {
         val repo = repository()
-        val state = withTimeout(10_000) { TimelineViewModel(repo).state.first { !it.loading } }
+        val state = withTimeout(10_000) {
+            TimelineViewModel(repo, FavoritesRepository(FakePaintings(emptyList()), FakeFavoriteDao()))
+                .state.first { !it.loading }
+        }
 
         val today = repo.todayEpochDay()
         assertEquals((0..29).map { today - it }, state.days.map { it.epochDay })

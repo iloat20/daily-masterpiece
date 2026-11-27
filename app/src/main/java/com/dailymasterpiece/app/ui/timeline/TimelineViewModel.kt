@@ -3,6 +3,8 @@ package com.dailymasterpiece.app.ui.timeline
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailymasterpiece.app.data.repo.DailyRepository
+import com.dailymasterpiece.app.data.repo.FavoriteItem
+import com.dailymasterpiece.app.data.repo.FavoritesRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,8 +37,19 @@ data class TimelineUiState(
 )
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-class TimelineViewModel(private val repo: DailyRepository) : ViewModel() {
+class TimelineViewModel(
+    private val repo: DailyRepository,
+    favorites: FavoritesRepository
+) : ViewModel() {
     private val retry = MutableStateFlow(0)
+
+    /**
+     * Live rather than part of [state]: unfavouriting on a detail page must
+     * empty the strip at the top without the reader pulling a refresh, and
+     * that page lives on another tab's backstack.
+     */
+    val saved: StateFlow<List<FavoriteItem>> = favorites.observe()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // A retry counter rather than a one-shot flow: a failed load must be
     // repeatable from the UI instead of leaving an empty screen forever.

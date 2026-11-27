@@ -7,6 +7,7 @@ import com.dailymasterpiece.app.data.db.Poem
 import com.dailymasterpiece.app.data.download.CardSaver
 import com.dailymasterpiece.app.data.download.cardFileName
 import com.dailymasterpiece.app.data.repo.ArtworkRepository
+import com.dailymasterpiece.app.data.repo.FavoritesRepository
 import com.dailymasterpiece.app.data.repo.PaintingSource
 import com.dailymasterpiece.app.data.repo.PoemSource
 import com.dailymasterpiece.app.ui.theme.ThemeColors
@@ -22,6 +23,10 @@ import java.io.File
 data class DetailUiState(
     val painting: Painting? = null,
     val poem: Poem? = null,
+    /** Whether this painting sits on the reader's own wall. */
+    val saved: Boolean = false,
+    /** Guards a double tap while the row is being written. */
+    val togglingSave: Boolean = false,
     val progress: Float? = null,
     val done: Boolean = false,
     /** True while the share card is being fetched and drawn. */
@@ -40,7 +45,8 @@ class DetailViewModel(
     private val poems: PoemSource,
     private val share: ShareCardMaker,
     private val cardSaver: CardSaver,
-    private val artwork: ArtworkRepository
+    private val artwork: ArtworkRepository,
+    private val favorites: FavoritesRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(DetailUiState())
     val state: StateFlow<DetailUiState> = _state
@@ -50,13 +56,37 @@ class DetailViewModel(
             val p = paintings.byId(id) ?: return@launch
             // The verse is paired by index, the same rule the daily pick uses.
             val poem = runCatching { poems.byIndex(id) }.getOrNull()
-            _state.value = DetailUiState(painting = p, poem = poem)
+            val saved = runCatching { favorites.isSaved(id) }.getOrDefault(false)
+            _state.value = DetailUiState(painting = p, poem = poem, saved = saved)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             // A corrupt/absent DB row must not crash the process; the screen
             // keeps its empty state instead of a hard close.
             android.util.Log.e("DetailViewModel", "load failed for $id", e)
+        }
+    }
+
+    /**
+     * Heart on the artwork. The repository returns the new state instead of the
+     * UI flipping an optimistic boolean, so a failed write simply leaves the
+     * heart where it was and the reader sees the truth.
+     */
+    fun toggleSaved() {
+        val current = _state.value
+        val painting = current.painting ?: return
+        if (current.togglingSave) return
+        _state.update { it.copy(togglingSave = true) }
+        viewModelScope.launch {
+            try {
+                val saved = favorites.toggle(painting.id)
+                _state.update { it.copy(saved = saved, togglingSave = false) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("DetailViewModel", "toggle favorite failed for ${painting.id}", e)
+                _state.update { it.copy(togglingSave = false) }
+            }
         }
     }
 
