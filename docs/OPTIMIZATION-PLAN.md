@@ -261,6 +261,7 @@ PASS — 365 paintings, 9 institutions, 279 painters
 | 1 | ~~**收藏**：`favorites` 表 + 详情页心形 + 时间线「收藏 · N」横条~~ **（2.11 已交付）** | 留存率最高的一刀 | 中（Room + UI + 1 套测试） | 低 |
 | 2 | ~~拆 `ExploreRepository`（一次一个馆）~~ **（已交付：1131 → 783 行，11 个 `*Mapper.kt`，182 测全绿）** | 加馆变成加文件 | 中 | 中（有 764 行测试兜底） |
 | 3 | 再替换 40 个 NGA 冗余槽（配额表 P1 行：SMK +12、Rijks +10、Getty +8、Tretyakov +6、V&A +4） | NGA 54% → 43% | 高（40 条描述） | 低 |
+| 3a | **已完成 12/40**：SMK 12 件（`scripts/swaps/p1-smk.mjs`，引擎 `scripts/apply_swaps.mjs`）— NGA 197→185、SMK 13→25、新增 `丹麦现实主义` 块 9 件、`丹麦黄金时代` 5→8 | NGA 50.7% | 每批约 3 小时 | 低 |
 | 4 | `scripts/seed.mjs` 四合一 + `add` 向导 | 增收效率 ×4 | 中 | 低 |
 | 5 | 归档 12 个一次性脚本 + 4 个中间 JSON | 仓库瘦 1.2MB，读的人不再迷路 | 低 | 低 |
 
