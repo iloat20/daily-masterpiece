@@ -22,8 +22,16 @@
 - 本项目为个人自用的非商业项目，不追求法律完备性；但不得在文档里把未获授权的内容描述成开放许可。
 - **定位是「不商用、只用于学习」**：README 开头、AGENT 本节、NOTICE 免责、PRIVACY 结尾、`LICENSE` 末尾的 project note、应用内 LegalScreen（许可段 + 页脚）都要能查到这句话。因此不要引入付费、内购、广告、统计/崩溃 SDK、应用商店元数据，也不要写「上架后如何变现」这类内容。
 
-## 每日轮播数据约定（2026-11-15 起）
+## 收藏约定（2026-11-27 起）
 
+- 收藏进 `favorites` 表（`paintingId` 主键 + `savedAt`），**不是放进 history**：history 回答"那天展了什么"，收藏回答"我想留什么"，两者语义不同，绝不合并。
+- 数据库升到 **v2**，`MIGRATION_1_2` 只 `CREATE TABLE favorites`。**永远不要用 `fallbackToDestructiveMigration`** 来省这一步：那会连读者的时间线一起清空，为了一颗心不值得。
+- 心形的状态**必须从库里读**（`FavoritesRepository.isSaved`），不做乐观翻转；写失败时心停在原地，读者看到的是事实。`toggle` 返回翻转后的状态，UI 不自己猜。
+- 时间线的收藏条是**活流**（`dao.observe()` 排序 `savedAt DESC`），在详情页取消收藏后不刷新也会立刻消失——详情页在另一个 tab 的返回栈上，不能指望页面重建。
+- 行的 `paintingId` 可能指向已被再平衡删掉的画：`observe()` 里查不到就**隐藏但不删除**（数据集若回滚，收藏自动复活）。
+- 收藏只覆盖随包的 365 幅（有 `id` 的画）。探索页的外部馆藏没有本地 id，**不要给它们加心**，除非先解决外部 id 的持久化。
+
+## 每日轮播数据约定（2026-11-15 起）
 - `seed_paintings.json` 里**不得出现 `upload.wikimedia.org`**（本网络不通）。新增图源前先在构建机 HEAD 一次，确认 200 再写数据。
 - 大都会的图片走 `https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image`（与 JSON 同域、返回 ~1200px JPEG），**不是** `images.metmuseum.org`（Imperva 后，TLS 直接断）。`primaryImage` 字段与各类镜像数据集都指向后者，别用。
 - **重跑 `build_v3_seed.mjs` 后必须再跑 `scripts/fix_met_images.mjs`**，否则 Met 条目会带着 Commons 链接回来。该脚本幂等，写盘前逐条 GET 校验（该端点冷请求偶发 500，脚本与 `CachedArtworkImage` 都带一次重试）。莫奈《睡莲》在 Met 是 restricted 无图，那一格固定为 NGA《日本桥》。

@@ -1,8 +1,24 @@
 # 每日一画 · 集成冒烟清单
 
-> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.10 (versionCode 15)**，最新状态以下面「自动化状态」「2.10 数据集再平衡」「2.9.1 版式」「2.9 取图三通道」为准。
+> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.11 (versionCode 16)**，最新状态以下面「自动化状态」「2.11 收藏」「2.10 数据集再平衡」为准。
 
 无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与单元测试、数据校验脚本均已通过（见下）。
+
+## 2.11 收藏（2026-11-27）
+
+- `favorites` 表：`paintingId` 主键 + `savedAt`；数据库 **v1 → v2**，`MIGRATION_1_2` 只建这一张表，history / explore_cache / paintings 全部原样保留（没有 `fallbackToDestructiveMigration`，升级不清库）。
+- 详情页画框右上角 38dp 圆盘：`FavoriteBorder` / `Favorite` 二态，墨色 ↔ 强调金；状态从 `FavoritesRepository.isSaved` 读，写失败时心停在原地，不做乐观翻转。
+- 时间线顶部「收藏 · N」横条：78dp 装裱小样 + 一行标题 + 一行画家，`LazyRow` 横向滚动；`dao.observe()` 是活流，取消收藏后立刻消失（详情页在另一个页签的返回栈上，不能等页面重建）。
+- 点收藏条 → `popToRoot(todayStack)` 后 push `ArtworkDetailKey` 并切到今日页签，返回键回到今天的画，不回时间线。
+- 被再平衡删掉的画：`observe()` 查不到就隐藏、不删行（数据集回滚时收藏自动复活）。
+- 包：`releases/DailyMasterpiece-v2.11-favorites-arm64.apk`，3,875,420 bytes，`versionCode=16 versionName=2.11`，V2 单签，SHA-256 `16d345c6…4728e38`。
+- 手动冒烟（逐项）：
+  - [ ] 覆盖安装 2.10 → 2.11：时间线里的历史**一条都不少**（v2 迁移只加表）；设置、主题、推送时间保持
+  - [ ] 详情页点心：变成实心金、再点回空心；杀掉进程重进，状态与上次一致（读的是库）
+  - [ ] 收藏 3 幅后进时间线：顶部出现「收藏 · 3」，按收藏时间**倒序**，点第一张进详情
+  - [ ] 在详情页取消收藏，返回时间线：那一张立刻消失、计数减一，无需下拉刷新
+  - [ ] 收藏横条滑到最右不卡顿（每张 78dp、只解码 200px 档，`CommonsImage.sizedUrl`）
+  - [ ] 收藏数为 0 时整块不出现（不是空标签、不是空白占位）
 
 ## 2.10 数据集再平衡 + 构建提速（2026-11-27）
 
@@ -66,11 +82,11 @@
 
 ## 自动化状态（当前）
 - `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleRelease`：BUILD SUCCESSFUL
-- `testDebugUnitTest`：**178 tests / 0 failures / 0 errors / 0 skipped**（2.9 新增 `WidgetCopyTest` 4 项：无画时不打状态行、状态行说的是失败不是异常、隔天只报日期、整行足够短；`CommonsImageTest` 新增 1 项钉住小组件的 800px 首请求就是存量 URL、回退只缩小不放大。此前：`TodayViewModelTest` 2 项钉住换日语义；`CollectionDatasetTest` 6 项；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
+- `testDebugUnitTest`：**182 tests / 0 failures / 0 errors / 0 skipped**（2.11 新增 4 项：`FavoritesRepositoryTest` 3 项——toggle 写/删并回报新状态、同一幅 REPLACE 成一行且置顶、画作已不在数据集时隐藏孤儿行；`DetailViewModelTest` 1 项——心形翻转后换一个页面重进仍读回已收藏，再点取消后库为空。此前：2.9 新增 `WidgetCopyTest` 4 项：无画时不打状态行、状态行说的是失败不是异常、隔天只报日期、整行足够短；`CommonsImageTest` 新增 1 项钉住小组件的 800px 首请求就是存量 URL、回退只缩小不放大。`TodayViewModelTest` 2 项钉住换日语义；`CollectionDatasetTest` 6 项；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 各展 29–88 件 / 共 598 幅**；图片 URL、work id、作者+题名三项各 598 个全局唯一；无匿名/泛称作者；每展 ≥8 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：`OK: 12 themes = 598 unique, signed works`，逐展 63/29/43/56/48/56/56/58/37/35/88/29（现实主义厅 56 件，含库因吉/萨夫拉索夫/谢罗夫）；重复运行写出的文件字节一致（确定性/幂等）；`--stats` 只打印各主题的候选规模
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2.10：**3,859,040 bytes**，已按历史命名复制为 `releases/DailyMasterpiece-v2.10-smk-arm64.apk`；其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内解包核对 `assets/seed_paintings.json` = 365 件 / 9 馆 / SMK 13 件，`assets/collections.json` = 12 展 / 598 幅
-- `apksigner verify --verbose`：2.10 包 V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `c7b609d55b87251bd3e15623c9285fff7f1adbcfa1cee73ac1097ae728ecbb81`；`aapt2 dump badging` 为 `versionCode=15 versionName=2.10`，`mapping.txt` 里 `WidgetSchedule$refreshInline$1` 与 `WidgetImageStore.fetchForRender` 均在（R8 未摘掉取图链路）
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2.11：**3,875,420 bytes**，已按历史命名复制为 `releases/DailyMasterpiece-v2.11-favorites-arm64.apk`；其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内解包核对 `assets/seed_paintings.json` = 365 件 / 9 馆 / SMK 13 件（422,271 bytes），`assets/collections.json` = 12 展 / 598 幅
+- `apksigner verify --verbose`：2.11 包 V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `16d345c6ad51a0750bfb02126664086d1d34e8a86050f9909488174464728e38`；`aapt2 dump badging` 为 `versionCode=16 versionName=2.11`，`mapping.txt` 里 `WidgetSchedule$refreshInline$1` 与 `WidgetImageStore.fetchForRender` 均在（R8 未摘掉取图链路）
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**9 个机构**（NGA 197 · Cleveland 95 · Getty 18 · Tretyakov 17 · **SMK 13** · V&A 8 · Rijks 6 · Met 6 · 故宫 5）、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
 - `node scripts/verify_all.mjs`：一条命令三阶段——数据集不变量（含"方形像素占比 ≤5%"，旧的 800×800 假尺寸会在这里爆）+ 9 馆各抽 2 张真图验 JPEG 魔数 + `testDebugUnitTest`，末行 `PASS — 365 paintings, 9 institutions, 279 painters`。Met 端点拒绝 Range（400），探测会自动回落到整取前 8 字节
