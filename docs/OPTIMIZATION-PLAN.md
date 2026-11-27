@@ -141,6 +141,8 @@ data/explore/
 
 风险控制：`MuseumSourcesTest`（764 行）+ `MetExploreTest`（107 行）覆盖了这些 mapper；拆完只跑 `:app:testDebugUnitTest` 即可判定。**一次只搬一个馆，搬完跑测，绿了再搬下一个**——不要一次性全搬。
 
+> **实际落地（比计划更省事）**：没有建 `explore/smk/` 这种子包，11 个 `*Mapper.kt` 全部留在 `data/repo/` 同一 package，成员从 `private` 改 `internal`。好处是零 import 改动、`MuseumSourcesTest` 对 `siQuery`/`miaQuery` 的 import 原样可用；等价于"加一个馆 = 加一个文件"。实测 `ExploreRepository.kt` 1131 → 783 行 / 54KB → 34.5KB，剩余部分是 11 个 `refresh*/search*` 编排方法 + 缓存层，mapper 已全部出离。代价：`classify` 是 Cleveland/Mia 共用的，落在 `ClevelandMapper.kt`（不是计划里的 `NgaMapper`），且 `metItems`/`gettyItems`/`luxWorkToItem` 因要联网留在仓库里——它们是"取数 + 映射"混合体，硬拆会引入回调，不划算。
+
 ### 4.2 数据管线：一个入口，四个子命令
 
 现状：`scripts/` 里 34 个文件，读的人不知道该跑哪个。目标：
@@ -257,7 +259,7 @@ PASS — 365 paintings, 9 institutions, 279 painters
 | # | 动作 | 收益 | 成本 | 风险 |
 |---|---|---|---|---|
 | 1 | ~~**收藏**：`favorites` 表 + 详情页心形 + 时间线「收藏 · N」横条~~ **（2.11 已交付）** | 留存率最高的一刀 | 中（Room + UI + 1 套测试） | 低 |
-| 2 | 拆 `ExploreRepository`（一次一个馆） | 加馆变成加文件 | 中 | 中（有 764 行测试兜底） |
+| 2 | ~~拆 `ExploreRepository`（一次一个馆）~~ **（已交付：1131 → 783 行，11 个 `*Mapper.kt`，182 测全绿）** | 加馆变成加文件 | 中 | 中（有 764 行测试兜底） |
 | 3 | 再替换 40 个 NGA 冗余槽（配额表 P1 行：SMK +12、Rijks +10、Getty +8、Tretyakov +6、V&A +4） | NGA 54% → 43% | 高（40 条描述） | 低 |
 | 4 | `scripts/seed.mjs` 四合一 + `add` 向导 | 增收效率 ×4 | 中 | 低 |
 | 5 | 归档 12 个一次性脚本 + 4 个中间 JSON | 仓库瘦 1.2MB，读的人不再迷路 | 低 | 低 |
