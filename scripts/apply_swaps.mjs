@@ -44,7 +44,12 @@ const headOk = async (url) => {
         if (method === 'GET') {
           const buf = Buffer.from(await r.arrayBuffer());
           if (!buf.subarray(0, 3).every((b, i) => b === [0xff, 0xd8, 0xff][i])) return { ok: false, why: `not JPEG (${ct})` };
-          if (buf.length < 8000) return { ok: false, why: `only ${buf.length}B` };
+          // Servers that honour Range answer 206 with a 1024-byte body, so the total
+          // size lives in Content-Range (`bytes 0-1023/425614`), not Content-Length.
+          const range = /\/(\d+)\s*$/.exec(r.headers.get('content-range') || '');
+          const total = range ? Number(range[1]) : Number(r.headers.get('content-length')) || buf.length;
+          if (total < 8000) return { ok: false, why: `only ${total}B` };
+          return { ok: true, bytes: total };
         }
         return { ok: true, bytes: r.headers.get('content-length') };
       } catch (e) {
