@@ -74,9 +74,12 @@ internal data class WidgetSnapshot(
         fun read(context: Context): WidgetSnapshot? {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val day = prefs.getLong(KEY_DAY, Long.MIN_VALUE)
-            val id = prefs.getInt(KEY_ID, 0)
+            // id 0 is a valid painting (the seed runs 0..364). Only a missing
+            // record may report -1; `<= 0` would resolve the pick on every
+            // render whenever the day's painting happened to be the first row.
+            val id = prefs.getInt(KEY_ID, -1)
             val url = prefs.getString(KEY_URL, null)
-            if (day == Long.MIN_VALUE || id <= 0 || url.isNullOrBlank()) return null
+            if (day == Long.MIN_VALUE || id < 0 || url.isNullOrBlank()) return null
             return WidgetSnapshot(
                 dayEpoch = day,
                 paintingId = id,

@@ -221,13 +221,25 @@ internal object WidgetImageStore {
             val deadline = SystemClock.elapsedRealtime() + budgetMs
             var failure = WidgetFetchState.TIMEOUT
             var detail = ""
-            for (candidate in CommonsImage.widgetCandidates(url, SOURCE_PX)) {
+            val candidates = CommonsImage.widgetCandidates(url, SOURCE_PX)
+            for ((index, candidate) in candidates.withIndex()) {
                 val remaining = deadline - SystemClock.elapsedRealtime()
                 if (remaining < MIN_CALL_MS) break
+                // Split the budget across the candidates instead of letting the
+                // first one eat all of it: a 800px request that times out on a
+                // cold museum resize otherwise leaves the 640/400 fallback no
+                // time at all, and the panel stays empty even though a smaller
+                // rendition would have answered. Equal slices keep the last
+                // candidate reachable; the worker's 90 s simply gives each one
+                // more room.
+                val slotsLeft = candidates.size - index
+                val allowance =
+                    if (slotsLeft <= 1) remaining
+                    else minOf(remaining, (remaining / slotsLeft).coerceAtLeast(MIN_CALL_MS))
                 // A blank or malformed row URL throws in OkHttp's builder;
                 // that must fail this candidate, not the whole render.
                 val attempt = runCatching {
-                    download(if (renderPath) renderClient else workerClient, candidate, target, remaining)
+                    download(if (renderPath) renderClient else workerClient, candidate, target, allowance)
                 }.getOrElse { Attempt.Failure }
                 when (attempt) {
                     is Attempt.Ok -> {
@@ -282,10 +294,17 @@ internal object WidgetImageStore {
                 }
                 val target = prewarmFile(context, paintingId)
                 val deadline = SystemClock.elapsedRealtime() + WORKER_FETCH_BUDGET_MS
-                for (candidate in CommonsImage.widgetCandidates(url, SOURCE_PX)) {
+                val candidates = CommonsImage.widgetCandidates(url, SOURCE_PX)
+                for ((index, candidate) in candidates.withIndex()) {
                     val remaining = deadline - SystemClock.elapsedRealtime()
                     if (remaining < MIN_CALL_MS) break
-                    if (download(workerClient, candidate, target, remaining) is Attempt.Ok) {
+                    // Same split as `ensure`: a hanging 800px resize must not
+                    // spend the whole 90 s and leave the thumb untried.
+                    val slotsLeft = candidates.size - index
+                    val allowance =
+                        if (slotsLeft <= 1) remaining
+                        else minOf(remaining, (remaining / slotsLeft).coerceAtLeast(MIN_CALL_MS))
+                    if (download(workerClient, candidate, target, allowance) is Attempt.Ok) {
                         // One day of warmth is all the panel can use; an
                         // abandoned pre-warm from an older day would linger.
                         dir(context).listFiles()

@@ -181,7 +181,7 @@ class CommonsImageTest {
         assertEquals(
             listOf(
                 "https://api.nga.gov/iiif/60f57752-0e44-477c-94e7-18cbf3a7d80f/full/!1000,1000/0/default.jpg",
-                nga,
+                "https://api.nga.gov/iiif/60f57752-0e44-477c-94e7-18cbf3a7d80f/full/!640,640/0/default.jpg",
                 "https://api.nga.gov/iiif/60f57752-0e44-477c-94e7-18cbf3a7d80f/full/!500,500/0/default.jpg"
             ),
             CommonsImage.widgetCandidates(nga, 1000)
@@ -199,17 +199,39 @@ class CommonsImageTest {
     @Test fun widgetAsksForItsOwnWidthFirst() {
         // The widget's source width is 800, and that is exactly the variant the
         // NGA rows already store: the first request must be the stored url
-        // itself, not a second render of the same pixels, and the fallback must
-        // shrink rather than grow. The pixel bus is the slow part of a widget
-        // update on a mobile network.
+        // itself, not a second render of the same pixels, and the fallbacks must
+        // shrink rather than grow. 640 is deliberately not 800/2: a 400px
+        // rendition on a 748px photo area reads visibly soft, so the middle
+        // step exists for hosts that are too slow at 800 but still can render.
         val nga = "https://api.nga.gov/iiif/60f57752-0e44-477c-94e7-18cbf3a7d80f/full/!800,800/0/default.jpg"
         assertEquals(800, WidgetImageStore.SOURCE_PX)
         assertEquals(
             listOf(
                 nga,
+                "https://api.nga.gov/iiif/60f57752-0e44-477c-94e7-18cbf3a7d80f/full/!640,640/0/default.jpg",
                 "https://api.nga.gov/iiif/60f57752-0e44-477c-94e7-18cbf3a7d80f/full/!400,400/0/default.jpg"
             ),
             CommonsImage.widgetCandidates(nga, WidgetImageStore.SOURCE_PX)
         )
+    }
+
+    private val tretyakov =
+        "https://cdn.tretyakov.ru/mytretyakov/25/c59b7bf7c82738c43f903d555ed3080b/c3bb578937b2f73315a7ebab091189b4.jpg"
+
+    @Test fun tretyakovWidgetPrefersTheThumbDerivative() {
+        // The big file is 2048px / 270–450 KB and the CDN occasionally resets
+        // the connection mid-body; the sibling `thumb/<name>_x2.jpg` is ~35 KB
+        // and answers in under two seconds. The widget tries it first, then
+        // falls back to the stored big file.
+        assertTrue(CommonsImage.isTretyakovUrl(tretyakov))
+        val thumb =
+            "https://cdn.tretyakov.ru/mytretyakov/25/c59b7bf7c82738c43f903d555ed3080b/thumb/c3bb578937b2f73315a7ebab091189b4_x2.jpg"
+        assertEquals(
+            listOf(thumb, tretyakov),
+            CommonsImage.widgetCandidates(tretyakov, WidgetImageStore.SOURCE_PX)
+        )
+        // Already a thumb: never double the `/thumb/` segment.
+        assertNull(CommonsImage.tretyakovThumb(thumb))
+        assertEquals(listOf(thumb), CommonsImage.widgetCandidates(thumb, WidgetImageStore.SOURCE_PX))
     }
 }

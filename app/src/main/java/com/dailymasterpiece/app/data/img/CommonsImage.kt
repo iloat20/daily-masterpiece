@@ -84,6 +84,23 @@ object CommonsImage {
      */
     fun isSmkUrl(url: String): Boolean = url.contains("iip.smk.dk") || url.contains("iip-thumb.smk.dk")
 
+    // Tretyakov serves a `big` file and, beside it, a `thumb/<name>_x2.jpg`
+    // derivative that is ~35 KB instead of 300–450 KB. The API exposes both;
+    // only the big one is stored in the seed, so the widget derives the thumb
+    // path. On a slow connection the thumb is the difference between a panel
+    // that paints and one that waits for the worker.
+    fun isTretyakovUrl(url: String): Boolean = url.contains("cdn.tretyakov.ru")
+
+    fun tretyakovThumb(url: String): String? {
+        if (!isTretyakovUrl(url) || url.contains("/thumb/")) return null
+        val slash = url.lastIndexOf('/')
+        if (slash <= 0) return null
+        val name = url.substring(slash + 1)
+        val dot = name.lastIndexOf('.')
+        if (dot <= 0) return null
+        return url.substring(0, slash + 1) + "thumb/" + name.substring(0, dot) + "_x2" + name.substring(dot)
+    }
+
     private fun smkThumb(url: String): String =
         if (url.contains("iip-thumb.smk.dk")) url else url.replace("iip.smk.dk", "iip-thumb.smk.dk")
 
@@ -177,14 +194,18 @@ object CommonsImage {
      */
     fun widgetCandidates(originalUrl: String, width: Int): List<String> = when {
         isCommonsUrl(originalUrl) -> candidates(originalUrl, width)
+        isTretyakovUrl(originalUrl) -> listOfNotNull(
+            tretyakovThumb(originalUrl),
+            originalUrl
+        ).distinct()
         isIiifUrl(originalUrl) -> listOf(
             sizedUrl(originalUrl, width),
-            originalUrl,
+            sizedUrl(originalUrl, minOf(width, 640)),
             sizedUrl(originalUrl, width / 2)
         ).distinct()
         isSmkUrl(originalUrl) -> listOf(
             sizedUrl(originalUrl, width),
-            originalUrl,
+            sizedUrl(originalUrl, minOf(width, 640)),
             sizedUrl(originalUrl, width / 2)
         ).distinct()
         isSmithsonianUrl(originalUrl) || isDpmUrl(originalUrl) -> listOf(
