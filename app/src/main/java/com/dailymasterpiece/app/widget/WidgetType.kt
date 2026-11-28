@@ -1,5 +1,6 @@
 package com.dailymasterpiece.app.widget
 
+import android.annotation.SuppressLint
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
@@ -69,6 +70,11 @@ internal object WidgetType {
         typeface = Typeface.create(Typeface.SERIF, if (bold) Typeface.BOLD else Typeface.NORMAL)
     }
 
+    // `Layout.BREAK_STRATEGY_HIGH_QUALITY` and `LineBreaker.BREAK_STRATEGY_HIGH_QUALITY`
+    // are the same int (1); newer lint runs spell the constant with the
+    // LineBreaker class, but that class is API 29 and StaticLayout.Builder is
+    // API 23. Suppress the spelling check rather than raise the API floor.
+    @SuppressLint("WrongConstant")
     private fun layout(text: String, paint: TextPaint, sizePx: Float, widthPx: Int): StaticLayout {
         paint.textSize = sizePx
         return StaticLayout.Builder.obtain(text, 0, text.length, paint, widthPx)
