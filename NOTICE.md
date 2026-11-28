@@ -38,7 +38,7 @@
 | 丹麦国家美术馆<br>Statens Museum for Kunst (SMK) | SMK Open API（匿名）+ `iip-thumb.smk.dk` IIIF 网关 | 公有领域作品 **CC0** | [smk.dk · SMK Open](https://www.smk.dk/en/article/smk-open/) |
 | 明尼阿波利斯艺术学院<br>Minneapolis Institute of Art | `search.artsmia.org` + `img.artsmia.org` | 公有领域作品 **CC0** | [artsmia.org/open-access](https://new.artsmia.org/open-access/) |
 | 大都会艺术博物馆<br>The Metropolitan Museum of Art | 对象 JSON + 同域图片端点 `/api/collection/v1/iiif/{objectID}/main-image`；`met_mirror.json` 保留 6 条 Commons 镜像备用 | 公有领域作品 **CC0**（6 件在轮播）；莫奈《睡莲》等被馆方标为 restricted 的作品没有图片 | [metmuseum.org · open access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) |
-| 耶鲁英国艺术中心<br>Yale Center for British Art | Lux / IIIF（`iiif.micr.io`） | 公有领域作品图像可自由使用，版权状态见每件 manifest 的 `Image Use Rights` | [lux.collections.yale.edu](https://lux.collections.yale.edu/) |
+| 耶鲁大学美术馆 / 英国艺术中心<br>Yale University Art Gallery · Yale Center for British Art | Lux / IIIF（`iiif.micr.io`） | 公有领域作品图像可自由使用，版权状态见每件 manifest 的 `Image Use Rights` | [artgallery.yale.edu](https://artgallery.yale.edu/) · [lux.collections.yale.edu](https://lux.collections.yale.edu/) |
 | 史密森尼学会<br>Smithsonian Institution | Open Access / EDAN（**需自备 api.data.gov key，未配置时该馆不显示**） | 开放数据与图像 **CC0** | [si.edu/openaccess](https://www.si.edu/openaccess) |
 | 故宫博物院<br>The Palace Museum | 数字文物库检索接口 | **版权归故宫博物院**，未提供开放许可；本项目仅作个人研习引用，不随仓库分发图像 | [digicol.dpm.org.cn](https://digicol.dpm.org.cn/) |
 | 特列季亚科夫画廊<br>The State Tretyakov Gallery | 官网检索接口 | **版权归馆方**，未提供开放许可；同上，个人研习引用 | [tretyakovgallery.ru](https://www.tretyakovgallery.ru/) |

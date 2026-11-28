@@ -31,6 +31,19 @@
 - 行的 `paintingId` 可能指向已被再平衡删掉的画：`observe()` 里查不到就**隐藏但不删除**（数据集若回滚，收藏自动复活）。
 - 收藏只覆盖随包的 365 幅（有 `id` 的画）。探索页的外部馆藏没有本地 id，**不要给它们加心**，除非先解决外部 id 的持久化。
 
+## 探索页搜索与馆名约定（2026-11-28 起）
+
+- **馆名只有一个来源：`domain/Museums.kt`**。`ExploreDetailScreen` 曾自己写一张 `when(prefix)` 表，漏了特展数据的 `ngaidx-` 前缀（NGA 随包索引），466/598 幅特展作品因此把克利夫兰当成来源；`Components.institutionShortName` 又漏了国家美术馆 / SMK / 故宫，日详情徽标显示 `OPEN ACCESS`。改任何馆名、徽标、权利行都先改这里，UI 不要再复制表。
+- **id 前缀就是唯一可持久馆别**：`ExploreCache` 没有 museum 列，Room 行只留 `sourceId`。`Museums.forId` 必须覆盖 `cleveland / met / va / rijks / getty / smk / dpm / nga / ngaidx / si / mia / tretyakov / yale`；克利夫兰的运行期 id 是裸数字（无 `-`），其余馆都带前缀。**未知前缀返回 `开放馆藏`，不要再默认克利夫兰**——错归属比不归属更糟。`MuseumsTest` 会遍历 `collections.json` 的 598 个 id，新增前缀不登记就红。
+- **馆藏权利按 NOTICE 逐馆写**：克利夫兰 / 荷兰国立 / NGA / SMK / Mia / Met / SI 是 `开放数据 · CC0`；Getty 是 `CC BY 4.0 · 需署名`；V&A 是 `公有领域图像 · 限非商业 API`；耶鲁按逐件 manifest；**故宫与特列季亚科夫是馆方版权，不能继承「开放数据 · 公共领域」**。特展墙签的 `credit` 含这两馆时，`exhibitionCredit` 会把「开放馆藏」降为「馆藏」；不要为了文案好听改回去。
+- 耶鲁展厅实际同时取 **YCBA（英国艺术中心）与 YUAG（大学美术馆）**（`YALE_UNITS`），归因必须两家都写。`Museums.YALE`、`NOTICE.md`、`LegalScreen` 与 README 展厅表已并列两家；只写 YCBA 是漏归因，新增 Yale 作品时不要只看 manifest 的 host 就以为是单一馆。
+- **浏览、搜索各自一个 loading 位**。旧的单个 `flags.loading` 有两个真实故障：browse 先返回会把仍在跑的搜索标成「已完成」，空网格闪一下「没有找到」；清空查询不会重置，离线空馆会一直转圈。`switchWing` 用 `refreshSeq`、`enqueueQuery` 用 `searchSeq`，只有当前序号能落状态。
+- **切展厅必须重建新馆的浏览池**。旧实现只在 query 为空时 `loadBrowse`，带着关键词切馆会把上一馆的 `all` 留在内存；清空搜索后，盖蒂 / V&A 的展厅里会露出克利夫兰的画。`switchWing` 现在无条件 `all=[] + loadBrowse()`，搜索另起；不要为了省一次请求改回条件加载。
+- **无结果就是无结果（degraded=false）**。搜索干净地返回空时不许拿 `cached(browseKey)` 冒充结果——旧逻辑会显示「离线 · 24 件」完全不相干的画，这正是被报的搜索 bug。只有**异常/离线**才回退缓存并标 `degraded=true`。宁可显示「没有找到」，也不要把浏览池伪装成命中。
+- **中文检索走 `ArtistAliases`**：西方馆只索引拉丁名，克利夫兰对「莫奈」会命中一幅描述里顺带提到 Monet 的中国山水（比空结果更糟）。仓库在 `search()` 前把常见中文译名换成馆方英文名（莫奈→Claude Monet；支持中圆点与变体，梵高 / 凡高 / 梵谷）；**故宫目录是中文，原样传**；纯中文且无别名词直接返回空、不请求接口。缓存 key 仍用读者输入的原文，不是译名。新增译名只加这张表，不要在 UI 层拼字符串。
+- 搜索缓存写库用 `store(..., keepExisting = true)`（DAO 的 `insertIfAbsent`）：`ExploreCache` 主键是作品 id，普通 REPLACE 会把浏览池已有的行挪进查询 key，搜索越多、离线展厅越空。浏览写库仍是 REPLACE，它是正本。
+- 回归钉在 `MuseumsTest`、`ArtistAliasesTest`、`ExploreViewModelTest`（切馆后清搜索不串馆、清空查询停转圈）与 `ExploreRepositoryTest`（干净空结果 / 中文转发 / 浏览行不被偷）。
+
 ## 每日轮播数据约定（2026-11-15 起）
 - `seed_paintings.json` 里**不得出现 `upload.wikimedia.org`**（本网络不通）。新增图源前先在构建机 HEAD 一次，确认 200 再写数据。
 - 大都会的图片走 `https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image`（与 JSON 同域、返回 ~1200px JPEG），**不是** `images.metmuseum.org`（Imperva 后，TLS 直接断）。`primaryImage` 字段与各类镜像数据集都指向后者，别用。

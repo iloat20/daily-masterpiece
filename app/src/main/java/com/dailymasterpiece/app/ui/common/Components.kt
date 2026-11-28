@@ -39,6 +39,7 @@ import com.dailymasterpiece.app.data.db.Painting
 import com.dailymasterpiece.app.data.db.Poem
 import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.data.repo.AppTheme
+import com.dailymasterpiece.app.domain.Museums
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 
 /**
@@ -51,17 +52,7 @@ fun galleryBrush(wall: Color, surface: Color): Brush = remember(wall, surface) {
     Brush.verticalGradient(listOf(wall, surface.copy(alpha = 0.30f), wall))
 }
 
-fun institutionShortName(museum: String): String = when {
-    museum.contains("大都会") -> "THE MET"
-    museum.contains("克利夫兰") -> "CLEVELAND"
-    museum.contains("维多利亚") -> "V&A"
-    museum.contains("荷兰") -> "RIJKSMUSEUM"
-    museum.contains("盖蒂") -> "GETTY"
-    museum.contains("明尼阿波利斯") -> "MIA"
-    museum.contains("特列季亚科夫") -> "TRETYAKOV"
-    museum.contains("耶鲁") -> "YALE"
-    else -> "OPEN ACCESS"
-}
+fun institutionShortName(museum: String): String = Museums.shortName(museum)
 
 @Composable
 fun SectionHeader(title: String, subtitle: String? = null, modifier: Modifier = Modifier) {

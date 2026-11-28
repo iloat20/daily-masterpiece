@@ -56,7 +56,11 @@ private val MUSEUMS = listOf(
     MuseumCredit("丹麦国家美术馆", "Statens Museum for Kunst", "SMK Open · 公有领域 CC0"),
     MuseumCredit("明尼阿波利斯艺术学院", "Minneapolis Institute of Art", "公有领域作品 CC0"),
     MuseumCredit("大都会艺术博物馆", "The Metropolitan Museum of Art", "Open Access CC0 · 6 件在轮播，图片走 API 端点"),
-    MuseumCredit("耶鲁英国艺术中心", "Yale Center for British Art", "Lux / IIIF · 公有领域可自由使用"),
+    MuseumCredit(
+        "耶鲁大学美术馆 / 英国艺术中心",
+        "Yale University Art Gallery · Yale Center for British Art",
+        "Lux / IIIF · 公有领域可自由使用"
+    ),
     MuseumCredit("史密森尼学会", "Smithsonian Institution", "Open Access · CC0（需自备 API key）"),
     MuseumCredit("故宫博物院", "The Palace Museum", "版权归故宫博物院 · 个人研习引用", open = false),
     MuseumCredit("特列季亚科夫画廊", "The State Tretyakov Gallery", "版权归馆方 · 个人研习引用", open = false)

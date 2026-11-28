@@ -63,6 +63,10 @@ interface ExploreDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<ExploreCache>)
 
+    /** Keeps a row another cache key already owns (browse before query). */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(items: List<ExploreCache>)
+
     @Query("SELECT * FROM explore_cache ORDER BY fetchedAt DESC LIMIT :limit")
     suspend fun recent(limit: Int): List<ExploreCache>
 

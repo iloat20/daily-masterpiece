@@ -40,8 +40,10 @@ data class ExploreItem(
 
 /**
  * Result of a browse/search call.
- * [degraded] means the network path failed (or returned nothing) and the list
- * comes from the offline cache instead.
+ * [degraded] means the network path failed and the list comes from the offline
+ * cache instead. A search that simply found nothing is empty and *not*
+ * degraded — substituting the hall's browse list there made unrelated works
+ * look like matches.
  */
 data class ExploreResult(
     val items: List<ExploreItem>,
@@ -105,46 +107,39 @@ class ExploreRepository(
     }
 
     /**
-     * Free-text search. Results are cached under `source:query`, so repeating a
-     * search is instant and works offline.
+     * Free-text search. Results are cached under `source:query` (the query the
+     * reader typed, not the translated one), so repeating a search is instant
+     * and works offline.
      */
     suspend fun search(source: String, query: String): ExploreResult {
         val q = query.trim()
         if (q.isBlank()) return browse(source)
         val key = sourceKey(source, q)
+        val term = searchTerm(source, q) ?: return ExploreResult(emptyList())
         return try {
             val items = when (source) {
-                SOURCE_MET -> searchMet(q)
-                SOURCE_VA -> searchVa(q)
-                SOURCE_RIJKS -> searchRijks(q)
-                SOURCE_GETTY -> searchGetty(q)
-                SOURCE_SMK -> searchSmk(q)
-                SOURCE_DPM -> searchDpm(q)
-                SOURCE_NGA -> ngaIndex?.search(q, SEARCH_LIMIT) ?: emptyList()
-                SOURCE_SI -> searchSi(q)
-                SOURCE_MIA -> searchMia(q)
-                SOURCE_TRETYAKOV -> searchTretyakov(q)
-                SOURCE_YALE -> searchYale(q)
-                else -> searchCleveland(q)
+                SOURCE_MET -> searchMet(term)
+                SOURCE_VA -> searchVa(term)
+                SOURCE_RIJKS -> searchRijks(term)
+                SOURCE_GETTY -> searchGetty(term)
+                SOURCE_SMK -> searchSmk(term)
+                SOURCE_DPM -> searchDpm(term)
+                SOURCE_NGA -> ngaIndex?.search(term, SEARCH_LIMIT) ?: emptyList()
+                SOURCE_SI -> searchSi(term)
+                SOURCE_MIA -> searchMia(term)
+                SOURCE_TRETYAKOV -> searchTretyakov(term)
+                SOURCE_YALE -> searchYale(term)
+                else -> searchCleveland(term)
             }
             if (items.isEmpty()) {
-                // Rijks has no keyword endpoint, NGA is searched locally
-                // against a bundled index, and Smithsonian's keyword search is
-                // narrow (3 Monet canvases exist in the whole institution): for
-                // these a miss must not masquerade as the browse list, or
-                // unrelated works would look like results. Tretyakov's `q` is
-                // likewise stored but ignored server-side.
-                val fallback = if (source == SOURCE_RIJKS || source == SOURCE_NGA ||
-                    source == SOURCE_SI || source == SOURCE_TRETYAKOV
-                ) {
-                    emptyList()
-                } else {
-                    // Prefer this query's cache, then the source's browse cache.
-                    cached(key).ifEmpty { cached(sourceKey(source)) }
-                }
-                ExploreResult(fallback, degraded = fallback.isNotEmpty())
+                // An honest miss. Rijks has no keyword endpoint, NGA is a
+                // bundled index and Smithsonian's keyword search is narrow, but
+                // the same rule now applies everywhere: borrowing the browse
+                // cache here used to dress a no-result query up as
+                // "离线 · 24 件" of completely unrelated works.
+                ExploreResult(emptyList())
             } else {
-                store(items, key)
+                store(items, key, keepExisting = true)
                 ExploreResult(items)
             }
         } catch (e: CancellationException) {
@@ -153,6 +148,19 @@ class ExploreRepository(
             val fallback = cached(key).ifEmpty { cached(sourceKey(source)) }
             ExploreResult(fallback, degraded = true)
         }
+    }
+
+    /**
+     * The spelling a hall can actually match. 故宫's catalogue is Chinese and
+     * keeps the query verbatim; every other hall indexes Latin names, so a
+     * known Chinese transliteration is translated and an unknown Chinese-only
+     * term becomes a clean miss rather than a free-text hit on some work whose
+     * description merely mentions the word.
+     */
+    private fun searchTerm(source: String, query: String): String? {
+        if (source == SOURCE_DPM) return query
+        ArtistAliases.english(query)?.let { return it }
+        return if (ArtistAliases.isUnsearchableHan(query)) null else query
     }
 
     // Query pictorial types only; a bare has_image/department query also returns
@@ -690,15 +698,22 @@ class ExploreRepository(
         return out
     }
 
-    private suspend fun store(items: List<ExploreItem>, key: String) {
+    /**
+     * [keepExisting] is used for query results: [ExploreCache]'s primary key is
+     * the artwork id, so a plain REPLACE would move a work that the browse pool
+     * already owns into the query key and slowly erode the hall's offline list.
+     * Browse stores still replace — they are the canonical copy.
+     */
+    private suspend fun store(items: List<ExploreItem>, key: String, keepExisting: Boolean = false) {
         val now = System.currentTimeMillis()
         // A REPLACE by primary key never removes rows that dropped out of the
         // new result, and the table used to grow with every distinct query.
         dao.deleteBySource(key)
         dao.pruneOlderThan(now - CACHE_TTL_MS)
-        dao.insertAll(items.map {
+        val rows = items.map {
             ExploreCache(it.id, key, it.title, it.artist, it.imageUrl, it.printUrl, it.category, now)
-        })
+        }
+        if (keepExisting) dao.insertIfAbsent(rows) else dao.insertAll(rows)
     }
 
     private suspend fun fetchType(type: String): List<ClevelandArtwork> {

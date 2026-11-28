@@ -188,7 +188,10 @@ fun ExploreScreen(
                     ) {
                         EmptyNotice(
                             text = when {
-                                !wing.searchable && s.query.isNotBlank() -> "该展厅不支持关键词检索"
+                                // Rijks / Tretyakov have no keyword endpoint: the
+                                // repository filters the works already on the wall.
+                                !wing.searchable && s.query.isNotBlank() ->
+                                    "该展厅只在已载入的展品中检索，换个关键词试试"
                                 s.query.isBlank() -> "此处暂无藏品"
                                 else -> "没有找到「${s.query.trim()}」"
                             },

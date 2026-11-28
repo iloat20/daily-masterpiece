@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import com.dailymasterpiece.app.data.repo.ArtCollection
+import com.dailymasterpiece.app.domain.Museums
 import com.dailymasterpiece.app.ui.common.CachedArtworkImage
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 
@@ -49,9 +50,20 @@ fun exhibitionWallBrush(dark: Color, light: Color): Brush =
  * Thematic shows borrow across collections, so the wall label carries a
  * data-driven credit ("14 位名家 · 3 家开放馆藏") instead of a single museum's
  * name. Old assets without a credit still read as a plain open-access hang.
+ *
+ * A show that borrows 故宫 or Tretyakov works must not call itself "开放馆藏":
+ * those images are museum copyright, not open data (NOTICE.md). Keep the
+ * phrase only when every work in the room really is openly licensed.
  */
-fun exhibitionCredit(collection: ArtCollection): String =
-    collection.credit.ifBlank { "OPEN ACCESS · CROSS-COLLECTION" }
+fun exhibitionCredit(collection: ArtCollection): String {
+    val credit = collection.credit.ifBlank { "OPEN ACCESS · CROSS-COLLECTION" }
+    if (collection.works.all { Museums.isOpenAccess(it.id) }) return credit
+    return when {
+        credit.contains("开放馆藏") -> credit.replace("开放馆藏", "馆藏")
+        credit.contains("OPEN ACCESS") -> credit.replace("OPEN ACCESS", "CROSS-COLLECTION")
+        else -> credit
+    }
+}
 
 /** Roman month numerals read as a museum's catalogue numbers. */
 private val ROMAN = listOf(

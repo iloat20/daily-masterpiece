@@ -39,12 +39,18 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
     private val results = MutableStateFlow<List<ExploreItem>>(emptyList())
     private val category = MutableStateFlow("全部")
     private val query = MutableStateFlow("")
-    private val flags = MutableStateFlow(false to false) // loading to loaded
+    // Browse and search load independently: one shared "loading" bit used to be
+    // cleared by whichever job finished first, so a search in flight could flash
+    // "没有找到" or leave the spinner stuck after the query was cleared.
+    private val browseLoading = MutableStateFlow(false)
+    private val searchLoading = MutableStateFlow(false)
+    private val loaded = MutableStateFlow(false)
     private val source = MutableStateFlow(ExploreRepository.SOURCE_CLEVELAND)
     private val degraded = MutableStateFlow(false)
     private var searchJob: Job? = null
     private var browseJob: Job? = null
     private var refreshSeq = 0
+    private var searchSeq = 0
     // Session-level memo: repeat searches are instant even before Room is hit.
     // Bounded LRU — a long browsing session used to keep every keyword's 40
     // items alive until the (long-lived) nav entry was popped.
@@ -58,7 +64,9 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
         results,
         category,
         query,
-        combine(flags, source, degraded) { f, s, d -> ExploreMeta(f.first, f.second, s, d) }
+        combine(browseLoading, searchLoading, source, degraded, loaded) { b, s, src, d, l ->
+            ExploreMeta(b || s, l, src, d)
+        }
     ) { browse, found, cat, q, meta ->
         val visible = if (q.isBlank()) ExploreFilter.apply(browse, cat, q) else found
         ExploreUiState(
@@ -91,7 +99,7 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
             if (source.value != initial) return@launch
             if (cached.isNotEmpty()) {
                 all.value = cached
-                flags.value = false to true
+                loaded.value = true
             } else {
                 loadBrowse()
             }
@@ -102,7 +110,7 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
         browseJob?.cancel()
         val src = source.value
         val seq = ++refreshSeq
-        flags.value = true to flags.value.second
+        browseLoading.value = true
         browseJob = viewModelScope.launch {
             try {
                 val res = repo.browse(src)
@@ -118,7 +126,10 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
                 Log.w(TAG, "browse failed for $src", e)
                 if (seq == refreshSeq && query.value.isBlank()) degraded.value = true
             } finally {
-                if (seq == refreshSeq) flags.value = false to true
+                if (seq == refreshSeq) {
+                    browseLoading.value = false
+                    loaded.value = true
+                }
             }
         }
     }
@@ -134,39 +145,41 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
      */
     fun applyRequest(sourceKey: String, queryText: String, categoryName: String) {
         category.value = categoryName.ifBlank { "全部" }
-        if (sourceKey.isNotBlank() && sourceKey != source.value) {
-            source.value = sourceKey
-            all.value = emptyList()
-            results.value = emptyList()
-            degraded.value = false
-            refreshSeq++
-            loadBrowse()
-        }
+        if (sourceKey.isNotBlank() && sourceKey != source.value) switchWing(sourceKey)
         enqueueQuery(queryText.trim(), 0L)
     }
 
-    private fun enqueueQuery(q: String, debounceMs: Long) {
+    private fun enqueueQuery(raw: String, debounceMs: Long) {
+        val q = raw
+        val previous = query.value
         query.value = q
+        // Keep the wall honest while the next results are loading: showing the
+        // previous keyword's works under the new keyword is a search bug even
+        // for the 350ms debounce window.
+        if (previous.trim() != q.trim()) results.value = emptyList()
         searchJob?.cancel()
+        val seq = ++searchSeq
         if (q.isBlank()) {
             results.value = emptyList()
             degraded.value = false
+            searchLoading.value = false
             return
         }
+        degraded.value = false
         val key = repo.sourceKey(source.value, q)
         memory[key]?.let {
             results.value = it
-            degraded.value = false
-            flags.value = false to true
+            searchLoading.value = false
+            loaded.value = true
             return
         }
         val src = source.value
+        searchLoading.value = true
         searchJob = viewModelScope.launch {
             if (debounceMs > 0) delay(debounceMs)
-            flags.value = true to flags.value.second
             try {
                 val res = repo.search(src, q)
-                if (query.value.trim() == q.trim() && source.value == src) {
+                if (seq == searchSeq && query.value.trim() == q.trim() && source.value == src) {
                     results.value = res.items
                     degraded.value = res.degraded
                     if (res.items.isNotEmpty() && !res.degraded) memory[key] = res.items
@@ -175,9 +188,12 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "search failed for $q", e)
-                if (query.value.trim() == q.trim()) degraded.value = true
+                if (seq == searchSeq && query.value.trim() == q.trim()) degraded.value = true
             } finally {
-                if (query.value.trim() == q.trim()) flags.value = false to true
+                if (seq == searchSeq) {
+                    searchLoading.value = false
+                    loaded.value = true
+                }
             }
         }
     }
@@ -186,24 +202,36 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
 
     fun refresh() {
         memory.clear()
-        if (query.value.isBlank()) loadBrowse() else setQuery(query.value)
+        // "重新检索" is an explicit retry, not typing: no debounce.
+        if (query.value.isBlank()) loadBrowse() else enqueueQuery(query.value, 0L)
     }
 
     fun setSource(s: String) {
         if (source.value == s) return
-        source.value = s
+        switchWing(s)
+        // Re-run whatever the user was doing against the new source.
+        val q = query.value
+        if (q.isNotBlank()) {
+            enqueueQuery(q, 0L)
+        } else {
+            searchJob?.cancel()
+            searchLoading.value = false
+        }
+    }
+
+    /**
+     * Every wing switch clears the old hall and warms the new one, even while a
+     * search is showing. The old code skipped the browse load in that case and
+     * kept the previous museum's pool in memory — clearing the search then
+     * revealed Cleveland works under a Getty / V&A chip.
+     */
+    private fun switchWing(target: String) {
+        source.value = target
         results.value = emptyList()
         degraded.value = false
+        all.value = emptyList()
         refreshSeq++
-        // Re-run whatever the user was doing against the new source.
-        if (query.value.isBlank()) {
-            all.value = emptyList()
-            loadBrowse()
-        } else {
-            val q = query.value
-            query.value = ""
-            setQuery(q)
-        }
+        loadBrowse()
     }
 
     fun setCategory(c: String) { category.value = c }

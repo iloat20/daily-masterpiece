@@ -51,6 +51,9 @@ class FakeClevelandApi(
 class FakeExploreDao : ExploreDao {
     val store = mutableMapOf<String, ExploreCache>()
     override suspend fun insertAll(items: List<ExploreCache>) { items.forEach { store[it.sourceId] = it } }
+    override suspend fun insertIfAbsent(items: List<ExploreCache>) {
+        items.forEach { if (!store.containsKey(it.sourceId)) store[it.sourceId] = it }
+    }
     override suspend fun recent(limit: Int) = store.values.sortedByDescending { it.fetchedAt }.take(limit)
     override suspend fun bySource(key: String, bareKey: String, limit: Int) =
         store.values.filter { it.source == key || it.source == bareKey }
@@ -215,13 +218,67 @@ class ExploreRepositoryTest {
     }
 
     @Test
-    fun searchEmptyFallsBackToBrowseCache() = runBlocking {
+    fun searchCleanMissIsEmptyAndNotDegraded() = runBlocking {
         val dao = FakeExploreDao()
-        dao.insertAll(listOf(ExploreCache("b1", "cleveland:", "Browse", "A", "https://x", "https://x", "油画", 1L)))
+        dao.insertAll(
+            listOf(
+                ExploreCache(
+                    "b1", "cleveland:", "Browse", "A", "https://x", "https://x", "油画",
+                    System.currentTimeMillis()
+                )
+            )
+        )
         val api = FakeClevelandApi(emptyMap())
         val res = ExploreRepository(api, dao).search(ExploreRepository.SOURCE_CLEVELAND, "zzz")
+        // A keyword that matched nothing must not be dressed up as the hall's
+        // browse cache ("离线 · 24 件"); that was the reported search bug.
+        assertTrue(res.items.isEmpty())
+        assertFalse(res.degraded)
+    }
+
+    @Test
+    fun searchDoesNotStealTheBrowseRowItReturns() = runBlocking {
+        val dao = FakeExploreDao()
+        dao.insertAll(
+            listOf(
+                ExploreCache(
+                    "11", "cleveland:", "Browse", "A", "https://x", "https://x", "油画",
+                    System.currentTimeMillis()
+                )
+            )
+        )
+        val api = FakeClevelandApi(
+            emptyMap(),
+            searchResults = mapOf("monet" to listOf(artwork(11, "European Painting", type = "Painting")))
+        )
+        ExploreRepository(api, dao).search(ExploreRepository.SOURCE_CLEVELAND, "monet")
+        // ExploreCache is keyed by artwork id alone; a plain REPLACE here would
+        // move the work from the hall's offline pool into this query's key.
+        assertEquals("cleveland:", dao.store["11"]?.source)
+    }
+
+    @Test
+    fun chineseArtistNameIsTranslatedBeforeTheApi() = runBlocking {
+        val api = FakeClevelandApi(
+            emptyMap(),
+            searchResults = mapOf("claude monet" to listOf(artwork(11, "European Painting", type = "Painting")))
+        )
+        val res = ExploreRepository(api, FakeExploreDao())
+            .search(ExploreRepository.SOURCE_CLEVELAND, "莫奈")
         assertEquals(1, res.items.size)
-        assertTrue(res.degraded)
+        assertEquals("Claude Monet", api.queries.last())
+    }
+
+    @Test
+    fun unknownChineseQueryKeepsTheApiUntouched() = runBlocking {
+        val api = FakeClevelandApi(emptyMap())
+        val res = ExploreRepository(api, FakeExploreDao())
+            .search(ExploreRepository.SOURCE_CLEVELAND, "山水")
+        // Free-text fields would match a work whose description merely mentions
+        // the word; a Chinese-only term with no alias is a clean miss instead.
+        assertTrue(res.items.isEmpty())
+        assertFalse(res.degraded)
+        assertTrue(api.queries.isEmpty())
     }
 
     @Test

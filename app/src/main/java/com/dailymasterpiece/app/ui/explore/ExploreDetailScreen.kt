@@ -26,6 +26,7 @@ import com.dailymasterpiece.app.DailyApp
 import com.dailymasterpiece.app.data.repo.Downloader
 import com.dailymasterpiece.app.data.repo.ExploreItem
 import com.dailymasterpiece.app.data.repo.ExploreRepository
+import com.dailymasterpiece.app.domain.Museums
 import com.dailymasterpiece.app.ui.common.ArtworkViewer
 import com.dailymasterpiece.app.ui.common.DownloadButton
 import com.dailymasterpiece.app.ui.common.EmptyState
@@ -98,30 +99,17 @@ fun ExploreDetailScreen(sourceId: String, onBack: () -> Unit) {
 
         val item = s.item
         if (item != null) {
-            // Cleveland ids carry no source prefix (bare numbers); every other
-            // source prefixes its id ("met-436535", "mia-10436", …).
-            val sourceCode = if (item.id.contains('-')) item.id.substringBefore('-') else "cleveland"
-            val museum = when (sourceCode) {
-                "met" -> "大都会艺术博物馆"
-                "va" -> "维多利亚与阿尔伯特博物馆"
-                "rijks" -> "荷兰国立博物馆"
-                "getty" -> "盖蒂博物馆"
-                "smk" -> "丹麦国家美术馆"
-                "dpm" -> "故宫博物院"
-                "nga" -> "国家美术馆（华盛顿）"
-                "si" -> "史密森尼美国艺术博物馆"
-                "mia" -> "明尼阿波利斯艺术学院"
-                "tretyakov" -> "特列季亚科夫画廊"
-                "yale" -> "耶鲁大学博物馆"
-                else -> "克利夫兰艺术博物馆"
-            }
+            // The id prefix is the only durable provenance on an ExploreItem
+            // (the Room row stores no museum column); Museums knows every
+            // prefix the mappers and collections.json actually emit.
+            val museum = Museums.forId(item.id)
             ArtworkViewer(item.imageUrl, height = 300, contentDescription = item.title)
             Spacer(Modifier.height(18.dp))
             Text(item.title, color = c.ink, fontSize = 24.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             Text(item.artist, color = c.muted, fontSize = 12.sp)
             Spacer(Modifier.height(10.dp))
-            SectionHeader("馆藏信息", "开放数据 · 公共领域")
+            SectionHeader("馆藏信息", Museums.rightsForId(item.id))
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                     .background(c.surface)
