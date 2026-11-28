@@ -64,15 +64,14 @@ class DailyScheduleTest {
         }
         val counts = museums.groupingBy { it }.eachCount()
         // No hall may arrive in a block: two days at most, and only where the
-        // numbers force it (the National Gallery holds 210 of 365 works).
+        // numbers force it (the National Gallery holds 157 of 365 works).
         assertNoBlock(museums, maxStreak, counts)
-        // Repeats cannot be zero: 210 works from one hall across 365 days means
-        // at least 210 - 155 = 55 same-hall neighbours. Per-hall pacing lands a
-        // little above that floor by occasionally letting a small hall take two
-        // days; a quarter of the year is the ceiling that would mean blocks are
-        // creeping back.
+        // Repeats cannot be zero: 157 works from one hall interleaved with 208
+        // others still force some same-hall neighbours. Per-hall pacing keeps
+        // them rare (9 in the current dataset); a quarter of the year is the
+        // ceiling that would mean blocks are creeping back.
         assertTrue(
-            "same museum on consecutive days $runs times (floor 55, ceiling ${real.size / 4})",
+            "same museum on consecutive days $runs times (ceiling ${real.size / 4})",
             runs <= real.size / 4
         )
     }

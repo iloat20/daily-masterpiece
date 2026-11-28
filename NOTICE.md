@@ -35,7 +35,7 @@
 | 荷兰国立博物馆<br>Rijksmuseum | OAI-PMH 数据接口 + IIIF | 公有领域作品 **Public Domain Mark / CC0** | [rijksmuseum.nl · data](https://www.rijksmuseum.nl/en/research/conduct-research/data) |
 | 华盛顿国家美术馆<br>National Gallery of Art | 随包开放数据索引 + `api.nga.gov` IIIF | 开放数据与公有领域图像 **CC0** | [nga.gov/open-access-images](https://www.nga.gov/open-access-images.html) |
 | 盖蒂博物馆<br>The J. Paul Getty Museum | `media.getty.edu` IIIF | Open Content Program，图像以 **CC BY 4.0** 提供（需署名） | [getty.edu · open content](https://www.getty.edu/projects/open-content-program/) |
-| 丹麦国家美术馆<br>Statens Museum for Kunst (SMK) | SMK Open API（匿名）+ `iip-thumb.smk.dk` IIIF 网关 | 公有领域作品 **CC0** | [smk.dk · SMK Open](https://www.smk.dk/en/article/smk-open/) |
+| 丹麦国立美术馆<br>Statens Museum for Kunst (SMK) | SMK Open API（匿名）+ `iip-thumb.smk.dk` IIIF 网关 | 公有领域作品 **CC0** | [smk.dk · SMK Open](https://www.smk.dk/en/article/smk-open/) |
 | 明尼阿波利斯艺术学院<br>Minneapolis Institute of Art | `search.artsmia.org` + `img.artsmia.org` | 公有领域作品 **CC0** | [artsmia.org/open-access](https://new.artsmia.org/open-access/) |
 | 大都会艺术博物馆<br>The Metropolitan Museum of Art | 对象 JSON + 同域图片端点 `/api/collection/v1/iiif/{objectID}/main-image`；`met_mirror.json` 保留 6 条 Commons 镜像备用 | 公有领域作品 **CC0**（6 件在轮播）；莫奈《睡莲》等被馆方标为 restricted 的作品没有图片 | [metmuseum.org · open access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) |
 | 耶鲁大学美术馆 / 英国艺术中心<br>Yale University Art Gallery · Yale Center for British Art | Lux / IIIF（`iiif.micr.io`） | 公有领域作品图像可自由使用，版权状态见每件 manifest 的 `Image Use Rights` | [artgallery.yale.edu](https://artgallery.yale.edu/) · [lux.collections.yale.edu](https://lux.collections.yale.edu/) |
@@ -47,15 +47,15 @@
 
 | 机构 | 每日轮播 | 主题特展 |
 |---|---:|---:|
-| 克利夫兰 | 98 | 56 |
-| V&A | 66 | 17 |
-| 荷兰国立 | 56 | 3 |
-| 华盛顿国家美术馆 | 41 | 472 |
-| 盖蒂 | 38 | 16 |
-| 丹麦 SMK | 20 | 6 |
-| 明尼阿波利斯 | 18 | 5 |
-| 特列季亚科夫 | 12 | — |
-| 故宫 | 10 | 10 |
+| 克利夫兰 | 95 | 56 |
+| V&A | 12 | 17 |
+| 荷兰国立 | 16 | 3 |
+| 华盛顿国家美术馆 | 157 | 472 |
+| 盖蒂 | 26 | 16 |
+| 丹麦 SMK | 25 | 6 |
+| 明尼阿波利斯 | — | 5 |
+| 特列季亚科夫 | 23 | 9 |
+| 故宫 | 5 | 10 |
 | 大都会 | **6** | 4 |
 
 大都会的 6 件走 API 同域的图片端点（`images.metmuseum.org` 不可达，但 `collectionapi.metmuseum.org` 可达）；第 7 格原为莫奈《睡莲》，因馆方标为 restricted、无公开图片，换成华盛顿国家美术馆的《日本桥》(1899)。
@@ -66,7 +66,7 @@
 
 | 数据集 | 元数据来源 | 权利状态 |
 |---|---|---|
-| `seed_paintings.json` | 上述各馆开放数据 | 元数据多为 CC0 / 公有领域。365 条 `description` 中，322 条的第二段据馆方公开文本改写（NGA 的流传与展览记录、克利夫兰的说明与流传记录、Getty 的作品说明、V&A 的 object history），**不是馆方官方译文**；其余 43 条为本项目原创的观看提示。改写段落的权利随原馆条款，见下节 |
+| `seed_paintings.json` | 上述各馆开放数据 | 元数据多为 CC0 / 公有领域。365 条 `description` 中，322 条的第二段据馆方公开文本改写（逐馆件数与来源见下节），**不是馆方官方译文**；其余 43 条为本项目原创的观看提示。改写段落的权利随原馆条款，见下节 |
 | `seed_poems.json` | 中国古典诗词 | 原作早已进入**公有领域**；选句、编号与配对为本项目原创，随 MIT |
 | `collections.json` | 由 `scripts/build_thematic_collections.mjs` 从上述两个数据集**纯离线**生成 | 作品元数据同上；12 个展的标题、导语、短句为**本项目原创**，随 MIT |
 | `nga_paintings.json` | NGA 开放数据（CC0） | **CC0**，可自由再分发；本项目仅保留检索必需字段 |
@@ -81,14 +81,17 @@
 
 | 来源 | 件数 | 原文本 | 权利状态 |
 |---|---:|---|---|
-| 华盛顿国家美术馆 | 210 | 开放数据 `objects.csv` 的 provenanceText、`objects_text_entries.csv` 的展览史 | CC0 |
+| 华盛顿国家美术馆 | 157 | 开放数据 `objects.csv` 的 provenanceText、`objects_text_entries.csv` 的展览史 | CC0 |
 | 克利夫兰艺术博物馆 | 89 | Open Access API 的 `description` 与 `provenance` | CC0 |
-| 盖蒂博物馆 | 18 | 藏品 IIIF manifest 的策展说明 | **CC BY 4.0**，需署名 The J. Paul Getty Museum |
-| 维多利亚与阿尔伯特博物馆 | 5 | API v2 的 `objectHistory`、`briefDescription` | API 限**非商业**用途 |
+| 盖蒂博物馆 | 26 | 藏品 IIIF manifest 的策展说明 | **CC BY 4.0**，需署名 The J. Paul Getty Museum |
+| 丹麦国立美术馆（SMK） | 25 | SMK Open API 的 object 文本 | CC0 |
+| 荷兰国立博物馆 | 10 | Linked Art / OAI-PMH 的馆方说明 | CC0 |
+| 维多利亚与阿尔伯特博物馆 | 9 | API v2 的 `objectHistory`、`briefDescription` | API 限**非商业**用途 |
+| 特列季亚科夫画廊 | 6 | `my.tretyakov.ru` 的英文展品说明 | 馆方版权 · 仅个人研习 |
 
 其余 43 件因馆方未提供可核实的作品史文本（或文本与随包元数据不符），仍使用项目原创的题材与技法提示。改写原则是只保留馆方文本中能核实的创作、流传与展览信息；馆方写作“可能”“据称”的地方，中文同样保留推测语气，不补写来源中没有的细节。
 
-**Getty 署名**：盖蒂的 18 条作品说明改写自 The J. Paul Getty Museum 的开放内容（CC BY 4.0）；如再分发这些段落，请保留馆名与 [Open Content Program](https://www.getty.edu/projects/open-content-program/) 链接。**V&A** 的 5 条仅限非商业使用。
+**Getty 署名**：盖蒂的 26 条作品说明改写自 The J. Paul Getty Museum 的开放内容（CC BY 4.0）；如再分发这些段落，请保留馆名与 [Open Content Program](https://www.getty.edu/projects/open-content-program/) 链接。**V&A** 的 9 条仅限非商业使用；**特列季亚科夫**的 6 条为馆方文本，仅个人研习，不随 MIT 再分发。
 
 ---
 

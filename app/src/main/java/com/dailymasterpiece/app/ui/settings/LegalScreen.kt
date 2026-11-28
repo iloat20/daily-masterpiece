@@ -53,7 +53,7 @@ private val MUSEUMS = listOf(
     MuseumCredit("荷兰国立博物馆", "Rijksmuseum", "公有领域作品 Public Domain / CC0"),
     MuseumCredit("华盛顿国家美术馆", "National Gallery of Art", "Open Access · CC0"),
     MuseumCredit("盖蒂博物馆", "The J. Paul Getty Museum", "Open Content · CC BY 4.0（署名）"),
-    MuseumCredit("丹麦国家美术馆", "Statens Museum for Kunst", "SMK Open · 公有领域 CC0"),
+    MuseumCredit("丹麦国立美术馆", "Statens Museum for Kunst", "SMK Open · 公有领域 CC0"),
     MuseumCredit("明尼阿波利斯艺术学院", "Minneapolis Institute of Art", "公有领域作品 CC0"),
     MuseumCredit("大都会艺术博物馆", "The Metropolitan Museum of Art", "Open Access CC0 · 6 件在轮播，图片走 API 端点"),
     MuseumCredit(
@@ -120,8 +120,8 @@ fun LegalScreen(onBack: () -> Unit) {
         SectionHeader("数据集", "随包 JSON + 44 张低清封面")
         Panel {
             Body("五个 JSON 只存公开元数据（标题、作者、年代、馆名）与指向馆方服务器的 URL，图像在运行时直接向各馆 CDN 请求。")
-            Body("365 条作品小史中，322 条据馆方公开文本改写：华盛顿国家美术馆 210 条（流传与展览记录，CC0）、克利夫兰 89 条（说明与流传记录，CC0）、盖蒂 18 条（策展说明，CC BY 4.0，需署名 The J. Paul Getty Museum）、V&A 5 条（object history，限非商业）。它们不是馆方官方译文；其余 43 条为项目原创的观看提示。")
-            Body("另有 44 张 256px 封面随包（约 798 KB），让特展条在首次启动或离线时也有画面；它们只作占位，正式展墙图仍走网络。其中故宫两件版权归馆方，仅作个人非商业使用。")
+            Body("365 条作品小史中，322 条据馆方公开文本改写：华盛顿国家美术馆 157 条（流传与展览记录，CC0）、克利夫兰 89 条（说明与流传记录，CC0）、盖蒂 26 条（策展说明，CC BY 4.0，需署名 The J. Paul Getty Museum）、丹麦国立美术馆 25 条（SMK Open，CC0）、荷兰国立博物馆 10 条（馆方说明，CC0）、V&A 9 条（object history，限非商业）、特列季亚科夫画廊 6 条（馆方文本，仅个人研习）。它们不是馆方官方译文；其余 43 条为项目原创的观看提示。")
+            Body("另有 44 张 256px 封面随包（约 0.8 MB），让特展条在首次启动或离线时也有画面；它们只作占位，正式展墙图仍走网络。其中故宫两件版权归馆方，仅作个人非商业使用。")
             Body("每日 365 条与特展 12 展（各展 29–88 件）由脚本纯离线生成；华盛顿国家美术馆的 2,916 条索引来自其开放数据（CC0）。")
             Body("古典诗词早已进入公有领域，选句与配对为本项目原创。", accent = true)
         }
