@@ -1,10 +1,27 @@
 # 每日一画 · 集成冒烟清单
 
-> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.12.3 (versionCode 20)**，最新状态以下面「自动化状态」「2.12.3 今日页画作喂给小组件」「2.12.2 小组件取图」「2.12.1 小组件快照」「2.12 数据集五批换片」「2.11 收藏」「2.10 数据集再平衡」为准。
+> 本清单自 M2 起累积，正文的「M2 交付」是该阶段的历史记录；**当前版本为 2.12.4 (versionCode 21)**，最新状态以下面「自动化状态」「2.12.4 探索页搜索与馆名」「2.12.3 今日页画作喂给小组件」「2.12.2 小组件取图」「2.12.1 小组件快照」「2.12 数据集五批换片」「2.11 收藏」「2.10 数据集再平衡」为准。
 
 无模拟器/真机接入，以下项需在设备上执行（`connectedDebugAndroidTest` + 手动）。构建与单元测试、数据校验脚本均已通过（见下）。
 
-## 2.12.3 今日页已取到的画直接喂给小组件（2026-11-28）
+## 2.12.4 探索页搜索与馆名（2026-11-28）
+
+- **症状**：① 在展厅里搜一个不存在的词，网格却出现一页与关键词无关的画，顶栏还写「离线 · 24 件」；② 带着搜索词切到另一个展厅，再清空搜索，新展厅名下露出上一馆的画；③ 搜「莫奈」/「梵高」这类中文名，要么空、要么只命中一幅描述里顺带提到该词的无关中国山水；④ 从特展点开一幅 NGA（`ngaidx-`）作品，馆藏信息写「克利夫兰艺术博物馆」；⑤ 日详情徽标在 NGA / SMK / 故宫的日子显示 `OPEN ACCESS`；⑥ 故宫、特列季亚科夫、Getty 的作品都顶着「开放数据 · 公共领域」。
+- **根因**：① `search()` 对除 Rijks/NGA/SI/Tretyakov 以外的馆，在**干净空结果**时仍用浏览缓存兜底并置 `degraded=true`，把「没搜到」伪装成「离线浏览」；② `setSource` 只在 query 为空时 `loadBrowse`，带查询切馆时 `all` 保留旧馆；③ 西方馆只索引拉丁名，Cleveland 的自由文本 `q=莫奈` 会命中描述里提到 Monet 的中国画；④ `ExploreDetailScreen` 自建前缀表没有 `ngaidx`，落到 `else` 克利夫兰；⑤ `institutionShortName` 只有八个分支；⑥ 详情页把权利行写死。
+- **修复**：`ExploreRepository.search` 干净空结果直接 `ExploreResult(emptyList())`，只有异常才回退缓存；`ExploreViewModel.switchWing` 无条件清 `all` 并 `loadBrowse`，浏览/搜索两个独立 loading + 序号防串；`ArtistAliases` 在请求前把常见中文译名换成馆方英文名（故宫原样、纯中文无别名直接空结果、缓存 key 用原文）；新增 `domain/Museums.kt` 统一馆名 / 徽标 / 权利 / id 前缀（含 `ngaidx`，未知前缀报「开放馆藏」），详情页与 `institutionShortName` 改为调用它；`exhibitionCredit` 对含故宫/特列季亚科夫的特展把「开放馆藏」降为「馆藏」。
+- **测试**：单测 **205 / 0 failures / 0 errors / 0 skipped**（新增 `MuseumsTest` 7、`ArtistAliasesTest` 5、`ExploreViewModelTest` 2，`ExploreRepositoryTest` 净增 3）。
+- 包：`releases/DailyMasterpiece-v2.12.4-explore-fixes-arm64.apk`，3,887,945 bytes，`versionCode=21 versionName=2.12.4`，V2 单签，SHA-256 `59464bd0…1bd6f1`。
+- 手动冒烟（逐项）：
+  - [ ] 克利夫兰搜「zzz」：只显示「没有找到「zzz」」，不再出现无关画作或「离线 · 24 件」
+  - [ ] 在克利夫兰搜「莫奈」，切到 V&A，再点清空：V&A 名下只出现 V&A 的作品；切回克利夫兰也应是克利夫兰
+  - [ ] 克利夫兰搜「莫奈」：出现莫奈相关作品，而不是一幅描述里提到 Monet 的中国山水；搜「山水」给空结果
+  - [ ] 故宫搜「江山」仍按中文命中（不能被别名层改写成英文）
+  - [ ] 打开任一 `ngaidx-` 特展作品：馆藏信息是「华盛顿国家美术馆」，不是克利夫兰
+  - [ ] 轮到 NGA / SMK / 故宫的日子：日详情画框右上徽标为 `NATIONAL GALLERY` / `SMK` / `PALACE MUSEUM`
+  - [ ] 打开 Getty 作品：权利行「CC BY 4.0 · 需署名」；故宫 / 特列季亚科夫：「馆方版权 · 仅个人研习」
+  - [ ] 点开「东亚线条」或「现实主义」特展：墙签不再写「N 家开放馆藏」
+  - [ ] 时间线回到昨天查看旧画：小组件仍显示今天的画（2.12.3 回归项）
+
 
 - **症状**：打开 App，今日页已经挂上当天的画，桌面小组件却还要几分钟才从占位变成画作。
 - **根因**：墙上的画（Coil，1080px）与面板的源图（`WidgetImageStore`，800px）是两条独立下载。面板那条在 Rijks 这类「每种尺寸都要重渲 14 645px 母版」的馆上，800 / 640 / 400 每个候选只分到约 6.6 秒（inline 总预算 20 秒），冷缓存 2.6–7.7 秒的 800px 经常让整段预算落空；`ensure` 失败后渲染兜底又被 `RETRY_GAP_MS`（60 秒）压住，worker 接着从 30 秒退避重来——App 里画画已经在了，桌面还空着。
@@ -146,12 +163,12 @@
 
 ## 自动化状态（当前）
 - `./gradlew :app:testDebugUnitTest :app:lintDebug :app:compileDebugAndroidTestKotlin :app:assembleRelease`：BUILD SUCCESSFUL
-- `testDebugUnitTest`：**188 tests / 0 failures / 0 errors / 0 skipped**（2.12.3 未加测试：桥接逻辑依赖 Android `Bitmap` 与 `Context`，真机冒烟项见上。2.12.2 更新 `CommonsImageTest` 3 项：NGA 1000 档候选为 1000/640/500、800 档为 800/640/400、Tretyakov thumb 优先且不重复 `/thumb/`。2.12.1 新增 `WidgetSnapshotTest` 5 项：同日同数据集新鲜、同日换数据集失效、跨日失效、预热明天有效、预热跨数据集失效。2.11 新增 4 项：`FavoritesRepositoryTest` 3 项——toggle 写/删并回报新状态、同一幅 REPLACE 成一行且置顶、画作已不在数据集时隐藏孤儿行；`DetailViewModelTest` 1 项——心形翻转后换一个页面重进仍读回已收藏，再点取消后库为空。此前：2.9 新增 `WidgetCopyTest` 4 项：无画时不打状态行、状态行说的是失败不是异常、隔天只报日期、整行足够短；`CommonsImageTest` 新增 1 项钉住小组件的 800px 首请求就是存量 URL、回退只缩小不放大。`TodayViewModelTest` 2 项钉住换日语义；`CollectionDatasetTest` 6 项；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
+- `testDebugUnitTest`：**205 tests / 0 failures / 0 errors / 0 skipped**（2.12.4 新增 `MuseumsTest` 7 项：598 个特展 id 全部有馆别、`ngaidx`→NGA、裸数字→Cleveland、未知前缀不猜、9 馆徽标、权利行、含版权馆的特展不称「开放馆藏」；`ArtistAliasesTest` 5 项：中文译名、圆点与变体、拉丁原样、未知中文空结果、歧义姓氏只认全名；`ExploreViewModelTest` 2 项：切馆后清搜索不串馆、清空查询停转圈；`ExploreRepositoryTest` 净增 3 项：干净空结果不伪「离线」、中文转发 Claude Monet、搜索不偷浏览行、未知中文不请求接口。2.12.3 未加测试：桥接逻辑依赖 Android `Bitmap` 与 `Context`，真机冒烟项见上。2.12.2 更新 `CommonsImageTest` 3 项：NGA 1000 档候选为 1000/640/500、800 档为 800/640/400、Tretyakov thumb 优先且不重复 `/thumb/`。2.12.1 新增 `WidgetSnapshotTest` 5 项：同日同数据集新鲜、同日换数据集失效、跨日失效、预热明天有效、预热跨数据集失效。2.11 新增 4 项：`FavoritesRepositoryTest` 3 项——toggle 写/删并回报新状态、同一幅 REPLACE 成一行且置顶、画作已不在数据集时隐藏孤儿行；`DetailViewModelTest` 1 项——心形翻转后换一个页面重进仍读回已收藏，再点取消后库为空。此前：2.9 新增 `WidgetCopyTest` 4 项：无画时不打状态行、状态行说的是失败不是异常、隔天只报日期、整行足够短；`CommonsImageTest` 新增 1 项钉住小组件的 800px 首请求就是存量 URL、回退只缩小不放大。`TodayViewModelTest` 2 项钉住换日语义；`CollectionDatasetTest` 6 项；`BundledCoversTest` 4 项守住 44 张随包封面；`ExhibitionImageCacheTest` 8 项，含预热计划、`Status.paused`、640px 落盘 URL 与「移动数据零请求 → Wi-Fi 续传」离线拦截器回归）
 - `collections.json` 校验：**12 个主题展 / 各展 29–88 件 / 共 598 幅**；图片 URL、work id、作者+题名三项各 598 个全局唯一；无匿名/泛称作者；每展 ≥8 位画家；按年代有序；8 个图片域全部实测 200/206；**不含 `upload.wikimedia.org`**
 - `node scripts/build_thematic_collections.mjs --dry-run`：`OK: 12 themes = 598 unique, signed works`，逐展 63/29/43/56/48/56/56/58/37/35/88/29（现实主义厅 56 件，含库因吉/萨夫拉索夫/谢罗夫）；重复运行写出的文件字节一致（确定性/幂等）；`--stats` 只打印各主题的候选规模
-- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2.12.3：**3,887,944 bytes**，已按历史命名复制为 `releases/DailyMasterpiece-v2.12.3-widget-handover-arm64.apk`；其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内解包核对 `assets/seed_paintings.json` = 365 件 / 9 馆 / 296 画家 / 24 流派（431,753 bytes），`assets/collections.json` = 12 展 / 598 幅
-- `apksigner verify --verbose`：2.12.3 包 V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `4ae28c708f118a68ad3ceb33b135dda2186a2f41c1ee49221dcc9445fa456869`；`aapt2 dump badging` 为 `versionCode=20 versionName=2.12.3`，`mapping.txt` 里 `WidgetSchedule.onTodayPaintingLoaded` 与 `WidgetImageStore$storeFromApp` 均在（R8 未摘掉新的桥接链路）
-- `lintDebug`：0 error（36 warnings / 3 hints，均为既有 targetSdk、属性 API 级别等提示）；2.12.3 顺手修掉本机 `local.properties` 的 `PropertyEscape` 旧模型误报（文件改为转义写法 + LF，`.gitignore` 已忽略）与 `WidgetType` 里 `Layout.BREAK_STRATEGY_HIGH_QUALITY` 的 `WrongConstant` 误报（`@SuppressLint`，常量数值与 `LineBreaker` 一致，不抬 API 下限）
+- `./gradlew :app:assembleRelease`：R8 全模式 + `shrinkResources` + arm64 split，产出 `app/build/outputs/apk/release/app-arm64-v8a-release.apk`（2.12.4：**3,887,945 bytes**，已按历史命名复制为 `releases/DailyMasterpiece-v2.12.4-explore-fixes-arm64.apk`；其中 44 张随包封面 825 KB）；`proguard-rules.pro` 显式保留 Coil 的 `FileMapper` / `FileUriFetcher` / `AssetUriFetcher` / OkHttp ServiceLoader 目标，`mapping.txt` 中这些类均保持原名未混淆；APK 内解包核对 `assets/seed_paintings.json` = 365 件 / 9 馆 / 296 画家 / 24 流派（431,753 bytes），`assets/collections.json` = 12 展 / 598 幅
+- `apksigner verify --verbose`：2.12.4 包 V2 签名有效，单签 `CN=Daily Masterpiece`，SHA-256 `59464bd088637492a3df7e2d8fdf315762a409ea04e0d03ee00f21bfad1bd6f1`；`aapt2 dump badging` 为 `versionCode=21 versionName=2.12.4`
+- `lintDebug`：0 error（36 warnings / 3 hints，均为既有 targetSdk、属性 API 级别等提示；2.12.4 无新增告警）；2.12.3 已修掉本机 `local.properties` 的 `PropertyEscape` 旧模型误报（文件改为转义写法 + LF，`.gitignore` 已忽略）与 `WidgetType` 里 `Layout.BREAK_STRATEGY_HIGH_QUALITY` 的 `WrongConstant` 误报（`@SuppressLint`，常量数值与 `LineBreaker` 一致，不抬 API 下限）
 - `compileDebugAndroidTestKotlin`：通过（SeedImportTest 2 / SettingsRepositoryTest 3 / AppNavTest 2 已编译，未在有设备上运行）
 - `node scripts/verify_seed.mjs`：365 幅 / 365 句、**9 个机构**（NGA 157 · Cleveland 95 · Getty 26 · SMK 25 · 特列季亚科夫 23 · 荷兰国立 16 · V&A 12 · Met 6 · 故宫 5）、296 位画家、24 个流派块、id 与 pairIndex 连续、无重复 URL 与诗句、无 `[object Object]`/HTML 残留；四类来源各抽 8 组（Cleveland web+print、V&A display+高解、Rijks display+高解、Getty display+高解）全部可达。Getty 的高解现在按 `full/max`（原生）校验，因为 Getty 对超出原图尺寸的 `!w,h` 直接返回 400
 - `node scripts/verify_all.mjs`：一条命令三阶段——数据集不变量（含"方形像素占比 ≤5%"，旧的 800×800 假尺寸会在这里爆）+ 9 馆各抽 2 张真图验 JPEG 魔数 + `testDebugUnitTest`，末行 `PASS — 365 paintings, 9 institutions, 296 painters`。Met 端点拒绝 Range（400），探测会自动回落到整取前 8 字节
