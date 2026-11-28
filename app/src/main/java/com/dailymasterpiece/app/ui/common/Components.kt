@@ -145,7 +145,11 @@ fun PaintingMount(
 fun PaintingFrame(
     url: String,
     modifier: Modifier = Modifier,
-    height: Int = 260
+    height: Int = 260,
+    // Fires with the decoded frame every time one paints. The 今日 page uses it
+    // to hand the same bitmap to the desktop widget, so the panel does not
+    // fetch the museum file a second time (see WidgetSchedule.onTodayPaintingLoaded).
+    onLoaded: ((android.graphics.Bitmap) -> Unit)? = null
 ) {
     val c = LocalThemeColors.current
     var error by remember(url) { mutableStateOf(false) }
@@ -191,7 +195,12 @@ fun PaintingFrame(
                 loaded = true
                 // Cache the decoded bitmap so the frame keeps its picture
                 // on the next url change instead of falling back to a spinner.
-                (it.result.image as? coil3.BitmapImage)?.bitmap?.asImageBitmap()?.let { bmp -> onWall = bmp }
+                (it.result.image as? coil3.BitmapImage)?.bitmap?.let { bmp ->
+                    onWall = bmp.asImageBitmap()
+                    // Same pixels, already paid for: the widget reuses them
+                    // instead of issuing its own 800px museum request.
+                    runCatching { onLoaded?.invoke(bmp) }
+                }
             },
             onError = {
                 loading = false

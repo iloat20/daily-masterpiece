@@ -19,6 +19,7 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.concurrent.TimeUnit
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * Bump when [WidgetArt.photo]/[WidgetArt.wall] output or the panel geometry
@@ -83,6 +84,9 @@ internal object WidgetImageStore {
 
     /** One automatic retry per minute: a resize burst must not re-download. */
     private const val RETRY_GAP_MS = 60_000L
+
+    /** Quality of the JPEG the app hands over; a painting is opaque, so 90 is lossless enough. */
+    private const val STORE_QUALITY = 90
 
     /** One fetch at a time: placement, a resize, the nightly run and the
      *  render all collide. */
@@ -185,6 +189,91 @@ internal object WidgetImageStore {
         }
         if (!online(context)) return record(context, WidgetFetchState.OFFLINE)
         return ensure(context, paintingId, url, RENDER_FETCH_BUDGET_MS, renderPath = true)
+    }
+
+    /**
+     * Takes the painting the app has already decoded on screen.
+     *
+     * The 今日 page and the panel used to fetch the same museum file twice — Coil
+     * at 1080px for the wall, this store at 800px for the widget. On a host that
+     * re-renders a 14 645px master for every size (Rijks needs 2.6–7.7 s for its
+     * cold 800px), the second request is exactly why the panel stayed a
+     * placeholder for minutes after the painting was already hanging in the app.
+     * Handing the decoded bitmap over removes that request: the bytes have been
+     * proven reachable and decoded, so the panel only has to bake its crop.
+     *
+     * Never called with a painting the widget does not already agree is today's
+     * (the caller checks the snapshot), so the write cannot replace today's
+     * source with an archived day's pick.
+     *
+     * This write deliberately does **not** take the download [mutex]: the
+     * worker may be holding it for up to its ninety-second budget on the very
+     * museum host that is slow today, and waiting there would recreate the
+     * minutes-long blank this hand-over exists to remove. The bytes are written
+     * to a uniquely named temp file and renamed into place, which is atomic for
+     * readers; a concurrent download of the same painting writes the same
+     * source, so whichever rename lands last is still today's painting.
+     */
+    suspend fun storeFromApp(context: Context, paintingId: Int, source: Bitmap): WidgetFetchRecord =
+        withContext(Dispatchers.IO) {
+            if (hasSource(context, paintingId)) return@withContext record(context, WidgetFetchState.READY)
+            try {
+                val target = sourceFile(context, paintingId)
+                // RemoteViews cannot carry a hardware bitmap, and the crop is
+                // baked from a software decode anyway; copy it before compressing.
+                val software = if (source.config == Bitmap.Config.HARDWARE) {
+                    source.copy(Bitmap.Config.ARGB_8888, false)
+                        ?: return@withContext record(context, WidgetFetchState.ERROR, "hardware copy")
+                } else {
+                    source
+                }
+                val stored = runCatching { scaleForStore(software) }.getOrDefault(software)
+                val tmp = File(target.parentFile, target.name + ".part-app" + System.nanoTime())
+                var written = false
+                try {
+                    written = tmp.outputStream().use {
+                        stored.compress(Bitmap.CompressFormat.JPEG, STORE_QUALITY, it)
+                    }
+                } catch (e: IOException) {
+                    Log.w(TAG, "could not write the app's bitmap for painting $paintingId", e)
+                } finally {
+                    if (stored !== software) stored.recycle()
+                    if (software !== source) software.recycle()
+                }
+                if (!written || tmp.length() <= 0L) {
+                    runCatching { tmp.delete() }
+                    return@withContext record(context, WidgetFetchState.ERROR, "compress")
+                }
+                if (!tmp.renameTo(target)) {
+                    target.delete()
+                    if (!tmp.renameTo(target)) {
+                        runCatching { tmp.delete() }
+                        return@withContext record(context, WidgetFetchState.ERROR, "rename")
+                    }
+                }
+                pruneOthers(context, paintingId)
+                record(context, WidgetFetchState.READY)
+            } catch (e: IOException) {
+                Log.w(TAG, "could not store the app's painting $paintingId", e)
+                record(context, WidgetFetchState.ERROR)
+            }
+        }
+
+    /**
+     * Keeps the hand-over in the same size class as a downloaded source: the
+     * decoder caps its work at [MAX_PX], so a 1080px frame from the wall is
+     * stored as-is and a tablet-sized decode is shrunk first.
+     */
+    private fun scaleForStore(source: Bitmap): Bitmap {
+        val longest = max(source.width, source.height)
+        if (longest <= MAX_PX) return source
+        val scale = MAX_PX.toFloat() / longest
+        return Bitmap.createScaledBitmap(
+            source,
+            (source.width * scale).roundToInt().coerceAtLeast(1),
+            (source.height * scale).roundToInt().coerceAtLeast(1),
+            true
+        )
     }
 
     /**
@@ -454,7 +543,12 @@ internal object WidgetImageStore {
                 // they can never be rendered again, and a stale v6 crop of this
                 // very painting would otherwise survive the bump. The single
                 // `next_` source is tomorrow's pre-warm and must survive.
-                val ours = name.startsWith(source) ||
+                // A `.part` file is an in-flight write, never garbage: another
+                // writer (the app hand-over, a download) may be one rename away
+                // from a valid source, and deleting it here would fail that
+                // writer and cost the panel another retry.
+                val ours = name.contains(".part") ||
+                    name.startsWith(source) ||
                     (name.startsWith("next_") && name.endsWith(warmSuffix)) ||
                     (name.startsWith(cropPrefix) && name.endsWith(cropSuffix))
                 if (!ours) file.delete()

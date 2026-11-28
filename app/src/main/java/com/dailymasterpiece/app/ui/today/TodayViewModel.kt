@@ -26,7 +26,13 @@ data class TodayUiState(
     val poem: Poem? = null,
     val hasData: Boolean = false,
     val loading: Boolean = true,
-    val error: String? = null
+    val error: String? = null,
+    /**
+     * The day "today" was on when this state was built. The 今日 page may be
+     * showing an archived day (timeline revisit); only when [epochDay] equals
+     * this one is the painting on the wall also the painting of the day.
+     */
+    val todayEpoch: Long = 0
 )
 
 class TodayViewModel(private val repo: DailyRepository) : ViewModel() {
@@ -65,10 +71,13 @@ class TodayViewModel(private val repo: DailyRepository) : ViewModel() {
                     ?.coerceIn(today - MAX_LOOKBACK_DAYS, today)
                     ?: today
                 if (!repo.hasData()) {
-                    TodayUiState(day, 1, null, null, hasData = false, loading = false)
+                    TodayUiState(day, 1, null, null, hasData = false, loading = false, todayEpoch = today)
                 } else {
                     val pick = repo.pickFor(day)
-                    TodayUiState(day, pick.issue, pick.painting, pick.poem, hasData = true, loading = false)
+                    TodayUiState(
+                        day, pick.issue, pick.painting, pick.poem,
+                        hasData = true, loading = false, todayEpoch = today
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e

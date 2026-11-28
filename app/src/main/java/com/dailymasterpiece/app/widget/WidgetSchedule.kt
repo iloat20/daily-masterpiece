@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.util.Log
 import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
@@ -40,6 +41,7 @@ import java.util.concurrent.TimeUnit
 internal object WidgetSchedule {
     private const val REFRESH_ID = "artwork_widget_refresh"
     private const val DAILY_ID = "artwork_widget_daily"
+    private const val TAG = "WidgetSchedule"
     private const val PREWARM_ID = "artwork_widget_prewarm"
     private const val PREWARM_DAILY_ID = "artwork_widget_prewarm_daily"
     private const val FLIP_REQUEST = 11
@@ -134,7 +136,15 @@ internal object WidgetSchedule {
         foregroundScope.launch {
             try {
                 val snapshot = resolveTodaySnapshot(context) ?: return@launch
-                if (WidgetImageStore.hasSource(context, snapshot.paintingId)) return@launch
+                if (WidgetImageStore.hasSource(context, snapshot.paintingId)) {
+                    // The bytes are here but the panel may still be showing
+                    // yesterday (a stamp/day rollover) or a placeholder from the
+                    // previous painting: re-rendering is a cheap disk-only pass,
+                    // and it makes opening the app align the panel even when the
+                    // expedited worker is delayed.
+                    runCatching { ArtworkWidget().updateAll(context) }
+                    return@launch
+                }
                 WidgetImageStore.ensure(
                     context,
                     snapshot.paintingId,
@@ -145,6 +155,46 @@ internal object WidgetSchedule {
                 runCatching { prewarmNext(context) }
             } finally {
                 inlineFetching = false
+            }
+        }
+    }
+
+    /**
+     * The 今日 page has today's painting on the wall: give those pixels to the panel.
+     *
+     * The inline fetch above can only spend twenty seconds, and on a museum host
+     * that re-renders a 14 645px master at every size (Rijks: 2.6–7.7 s for a cold
+     * 800px) the candidate chain can miss the whole budget. The worker then sits
+     * behind its retry backoff, which is the minutes-long blank the owner sees
+     * after opening the app. But by this point Coil has already downloaded and
+     * decoded the very same painting at 1080px — so the panel takes that bitmap
+     * instead of asking the museum a second time, writes it as today's source and
+     * re-renders immediately.
+     *
+     * The snapshot check is what keeps an archived day (the timeline's "yesterday"
+     * revisit) from writing a different painting into today's slot.
+     */
+    fun onTodayPaintingLoaded(context: Context, paintingId: Int, source: Bitmap) {
+        if (!hasWidgets(context)) return
+        foregroundScope.launch {
+            try {
+                val snapshot = resolveTodaySnapshot(context) ?: return@launch
+                if (snapshot.paintingId != paintingId) return@launch
+                if (WidgetImageStore.hasSource(context, paintingId)) {
+                    // Same painting, but the panel's label or day may be stale;
+                    // one disk-only re-render costs nothing and guarantees the
+                    // panel matches the wall the moment the reader sees it.
+                    runCatching { ArtworkWidget().updateAll(context) }
+                    return@launch
+                }
+                val record = WidgetImageStore.storeFromApp(context, paintingId, source)
+                if (record.state == WidgetFetchState.READY) {
+                    runCatching { ArtworkWidget().updateAll(context) }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "could not hand the painting to the widget", e)
             }
         }
     }

@@ -28,6 +28,7 @@ import com.dailymasterpiece.app.ui.common.PoemCard
 import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.theme.LocalAppTheme
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
+import com.dailymasterpiece.app.widget.WidgetSchedule
 
 @Composable
 fun TodayScreen(vm: TodayViewModel, onOpenDetail: (Int) -> Unit) {
@@ -82,7 +83,17 @@ fun TodayScreen(vm: TodayViewModel, onOpenDetail: (Int) -> Unit) {
             PaintingFrame(
                 p.commonsUrl,
                 height = 440,
-                modifier = Modifier.clickable(onClickLabel = "查看作品详情") { onOpenDetail(p.id) }
+                modifier = Modifier.clickable(onClickLabel = "查看作品详情") { onOpenDetail(p.id) },
+                onLoaded = { source ->
+                    // The wall and the panel used to fetch the same museum file
+                    // twice; the wall has already decoded it, so hand the pixels
+                    // over instead of letting the widget pay another 2–20 s.
+                    // Only when the wall hangs today's painting: a timeline
+                    // revisit of an archived day must not overwrite the panel.
+                    if (s.epochDay == s.todayEpoch) {
+                        WidgetSchedule.onTodayPaintingLoaded(context, p.id, source)
+                    }
+                }
             )
             Spacer(Modifier.height(14.dp))
             MuseumLabel(p) { onOpenDetail(p.id) }
