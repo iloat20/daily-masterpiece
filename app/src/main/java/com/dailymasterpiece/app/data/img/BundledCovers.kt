@@ -19,7 +19,7 @@ import kotlinx.serialization.json.Json
  */
 class BundledCovers private constructor(private val byUrl: Map<String, String>) {
 
-    /** `file:///android_asset/covers/….jpg`, or null when this url is not bundled. */
+    /** `file:///android_asset/covers/….webp`, or null when this url is not bundled. */
     fun of(url: String): String? = byUrl[url]
 
     companion object {
@@ -27,6 +27,9 @@ class BundledCovers private constructor(private val byUrl: Map<String, String>) 
         val EMPTY = BundledCovers(emptyMap())
 
         private const val INDEX = "covers/index.json"
+        // Parsing runs once on app start; a configured singleton keeps the
+        // Json machinery from being rebuilt on every call.
+        private val json = Json { ignoreUnknownKeys = true }
 
         /**
          * Reads the generated index once. A malformed or missing index simply
@@ -34,7 +37,7 @@ class BundledCovers private constructor(private val byUrl: Map<String, String>) 
          */
         fun fromAssets(context: Context): BundledCovers = runCatching {
             val text = context.assets.open(INDEX).bufferedReader().use { it.readText() }
-            val index = Json { ignoreUnknownKeys = true }.decodeFromString<CoverIndex>(text)
+            val index = json.decodeFromString<CoverIndex>(text)
             BundledCovers(index.covers.associate { it.url to "file:///android_asset/${it.asset}" })
         }.getOrDefault(EMPTY)
     }

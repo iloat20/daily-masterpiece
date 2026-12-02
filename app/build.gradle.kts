@@ -3,10 +3,10 @@ import java.util.Properties
 plugins {
     // AGP 9 provides built-in Kotlin; org.jetbrains.kotlin.android must NOT
     // be applied (it now fails the build with an explicit error).
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
-    id("org.jetbrains.kotlin.plugin.serialization")
-    id("com.google.devtools.ksp")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 }
 // Keys live in local.properties (git-ignored) or the environment, never in git.
 val localProps = Properties().apply {
@@ -30,19 +30,26 @@ val hasReleaseSigning = releaseStoreFile != null && releaseStoreFile.exists() &&
 
 android {
     namespace = "com.dailymasterpiece.app"
-    // navigation 2.10 and the 2026.09 Compose stack ship AAR metadata that
-    // requires compileSdk 37 (targetSdk stays 35 on purpose).
+    // Compose 1.14 alpha and Navigation3 1.3 alpha ship AAR metadata that
+    // requires compileSdk 37.2; targetSdk stays 35 on purpose.
     compileSdk = 37
+    compileSdkMinor = 2
     defaultConfig {
         applicationId = "com.dailymasterpiece.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 21
-        versionName = "2.12.4"
+        versionCode = 38
+        versionName = "2.15.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Empty when no key is configured: the Smithsonian hall hides itself
         // instead of opening an empty room.
         buildConfigField("String", "SI_API_KEY", "\"$siApiKey\"")
+    }
+    androidResources {
+        // The app is Chinese-only. AndroidX/Material ship ~80 locales; keeping
+        // only zh (plus the default values/) removes translations the UI can
+        // never show and shrinks resources.arsc + res without touching content.
+        localeFilters += listOf("zh")
     }
     signingConfigs {
         if (hasReleaseSigning) {
@@ -79,45 +86,57 @@ android {
     // `kotlinOptions {}` DSL belongs to the removed KGP-android plugin.
     buildFeatures { compose = true; buildConfig = true }
 }
+// androidx.test 1.4 alpha pulls concurrent-futures 1.2.0, while the existing
+// resolution graph pins 1.1.0. Futures 1.2 is API-compatible and already the
+// version core 1.20 alpha expects; force both artifacts so the test APK and
+// lint model resolve to one graph.
+configurations.configureEach {
+    resolutionStrategy.force(
+        "androidx.concurrent:concurrent-futures:1.2.0",
+        "androidx.concurrent:concurrent-futures-ktx:1.2.0"
+    )
+}
+
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+    val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom); androidTestImplementation(composeBom)
-    implementation("androidx.core:core-ktx:1.19.1")
+    implementation(libs.androidx.core.ktx)
     // Installs the compiled baseline profile on first run (release builds).
-    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
-    implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
+    implementation(libs.androidx.profileinstaller)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     // collectAsStateWithLifecycle: stops StateFlow work while the Activity is
     // stopped, instead of keeping the 60s day tick alive in the background.
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    debugImplementation("androidx.compose.ui:ui-tooling")
-    implementation("androidx.navigation3:navigation3-runtime:1.2.1")
-    implementation("androidx.navigation3:navigation3-ui:1.2.1")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0")
-    implementation("androidx.glance:glance-appwidget:1.2.0")
-    implementation("androidx.room:room-runtime:2.8.5"); implementation("androidx.room:room-ktx:2.8.5")
-    ksp("androidx.room:room-compiler:2.8.5")
-    implementation("androidx.datastore:datastore-preferences:1.3.0")
-    implementation("androidx.work:work-runtime-ktx:2.12.0")
-    implementation("com.squareup.retrofit2:retrofit:3.0.0")
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
+    // ui-tooling-preview has no @Preview in this project; debug tooling below
+    // is enough for inspection and keeps the release graph smaller.
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.room.runtime); implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.retrofit)
     // The kotlinx-serialization converter ships with Retrofit itself since 3.0;
     // the old JakeWharton artifact is retired.
-    implementation("com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
-    implementation("com.squareup.okhttp3:okhttp:5.5.1")
-    implementation("io.coil-kt.coil3:coil-compose:3.6.3")
-    implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
-    testImplementation("androidx.room:room-testing:2.8.5")
-    androidTestImplementation("androidx.test.ext:junit:1.3.0")
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.okhttp)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.kotlinx.coroutines.android)
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.room.testing)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
 // Emit Room's schema so a hand-written migration can be diffed against the
@@ -125,3 +144,5 @@ dependencies {
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
+
+

@@ -118,6 +118,16 @@ class DailyRepository(
         DailyPick(epochDay, DailySelector.issueLabel(epochDay), painting, poem)
     }
 
+    /**
+     * Every daily image URL, for the offline warm-up. The set is a pure
+     * function of the seed snapshot, so the cache can remember it once per
+     * process and Wi-Fi can resume after an interrupted preload.
+     */
+    suspend fun allImageUrls(): List<String> = withContext(computeDispatcher) {
+        seedReady.await()
+        snapshot()?.paintings?.map { it.commonsUrl }?.distinct().orEmpty()
+    }
+
     suspend fun markViewed(epochDay: Long, paintingId: Int) =
         history.upsert(DailyHistory(epochDay, paintingId, System.currentTimeMillis()))
 

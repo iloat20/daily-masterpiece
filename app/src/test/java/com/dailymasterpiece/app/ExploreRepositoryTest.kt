@@ -9,14 +9,19 @@ import com.dailymasterpiece.app.data.net.ClevelandImage
 import com.dailymasterpiece.app.data.net.ClevelandImages
 import com.dailymasterpiece.app.data.net.ClevelandInfo
 import com.dailymasterpiece.app.data.net.ClevelandResponse
+import com.dailymasterpiece.app.data.net.VaRecord
 import com.dailymasterpiece.app.data.repo.ExploreRepository
+import com.dailymasterpiece.app.data.repo.NationalmuseumIndex
+import com.dailymasterpiece.app.ui.common.Wings
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class FakeClevelandApi(
     private val byType: Map<String, List<ClevelandArtwork>>,
@@ -195,6 +200,60 @@ class ExploreRepositoryTest {
         assertEquals("cleveland:", repo.sourceKey(ExploreRepository.SOURCE_CLEVELAND))
         assertEquals("cleveland:monet", repo.sourceKey(ExploreRepository.SOURCE_CLEVELAND, "  Monet "))
         assertEquals("met:van gogh", repo.sourceKey(ExploreRepository.SOURCE_MET, "Van Gogh"))
+        assertEquals("all:claude monet", repo.searchAllKey(" Claude Monet "))
+    }
+
+    @Test
+    fun nationalmuseumBrowseWritesRowsSoDetailCanResolveById() = runBlocking {
+        val index = NationalmuseumIndex.fromJson(
+            File("src/main/assets/nationalmuseum_paintings.json").readText()
+        )
+        val dao = FakeExploreDao()
+        val repo = ExploreRepository(
+            api = FakeClevelandApi(emptyMap()),
+            dao = dao,
+            nationalmuseumIndex = index
+        )
+
+        val first = repo.browse(ExploreRepository.SOURCE_NATIONALMUSEUM, 24).items.first()
+
+        assertTrue("browse card ${first.id} must be persisted", dao.store.containsKey(first.id))
+        assertEquals(first.id, repo.byId(first.id)?.id)
+    }
+
+    @Test
+    fun searchAllQueriesEveryMuseumNotJustOneWing() = runBlocking {
+        val cleveland = FakeClevelandApi(
+            emptyMap(),
+            searchResults = mapOf("monet" to listOf(artwork(11, "European Painting", type = "Painting")))
+        )
+        val va = FakeVaApi(
+            listOf(VaRecord(systemNumber = "O1", title = "Portrait", imageId = "X1", objectType = "Painting"))
+        )
+        val repo = ExploreRepository(cleveland, FakeExploreDao(), vaApi = va)
+
+        val final = repo.searchAll("Monet").last()
+
+        assertTrue("Cleveland must be queried", cleveland.queries.contains("Monet"))
+        assertTrue("V&A must be queried even though it is not the selected wing", va.queries.contains("Monet"))
+        assertEquals(setOf("11", "va-O1"), final.items.map { it.id }.toSet())
+        assertFalse(final.degraded)
+        assertEquals(
+            "the search fan-out must stay in lockstep with the switcher",
+            Wings.all.map { it.key },
+            ExploreRepository.SEARCH_ALL_SOURCES
+        )
+    }
+
+    @Test
+    fun searchAllOfflineWithNoCacheIsEmptyButDegraded() = runBlocking {
+        val cleveland = FakeClevelandApi(emptyMap())
+        cleveland.failAll = true
+        val final = ExploreRepository(cleveland, FakeExploreDao()).searchAll("monet").last()
+        // The local indexes still return clean empty lists; the network hall's
+        // failure must not make this look like an honest "no match".
+        assertTrue(final.items.isEmpty())
+        assertTrue("offline global search must say it is degraded", final.degraded)
     }
 
     @Test

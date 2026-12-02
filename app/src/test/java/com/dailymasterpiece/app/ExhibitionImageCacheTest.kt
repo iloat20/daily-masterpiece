@@ -170,6 +170,21 @@ class ExhibitionImageCacheTest {
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun startupDeletesOrphanTmpFilesLeftByAKilledProcess() = runTest {
+        val root = Files.createTempDirectory("exhibit-tmp").toFile()
+        try {
+            val dir = File(root, "exhibitions/v${ExhibitionImageCache.CACHE_VERSION}").apply { mkdirs() }
+            val orphan = File(dir, "dead.tmp").apply { writeBytes(fakeJpeg) }
+            ExhibitionImageCache(dir, OkHttpClient(), this, Dispatchers.Unconfined)
+            advanceUntilIdle()
+            assertFalse("startup must clean half-downloaded .tmp files", orphan.exists())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
     @Test
     fun looksLikeImageRejectsHtmlAndAcceptsRealHeaders() {
         val dir = Files.createTempDirectory("exhibit-test").toFile()

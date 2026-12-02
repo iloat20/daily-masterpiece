@@ -15,9 +15,9 @@ import android.text.TextPaint
  * StaticLayout is the same engine TextView uses, so line counts here match what
  * the launcher will draw.
  *
- * Measuring with the *serif* face matters: the label is rendered in serif, and
- * a sans measurement under-reports the width, which is how a title that "fit"
- * on paper still arrived on the launcher with an ellipsis.
+ * Measuring with the *sans* face matters: the label is rendered in sans-serif,
+ * and a different measurement under-reports the width, which is how a title
+ * that "fit" on paper still arrived on the launcher with an ellipsis.
  */
 internal object WidgetType {
 
@@ -67,7 +67,7 @@ internal object WidgetType {
     private fun paint(bold: Boolean) = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
         // The same family the Text composable asks for, so the measurement is
         // the one the launcher will actually lay out.
-        typeface = Typeface.create(Typeface.SERIF, if (bold) Typeface.BOLD else Typeface.NORMAL)
+        typeface = Typeface.create(Typeface.SANS_SERIF, if (bold) Typeface.BOLD else Typeface.NORMAL)
     }
 
     // `Layout.BREAK_STRATEGY_HIGH_QUALITY` and `LineBreaker.BREAK_STRATEGY_HIGH_QUALITY`

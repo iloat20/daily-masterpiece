@@ -10,6 +10,7 @@ import com.dailymasterpiece.app.data.db.Painting
 import com.dailymasterpiece.app.data.db.Poem
 import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.data.net.NetModule
+import com.dailymasterpiece.app.ui.theme.GoogleSansTypefaces
 import com.dailymasterpiece.app.ui.theme.ThemeColors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -42,14 +43,26 @@ class ShareComposer(private val context: Context) : ShareCardMaker {
         withContext(Dispatchers.IO) {
             prune()
             val artwork = loadArtwork(painting)
-            val card = ShareCard.render(painting, poem, palette, artwork, LocalDate.now())
-            val file = File(dir, "dailymasterpiece-${painting.id}.jpg")
-            FileOutputStream(file).use { out ->
-                card.compress(Bitmap.CompressFormat.JPEG, 92, out)
+            try {
+                val card = ShareCard.render(
+                    painting, poem, palette, artwork, LocalDate.now(),
+                    regular = GoogleSansTypefaces.regular(context),
+                    bold = GoogleSansTypefaces.bold(context)
+                )
+                try {
+                    val file = File(dir, "dailymasterpiece-${painting.id}.jpg")
+                    FileOutputStream(file).use { out ->
+                        card.compress(Bitmap.CompressFormat.JPEG, 92, out)
+                    }
+                    file
+                } finally {
+                    // A failed compress (disk full, cancelled share) used to
+                    // leave the whole card until the next GC cycle.
+                    card.recycle()
+                }
+            } finally {
+                artwork?.recycle()
             }
-            card.recycle()
-            artwork?.recycle()
-            file
         }
 
     fun shareIntent(file: File, painting: Painting, poem: Poem?): Intent {
@@ -80,29 +93,59 @@ class ShareComposer(private val context: Context) : ShareCardMaker {
      * First candidate the network will serve, decoded to a size the card can
      * hold. A missing photograph is not a failure: the card still gets drawn
      * with the empty mount, because the label is worth sharing on its own.
+     *
+     * The download lands in a temp file rather than `Response.body.bytes()`.
+     * Museum masters can be tens of megabytes, and the old path held the whole
+     * compressed file plus its decoded bitmap on the heap at the same time —
+     * a share on a low-end phone was the app's largest single allocation.
      */
     private fun loadArtwork(painting: Painting): Bitmap? {
-        val bytes = CommonsImage.candidates(painting.commonsUrl, ShareCard.WIDTH)
-            .firstNotNullOfOrNull { url -> fetch(url) }
-            ?: return null
+        val temp = File(dir, "share-src-${painting.id}-${System.nanoTime()}.img")
+        return try {
+            val downloaded = CommonsImage.candidates(painting.commonsUrl, ShareCard.WIDTH)
+                .firstNotNullOfOrNull { url -> if (fetch(url, temp)) temp else null }
+                ?: return null
+            decodeSampled(downloaded)
+        } finally {
+            runCatching { temp.delete() }
+        }
+    }
+
+    private fun fetch(url: String, target: File): Boolean = try {
+        NetModule.shared.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            if (!response.isSuccessful) return false
+            response.body.byteStream().use { input ->
+                FileOutputStream(target).use { out ->
+                    val buffer = ByteArray(16 * 1024)
+                    var written = 0L
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        written += read
+                        // A candidate that ignores the requested width can be
+                        // a 50 MB scan; the card only ever needs 1080px.
+                        if (written > MAX_SHARE_BYTES) return false
+                        out.write(buffer, 0, read)
+                    }
+                }
+            }
+            target.length() > 0L
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        false
+    }
+
+    private fun decodeSampled(file: File): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val options = BitmapFactory.Options().apply {
             inSampleSize = sampleSize(bounds.outWidth.coerceAtLeast(bounds.outHeight), 1600)
             inPreferredConfig = Bitmap.Config.ARGB_8888
         }
-        return runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) }.getOrNull()
-    }
-
-    private fun fetch(url: String): ByteArray? = try {
-        NetModule.shared.newCall(Request.Builder().url(url).build()).execute().use { response ->
-            if (response.isSuccessful) response.body.bytes() else null
-        }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        null
+        return runCatching { BitmapFactory.decodeFile(file.absolutePath, options) }.getOrNull()
     }
 
     private fun sampleSize(longest: Int, target: Int): Int {
@@ -119,5 +162,10 @@ class ShareComposer(private val context: Context) : ShareCardMaker {
                 if (f.isFile && f.lastModified() < cutoff) f.delete()
             }
         }
+    }
+
+    private companion object {
+        /** A 1080px card never needs a 50 MB master; cap the temp download. */
+        const val MAX_SHARE_BYTES = 32L * 1024 * 1024
     }
 }

@@ -18,7 +18,7 @@ import java.io.File
  * Provenance is inferred from the artwork id prefix, so the prefix table must
  * cover every id the assets actually contain. The regression this pins: the
  * themed shows use `ngaidx-` for the bundled NGA index, which the old detail
- * screen did not know, and 466 of 598 works opened as "Cleveland".
+ * screen did not know, and 466 of 592 works opened as "Cleveland".
  */
 class MuseumsTest {
     private val collections = CollectionIndex.fromJson(
@@ -59,6 +59,16 @@ class MuseumsTest {
     }
 
     @Test
+    fun curatedFamousPrefixKeepsItsMuseumAndRights() {
+        assertEquals(Museums.CLEVELAND, Museums.forId("famous-cleveland-1"))
+        assertEquals(Museums.VA, Museums.forId("famous-va-extra-constable-house"))
+        assertEquals(Museums.MET, Museums.forId("famous-met-1"))
+        assertEquals(Museums.TRETYAKOV, Museums.forId("famous-tretyakov-1"))
+        assertEquals("馆方版权 · 仅个人研习", Museums.rightsForId("famous-dpm-1"))
+        assertEquals("公有领域图像 · API 限非商业", Museums.rightsForId("famous-va-extra-blake"))
+    }
+
+    @Test
     fun everySeedMuseumHasABadgeName() {
         val seed = Json.parseToJsonElement(
             File("src/main/assets/seed_paintings.json").readText()
@@ -73,6 +83,14 @@ class MuseumsTest {
     }
 
     @Test
+    fun nationalmuseumPrefixResolvesToItsOwnLabel() {
+        assertEquals(Museums.NATIONALMUSEUM, Museums.forId("nationalmuseum-15121"))
+        assertEquals("公有领域图像 · Nationalmuseum", Museums.rightsForId("nationalmuseum-15121"))
+        assertEquals("NATIONALMUSEUM", Museums.shortName(Museums.NATIONALMUSEUM))
+        assertTrue(Museums.isOpenAccess("nationalmuseum-15121"))
+    }
+
+    @Test
     fun rightsFollowTheNoticeTable() {
         // Getty is CC BY (attribution required), 故宫 / Tretyakov are museum
         // copyright — none of them may inherit the blanket "公共领域" line.
@@ -81,6 +99,21 @@ class MuseumsTest {
         assertEquals("馆方版权 · 仅个人研习", Museums.rightsForId("tretyakov-1"))
         assertEquals("开放数据 · CC0", Museums.rightsForId("ngaidx-1"))
         assertEquals("公有领域图像 · API 限非商业", Museums.rightsForId("va-O1"))
+    }
+
+    @Test
+    fun withdrawnMuseumWorksStayOutOfTheThemedHangs() {
+        // SMK / Yale / Smithsonian can no longer serve exhibition images:
+        // SMK's IIIF hosts time out, Yale's Lux answers with a WAF challenge,
+        // and Smithsonian's IDS takes 30 s for an 800 px JPEG. A stale work in
+        // collections.json would put a broken frame back on a wall.
+        val ids = collections.all.flatMap { it.works }.map { it.id }
+        for (prefix in listOf("smk-", "yale-", "si-")) {
+            assertTrue(
+                "withdrawn source $prefix still hangs in an exhibition",
+                ids.none { it.startsWith(prefix) }
+            )
+        }
     }
 
     @Test

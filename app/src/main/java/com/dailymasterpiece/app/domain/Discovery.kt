@@ -30,21 +30,24 @@ object Discovery {
     }
 
     /**
-     * Wing that holds [museum]. The Met has no wing — its image host is blocked
-     * on this network and the hall was withdrawn — so those works stay a
-     * terminus rather than sending the reader to an unrelated museum.
+     * Wing that holds [museum]. Only wings that can actually open belong here:
+     * SMK and Yale were withdrawn after their image endpoints stopped serving
+     * (SMK's IIIF hosts hang, Yale's Lux API answers with a WAF challenge), so
+     * their works stay a terminus instead of sending the reader to an empty
+     * room. The Met and Nationalmuseum are back because both have reachable
+     * image services.
      */
     fun wingOf(museum: String): String? = when {
         museum.contains("克利夫兰") -> ExploreRepository.SOURCE_CLEVELAND
         museum.contains("维多利亚") -> ExploreRepository.SOURCE_VA
         museum.contains("荷兰国立") -> ExploreRepository.SOURCE_RIJKS
         museum.contains("盖蒂") -> ExploreRepository.SOURCE_GETTY
-        museum.contains("丹麦") -> ExploreRepository.SOURCE_SMK
+        museum.contains("大都会") -> ExploreRepository.SOURCE_MET
         museum.contains("故宫") -> ExploreRepository.SOURCE_DPM
         museum.contains("国家美术馆") -> ExploreRepository.SOURCE_NGA
+        museum.contains("瑞典国立") -> ExploreRepository.SOURCE_NATIONALMUSEUM
         museum.contains("明尼阿波利斯") -> ExploreRepository.SOURCE_MIA
         museum.contains("特列季亚科夫") -> ExploreRepository.SOURCE_TRETYAKOV
-        museum.contains("耶鲁") -> ExploreRepository.SOURCE_YALE
         else -> null
     }
 }

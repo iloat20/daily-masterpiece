@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,6 +35,7 @@ import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import com.dailymasterpiece.app.ui.common.SectionHeader
 import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.theme.Archive
+import com.dailymasterpiece.app.ui.theme.GoogleSans
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import com.dailymasterpiece.app.ui.theme.Mineral
 import com.dailymasterpiece.app.ui.theme.Nocturne
@@ -154,7 +154,7 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(opt.name, color = c.ink, fontSize = 13.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+                        Text(opt.name, color = c.ink, fontSize = 13.sp, fontFamily = GoogleSans, fontWeight = FontWeight.Bold)
                         Text(opt.desc, color = c.muted, fontSize = 10.sp)
                     }
                     if (on) Text("✓", color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -212,7 +212,7 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
                 value = runCatching { container.db.paintingDao().count() }.getOrDefault(0)
             }
             Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                Text("每日一画 v${BuildConfig.VERSION_NAME}", color = c.ink, fontSize = 14.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+                Text("每日一画 v${BuildConfig.VERSION_NAME}", color = c.ink, fontSize = 14.sp, fontFamily = GoogleSans, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 Text("收录 $datasetSize 幅画 · $datasetSize 句诗词", color = c.muted, fontSize = 10.sp)
                 Text("来源：多家开放馆藏 · 公共领域 CC0 / Open Access", color = c.muted, fontSize = 10.sp)

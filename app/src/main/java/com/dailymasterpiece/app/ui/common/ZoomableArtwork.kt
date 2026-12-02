@@ -10,10 +10,11 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,11 +37,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /**
  * The artwork viewer used by both detail screens.
@@ -60,17 +63,27 @@ fun ArtworkViewer(
     url: String,
     modifier: Modifier = Modifier,
     height: Int = 380,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    // When true the viewer fills the constraints handed in by a frame/mat
+    // instead of reserving a fixed 380/440dp letterbox of its own.
+    fill: Boolean = false,
+    // Reports the decoded canvas ratio so a caller can size its frame to the
+    // actual painting rather than to a fixed rectangle.
+    onAspect: ((Float) -> Unit)? = null
 ) {
-    // Bare painting: no moulding, no mat, no shadow. A detail page shows the
-    // work itself, so nothing is drawn behind it, around it, or over its
-    // corners — the rectangle is left unclipped and only the zoom surface
-    // remains, which still fits the whole picture inside [height].
-    Box(modifier.fillMaxWidth().height(height.dp)) {
+    // The viewer itself draws only the painting: no moulding, no mat, no
+    // shadow. A detail page can either leave it bare or hand it to a frame;
+    // [fill] lets the caller control the container, and [onAspect] reports the
+    // decoded canvas ratio so the frame hugs the actual picture instead of
+    // reserving a fixed letterbox. The zoom surface still fits the whole
+    // picture inside the constraints it is given.
+    val sizing = if (fill) Modifier.fillMaxSize() else Modifier.fillMaxWidth().height(height.dp)
+    Box(modifier.then(sizing)) {
         ZoomableArtwork(
             url = url,
             contentDescription = contentDescription,
-            modifier = Modifier.matchParentSize()
+            modifier = Modifier.matchParentSize(),
+            onAspect = onAspect
         )
     }
 }
@@ -94,7 +107,8 @@ fun ArtworkViewer(
 private fun ZoomableArtwork(
     url: String,
     contentDescription: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAspect: ((Float) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -104,6 +118,7 @@ private fun ZoomableArtwork(
     var offset by remember(url) { mutableStateOf(Offset.Zero) }
     var container by remember { mutableStateOf(Size.Zero) }
     var intrinsic by remember(url) { mutableStateOf(Size.Zero) }
+    var aspectReported by remember(url) { mutableFloatStateOf(0f) }
     var sharpWanted by remember(url) { mutableStateOf(false) }
     var sharpLoaded by remember(url) { mutableStateOf(false) }
     // A failed 2048px tier must not be re-requested on every zoom gesture.
@@ -125,6 +140,13 @@ private fun ZoomableArtwork(
         ImageRequest.Builder(context)
             .data(CommonsImage.viewerUrl(url, 2048))
             .size(2048)
+            // The 2048px master exists for one zoom gesture, not as a second
+            // offline copy: it can be 16 MB decoded and several MB on disk.
+            // Neither Coil's disk cache nor its memory cache should pin it
+            // after the detail screen is gone; the base tier is the floor and
+            // a re-zoom re-fetches sharp.
+            .diskCachePolicy(CachePolicy.DISABLED)
+            .memoryCachePolicy(CachePolicy.DISABLED)
             .crossfade(220)
             .build()
     }
@@ -211,7 +233,15 @@ private fun ZoomableArtwork(
                 onSuccess = {
                     loading = false
                     failed = false
-                    intrinsic = it.painter.intrinsicSize
+                    val intrinsicSize = it.painter.intrinsicSize
+                    intrinsic = intrinsicSize
+                    if (intrinsicSize.width > 0f && intrinsicSize.height > 0f) {
+                        val ratio = intrinsicSize.width / intrinsicSize.height
+                        if (abs(ratio - aspectReported) > 0.001f) {
+                            aspectReported = ratio
+                            onAspect?.invoke(ratio)
+                        }
+                    }
                 },
                 onError = {
                     loading = false
@@ -241,10 +271,10 @@ private fun ZoomableArtwork(
         }
 
         if (loading && !failed) {
-            CircularProgressIndicator(
+            CircularWavyProgressIndicator(
                 color = c.accent,
-                modifier = Modifier.align(Alignment.Center).size(24.dp),
-                strokeWidth = 2.dp
+                trackColor = c.matte.copy(alpha = 0.35f),
+                modifier = Modifier.align(Alignment.Center).size(24.dp)
             )
         }
         if (failed) {

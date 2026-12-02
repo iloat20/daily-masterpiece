@@ -90,6 +90,21 @@ class CommonsImageTest {
         assertEquals(getty, CommonsImage.displayUrl(getty, 800))
     }
 
+    @Test fun gettyScreenRequestIsCappedAndKeepsTheStoredVariantAsFallback() {
+        // A 1080px wall request must not ask Getty for more than the archive
+        // cap; the stored 800px URL is the guaranteed fallback for scans that
+        // are smaller than 1024.
+        assertTrue(CommonsImage.sizedUrl(getty, 1080).endsWith("/full/!1024,1024/0/default.jpg"))
+        assertTrue(CommonsImage.viewerUrl(getty, 2048).endsWith("/full/!1024,1024/0/default.jpg"))
+        assertEquals(
+            listOf(
+                getty.replace("/!800,800/", "/!1024,1024/"),
+                getty
+            ),
+            CommonsImage.candidates(getty, 1080)
+        )
+    }
+
     private val metApi = "https://collectionapi.metmuseum.org/api/collection/v1/iiif/436535/main-image"
 
     @Test fun metApiImageIsHandedBackUntouched() {
@@ -137,7 +152,7 @@ class CommonsImageTest {
         assertTrue(CommonsImage.viewerUrl(orig, 2048).contains("/2048px-"))
         // IIIF: replace whatever region the stored URL carries, including `max`.
         assertTrue(CommonsImage.viewerUrl(iiif, 2048).endsWith("/full/!2048,2048/0/default.jpg"))
-        assertTrue(CommonsImage.viewerUrl(getty, 2048).contains("/full/!2048,2048/"))
+        assertTrue(CommonsImage.viewerUrl(getty, 2048).contains("/full/!1024,1024/"))
         assertTrue(CommonsImage.viewerUrl(rijksMax, 2048).contains("/full/!2048,2048/"))
         // Cleveland has no IIIF; the viewer keeps the ~1600px web derivative
         // instead of pulling the multi-megabyte print master.

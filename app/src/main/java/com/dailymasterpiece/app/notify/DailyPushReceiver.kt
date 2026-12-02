@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 
+import com.dailymasterpiece.app.widget.WidgetSchedule
+
 /**
  * Owns the daily push alarm: AlarmManager is the trigger, [NotificationWorker]
  * is the delivery. A broadcast gets about ten seconds, so nothing but the
@@ -20,8 +22,16 @@ class DailyPushReceiver : BroadcastReceiver() {
                     DailyNotifier.enqueueToday(context)
                     DailyNotifier.rearm(context)
                 }
+                Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                    DailyNotifier.rearm(context)
+                    // Upgrading invalidates the widget's render cache (the
+                    // source and crop names carry a version), so the launcher
+                    // would otherwise keep the old composition until its next
+                    // half-hour tick. Repair it now, without waiting for the
+                    // user to open the app.
+                    WidgetSchedule.refreshNow(context)
+                }
                 Intent.ACTION_BOOT_COMPLETED,
-                Intent.ACTION_MY_PACKAGE_REPLACED,
                 Intent.ACTION_TIME_CHANGED,
                 Intent.ACTION_TIMEZONE_CHANGED -> DailyNotifier.rearm(context)
             }

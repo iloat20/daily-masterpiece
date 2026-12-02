@@ -1,5 +1,8 @@
 package com.dailymasterpiece.app.ui.today
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,26 +15,31 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import coil3.imageLoader
-import coil3.request.ImageRequest
-import kotlinx.coroutines.awaitCancellation
-import com.dailymasterpiece.app.data.img.CommonsImage
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.dailymasterpiece.app.data.img.DailyImageCache
 import com.dailymasterpiece.app.ui.common.EmptyState
 import com.dailymasterpiece.app.ui.common.LoadingState
 import com.dailymasterpiece.app.ui.common.MuseumLabel
 import com.dailymasterpiece.app.ui.common.PaintingFrame
 import com.dailymasterpiece.app.ui.common.PoemCard
 import com.dailymasterpiece.app.ui.common.galleryBrush
+import com.dailymasterpiece.app.ui.common.sharedArtworkModifier
 import com.dailymasterpiece.app.ui.theme.LocalAppTheme
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import com.dailymasterpiece.app.widget.WidgetSchedule
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun TodayScreen(vm: TodayViewModel, onOpenDetail: (Int) -> Unit) {
+fun TodayScreen(
+    vm: TodayViewModel,
+    cache: DailyImageCache,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
+    onOpenDetail: (Int) -> Unit
+) {
     val s by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val prefetch by vm.prefetchUrls.collectAsStateWithLifecycle()
@@ -48,25 +56,14 @@ fun TodayScreen(vm: TodayViewModel, onOpenDetail: (Int) -> Unit) {
     }
     LaunchedEffect(s.epochDay) { vm.markViewed() }
 
-    // Warm yesterday/tomorrow into Coil's cache so the next ‹ is instant.
-    LaunchedEffect(prefetch) {
-        val loader = context.imageLoader
-        // Pin the decode size: without it Coil decodes the original master into
-        // the memory cache even though the frame only needs 1080px.
-        val pending = prefetch.map { url ->
-            loader.enqueue(
-                ImageRequest.Builder(context)
-                    .data(CommonsImage.sizedUrl(url, CommonsImage.SCREEN_WIDTH))
-                    .size(CommonsImage.SCREEN_WIDTH)
-                    .build()
-            )
-        }
-        try {
-            awaitCancellation()
-        } finally {
-            // Rapid day-stepping used to leave every superseded request running.
-            pending.forEach { it.dispose() }
-        }
+    // Warm yesterday/tomorrow into the same disk cache as the wall. This is
+    // the cache that survives flight mode; Coil's own cache is best-effort
+    // because several museum CDNs answer with no-store.
+    LaunchedEffect(prefetch, cache) {
+        cache.warm(prefetch)
+    }
+    LaunchedEffect(s.painting?.commonsUrl, cache) {
+        s.painting?.commonsUrl?.let { cache.warm(it) }
     }
 
     Column(
@@ -80,10 +77,23 @@ fun TodayScreen(vm: TodayViewModel, onOpenDetail: (Int) -> Unit) {
         if (p != null && poem != null) {
             // The picture is the page: tapping the mounting opens the detail,
             // so the wall needs no separate "view large / download" control.
+            val sharedPainting = Modifier.sharedArtworkModifier(
+                sharedTransitionScope,
+                animatedVisibilityScope,
+                key = "today-art-${p.id}"
+            )
             PaintingFrame(
                 p.commonsUrl,
+                cache = cache,
                 height = 440,
-                modifier = Modifier.clickable(onClickLabel = "查看作品详情") { onOpenDetail(p.id) },
+                initialAspect = if (p.imageWidth > 0 && p.imageHeight > 0) {
+                    p.imageWidth.toFloat() / p.imageHeight
+                } else {
+                    null
+                },
+                modifier = sharedPainting.then(
+                    Modifier.clickable(onClickLabel = "查看作品详情") { onOpenDetail(p.id) }
+                ),
                 onLoaded = { source ->
                     // The wall and the panel used to fetch the same museum file
                     // twice; the wall has already decoded it, so hand the pixels

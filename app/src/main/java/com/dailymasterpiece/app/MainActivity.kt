@@ -9,10 +9,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import com.dailymasterpiece.app.data.repo.AppTheme
 import com.dailymasterpiece.app.data.repo.SettingsRepository
 import com.dailymasterpiece.app.ui.nav.AppNav
@@ -32,11 +34,21 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The launcher owns the screen; let the Scaffold's insets decide where
+        // content starts, on every API level, instead of relying on the API 35
+        // platform enforcement alone.
+        WindowCompat.enableEdgeToEdge(window)
         requestNotificationPermissionIfNeeded()
         if (intent?.data != null) jumpToToday.intValue++
         setContent {
             val settings = remember { SettingsRepository(applicationContext) }
             val theme by settings.themeFlow.collectAsStateWithLifecycle(initialValue = AppTheme.NOCTURNE)
+            LaunchedEffect(theme) {
+                val controller = WindowCompat.getInsetsController(this@MainActivity.window, this@MainActivity.window.decorView)
+                val lightSurface = theme == AppTheme.ARCHIVE
+                controller.isAppearanceLightStatusBars = lightSurface
+                controller.isAppearanceLightNavigationBars = lightSurface
+            }
             AppTheme(theme) { AppNav(jumpToToday = jumpToToday.intValue) }
         }
     }

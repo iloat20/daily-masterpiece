@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -21,6 +22,8 @@ data class ExploreUiState(
     val category: String = "全部",
     val query: String = "",
     val loading: Boolean = false,
+    /** Browse-only loading: pull-to-refresh must not spin for a search. */
+    val browseLoading: Boolean = false,
     val loaded: Boolean = false,
     val source: String = ExploreRepository.SOURCE_CLEVELAND,
     val searching: Boolean = false,
@@ -29,6 +32,7 @@ data class ExploreUiState(
 
 private data class ExploreMeta(
     val loading: Boolean,
+    val browseLoading: Boolean,
     val loaded: Boolean,
     val source: String,
     val degraded: Boolean
@@ -65,7 +69,7 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
         category,
         query,
         combine(browseLoading, searchLoading, source, degraded, loaded) { b, s, src, d, l ->
-            ExploreMeta(b || s, l, src, d)
+            ExploreMeta(loading = b || s, browseLoading = b, loaded = l, source = src, degraded = d)
         }
     ) { browse, found, cat, q, meta ->
         val visible = if (q.isBlank()) ExploreFilter.apply(browse, cat, q) else found
@@ -74,6 +78,7 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
             category = cat,
             query = q,
             loading = meta.loading,
+            browseLoading = meta.browseLoading,
             loaded = meta.loaded,
             source = meta.source,
             searching = q.isNotBlank() && meta.loading,
@@ -166,23 +171,35 @@ class ExploreViewModel(private val repo: ExploreRepository) : ViewModel() {
             return
         }
         degraded.value = false
-        val key = repo.sourceKey(source.value, q)
+        val key = repo.searchAllKey(q)
         memory[key]?.let {
             results.value = it
             searchLoading.value = false
             loaded.value = true
             return
         }
-        val src = source.value
         searchLoading.value = true
         searchJob = viewModelScope.launch {
             if (debounceMs > 0) delay(debounceMs)
+            var latest: List<ExploreItem> = emptyList()
+            var latestDegraded = false
             try {
-                val res = repo.search(src, q)
-                if (seq == searchSeq && query.value.trim() == q.trim() && source.value == src) {
-                    results.value = res.items
-                    degraded.value = res.degraded
-                    if (res.items.isNotEmpty() && !res.degraded) memory[key] = res.items
+                // Search is deliberately source-independent: the query means
+                // "look in every museum", not "look only in the chip I happen
+                // to have selected". The flow paints each hall as it answers,
+                // so the local indexes do not wait for the Met fan-out.
+                repo.searchAll(q).collect { res ->
+                    latest = res.items
+                    latestDegraded = res.degraded
+                    if (seq == searchSeq && query.value.trim() == q.trim()) {
+                        results.value = res.items
+                        degraded.value = res.degraded
+                    }
+                }
+                if (seq == searchSeq && query.value.trim() == q.trim() &&
+                    latest.isNotEmpty() && !latestDegraded
+                ) {
+                    memory[key] = latest
                 }
             } catch (e: CancellationException) {
                 throw e

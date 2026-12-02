@@ -54,6 +54,13 @@ fun CachedArtworkImage(
     val localReady = candidates.firstOrNull() is java.io.File
     var attempt by remember(url, localReady) { mutableStateOf(0) }
     val cover = if (localReady) null else remember(url) { cache.cover(url) }
+    // The cover is an offline floor, not a permanent second layer. Keeping it
+    // under the real rendition would pin a 256px bitmap for every visible
+    // tile even after the 640px file has painted; 40 cards is ~10 MB of
+    // redundant pixels. Drop it on the first successful real paint for the
+    // current candidate/attempt; a cache eviction or a failed candidate brings
+    // the floor back instead of leaving a hole.
+    var coverPainted by remember(url, localReady, attempt) { mutableStateOf(false) }
 
     // Some hosts have no fallback candidate: the Met's image endpoint serves a
     // single fixed url and answers 500 on a cold request often enough to be
@@ -75,7 +82,7 @@ fun CachedArtworkImage(
     }
 
     Box(modifier) {
-        if (cover != null) {
+        if (cover != null && !coverPainted) {
             AsyncImage(
                 model = cover,
                 contentDescription = null,
@@ -90,7 +97,7 @@ fun CachedArtworkImage(
             contentScale = contentScale,
             alignment = alignment,
             modifier = Modifier.matchParentSize(),
-            onSuccess = { pinned = candidates },
+            onSuccess = { pinned = candidates; coverPainted = true },
             onError = {
                 if (attempt < candidates.lastIndex) {
                     attempt = attempt + 1

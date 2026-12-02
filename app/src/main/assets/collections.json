@@ -519,7 +519,7 @@
     "title": "北方文艺复兴：细节里的世界",
     "note": "阿尔卑斯以北的画家不追求意大利的宏大比例，他们把整个世界塞进细节：镜子里的一扇窗、桌面上的一枚硬币、远处的半座城。丢勒与勃鲁盖尔让日常之物第一次值得被久久凝视。",
     "tagline": "每一寸都在说话",
-    "credit": "14 位名家 · 3 家开放馆藏",
+    "credit": "12 位名家 · 2 家开放馆藏",
     "works": [
       {
         "id": "ngaidx-50662",
@@ -610,22 +610,6 @@
         "year": 1509
       },
       {
-        "id": "smk-KKSgb22407",
-        "title": "Legende amoriner. Allegori over kærligheden",
-        "artist": "Ugo da Carpi",
-        "image": "https://iip.smk.dk/iiif/jp2/k930c226z_kksgb22407.tif.jp2/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1510
-      },
-      {
-        "id": "smk-KKSgb22410",
-        "title": "Peters fiskedræt",
-        "artist": "Ugo da Carpi",
-        "image": "https://iip.smk.dk/iiif/jp2/gx41mp072_kksgb22410.tif.jp2/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1510
-      },
-      {
         "id": "cleveland-1926.211",
         "title": "Melencolia I",
         "artist": "Albrecht Dürer",
@@ -656,14 +640,6 @@
         "image": "https://api.nga.gov/iiif/e074060a-4e8e-4787-b20c-0e1e06b50c6e/full/!800,800/0/default.jpg",
         "category": "油画",
         "year": 1517
-      },
-      {
-        "id": "smk-KKS13020",
-        "title": "Ananias' død",
-        "artist": "Ugo da Carpi",
-        "image": "https://iip.smk.dk/iiif/jp2/4b29bb34w_kks13020.tif.jp2/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1518
       },
       {
         "id": "ngaidx-52622",
@@ -720,30 +696,6 @@
         "image": "https://openaccess-cdn.clevelandart.org/1958.425/1958.425_web.jpg",
         "category": "油画",
         "year": 1540
-      },
-      {
-        "id": "smk-KKSgb22270",
-        "title": "Gallerne indtager Rom",
-        "artist": "Tobias Stimmer",
-        "image": "https://iip.smk.dk/iiif/jp2/jh343x67x_kksgb22270.tif.jp2/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1574
-      },
-      {
-        "id": "smk-KKSgb22288",
-        "title": "Scipio indtager Veii",
-        "artist": "Tobias Stimmer",
-        "image": "https://iip.smk.dk/iiif/jp2/8g84mr68x_kksgb22288.tif.jp2/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1574
-      },
-      {
-        "id": "smk-KKSgb22267",
-        "title": "Scipio på knæ",
-        "artist": "Tobias Stimmer",
-        "image": "https://iip.smk.dk/iiif/jp2/b5644w74q_kksgb22267.tif.jp2/full/!800,800/0/default.jpg",
-        "category": "油画",
-        "year": 1574
       },
       {
         "id": "ngaidx-133837",

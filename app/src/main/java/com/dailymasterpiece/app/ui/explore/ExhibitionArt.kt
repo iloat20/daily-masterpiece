@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,6 +36,7 @@ import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import com.dailymasterpiece.app.data.repo.ArtCollection
 import com.dailymasterpiece.app.domain.Museums
 import com.dailymasterpiece.app.ui.common.CachedArtworkImage
+import com.dailymasterpiece.app.ui.theme.GoogleSans
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 
 /** The wall behind a hang: warm at the top, deepening toward the label rail. */
@@ -106,7 +106,7 @@ fun ExhibitionSeal(month: Int, modifier: Modifier = Modifier) {
             fontSize = 13.sp,
             autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = 14.sp),
             maxLines = 1,
-            fontFamily = FontFamily.Serif,
+            fontFamily = GoogleSans,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
@@ -228,14 +228,14 @@ fun ExhibitionLabel(
     Column(modifier.fillMaxWidth()) {
         Text(
             collection.title, color = Color.White, fontSize = titleSize.sp,
-            fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+            fontFamily = GoogleSans, fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
         )
         if (collection.tagline.isNotBlank()) {
             Spacer(Modifier.height(3.dp))
             Text(
                 collection.tagline, color = c.seal.copy(alpha = 0.95f), fontSize = 10.sp,
-                fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic,
+                fontFamily = GoogleSans, fontStyle = FontStyle.Italic,
                 letterSpacing = 1.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
         }

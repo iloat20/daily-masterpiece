@@ -36,7 +36,7 @@ object DailyNotifier {
     private const val KEY_CATCH_UP_DAY = "catch_up_day"
 
     /** How late a process start may still catch up on today's push. */
-    private const val CATCH_UP_MINUTES = 15L
+    private const val CATCH_UP_MINUTES = 60L
 
     const val ACTION_DAILY_PUSH = "com.dailymasterpiece.app.action.DAILY_PUSH"
     const val TODAY_DEEPLINK = "dailymasterpiece://today"

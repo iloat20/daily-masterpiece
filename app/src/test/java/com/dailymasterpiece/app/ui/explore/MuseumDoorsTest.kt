@@ -1,0 +1,50 @@
+package com.dailymasterpiece.app.ui.explore
+
+import com.dailymasterpiece.app.data.repo.ExploreRepository
+import com.dailymasterpiece.app.ui.common.Wings
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The museum rail is a visual entry, but it must stay a complete one: a new
+ * wing or a missing drawable cannot silently drop a museum from the registry.
+ * What is allowed to drop is a catalogue too thin to fill a hall.
+ */
+class MuseumDoorsTest {
+    @Test
+    fun everyWingHasADoorInWingOrder() {
+        assertEquals(Wings.all.map { it.key }, MuseumDoors.all.map { it.wing.key })
+    }
+
+    @Test
+    fun everyDoorHasACoverCreditAndInventory() {
+        assertTrue(MuseumDoors.all.all { it.cover != 0 })
+        assertTrue(MuseumDoors.all.all { it.artist.isNotBlank() })
+        assertTrue(MuseumDoors.all.all { it.works > 0 })
+    }
+
+    @Test
+    fun onlyMuseumsAboveTheContentFloorGetADoor() {
+        assertEquals(
+            MuseumDoors.all.filter { it.works >= MuseumDoors.MIN_WORKS },
+            MuseumDoors.visible
+        )
+        assertTrue(MuseumDoors.visible.all { it.works >= MuseumDoors.MIN_WORKS })
+        assertTrue(MuseumDoors.visible.none { it.wing.key == ExploreRepository.SOURCE_NATIONALMUSEUM })
+    }
+
+    @Test
+    fun hiddenMuseumIsBelowTheFloorAndKeepsWingOrder() {
+        val nationalmuseum = MuseumDoors.all.single {
+            it.wing.key == ExploreRepository.SOURCE_NATIONALMUSEUM
+        }
+        assertTrue(nationalmuseum.works < MuseumDoors.MIN_WORKS)
+        assertEquals(
+            Wings.all.map { it.key }.filter { key ->
+                MuseumDoors.visible.any { it.wing.key == key }
+            },
+            MuseumDoors.visible.map { it.wing.key }
+        )
+    }
+}

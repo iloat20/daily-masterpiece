@@ -1,5 +1,8 @@
 package com.dailymasterpiece.app.ui.explore
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,13 +30,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailymasterpiece.app.DailyApp
 import com.dailymasterpiece.app.ui.common.EmptyState
 import com.dailymasterpiece.app.ui.common.galleryBrush
+import com.dailymasterpiece.app.ui.theme.GoogleSans
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 
 /**
@@ -42,8 +45,14 @@ import com.dailymasterpiece.app.ui.theme.LocalThemeColors
  * All images are pre-warmed by ExhibitionImageCache, so the wall and the first
  * row are already on screen when the reader walks in.
  */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun CollectionScreen(id: String, onOpenDetail: (String) -> Unit) {
+fun CollectionScreen(
+    id: String,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
+    onOpenDetail: (String) -> Unit
+) {
     val container = (LocalContext.current.applicationContext as DailyApp).container
     val collection = remember(id) { container.collections.byId(id) }
     val cache = container.exhibitionImages
@@ -96,7 +105,7 @@ fun CollectionScreen(id: String, onOpenDetail: (String) -> Unit) {
                                     Spacer(Modifier.height(3.dp))
                                     Text(
                                         collection.title, color = c.ink, fontSize = 26.sp,
-                                        fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                                        fontFamily = GoogleSans, fontWeight = FontWeight.Bold,
                                         letterSpacing = 2.sp, lineHeight = 34.sp, maxLines = 2
                                     )
                                 }
@@ -105,7 +114,7 @@ fun CollectionScreen(id: String, onOpenDetail: (String) -> Unit) {
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     collection.tagline, color = c.seal, fontSize = 12.sp,
-                                    fontFamily = FontFamily.Serif, letterSpacing = 1.5.sp
+                                    fontFamily = GoogleSans, letterSpacing = 1.5.sp
                                 )
                             }
                             Spacer(Modifier.height(8.dp))
@@ -129,7 +138,13 @@ fun CollectionScreen(id: String, onOpenDetail: (String) -> Unit) {
                         }
                     }
                     itemsIndexed(collection.works, key = { _, item -> item.id }) { index, item ->
-                        ArtworkTile(item, cache, animate = index < 8) { onOpenDetail(item.id) }
+                        ArtworkTile(
+                            item = item,
+                            cache = cache,
+                            animate = index < 8,
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedVisibilityScope = animatedVisibilityScope
+                        ) { onOpenDetail(item.id) }
                     }
                 }
             }

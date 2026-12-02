@@ -22,7 +22,13 @@ import com.dailymasterpiece.app.data.net.VaApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -74,27 +80,44 @@ class ExploreRepository(
     private val siApi: SmithsonianApi? = null,
     private val miaApi: MiaApi? = null,
     private val tretyakovApi: TretyakovApi? = null,
-    private val luxApi: LuxApi? = null
+    private val luxApi: LuxApi? = null,
+    private val nationalmuseumIndex: NationalmuseumIndex? = null,
+    private val famousIndex: FamousIndex? = null
 ) {
     /** Cache key: the same source can hold browse results and per-query results. */
     fun sourceKey(source: String, query: String = ""): String =
         if (query.isBlank()) "$source:" else "$source:${query.trim().lowercase()}"
 
-    /** Browse a source (no keyword), falling back to its cache. */
+    /**
+     * A wing's opening wall. Curated highlights are the product surface; live
+     * API browse remains the fallback for halls whose bundled set is shorter
+     * than a screen (Met, Rijks) and for any source without a curated list.
+     *
+     * Curated rows must be written through [remember] before returning:
+     * `ExploreDetailViewModel` resolves a tapped card by id from the cache, not
+     * from the browse response.
+     */
     suspend fun browse(source: String, limit: Int = 24): ExploreResult = try {
-        val items = when (source) {
-            SOURCE_MET -> refreshMet(limit)
-            SOURCE_VA -> refreshVa(limit)
-            SOURCE_RIJKS -> refreshRijks(limit)
-            SOURCE_GETTY -> refreshGetty(limit)
-            SOURCE_SMK -> refreshSmk(limit)
-            SOURCE_DPM -> refreshDpm(limit)
-            SOURCE_NGA -> ngaIndex?.browse(limit) ?: emptyList()
-            SOURCE_SI -> refreshSi(limit)
-            SOURCE_MIA -> refreshMia(limit)
-            SOURCE_TRETYAKOV -> refreshTretyakov(limit)
-            SOURCE_YALE -> refreshYale(limit)
-            else -> refresh(limit)
+        val curated = famousIndex?.items(source, limit).orEmpty()
+        val items = if (curated.isNotEmpty()) {
+            val selected = if (curated.size >= limit) {
+                curated
+            } else {
+                // Met bundles 6 and Rijks 18; ask the live path for enough
+                // candidates that duplicates cannot leave the wall short.
+                val live = liveBrowse(source, (limit + curated.size).coerceAtLeast(limit))
+                mergeCurated(source, curated, live, limit)
+            }
+            remember(selected, sourceKey(source))
+            selected
+        } else {
+            val live = liveBrowse(source, limit)
+            // A local-index hall (Nationalmuseum) has no curated rows, but the
+            // detail screen still resolves the tapped card through byId(). Keep
+            // the same write-through contract as the curated branch; an empty
+            // offline result must not erase the previous cache.
+            if (live.isNotEmpty()) remember(live, sourceKey(source))
+            live
         }
         ExploreResult(items, degraded = items.isEmpty())
     } catch (e: CancellationException) {
@@ -106,12 +129,109 @@ class ExploreRepository(
         ExploreResult(cached(sourceKey(source)), degraded = true)
     }
 
+    private suspend fun liveBrowse(source: String, limit: Int): List<ExploreItem> = when (source) {
+        SOURCE_MET -> refreshMet(limit)
+        SOURCE_VA -> refreshVa(limit)
+        SOURCE_RIJKS -> refreshRijks(limit)
+        SOURCE_GETTY -> refreshGetty(limit)
+        SOURCE_SMK -> refreshSmk(limit)
+        SOURCE_DPM -> refreshDpm(limit)
+        SOURCE_NGA -> ngaIndex?.browse(limit) ?: emptyList()
+        SOURCE_SI -> refreshSi(limit)
+        SOURCE_MIA -> refreshMia(limit)
+        SOURCE_TRETYAKOV -> refreshTretyakov(limit)
+        SOURCE_YALE -> refreshYale(limit)
+        SOURCE_NATIONALMUSEUM -> nationalmuseumIndex?.browse(limit) ?: emptyList()
+        else -> refresh(limit)
+    }
+
+    /**
+     * Curated first, live second. Both ids and image URLs are deduplicated:
+     * the local seed and a museum API can name the same work differently.
+     * Tretyakov's pinned 1882 Dnieper reproduction is re-applied last so it
+     * stays the first card even after the live fallback.
+     */
+    private fun mergeCurated(
+        source: String,
+        curated: List<ExploreItem>,
+        live: List<ExploreItem>,
+        limit: Int
+    ): List<ExploreItem> {
+        val ids = HashSet<String>()
+        val images = HashSet<String>()
+        val out = ArrayList<ExploreItem>(limit)
+        fun add(list: List<ExploreItem>) {
+            for (item in list) {
+                val image = item.imageUrl.substringBefore("?").lowercase()
+                if (item.id in ids || (image.isNotBlank() && image in images)) continue
+                ids += item.id
+                if (image.isNotBlank()) images += image
+                out += item
+            }
+        }
+        add(curated)
+        add(live)
+        return if (source == SOURCE_TRETYAKOV) {
+            TretyakovHighlights.merge(out, limit)
+        } else {
+            out.take(limit)
+        }
+    }
+
+    /** Cache key for one query, reused by the view-model's session memo. */
+    fun searchAllKey(query: String): String = "all:${query.trim().lowercase()}"
+
+    /**
+     * Searches every hall in the switcher instead of the currently selected
+     * wing. The flow emits after each hall settles, so the local NGA /
+     * Nationalmuseum indexes and the one-request halls paint before a slow
+     * Met fan-out finishes; the last emission is the stable merge.
+     *
+     * [browseFallback] is false here on purpose: an offline query that has no
+     * cached result must stay empty. Borrowing each hall's browse list would
+     * turn "no match" into hundreds of unrelated works across ten museums.
+     */
+    fun searchAll(query: String): Flow<ExploreResult> = channelFlow {
+        val q = query.trim()
+        if (q.isBlank()) {
+            send(ExploreResult(emptyList()))
+            return@channelFlow
+        }
+        val lock = Mutex()
+        val bySource = LinkedHashMap<String, List<ExploreItem>>()
+        val failed = mutableSetOf<String>()
+        supervisorScope {
+            SEARCH_ALL_SOURCES.forEach { source ->
+                launch {
+                    val outcome = withTimeoutOrNull(SEARCH_ALL_TIMEOUT_MS) {
+                        search(source, q, browseFallback = false)
+                    } ?: ExploreResult(emptyList(), degraded = true)
+                    val snapshot = lock.withLock {
+                        bySource[source] = outcome.items
+                        if (outcome.degraded) failed += source else failed -= source
+                        allHallResult(bySource, failed)
+                    }
+                    send(snapshot)
+                }
+            }
+        }
+        send(lock.withLock { allHallResult(bySource, failed) })
+    }
+
     /**
      * Free-text search. Results are cached under `source:query` (the query the
      * reader typed, not the translated one), so repeating a search is instant
      * and works offline.
+     *
+     * [browseFallback] keeps the single-hall path's old offline behaviour for
+     * direct callers; [searchAll] turns it off so a miss is not dressed up as
+     * a hall's browse wall.
      */
-    suspend fun search(source: String, query: String): ExploreResult {
+    suspend fun search(
+        source: String,
+        query: String,
+        browseFallback: Boolean = true
+    ): ExploreResult {
         val q = query.trim()
         if (q.isBlank()) return browse(source)
         val key = sourceKey(source, q)
@@ -129,6 +249,7 @@ class ExploreRepository(
                 SOURCE_MIA -> searchMia(term)
                 SOURCE_TRETYAKOV -> searchTretyakov(term)
                 SOURCE_YALE -> searchYale(term)
+                SOURCE_NATIONALMUSEUM -> nationalmuseumIndex?.search(term, SEARCH_LIMIT) ?: emptyList()
                 else -> searchCleveland(term)
             }
             if (items.isEmpty()) {
@@ -145,7 +266,9 @@ class ExploreRepository(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            val fallback = cached(key).ifEmpty { cached(sourceKey(source)) }
+            val fallback = cached(key).ifEmpty {
+                if (browseFallback) cached(sourceKey(source)) else emptyList()
+            }
             ExploreResult(fallback, degraded = true)
         }
     }
@@ -159,6 +282,9 @@ class ExploreRepository(
      */
     private fun searchTerm(source: String, query: String): String? {
         if (source == SOURCE_DPM) return query
+        // The Tretyakov pin has a Chinese display title, so a Chinese query
+        // for it must reach the local pool even though the API is Latin-only.
+        if (source == SOURCE_TRETYAKOV && TretyakovHighlights.matches(query)) return query
         ArtistAliases.english(query)?.let { return it }
         return if (ArtistAliases.isUnsearchableHan(query)) null else query
     }
@@ -530,13 +656,15 @@ class ExploreRepository(
             val pages = probe.data.pageCount.coerceAtLeast(1)
             val page = if (pages <= 1) 1 else Random.nextInt(1, pages + 1)
             val resp = if (page == 1) probe else tretyakov.get(pageNum = page)
-            val items = resp.data.items
-                .mapNotNull { it.toItem() }
-                .distinctBy { it.id }
-                .shuffled()
-                .take(limit)
+            val items = TretyakovHighlights.merge(
+                resp.data.items
+                    .mapNotNull { it.toItem() }
+                    .distinctBy { it.id }
+                    .shuffled(),
+                limit
+            )
             if (items.isEmpty()) {
-                cached(sourceKey(SOURCE_TRETYAKOV))
+                TretyakovHighlights.merge(cached(sourceKey(SOURCE_TRETYAKOV)), limit)
             } else {
                 store(items, sourceKey(SOURCE_TRETYAKOV))
                 items
@@ -544,15 +672,25 @@ class ExploreRepository(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            cached(sourceKey(SOURCE_TRETYAKOV))
+            TretyakovHighlights.merge(cached(sourceKey(SOURCE_TRETYAKOV)), limit)
         }
     }
 
     /** No keyword endpoint: filter the browsable page instead of pretending. */
     private suspend fun searchTretyakov(query: String): List<ExploreItem> {
         if (tretyakovApi == null) return emptyList()
-        val pool = cached(sourceKey(SOURCE_TRETYAKOV)).ifEmpty { refreshTretyakov(RIJKS_SAMPLE) }
-        return ExploreFilter.apply(pool, "全部", query)
+        val pool = TretyakovHighlights.merge(
+            cached(sourceKey(SOURCE_TRETYAKOV)).ifEmpty { refreshTretyakov(RIJKS_SAMPLE) },
+            RIJKS_SAMPLE
+        )
+        val filtered = ExploreFilter.apply(pool, "全部", query)
+        // A specific pinned work must survive the text filter: its display
+        // title is Chinese while the API title is English.
+        return if (TretyakovHighlights.matches(query)) {
+            TretyakovHighlights.merge(filtered, SEARCH_LIMIT)
+        } else {
+            filtered.take(SEARCH_LIMIT)
+        }
     }
 
     /**
@@ -699,6 +837,45 @@ class ExploreRepository(
     }
 
     /**
+     * One work from each hall, then the second from each, so a global search
+     * does not open with forty Cleveland works before the other museums appear.
+     */
+    private fun interleave(lists: List<List<ExploreItem>>): List<ExploreItem> {
+        val out = ArrayList<ExploreItem>(lists.sumOf { it.size })
+        var index = 0
+        while (true) {
+            var added = false
+            for (list in lists) {
+                if (index < list.size) {
+                    out += list[index]
+                    added = true
+                }
+            }
+            if (!added) break
+            index++
+        }
+        return out.distinctBy { it.id }
+    }
+
+    /**
+     * A global search is degraded when every hall failed, or when at least one
+     * hall failed and the merged result is empty. The second clause matters
+     * offline: the local NGA / Nationalmuseum indexes keep working and would
+     * otherwise turn "no network, no cache" into a clean-looking miss.
+     */
+    private fun allHallResult(
+        bySource: Map<String, List<ExploreItem>>,
+        failed: Set<String>
+    ): ExploreResult {
+        val items = interleave(SEARCH_ALL_SOURCES.mapNotNull { bySource[it] })
+        return ExploreResult(
+            items = items,
+            degraded = failed.size == SEARCH_ALL_SOURCES.size ||
+                (failed.isNotEmpty() && items.isEmpty())
+        )
+    }
+
+    /**
      * [keepExisting] is used for query results: [ExploreCache]'s primary key is
      * the artwork id, so a plain REPLACE would move a work that the browse pool
      * already owns into the query key and slowly erode the hall's offline list.
@@ -774,6 +951,26 @@ class ExploreRepository(
         const val SOURCE_MIA = "mia"
         const val SOURCE_TRETYAKOV = "tretyakov"
         const val SOURCE_YALE = "yale"
+        const val SOURCE_NATIONALMUSEUM = "nationalmuseum"
+
+        /**
+         * Every hall the explorer offers, in switcher order. [searchAll] fans
+         * out over exactly this list; `WingsTest` pins it against `Wings.all`
+         * so a newly added chip cannot be silently left out of search.
+         */
+        val SEARCH_ALL_SOURCES = listOf(
+            SOURCE_CLEVELAND,
+            SOURCE_VA,
+            SOURCE_RIJKS,
+            SOURCE_GETTY,
+            SOURCE_MET,
+            SOURCE_TRETYAKOV,
+            SOURCE_DPM,
+            SOURCE_NGA,
+            SOURCE_NATIONALMUSEUM,
+            SOURCE_MIA
+        )
+        private const val SEARCH_ALL_TIMEOUT_MS = 15_000L
         val PICTORIAL_TYPES = listOf("Painting", "Print", "Drawing")
 
         /** Deepest page a random V&A browse may land on (60 × 24 ≈ 1.4k works). */

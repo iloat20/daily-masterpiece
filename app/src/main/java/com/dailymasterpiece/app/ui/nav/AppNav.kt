@@ -1,5 +1,13 @@
 package com.dailymasterpiece.app.ui.nav
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,6 +29,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import com.dailymasterpiece.app.DailyApp
 import com.dailymasterpiece.app.ui.detail.DetailScreen
@@ -43,6 +52,7 @@ private enum class Tab(val label: String, val icon: ImageVector, val start: AppD
     SETTINGS("设置", Icons.Outlined.Settings, SettingsKey)
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppNav(jumpToToday: Int = 0) {
     val container = (LocalContext.current.applicationContext as DailyApp).container
@@ -86,6 +96,7 @@ fun AppNav(jumpToToday: Int = 0) {
 
     Scaffold(
         containerColor = c.wall,
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
         bottomBar = {
             BottomNav(
                 current = currentTab,
@@ -93,66 +104,107 @@ fun AppNav(jumpToToday: Int = 0) {
             )
         }
     ) { padding ->
-        NavDisplay(
-            backStack = stacks[currentTab],
-            modifier = Modifier.padding(padding),
-            // Scene-setup must come first; the view-model decorator scopes
-            // `viewModel()` inside an entry to that entry, exactly like the
-            // per-entry stores Navigation 2 used to provide.
-            // Navigation 3 1.2 creates the scene-setup decorator internally;
-            // only the view-model one is public, and it is what scopes
-            // `viewModel()` inside an entry (the Nav2 per-entry store).
-            entryDecorators = listOf(rememberViewModelStoreNavEntryDecorator()),
-            onBack = { pop(stacks[currentTab]) },
-            entryProvider = entryProvider {
-                entry<TodayKey> {
-                    TodayScreen(
-                        vm = todayVm,
-                        onOpenDetail = { todayStack.add(ArtworkDetailKey(it)) }
-                    )
-                }
-                entry<ArtworkDetailKey> { key ->
-                    DetailScreen(
-                        id = key.id,
-                        onOpenExplore = openExplore
-                    )
-                }
-                entry<TimelineKey> {
-                    TimelineScreen(
-                        todayVm = todayVm,
-                        onJump = {
-                            popToRoot(todayStack)
-                            currentTab = Tab.TODAY.ordinal
-                        },
-                        // A saved painting opens on Today's stack so that back
-                        // returns to today's painting, not to the timeline.
-                        onOpenDetail = { id ->
-                            popToRoot(todayStack)
-                            todayStack.add(ArtworkDetailKey(id))
-                            currentTab = Tab.TODAY.ordinal
+        // The shared-element root has to wrap the whole NavDisplay, including
+        // the tab cross-fade: when a card becomes a detail page, the two
+        // NavEntries are briefly composed together inside this scope.
+        SharedTransitionLayout(Modifier.fillMaxSize()) {
+            val sharedScope = this
+            // A bottom tab is not a lateral push; fade-through keeps the
+            // galleries distinct while the shared-element detail push uses the
+            // M3 shared-axis transform below.
+            AnimatedContent(
+                targetState = currentTab,
+                transitionSpec = { FadeThroughNavigationTransitions.transform() },
+                modifier = Modifier.fillMaxSize(),
+                label = "tab-transition"
+            ) { tab ->
+                NavDisplay(
+                    backStack = stacks[tab],
+                    modifier = Modifier.padding(padding).fillMaxSize(),
+                    sharedTransitionScope = sharedScope,
+                    // Detail pushes are a cross-fade, not a horizontal
+                    // shared-axis slide: the mounted painting is the page's
+                    // anchor and should not travel sideways while it is
+                    // being shared between Today and Detail.
+                    transitionSpec = {
+                        fadeIn(tween(240)) togetherWith fadeOut(tween(160))
+                    },
+                    popTransitionSpec = {
+                        fadeIn(tween(160)) togetherWith fadeOut(tween(240))
+                    },
+                    // Scene-setup must come first; the view-model decorator scopes
+                    // `viewModel()` inside an entry to that entry, exactly like the
+                    // per-entry stores Navigation 2 used to provide.
+                    // Navigation 3 1.2 creates the scene-setup decorator internally;
+                    // only the view-model one is public, and it is what scopes
+                    // `viewModel()` inside an entry (the Nav2 per-entry store).
+                    entryDecorators = listOf(rememberViewModelStoreNavEntryDecorator()),
+                    onBack = { pop(stacks[tab]) },
+                    entryProvider = entryProvider {
+                        entry<TodayKey> {
+                            TodayScreen(
+                                vm = todayVm,
+                                cache = container.dailyImages,
+                                sharedTransitionScope = sharedScope,
+                                animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                                onOpenDetail = { todayStack.add(ArtworkDetailKey(it)) }
+                            )
                         }
-                    )
-                }
-                entry<ExploreKey> { key ->
-                    ExploreScreen(
-                        key = key,
-                        onOpenDetail = { exploreStack.add(ExploreDetailKey(it)) },
-                        onOpenCollection = { exploreStack.add(CollectionKey(it)) }
-                    )
-                }
-                entry<CollectionKey> { key ->
-                    CollectionScreen(
-                        id = key.id,
-                        onOpenDetail = { exploreStack.add(ExploreDetailKey(it)) }
-                    )
-                }
-                entry<ExploreDetailKey> { key ->
-                    ExploreDetailScreen(sourceId = key.sourceId, onBack = { pop(exploreStack) })
-                }
-                entry<SettingsKey> { SettingsScreen(onOpenLegal = { settingsStack.add(LegalKey) }) }
-                entry<LegalKey> { LegalScreen(onBack = { pop(settingsStack) }) }
+                        entry<ArtworkDetailKey> { key ->
+                            DetailScreen(
+                                id = key.id,
+                                sharedTransitionScope = sharedScope,
+                                animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                                onOpenExplore = openExplore
+                            )
+                        }
+                        entry<TimelineKey> {
+                            TimelineScreen(
+                                todayVm = todayVm,
+                                onJump = {
+                                    popToRoot(todayStack)
+                                    currentTab = Tab.TODAY.ordinal
+                                },
+                                // A saved painting opens on Today's stack so that back
+                                // returns to today's painting, not to the timeline.
+                                onOpenDetail = { id ->
+                                    popToRoot(todayStack)
+                                    todayStack.add(ArtworkDetailKey(id))
+                                    currentTab = Tab.TODAY.ordinal
+                                }
+                            )
+                        }
+                        entry<ExploreKey> { key ->
+                            ExploreScreen(
+                                key = key,
+                                sharedTransitionScope = sharedScope,
+                                animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                                onOpenDetail = { exploreStack.add(ExploreDetailKey(it)) },
+                                onOpenCollection = { exploreStack.add(CollectionKey(it)) }
+                            )
+                        }
+                        entry<CollectionKey> { key ->
+                            CollectionScreen(
+                                id = key.id,
+                                sharedTransitionScope = sharedScope,
+                                animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                                onOpenDetail = { exploreStack.add(ExploreDetailKey(it)) }
+                            )
+                        }
+                        entry<ExploreDetailKey> { key ->
+                            ExploreDetailScreen(
+                                sourceId = key.sourceId,
+                                sharedTransitionScope = sharedScope,
+                                animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                                onBack = { pop(exploreStack) }
+                            )
+                        }
+                        entry<SettingsKey> { SettingsScreen(onOpenLegal = { settingsStack.add(LegalKey) }) }
+                        entry<LegalKey> { LegalScreen(onBack = { pop(settingsStack) }) }
+                    }
+                )
             }
-        )
+        }
     }
 }
 
@@ -165,6 +217,7 @@ private fun popToRoot(stack: NavBackStack<NavKey>) {
  * colour at medium weight, inactive ones recede into muted — no indicator bar,
  * the way gallery wayfinding marks the current room without shouting.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun BottomNav(
     current: Int,
@@ -176,7 +229,11 @@ private fun BottomNav(
         Row(Modifier.fillMaxWidth().navigationBarsPadding().height(56.dp)) {
             Tab.entries.forEachIndexed { i, tab ->
                 val selected = current == i
-                val tint = if (selected) c.ink else c.muted
+                val tint by animateColorAsState(
+                    targetValue = if (selected) c.ink else c.muted,
+                    animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                    label = "tab-tint"
+                )
                 Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(i) }) {
                     Column(
                         Modifier.fillMaxSize(),

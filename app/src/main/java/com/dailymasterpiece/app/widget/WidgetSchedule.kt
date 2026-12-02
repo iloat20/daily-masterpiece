@@ -8,7 +8,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
+import androidx.collection.intSetOf
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -74,6 +78,33 @@ internal object WidgetSchedule {
             .enqueueUniqueWork(REFRESH_ID, ExistingWorkPolicy.KEEP, request)
     }
 
+    /**
+     * Refresh the launcher's widget-picker previews from the real composition.
+     *
+     * Android 15 asks the widget provider for generated previews; the request
+     * is rate-limited by the OS, so this is fired on placement and once per
+     * daily refresh, never from a composition or a resize.
+     */
+    fun publishPreviews(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        publishPreviewsApi35(context)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    private fun publishPreviewsApi35(context: Context) {
+        val ids = AppWidgetManager.getInstance(context)
+            .getAppWidgetIds(ComponentName(context, ArtworkWidgetReceiver::class.java))
+        if (ids.isEmpty()) return
+        foregroundScope.launch {
+            runCatching {
+                GlanceAppWidgetManager(context).setWidgetPreviews(
+                    ArtworkWidgetReceiver::class,
+                    intSetOf(*ids)
+                )
+            }.onFailure { Log.w(TAG, "widget preview refresh skipped", it) }
+        }
+    }
+
     fun hasWidgets(context: Context): Boolean =
         AppWidgetManager.getInstance(context)
             .getAppWidgetIds(ComponentName(context, ArtworkWidgetReceiver::class.java))
@@ -95,7 +126,7 @@ internal object WidgetSchedule {
         val snapshot = WidgetSnapshot.read(context)
         val today = LocalDate.now().toEpochDay()
         // A missing source is the other stale state: the day rolled over but
-        // the nightly fetch never landed (or the system swept the cache), so
+        // the nightly fetch never landed (or the app data was cleared), so
         // the crop on disk belongs to the previous painting.
         val ready = snapshot != null &&
             widgetPickIsFresh(
@@ -105,10 +136,12 @@ internal object WidgetSchedule {
                 currentStamp = WidgetSnapshot.currentStamp(context),
             ) && WidgetImageStore.hasSource(context, snapshot.paintingId)
         if (ready) {
-            // The panel is already right; spend the open app on tomorrow so the
-            // next midnight does not pay for the download. Only when today is
-            // ready: a pre-warm and a fresh fetch share one mutex, and warming
-            // tomorrow first would delay today's blank panel further.
+            // Source exists, but the panel can still be holding a crop baked
+            // by an old render version or a stale label. A disk-only updateAll
+            // is cheap; if the source turns out corrupt, the composition drops
+            // it and fetches again instead of waiting for the next launcher
+            // tick. Then spend the rest of the wake-up on tomorrow.
+            refreshInline(context)
             prewarmIfNeeded(context)
         } else {
             refreshNow(context)
@@ -210,7 +243,7 @@ internal object WidgetSchedule {
         if (!hasWidgets(context)) return
         val tomorrow = LocalDate.now().plusDays(1).toEpochDay()
         val id = WidgetSnapshot.prewarmId(context)
-        val warmed = id > 0 && widgetPrewarmIsFresh(
+        val warmed = id >= 0 && widgetPrewarmIsFresh(
             warmDay = WidgetSnapshot.prewarmDay(context),
             warmStamp = WidgetSnapshot.prewarmStamp(context),
             targetDay = tomorrow,
@@ -332,7 +365,7 @@ internal suspend fun prewarmNext(context: Context): Boolean {
     val targetDay = LocalDate.now().plusDays(1).toEpochDay()
     val cachedDay = WidgetSnapshot.prewarmDay(context)
     val cachedId = WidgetSnapshot.prewarmId(context)
-    if (cachedId > 0 && widgetPrewarmIsFresh(
+    if (cachedId >= 0 && widgetPrewarmIsFresh(
             warmDay = cachedDay,
             warmStamp = WidgetSnapshot.prewarmStamp(context),
             targetDay = targetDay,
@@ -375,6 +408,9 @@ class WidgetUpdateWorker(context: Context, params: WorkerParameters) :
             // Always re-render: even a failed fetch leaves the placeholder on a
             // panel that would otherwise still be showing yesterday's crop.
             ArtworkWidget().updateAll(applicationContext)
+            // The real composition is also what Android 15 shows in the widget
+            // picker; refresh it once per daily pass.
+            runCatching { WidgetSchedule.publishPreviews(applicationContext) }
             // Warm tomorrow while this worker is already awake and the panel is
             // painted. Best effort: a failed pre-warm must not fail today.
             runCatching { prewarmNext(applicationContext) }

@@ -46,7 +46,14 @@ class ExhibitionImageCache(
     private val scope: CoroutineScope,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     /** 256px covers shipped in the APK; see [BundledCovers]. */
-    private val covers: BundledCovers = BundledCovers.EMPTY
+    private val covers: BundledCovers = BundledCovers.EMPTY,
+    /** The rendition stored on disk; exhibitions use 640, daily frames 960. */
+    private val cacheWidth: Int = CACHE_WIDTH,
+    /** Upper bounds for [trim]; a daily cache holds fewer, larger frames. */
+    private val maxTotalBytes: Long = MAX_TOTAL_BYTES,
+    private val maxFiles: Int = MAX_FILES,
+    /** Owned folder under cacheDir, used to prune only this cache's old versions. */
+    private val cacheRoot: String = "exhibitions"
 ) {
 
     /** Why a hang may still be blank: a metered link holds the warm-up. */
@@ -78,6 +85,10 @@ class ExhibitionImageCache(
     private val inFlight = ConcurrentHashMap.newKeySet<String>()
     private val scheduled = ConcurrentHashMap.newKeySet<String>()
     private val ready = ConcurrentHashMap<String, File>()
+    // Misses are cached until the cache revision moves. Without this, every
+    // recomposition during a warm-up re-stats four missing extensions on the
+    // composition thread; a file landing bumps _revision and re-arms the probe.
+    private val absent = ConcurrentHashMap<String, Int>()
     private val gate = Semaphore(PARALLEL)
     @Volatile
     private var notifyScheduled = false
@@ -85,7 +96,10 @@ class ExhibitionImageCache(
     init {
         // v3 stores smaller renditions; retire v1/v2 instead of leaving
         // ~100 MB of obsolete 1024px files behind in cacheDir.
-        scope.launch(io) { pruneOldVersions() }
+        scope.launch(io) {
+            pruneOldVersions()
+            cleanTmp()
+        }
     }
 
     /**
@@ -109,12 +123,24 @@ class ExhibitionImageCache(
         // Coil infers the MIME type from the extension, so a PNG cached as
         // ".img" would be offered to the wrong decoder. Files are named with
         // their real format; the map keeps repeat lookups to one stat each.
-        ready[id]?.takeIf { it.isFile && it.length() >= MIN_IMAGE_BYTES }?.let { return it }
+        ready[id]?.takeIf { it.isFile && it.length() >= MIN_IMAGE_BYTES }?.let {
+            absent.remove(id)
+            return it
+        }
         // A trimmed file must not short-circuit the lookup.
         ready.remove(id)
-        return EXTENSIONS.firstNotNullOfOrNull { ext ->
+        val revision = _revision.value
+        if (absent[id] == revision) return null
+        val found = EXTENSIONS.firstNotNullOfOrNull { ext ->
             File(directory, "$id$ext").takeIf { it.isFile && it.length() >= MIN_IMAGE_BYTES }
-        }?.also { ready[id] = it }
+        }
+        if (found != null) {
+            ready[id] = found
+            absent.remove(id)
+            return found
+        }
+        absent[id] = revision
+        return null
     }
 
     /**
@@ -198,8 +224,8 @@ class ExhibitionImageCache(
             if (metered || cached(originalUrl) != null) return
             // Prefer the disk-sized rendition; keep the ordinary candidate
             // chain behind it in case a CDN rejects that particular size.
-            val urls = (listOf(CommonsImage.cacheUrl(originalUrl, CACHE_WIDTH)) +
-                CommonsImage.candidates(originalUrl, CACHE_WIDTH)).distinct()
+            val urls = (listOf(CommonsImage.cacheUrl(originalUrl, cacheWidth)) +
+                CommonsImage.candidates(originalUrl, cacheWidth)).distinct()
             for (url in urls) {
                 if (metered) return
                 if (withContext(io) { download(url, id) }) {
@@ -250,6 +276,7 @@ class ExhibitionImageCache(
                 if (!tmp.renameTo(final)) return false
                 final.setLastModified(System.currentTimeMillis())
                 ready[id] = final
+                absent.remove(id)
                 return true
             }
         } catch (_: Exception) {
@@ -289,9 +316,9 @@ class ExhibitionImageCache(
         } ?: return
         var total = files.sumOf { it.length() }
         var count = files.size
-        if (total <= MAX_TOTAL_BYTES && count <= MAX_FILES) return
+        if (total <= maxTotalBytes && count <= maxFiles) return
         files.sortedBy { it.lastModified() }.forEach {
-            if (total <= MAX_TOTAL_BYTES && count <= MAX_FILES) return
+            if (total <= maxTotalBytes && count <= maxFiles) return
             val size = it.length()
             if (it.delete()) {
                 total -= size
@@ -300,10 +327,19 @@ class ExhibitionImageCache(
         }
     }
 
-    /** Only version folders inside our own exhibitions/ root are eligible. */
+    /** A killed process leaves `.tmp` behind; trim() only counts real images. */
+    private fun cleanTmp() {
+        runCatching {
+            directory.listFiles()
+                ?.filter { it.isFile && it.name.endsWith(".tmp") }
+                ?.forEach { runCatching { it.delete() } }
+        }
+    }
+
+    /** Only version folders inside our own cache root are eligible. */
     private fun pruneOldVersions() {
         val root = directory.parentFile ?: return
-        if (root.name != "exhibitions") return
+        if (root.name != cacheRoot) return
         runCatching {
             root.listFiles()
                 ?.filter { f ->

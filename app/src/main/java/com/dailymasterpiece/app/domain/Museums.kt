@@ -27,6 +27,7 @@ object Museums {
     const val SI = "史密森尼艺术博物馆"
     const val MIA = "明尼阿波利斯艺术学院"
     const val TRETYAKOV = "特列季亚科夫画廊"
+    const val NATIONALMUSEUM = "瑞典国立博物馆"
     // The Yale wing draws from both the University Art Gallery and the Center
     // for British Art (see YaleMapper), so the label names both.
     const val YALE = "耶鲁大学美术馆 / 英国艺术中心"
@@ -46,17 +47,24 @@ object Museums {
         "si" to SI,
         "mia" to MIA,
         "tretyakov" to TRETYAKOV,
-        "yale" to YALE
+        "yale" to YALE,
+        "nationalmuseum" to NATIONALMUSEUM
     )
 
     /**
      * Museum for an [ExploreItem.id]. Cleveland's runtime rows are bare
      * numeric ids ("1916.802"); every other wing prefixes its id with its
-     * source key. An unknown prefix is reported as open access instead of
-     * guessing Cleveland — a wrong attribution is worse than none.
+     * source key. Curated first-screen rows use `famous-{source}-{n}`, so the
+     * `famous-` wrapper is stripped before the table lookup. An unknown prefix
+     * is reported as open access instead of guessing Cleveland — a wrong
+     * attribution is worse than none.
      */
-    fun forId(id: String): String =
-        if (id.contains('-')) byIdPrefix[id.substringBefore('-')] ?: OPEN_ACCESS else CLEVELAND
+    fun forId(id: String): String {
+        if (!id.contains('-')) return CLEVELAND
+        val prefix = id.substringBefore('-')
+        val key = if (prefix == "famous") id.removePrefix("famous-").substringBefore('-') else prefix
+        return byIdPrefix[key] ?: OPEN_ACCESS
+    }
 
     /** Rights line shown under 馆藏信息, per NOTICE.md's per-museum table. */
     fun rightsForId(id: String): String = when (forId(id)) {
@@ -64,6 +72,7 @@ object Museums {
         VA -> "公有领域图像 · API 限非商业"
         YALE -> "公有领域 · 逐件 Rights"
         DPM, TRETYAKOV -> "馆方版权 · 仅个人研习"
+        NATIONALMUSEUM -> "公有领域图像 · Nationalmuseum"
         CLEVELAND, MET, RIJKS, NGA, SMK, SI, MIA -> "开放数据 · CC0"
         else -> "开放数据 · 权利见馆方"
     }
@@ -93,6 +102,7 @@ object Museums {
         museum.contains("国家美术馆") -> "NATIONAL GALLERY"
         museum.contains("丹麦") -> "SMK"
         museum.contains("史密森尼") -> "SMITHSONIAN"
+        museum.contains("瑞典国立") -> "NATIONALMUSEUM"
         else -> "OPEN ACCESS"
     }
 }

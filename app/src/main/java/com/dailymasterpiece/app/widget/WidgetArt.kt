@@ -30,13 +30,27 @@ internal object WidgetArt {
             size > WALL_CACHE_LIMIT
     }
 
-    /** Photo panel: centre-cropped painting with a soft seam shadow — no text over the art. */
+    /**
+     * Photo panel: the whole painting, scaled to fill the panel edge to edge.
+     *
+     * The widget used to centre-crop this like the Today page's frame, which
+     * cut the sides off a landscape painting and made the home screen and the
+     * detail page disagree about what the work looked like. Version 10 then
+     * switched to aspect-fit, which kept the composition but left gallery
+     * black bars on either side. The panel width is now derived from the
+     * canvas ratio, so an uncropped painting exactly fills its column; the
+     * `max` cover below is only the safety net for a panoramic source wider
+     * than the 70% column cap.
+     */
     fun photo(source: Bitmap, width: Int, height: Int): Bitmap {
         val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
+        canvas.drawColor(0xFF0B0B0D.toInt())
         val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
 
-        // Centre-crop: fill the panel, keep the aspect ratio, lose the edges.
+        // Cover the panel, never distort. When the caller sized the column
+        // from the source ratio this is an exact fit; otherwise it centre-
+        // crops the overflow instead of leaving bars.
         val scale = max(width / source.width.toFloat(), height / source.height.toFloat())
         val drawnW = source.width * scale
         val drawnH = source.height * scale
@@ -149,9 +163,17 @@ internal object WidgetArt {
         return out
     }
 
+    /**
+     * Drop the baked wall cache under memory pressure. The bitmaps are not
+     * recycled: a launcher may still be drawing the one it was handed through
+     * `ImageProvider`, and letting GC reclaim it is safe where recycling is not.
+     */
+    fun trimMemory() {
+        synchronized(wallCache) { wallCache.clear() }
+    }
+
     /** Offline / image blocked: a quiet gallery wall instead of a broken image. */
-    fun placeholder(width: Int, height: Int, density: Float): Bitmap {
-        val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    fun placeholder(width: Int, height: Int, density: Float): Bitmap {        val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         val back = Paint().apply {
             // Same black as the brick wall beside it: a brown placeholder next to

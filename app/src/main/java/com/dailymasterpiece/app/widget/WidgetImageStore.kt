@@ -8,6 +8,7 @@ import android.net.NetworkCapabilities
 import android.os.SystemClock
 import android.util.Log
 import com.dailymasterpiece.app.data.img.CommonsImage
+import com.dailymasterpiece.app.data.img.DailyImageCache
 import com.dailymasterpiece.app.data.net.NetModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -34,8 +35,21 @@ import kotlin.math.roundToInt
  * 8 is the 7:3 split with the black brick wall and the narrower caption
  * gutter: the crops are baked against a panel width that no longer exists in
  * 7, and the wall is no longer the colour it was.
+ *
+ * 9 moves the widget's own source and crops from `cacheDir` to
+ * `noBackupFilesDir`, and lets the panel adopt the daily wall's persistent
+ * 960px file before it considers the network. The cache is part of the app's
+ * private data now, not a directory the system may sweep under storage
+ * pressure.
+ *
+ * 10 bakes the photo with aspect-fit instead of centre-crop: the panel now
+ * shows the whole cached home painting, so the previous crops are invalid.
+ *
+ * 11 sizes the photo column from the canvas ratio and bakes a cover fill:
+ * the bars from 10 are gone, the 7:3 geometry is retired, and crops from a
+ * 70%-wide column no longer match the panel.
  */
-internal const val WIDGET_RENDER_VERSION = 8
+internal const val WIDGET_RENDER_VERSION = 11
 
 /**
  * The painting's source bytes on disk, and the only place the widget network
@@ -113,7 +127,14 @@ internal object WidgetImageStore {
      */
     private val workerClient by lazy { client(10, TimeUnit.SECONDS) }
 
-    private fun dir(context: Context): File = File(context.cacheDir, "widget").apply { mkdirs() }
+    /**
+     * Persistent, app-private: the panel is the one place a user expects to
+     * work after a night offline, and `cacheDir` is what Android sweeps first
+     * when storage is tight. No backup: these files are derivable and can be
+     * hundreds of KB per panel.
+     */
+    private fun dir(context: Context): File =
+        File(context.noBackupFilesDir, "widget").apply { mkdirs() }
 
     fun sourceFile(context: Context, paintingId: Int): File =
         File(dir(context), "src_${paintingId}_v$WIDGET_RENDER_VERSION.img")
@@ -134,6 +155,42 @@ internal object WidgetImageStore {
 
     fun dropSource(context: Context, paintingId: Int) {
         runCatching { sourceFile(context, paintingId).delete() }
+    }
+
+    /**
+     * Copies the daily wall's persistent frame into this painting's widget
+     * source slot, when it exists.
+     *
+     * The Today screen already downloaded and validated the exact same
+     * painting at 960px. Sharing that file means the panel is painted after
+     * one Wi-Fi warm-up and a disk copy — no second museum request, and no
+     * dependence on `cacheDir`, which Android may reclaim. This runs before
+     * the online check on purpose: an offline phone with a pre-warmed daily
+     * file can still paint the widget.
+     */
+    private suspend fun adoptDaily(
+        context: Context,
+        url: String,
+        target: File,
+    ): Boolean = withContext(Dispatchers.IO) {
+        val daily = DailyImageCache.cachedFile(context, url) ?: return@withContext false
+        if (daily.length() <= 0L || daily.length() > MAX_BYTES) return@withContext false
+        runCatching {
+            val tmp = File(target.parentFile, "$target.name.part-daily${System.nanoTime()}")
+            daily.copyTo(tmp, overwrite = true)
+            if (!isImage(tmp)) {
+                tmp.delete()
+                return@runCatching false
+            }
+            if (!tmp.renameTo(target)) {
+                target.delete()
+                if (!tmp.renameTo(target)) {
+                    tmp.delete()
+                    return@runCatching false
+                }
+            }
+            true
+        }.getOrDefault(false)
     }
 
     // ---- the fetch's own record -------------------------------------------
@@ -177,6 +234,12 @@ internal object WidgetImageStore {
         url: String,
     ): WidgetFetchRecord {
         if (hasSource(context, paintingId)) return record(context, WidgetFetchState.READY)
+        // The daily wall's Wi-Fi preload already proved the pixels. Adopt it
+        // before the online/retry checks so a flight-mode render still paints.
+        if (adoptDaily(context, url, sourceFile(context, paintingId))) {
+            pruneOthers(context, paintingId)
+            return record(context, WidgetFetchState.READY)
+        }
         val last = lastFetch(context)
         val now = System.currentTimeMillis()
         // A resize emits several compositions back to back; the first one
@@ -292,6 +355,12 @@ internal object WidgetImageStore {
         renderPath: Boolean = false,
     ): WidgetFetchRecord = withContext(Dispatchers.IO) {
         if (hasSource(context, paintingId)) return@withContext record(context, WidgetFetchState.READY)
+        val target = sourceFile(context, paintingId)
+        // Disk before network: a daily preload is exactly the same painting.
+        if (adoptDaily(context, url, target)) {
+            pruneOthers(context, paintingId)
+            return@withContext record(context, WidgetFetchState.READY)
+        }
         if (!online(context)) return@withContext record(context, WidgetFetchState.OFFLINE)
         // Another render or the worker owns the socket; report what is known
         // instead of queueing behind it and blowing the broadcast budget.
@@ -300,7 +369,6 @@ internal object WidgetImageStore {
         }
         try {
             if (hasSource(context, paintingId)) return@withContext record(context, WidgetFetchState.READY)
-            val target = sourceFile(context, paintingId)
             val warmed = prewarmFile(context, paintingId)
             if (warmed.isFile && warmed.length() > 0L && warmed.renameTo(target)) {
                 pruneOthers(context, paintingId)
@@ -376,12 +444,20 @@ internal object WidgetImageStore {
             if (hasSource(context, paintingId) || hasPrewarm(context, paintingId)) {
                 return@withContext true
             }
+            val target = prewarmFile(context, paintingId)
+            // Tomorrow is already in the daily cache: promote it without a
+            // museum request, exactly like today's render path.
+            if (adoptDaily(context, url, target)) {
+                dir(context).listFiles()
+                    ?.filter { it.name.startsWith("next_") && it != target }
+                    ?.forEach { it.delete() }
+                return@withContext true
+            }
             if (!mutex.tryLock()) return@withContext hasPrewarm(context, paintingId)
             try {
                 if (hasSource(context, paintingId) || hasPrewarm(context, paintingId)) {
                     return@withContext true
                 }
-                val target = prewarmFile(context, paintingId)
                 val deadline = SystemClock.elapsedRealtime() + WORKER_FETCH_BUDGET_MS
                 val candidates = CommonsImage.widgetCandidates(url, SOURCE_PX)
                 for ((index, candidate) in candidates.withIndex()) {
@@ -416,14 +492,32 @@ internal object WidgetImageStore {
             // right painting for this id; a render may use it as-is.
             ?: prewarmFile(context, paintingId).takeIf { it.isFile }
             ?: return null
-        return runCatching { decode(file.readBytes()) }
+        return runCatching { decode(file) }
             .onFailure { Log.w(TAG, "cached source unreadable for painting $paintingId", it) }
             .getOrNull()
     }
 
-    private fun decode(bytes: ByteArray): Bitmap? {
+    /**
+     * The canvas ratio without decoding the pixels: the widget sizes its
+     * photo column from this before it bakes, so the painting is never
+     * squeezed into a column of the wrong shape.
+     */
+    fun sourceAspect(context: Context, paintingId: Int): Float? {
+        val file = sourceFile(context, paintingId).takeIf { it.isFile && it.length() > 0L }
+            ?: prewarmFile(context, paintingId).takeIf { it.isFile && it.length() > 0L }
+            ?: return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        return runCatching {
+            BitmapFactory.decodeFile(file.absolutePath, bounds)
+            val w = bounds.outWidth
+            val h = bounds.outHeight
+            if (w > 0 && h > 0) w.toFloat() / h.toFloat() else null
+        }.getOrNull()
+    }
+
+    private fun decode(file: File): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
 
         // Halve the decode while the long edge is still twice MAX_PX: the
@@ -438,7 +532,10 @@ internal object WidgetImageStore {
             // bitmap (which is not parcelable) would fail at update time.
             inPreferredConfig = Bitmap.Config.ARGB_8888
         }
-        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        // Decode straight from the file. `readBytes()` used to copy the whole
+        // JPEG into a ByteArray first — for a 4 MB source that is 4 MB of heap
+        // held only to hand it to BitmapFactory.
+        return BitmapFactory.decodeFile(file.absolutePath, options)
     }
 
     private sealed interface Attempt {

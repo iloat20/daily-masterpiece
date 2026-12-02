@@ -19,17 +19,20 @@ import com.dailymasterpiece.app.data.repo.ArtworkRepository
 import com.dailymasterpiece.app.data.repo.DailyRepository
 import com.dailymasterpiece.app.data.repo.Downloader
 import com.dailymasterpiece.app.data.repo.ExploreRepository
+import com.dailymasterpiece.app.data.repo.FamousIndex
 import com.dailymasterpiece.app.data.repo.FavoritesRepository
 import com.dailymasterpiece.app.data.repo.FlowQualitySource
 import com.dailymasterpiece.app.data.repo.CollectionIndex
 import com.dailymasterpiece.app.data.repo.MetMirror
 import com.dailymasterpiece.app.data.repo.NgaIndex
+import com.dailymasterpiece.app.data.repo.NationalmuseumIndex
 import com.dailymasterpiece.app.data.repo.RoomHistorySource
 import com.dailymasterpiece.app.data.repo.RoomPaintingSource
 import com.dailymasterpiece.app.data.repo.RoomPoemSource
 import com.dailymasterpiece.app.data.repo.SettingsRepository
 import android.app.Application
 import com.dailymasterpiece.app.data.img.BundledCovers
+import com.dailymasterpiece.app.data.img.DailyImageCache
 import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -65,10 +68,20 @@ class AppContainer(app: Application, val appScope: CoroutineScope) {
             SmithsonianModule.api,
             MiaModule.api,
             TretyakovModule.api,
-            LuxModule.api
+            LuxModule.api,
+            NationalmuseumIndex.fromAssets(applicationContext),
+            FamousIndex.fromAssets(applicationContext)
         )
     }
     val collections: CollectionIndex by lazy { CollectionIndex.fromAssets(applicationContext) }
+    /** The daily wall keeps its own 365-frame cache; see [DailyImageCache]. */
+    val dailyImages: DailyImageCache by lazy {
+        DailyImageCache(
+            directory = DailyImageCache.directory(applicationContext),
+            client = NetModule.shared,
+            scope = appScope
+        )
+    }
     /** One shared cache for all twelve hangs; the UI reads local files first. */
     val exhibitionImages: ExhibitionImageCache by lazy {
         ExhibitionImageCache(

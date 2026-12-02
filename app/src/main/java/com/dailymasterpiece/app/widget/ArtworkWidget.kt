@@ -8,6 +8,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -17,6 +18,7 @@ import androidx.glance.ImageProvider
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.action.actionStartActivity
@@ -44,6 +46,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * The 4x2 "today's painting" widget, rendered with Glance.
@@ -63,10 +66,32 @@ class ArtworkWidget : GlanceAppWidget() {
 
     override val sizeMode: SizeMode = SizeMode.Exact
 
+    // Generate previews at the two sizes a launcher actually offers for this
+    // 4x2 panel. The OS renders them through providePreview below; no static
+    // screenshot can go stale when the painting changes.
+    override val previewSizeMode: PreviewSizeMode = SizeMode.Responsive(
+        setOf(DpSize(250.dp, 110.dp), DpSize(320.dp, 150.dp))
+    )
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
         val frame = frameOf(context, options)
+        render(context, frame)
+    }
+
+    /**
+     * Android 15's generated previews render the real composition, not a
+     * screenshot. Preview must stay a single, side-effect-free pass: no worker,
+     * no network, no pre-warm. The today snapshot is read from disk (and Room
+     * only on the first open); a cold cache simply shows the placeholder.
+     */
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetCategory)
+        render(context, frameOf(context, options), preview = true)
+    }
+
+    private suspend fun render(context: Context, frame: Frame, preview: Boolean = false) {
         val today = LocalDate.now()
         // Prefs first: on a routine tick that is the whole of the data work.
         // Room is opened only when the stored record belongs to an earlier day,
@@ -74,40 +99,68 @@ class ArtworkWidget : GlanceAppWidget() {
         // nightly run WorkManager let slip past midnight under Doze.
         val snapshot = resolveTodaySnapshot(context)
 
-        val photoWidth = max(1, frame.width * PHOTO_WEIGHT_NUM / PHOTO_WEIGHT_DEN)
-        val wallWidth = max(1, frame.width - photoWidth)
-        val captionWidth = max(1, frame.width - photoWidth - (CAPTION_PADDING_DP * frame.density).toInt())
+        // The photo column is sized from the canvas ratio, not a fixed 7:3
+        // split: that is what lets a landscape, square or portrait painting
+        // fill its column edge to edge with no black bars. The 70% cap stays
+        // as the safety net for a panorama wider than a 4x2 wall.
+        val maxPhotoWidth = max(1, frame.width * PHOTO_WEIGHT_NUM / PHOTO_WEIGHT_DEN)
+        var photoWidth = maxPhotoWidth
 
         // Two fetchers, one disk. The worker gets a worker's budget and warms
-        // tomorrow; the composition gets a bounded last resort. The render
-        // only pays for the network when the cache is empty — the normal tick
-        // still reads prefs, decodes a crop and bakes the wall.
+        // tomorrow; the composition gets a bounded last resort. Read the disk
+        // first and fetch only when that produced no pixels, so a corrupt or
+        // stale source cannot leave the panel blank while `hasSource` is still
+        // true (photoFor drops the bad file before this check).
         //
         // The composition-side fetch exists because WorkManager is not a
         // guarantee on every launcher/OEM: a frozen job queue leaves the panel
         // on the placeholder indefinitely, while the launcher keeps calling
         // this method every half hour. Four seconds of bounded download is
         // cheaper than a painting that never appears.
-        val paintingReady = snapshot != null && WidgetImageStore.hasSource(context, snapshot.paintingId)
-        val fetch = if (snapshot != null && !paintingReady) {
-            withContext(Dispatchers.IO) {
-                WidgetImageStore.fetchForRender(context, snapshot.paintingId, snapshot.imageUrl)
+        var fetch: WidgetFetchRecord? = null
+        var painting: Bitmap? = null
+        if (snapshot != null) {
+            val aspect = withContext(Dispatchers.IO) {
+                runCatching { WidgetImageStore.sourceAspect(context, snapshot.paintingId) }.getOrNull()
             }
-        } else {
-            null
+            photoWidth = photoWidthFor(frame, aspect, maxPhotoWidth)
+            painting = withContext(Dispatchers.Default) {
+                runCatching { photoFor(context, snapshot, photoWidth, frame.height) }.getOrNull()
+            }
+            if (painting == null && !preview) {
+                fetch = withContext(Dispatchers.IO) {
+                    WidgetImageStore.fetchForRender(context, snapshot.paintingId, snapshot.imageUrl)
+                }
+                // The fetch may have copied the daily cache's 960px file into
+                // place; measure it before the second bake so the first paint
+                // after a cold fetch is already the right shape.
+                val fetchedAspect = withContext(Dispatchers.IO) {
+                    runCatching { WidgetImageStore.sourceAspect(context, snapshot.paintingId) }.getOrNull()
+                }
+                photoWidth = photoWidthFor(frame, fetchedAspect, maxPhotoWidth)
+                painting = withContext(Dispatchers.Default) {
+                    runCatching { photoFor(context, snapshot, photoWidth, frame.height) }.getOrNull()
+                }
+            }
         }
-        val painting = withContext(Dispatchers.Default) {
-            runCatching { snapshot?.let { photoFor(context, it, photoWidth, frame.height) } }.getOrNull()
-        }
+        val wallWidth = max(1, frame.width - photoWidth)
+        val captionWidth = max(1, wallWidth - (CAPTION_PADDING_DP * frame.density).toInt())
         val photo = painting ?: withContext(Dispatchers.Default) {
             WidgetArt.placeholder(photoWidth, frame.height, frame.density)
         }
 
         // What the empty panel is waiting for. Only printed on the
-        // placeholder; a painting needs no caption.
+        // placeholder; a painting needs no caption. A READY record with no
+        // decoded pixels means the source itself is unusable, not that it is
+        // still fetching: say so instead of leaving the panel silent.
         val status = if (painting == null) {
+            val shown = if (fetch?.state == WidgetFetchState.READY) {
+                WidgetFetchState.NOT_IMAGE
+            } else {
+                fetch?.state
+            }
             WidgetCopy.fetchStatus(
-                state = fetch?.state,
+                state = shown,
                 detail = fetch?.detail.orEmpty(),
                 atMillis = fetch?.atMillis ?: 0L,
                 nowMillis = System.currentTimeMillis()
@@ -116,14 +169,16 @@ class ArtworkWidget : GlanceAppWidget() {
             ""
         }
 
-        when {
-            // The worker is the one with minutes, with every candidate and the
-            // tomorrow pre-warm; hand it the retry instead of spending the
-            // next tick's budget here.
-            painting == null -> runCatching { WidgetSchedule.refreshNow(context) }
-            // Painted: spend the wake-up on tomorrow, so the midnight flip is
-            // disk-only.
-            else -> runCatching { WidgetSchedule.prewarmIfNeeded(context) }
+        if (!preview) {
+            when {
+                // The worker is the one with minutes, with every candidate and
+                // the tomorrow pre-warm; hand it the retry instead of spending
+                // the next tick's budget here.
+                painting == null -> runCatching { WidgetSchedule.refreshNow(context) }
+                // Painted: spend the wake-up on tomorrow, so the midnight flip
+                // is disk-only.
+                else -> runCatching { WidgetSchedule.prewarmIfNeeded(context) }
+            }
         }
 
         val wall = withContext(Dispatchers.Default) {
@@ -226,7 +281,7 @@ class ArtworkWidget : GlanceAppWidget() {
                                 style = TextStyle(
                                     color = ColorProvider(Color(0xB3C9A35C), Color(0xB3C9A35C)),
                                     fontSize = PHOTO_STATUS_SP.sp,
-                                    fontFamily = FontFamily.Serif
+                                    fontFamily = FontFamily.SansSerif
                                 )
                             )
                         }
@@ -259,7 +314,7 @@ class ArtworkWidget : GlanceAppWidget() {
                                     color = ColorProvider(Color.White, Color.White),
                                     fontSize = titleSp.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Serif
+                                    fontFamily = FontFamily.SansSerif
                                 )
                             )
                             // No hairline under the title any more: with the
@@ -274,7 +329,7 @@ class ArtworkWidget : GlanceAppWidget() {
                                     style = TextStyle(
                                         color = ColorProvider(Color(0xFFDDD7C9), Color(0xFFDDD7C9)),
                                         fontSize = creditDrawSp.sp,
-                                        fontFamily = FontFamily.Serif
+                                        fontFamily = FontFamily.SansSerif
                                     )
                                 )
                                 Spacer(GlanceModifier.height(CREDIT_GAP_DP.dp))
@@ -286,7 +341,7 @@ class ArtworkWidget : GlanceAppWidget() {
                                     style = TextStyle(
                                         color = ColorProvider(Color(0xFFB8B2A6), Color(0xFFB8B2A6)),
                                         fontSize = museumSp.sp,
-                                        fontFamily = FontFamily.Serif
+                                        fontFamily = FontFamily.SansSerif
                                     )
                                 )
                             }
@@ -304,7 +359,7 @@ class ArtworkWidget : GlanceAppWidget() {
                                         color = ColorProvider(Color.White, Color.White),
                                         fontSize = FOOTER_SP.sp,
                                         fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.Serif
+                                        fontFamily = FontFamily.SansSerif
                                     )
                                 )
                                 Text(
@@ -314,7 +369,7 @@ class ArtworkWidget : GlanceAppWidget() {
                                         color = ColorProvider(Color.White, Color.White),
                                         fontSize = FOOTER_SP.sp,
                                         fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.Serif
+                                        fontFamily = FontFamily.SansSerif
                                     )
                                 )
                             }
@@ -323,6 +378,17 @@ class ArtworkWidget : GlanceAppWidget() {
                 }
             }
         }
+    }
+
+    /**
+     * The photo column width for this canvas. A landscape canvas takes the
+     * full wall height and keeps its own width, so the whole work is visible
+     * and the panel has no bars; a panorama wider than the 70% cap is the only
+     * case that still centre-crops in [WidgetArt.photo].
+     */
+    private fun photoWidthFor(frame: Frame, aspect: Float?, maxPhotoWidth: Int): Int {
+        if (aspect == null || !aspect.isFinite() || aspect <= 0f) return maxPhotoWidth
+        return (frame.height * aspect).roundToInt().coerceIn(1, maxPhotoWidth)
     }
 
     /**
@@ -347,13 +413,20 @@ class ArtworkWidget : GlanceAppWidget() {
             // will not decode must not keep `hasSource` true forever either.
             WidgetImageStore.dropSource(context, snapshot.paintingId)
         } else {
-            val composed = WidgetArt.photo(source, width, height)
+            // The source has done its job once the panel is baked. Without this
+            // recycle a render holds the decoded master and the composed panel
+            // at the same time, and every resize repeats that pair.
+            val composed = try {
+                WidgetArt.photo(source, width, height)
+            } finally {
+                if (!source.isRecycled) source.recycle()
+            }
             writeCrop(target, composed)
             return composed
         }
-        // A resize, or a cache sweep, can leave only another crop of the same
+        // A resize, or a cleared app data, can leave only another crop of the same
         // painting behind; any of them still fills this panel.
-        return cacheDir(context).listFiles()
+        return widgetDir(context).listFiles()
             ?.firstOrNull { it.name.startsWith("${snapshot.paintingId}_") }
             ?.let { BitmapFactory.decodeFile(it.absolutePath) }
     }
@@ -372,11 +445,19 @@ class ArtworkWidget : GlanceAppWidget() {
             // SizeMode.Exact creates a new WxH file on every resize; keep only
             // the current crop for this painting.
             target.parentFile?.listFiles()
-                ?.filter { it.name.startsWith("${target.name.substringBefore('_')}_") && it != target }
+                ?.filter {
+                    it.name.startsWith("${target.name.substringBefore('_')}_") &&
+                        it != target && !it.name.contains(".part")
+                }
                 ?.forEach { it.delete() }
         }
     }
 
+    /**
+     * The panel's measured frame. Used by both placed widgets and Android 15's
+     * generated previews, so the preview layout has no second sizing path to
+     * drift away from the real one.
+     */
     private fun frameOf(context: Context, options: Bundle): Frame {
         val metrics = context.resources.displayMetrics
         val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
@@ -398,6 +479,7 @@ class ArtworkWidgetReceiver : GlanceAppWidgetReceiver() {
         // Only pay for a daily wake-up while at least one widget exists.
         WidgetSchedule.ensureDaily(context)
         WidgetSchedule.refreshNow(context)
+        WidgetSchedule.publishPreviews(context)
     }
 
     override fun onDisabled(context: Context) {
@@ -406,23 +488,24 @@ class ArtworkWidgetReceiver : GlanceAppWidgetReceiver() {
     }
 }
 
-private fun cacheDir(context: Context): File = File(context.cacheDir, "widget").apply { mkdirs() }
+private fun widgetDir(context: Context): File =
+    File(context.noBackupFilesDir, "widget").apply { mkdirs() }
 
 private fun cacheFile(context: Context, paintingId: Int, width: Int, height: Int): File =
-    File(cacheDir(context), "${paintingId}_${width}x${height}_v$WIDGET_RENDER_VERSION.jpg")
+    File(widgetDir(context), "${paintingId}_${width}x${height}_v$WIDGET_RENDER_VERSION.jpg")
 
 /** [density] lays out dp, [textDensity] sizes sp — they differ by the system font scale. */
 private data class Frame(val width: Int, val height: Int, val density: Float, val textDensity: Float)
 
 /**
- * The photo takes seven tenths of the widget; the wall keeps three.
+ * The photo takes at most seven tenths of the widget; the wall keeps the rest.
  *
- * This is the owner's call (2026-11-26) and it is the widest the painting has
- * been: at 4x2 the photo is ~748px of 1068, the wall ~320px. The caption
- * column is consequently the narrowest constraint in the widget — 88dp of
- * text width — so the title's fit floor (9sp) and its four-line budget are
- * what keep a long English title off an ellipsis. Widening the photo further
- * would trade the label for the picture; three tenths is the floor.
+ * This is the owner's call (2026-11-26) and it was the widest the painting had
+ * been: at 4x2 the photo is ~748px of 1068, the wall ~320px. Since 2.12.10 the
+ * photo column is instead sized from the painting's own ratio, so this number
+ * is the *cap* that protects the caption from a panorama — not the fixed split
+ * every painting gets. At 4x2 a 1.29 landscape lands at ~53% and a portrait
+ * around 30–40%, with the caption gaining the difference.
  */
 private const val PHOTO_WEIGHT_NUM = 7
 private const val PHOTO_WEIGHT_DEN = 10
@@ -445,8 +528,9 @@ private const val MEASURE_SLACK = 0.97f
 
 /**
  * Caption column padding, horizontal; CAPTION_PADDING_DP is what it costs in width.
- * Two dp were given back when the split went 1:1 -> 7:3: at 88dp of text width,
- * every dp of gutter is a character of title.
+ * The old 7:3 split left only 88dp of text width; 2.12.10's ratio-driven photo
+ * column can give the caption much more, but the gutters stay tight because
+ * every dp still becomes characters on a 4x2 wall.
  */
 private const val CAPTION_START_DP = 12f
 private const val CAPTION_END_DP = 10f

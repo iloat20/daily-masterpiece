@@ -37,13 +37,16 @@ class DiscoveryTest {
         assertEquals(ExploreRepository.SOURCE_VA, Discovery.wingOf("维多利亚与阿尔伯特博物馆"))
         assertEquals(ExploreRepository.SOURCE_RIJKS, Discovery.wingOf("荷兰国立博物馆"))
         assertEquals(ExploreRepository.SOURCE_GETTY, Discovery.wingOf("盖蒂博物馆"))
+        assertEquals(ExploreRepository.SOURCE_MET, Discovery.wingOf("大都会艺术博物馆"))
+        assertEquals(ExploreRepository.SOURCE_NATIONALMUSEUM, Discovery.wingOf("瑞典国立博物馆"))
     }
 
     @Test
-    fun theMetHasNoWingSoItsLabelsStayPlain() {
-        // The Met hall was withdrawn (blocked image host); sending readers to
-        // another museum's wing would misrepresent where the work lives.
-        assertNull(Discovery.wingOf("大都会艺术博物馆"))
+    fun withdrawnHallsDoNotLinkToAnEmptyRoom() {
+        // SMK's IIIF hosts hang and Yale's Lux API answers with a WAF challenge;
+        // both wings are gone, so their labels stay a terminus.
+        assertNull(Discovery.wingOf("丹麦国立美术馆"))
+        assertNull(Discovery.wingOf("耶鲁大学美术馆 / 英国艺术中心"))
         assertNull(Discovery.wingOf(""))
     }
 }

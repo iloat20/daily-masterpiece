@@ -33,6 +33,7 @@ import com.dailymasterpiece.app.data.net.TretyakovItem
 import com.dailymasterpiece.app.data.net.TretyakovPage
 import com.dailymasterpiece.app.data.net.TretyakovResponse
 import com.dailymasterpiece.app.data.net.TretyakovStyle
+import com.dailymasterpiece.app.data.repo.TretyakovHighlights
 import com.dailymasterpiece.app.data.net.RijksApi
 import com.dailymasterpiece.app.data.net.RijksPage
 import com.dailymasterpiece.app.data.net.RijksRef
@@ -583,7 +584,8 @@ class MuseumSourcesTest {
         val items = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao(), tretyakovApi = api)
             .browse(ExploreRepository.SOURCE_TRETYAKOV).items
 
-        assertEquals(2, items.size)
+        assertEquals(3, items.size)
+        assertEquals(TretyakovHighlights.pinned.id, items.first().id)
         val shishkin = items.first { it.id == "tretyakov-8409" }
         assertEquals("Ivan Shishkin", shishkin.artist)
         assertEquals("油画", shishkin.category)
@@ -604,9 +606,13 @@ class MuseumSourcesTest {
         // The walk picks a page at random, so ten draws hit only one page about
         // once in five hundred runs. Forty makes that a rounding error.
         val ids = (1..40).map { repo.browse(ExploreRepository.SOURCE_TRETYAKOV).items }
+        val pageFirstIds = ids.mapNotNull { items ->
+            items.firstOrNull { it.id != TretyakovHighlights.pinned.id }?.id
+        }
 
-        // A two-page gallery must eventually show both pages' works.
-        assertEquals(2, ids.filter { it.isNotEmpty() }.mapNotNull { it.firstOrNull()?.id }.distinct().size)
+        // A two-page gallery must eventually show both pages' works; the
+        // pinned highlight is first on every draw and must not mask that.
+        assertEquals(2, pageFirstIds.distinct().size)
         assertTrue(api.pageNumbers.any { it == 2 })
     }
 
@@ -617,9 +623,12 @@ class MuseumSourcesTest {
         repo.browse(ExploreRepository.SOURCE_TRETYAKOV)
         val res = repo.search(ExploreRepository.SOURCE_TRETYAKOV, "swan")
 
-        assertTrue(res.items.isEmpty()) // "swan" not in the 2-work pool
+        assertTrue(res.items.isEmpty()) // "swan" not in the 2-work pool + pin
         val hit = repo.search(ExploreRepository.SOURCE_TRETYAKOV, "shishkin")
         assertEquals(1, hit.items.size)
+        val dnieper = repo.search(ExploreRepository.SOURCE_TRETYAKOV, "第聂伯")
+        assertEquals(1, dnieper.items.size)
+        assertEquals(TretyakovHighlights.pinned.id, dnieper.items.single().id)
     }
 
     // Yale Lux fixtures: the search returns bare references; the object detail

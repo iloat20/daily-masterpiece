@@ -5,8 +5,12 @@
 //
 // Scope is deliberately tiny — the same four covers per show that
 // `ExhibitionImageCache.coverUrls()` samples, at 256px, which is roughly the
-// pixel size of one wall slot on a 3x phone. That is ~0.5 MB for the whole
-// year, against ~62 MB if every exhibition image were bundled.
+// pixel size of one wall slot on a 3x phone. That is ~0.3 MB for the whole
+// year in WebP, against ~62 MB if every exhibition image were bundled.
+//
+// This script downloads JPEG thumbnails; run
+// `python scripts/optimize_bundled_images.py` afterwards to convert them to
+// WebP and refresh the `bytes` field before building a release.
 //
 // One group is left out, for a technical reason rather than licensing — this is
 // a personal, non-commercial build and the licence is not the blocker:

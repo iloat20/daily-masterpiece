@@ -6,11 +6,14 @@ import com.dailymasterpiece.app.data.net.MetApi
 import com.dailymasterpiece.app.data.net.MetObject
 import com.dailymasterpiece.app.data.net.MetSearchResponse
 import com.dailymasterpiece.app.data.repo.ExploreRepository
+import com.dailymasterpiece.app.data.repo.FamousIndex
 import com.dailymasterpiece.app.data.repo.MetMirror
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class FakeMetApi(
     private val ids: List<Int>,
@@ -115,5 +118,22 @@ class MetExploreTest {
         // knownIds() are queried even when the highlight search returns nothing.
         assertEquals(1, r.refreshMet().size)
         assertEquals(listOf(436535), mirror.knownIds())
+    }
+
+    @Test
+    fun browseFillsTheMetSixWithLiveHighlights() = runBlocking {
+        val api = FakeMetApi((1..24).toList(), (1..24).associateWith { metObject(it) })
+        val famous = FamousIndex.fromJson(File("src/main/assets/famous_24.json").readText())
+        val r = ExploreRepository(
+            FakeClevelandApi(emptyMap()), FakeExploreDao(), api, MetMirror.empty(),
+            famousIndex = famous
+        )
+
+        val result = r.browse(ExploreRepository.SOURCE_MET, 24)
+
+        assertEquals(24, result.items.size)
+        assertFalse(result.degraded)
+        assertTrue("curated works must lead", result.items.take(6).all { it.id.startsWith("famous-met-") })
+        assertTrue("live works must fill the rest", result.items.drop(6).all { it.id.startsWith("met-") })
     }
 }

@@ -1,5 +1,10 @@
 package com.dailymasterpiece.app.ui.explore
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -9,13 +14,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,8 +37,12 @@ import com.dailymasterpiece.app.domain.Museums
 import com.dailymasterpiece.app.ui.common.ArtworkViewer
 import com.dailymasterpiece.app.ui.common.DownloadButton
 import com.dailymasterpiece.app.ui.common.EmptyState
+import com.dailymasterpiece.app.ui.common.GalleryLightPool
+import com.dailymasterpiece.app.ui.common.PaintingMount
 import com.dailymasterpiece.app.ui.common.SectionHeader
 import com.dailymasterpiece.app.ui.common.galleryBrush
+import com.dailymasterpiece.app.ui.common.sharedArtworkModifier
+import com.dailymasterpiece.app.ui.theme.GoogleSans
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import com.dailymasterpiece.app.ui.vmFactory
 import kotlinx.coroutines.CancellationException
@@ -72,8 +83,14 @@ class ExploreDetailViewModel(
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun ExploreDetailScreen(sourceId: String, onBack: () -> Unit) {
+fun ExploreDetailScreen(
+    sourceId: String,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
+    onBack: () -> Unit
+) {
     val container = (LocalContext.current.applicationContext as DailyApp).container
     val vm: ExploreDetailViewModel = viewModel(
         factory = vmFactory { ExploreDetailViewModel(container.exploreRepository, container.mediaStoreDownloader) }
@@ -103,9 +120,40 @@ fun ExploreDetailScreen(sourceId: String, onBack: () -> Unit) {
             // (the Room row stores no museum column); Museums knows every
             // prefix the mappers and collections.json actually emit.
             val museum = Museums.forId(item.id)
-            ArtworkViewer(item.imageUrl, height = 300, contentDescription = item.title)
+            val sharedPainting = Modifier.sharedArtworkModifier(
+                sharedTransitionScope,
+                animatedVisibilityScope,
+                key = "explore-art-${item.id}"
+            )
+            // ExploreItem carries no canvas dimensions; start on a neutral
+            // 4:3 card and tighten to the real ratio when Coil decodes it.
+            var contentAspect by remember(item.id) { mutableFloatStateOf(4f / 3f) }
+            val animatedAspect by animateFloatAsState(
+                targetValue = contentAspect,
+                animationSpec = tween(220),
+                label = "exploreDetailAspect"
+            )
+            Box(Modifier.fillMaxWidth()) {
+                GalleryLightPool(Modifier.matchParentSize())
+                Box(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+                    PaintingMount(
+                        // Match the source card's complete mounting instead of
+                        // morphing a framed thumbnail into the bare canvas.
+                        modifier = sharedPainting.fillMaxWidth(),
+                        contentAspect = animatedAspect
+                    ) {
+                        ArtworkViewer(
+                            item.imageUrl,
+                            contentDescription = item.title,
+                            modifier = Modifier.fillMaxSize(),
+                            fill = true,
+                            onAspect = { contentAspect = it }
+                        )
+                    }
+                }
+            }
             Spacer(Modifier.height(18.dp))
-            Text(item.title, color = c.ink, fontSize = 24.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+            Text(item.title, color = c.ink, fontSize = 24.sp, fontFamily = GoogleSans, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             Text(item.artist, color = c.muted, fontSize = 12.sp)
             Spacer(Modifier.height(10.dp))

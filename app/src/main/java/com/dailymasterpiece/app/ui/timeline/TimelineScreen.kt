@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,6 +39,7 @@ import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.ui.common.EmptyState
 import com.dailymasterpiece.app.ui.common.LoadingState
 import com.dailymasterpiece.app.ui.common.galleryBrush
+import com.dailymasterpiece.app.ui.theme.GoogleSans
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import com.dailymasterpiece.app.ui.today.TodayViewModel
 import com.dailymasterpiece.app.ui.vmFactory
@@ -176,7 +176,7 @@ private fun DayChip(
         Spacer(Modifier.height(3.dp))
         Text(
             dayNum.toString(), color = if (selected) c.surface else c.ink,
-            fontSize = 16.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold
+            fontSize = 16.sp, fontFamily = GoogleSans, fontWeight = FontWeight.Bold
         )
     }
 }
@@ -212,7 +212,7 @@ private fun SavedPlate(
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            title, color = c.ink, fontSize = 9.5.sp, fontFamily = FontFamily.Serif,
+            title, color = c.ink, fontSize = 9.5.sp, fontFamily = GoogleSans,
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
         Text(
@@ -262,7 +262,7 @@ private fun HistoryRow(
         Column(Modifier.weight(1f)) {
             Text(dateLabel, color = c.muted, fontSize = 9.sp, letterSpacing = 1.sp)
             Spacer(Modifier.height(3.dp))
-            Text(title, color = c.ink, fontSize = 14.sp, fontFamily = FontFamily.Serif, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, color = c.ink, fontSize = 14.sp, fontFamily = GoogleSans, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(2.dp))
             Text(artist, color = c.muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

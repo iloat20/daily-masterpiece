@@ -109,8 +109,9 @@ internal data class WidgetSnapshot(
         fun prewarmDay(context: Context): Long =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_PREWARM_DAY, 0L)
 
+        /** -1 when nothing has been warmed: painting id 0 is a real seed row. */
         fun prewarmId(context: Context): Int =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_PREWARM_ID, 0)
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_PREWARM_ID, -1)
 
         fun prewarmStamp(context: Context): String =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PREWARM_STAMP, null).orEmpty()

@@ -15,6 +15,8 @@ object CommonsImage {
     // Wikimedia pre-renders these widths. An arbitrary width forces a live
     // thumbnail render, which is slower and occasionally rate-limited.
     private val THUMB_WIDTHS = intArrayOf(320, 480, 640, 800, 1024, 1280, 1600, 2048)
+    /** Getty answers 400 above the source; the archive scans top out around 1024. */
+    private const val GETTY_MAX_WIDTH = 1024
 
     fun isCommonsUrl(url: String): Boolean = url.contains("upload.wikimedia.org")
 
@@ -174,6 +176,12 @@ object CommonsImage {
      * host can still show the painting through another.
      */
     fun candidates(originalUrl: String, width: Int = SCREEN_WIDTH): List<String> {
+        if (isGettyUrl(originalUrl)) {
+            // The stored URL is the 800px variant Getty actually serves. Keep it
+            // behind the capped request: a 1024px request still 400s for a
+            // source smaller than the archive cap.
+            return listOf(sizedUrl(originalUrl, width), originalUrl).distinct()
+        }
         if (!isCommonsUrl(originalUrl)) return listOf(sizedUrl(originalUrl, width))
         return listOf(
             sizedUrl(originalUrl, width),
@@ -267,6 +275,10 @@ object CommonsImage {
             if (width <= 420) originalUrl.replace("_full.jpg", "_400.jpg") else originalUrl
         isDpmUrl(originalUrl) -> dpmResized(originalUrl, width)
         isSmkUrl(originalUrl) -> smkThumb(originalUrl).replace(IIIF_REGION_RE, "/full/!$width,$width/")
+        isGettyUrl(originalUrl) -> {
+            val box = width.coerceAtMost(GETTY_MAX_WIDTH)
+            originalUrl.replace(IIIF_REGION_RE, "/full/!$box,$box/")
+        }
         isIiifUrl(originalUrl) -> originalUrl.replace(IIIF_REGION_RE, "/full/!$width,$width/")
         else -> originalUrl
     }
