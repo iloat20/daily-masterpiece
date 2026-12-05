@@ -50,4 +50,26 @@ class TimelineViewModelTest {
         val today = repo.todayEpochDay()
         assertEquals((0..29).map { today - it }, state.days.map { it.epochDay })
     }
+
+    @Test
+    fun refreshReloadsReadMarksFromHistory() = runBlocking {
+        val history = FakeHistory()
+        val repo = DailyRepository(
+            FakePaintings((0 until 60).map { painting(it) }),
+            FakePoems((0 until 60).map { Poem(it, "line", "唐", "李白", "t", "note", it) }),
+            history,
+            CompletableDeferred<Unit>().apply { complete(Unit) },
+            clock = Clock.fixed(Instant.parse("2026-11-12T18:00:00Z"), ZoneId.of("Asia/Shanghai")),
+            computeDispatcher = Dispatchers.Unconfined
+        )
+        val vm = TimelineViewModel(repo, FavoritesRepository(FakePaintings(emptyList()), FakeFavoriteDao()))
+        val first = withTimeout(10_000) { vm.state.first { !it.loading && it.days.isNotEmpty() } }
+        val day = first.days[1]
+        repo.markViewed(day.epochDay, day.paintingId)
+
+        vm.refresh()
+        val refreshed = withTimeout(10_000) { vm.state.first { it.read.contains(day.epochDay) } }
+
+        assertEquals(setOf(day.epochDay), refreshed.read)
+    }
 }

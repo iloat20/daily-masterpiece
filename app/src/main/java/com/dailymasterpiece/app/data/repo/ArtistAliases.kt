@@ -1,26 +1,7 @@
 package com.dailymasterpiece.app.data.repo
-
-/**
- * The museums index their artists in English; the app's readers type Chinese.
- *
- * A bare Cleveland query for 莫奈 does return one row — a Chinese landscape
- * whose description happens to mention Monet — which is worse than no result:
- * the grid looks broken. This table lets the repository translate the common
- * transliterations to the spelling the catalogue actually uses before hitting
- * a Western hall. It is deliberately small and hand-checked; 故宫 still gets
- * the raw Chinese query because its catalogue is Chinese.
- *
- * Matching is "query contains key" after lowercasing and stripping spaces /
- * middle dots / punctuation, so 文森特·梵高 and 凡·高 both resolve. Keys that
- * would be ambiguous as a surname alone (大卫, 米勒, 卢梭, 荷马) are stored in
- * their full form only.
- */
 object ArtistAliases {
-
     private data class Alias(val zh: String, val en: String)
-
     private val aliases: List<Alias> = buildList {
-        // Renaissance / Baroque
         add(Alias("达芬奇", "Leonardo da Vinci"))
         add(Alias("米开朗基罗", "Michelangelo Buonarroti"))
         add(Alias("拉斐尔", "Raphael"))
@@ -56,8 +37,6 @@ object ArtistAliases {
         add(Alias("维拉斯奎兹", "Diego Velázquez"))
         add(Alias("戈雅", "Francisco Goya"))
         add(Alias("哥雅", "Francisco Goya"))
-
-        // French 17th–19th century
         add(Alias("普桑", "Nicolas Poussin"))
         add(Alias("华托", "Jean-Antoine Watteau"))
         add(Alias("布歇", "François Boucher"))
@@ -68,8 +47,6 @@ object ArtistAliases {
         add(Alias("库尔贝", "Gustave Courbet"))
         add(Alias("让弗朗索瓦米勒", "Jean-François Millet"))
         add(Alias("柯罗", "Camille Corot"))
-
-        // Impressionism / Post-Impressionism
         add(Alias("马奈", "Édouard Manet"))
         add(Alias("莫奈", "Claude Monet"))
         add(Alias("莫内", "Claude Monet"))
@@ -85,8 +62,6 @@ object ArtistAliases {
         add(Alias("高更", "Paul Gauguin"))
         add(Alias("修拉", "Georges Seurat"))
         add(Alias("劳特累克", "Henri de Toulouse-Lautrec"))
-
-        // British / American / modern
         add(Alias("惠斯勒", "James McNeill Whistler"))
         add(Alias("萨金特", "John Singer Sargent"))
         add(Alias("透纳", "Joseph Mallord William Turner"))
@@ -101,8 +76,6 @@ object ArtistAliases {
         add(Alias("夏加尔", "Marc Chagall"))
         add(Alias("亨利卢梭", "Henri Rousseau"))
         add(Alias("弗里达", "Frida Kahlo"))
-
-        // East Asian
         add(Alias("葛饰北斋", "Katsushika Hokusai"))
         add(Alias("北斋", "Katsushika Hokusai"))
         add(Alias("歌川广重", "Utagawa Hiroshige"))
@@ -132,30 +105,25 @@ object ArtistAliases {
         add(Alias("李成", "Li Cheng"))
         add(Alias("米芾", "Mi Fu"))
     }.sortedByDescending { it.zh.length }
-
     private val HAN = Regex("\\p{IsHan}")
     private val NOISE = Regex("[\\s·•.．\\-–—_/()（）\\[\\]【】'’：:]")
     private val LATIN = Regex("[A-Za-z]")
-
-    /** The English spelling for a Chinese artist query, or null. */
     fun english(query: String): String? {
         val q = normalize(query)
         if (q.isEmpty()) return null
-        return aliases.firstOrNull { q.contains(it.zh) }?.en
-    }
-
+        return aliases.firstOrNull { q.contains(it.zh) }?.en }
+    fun variants(query: String): List<String> {
+        val q = normalize(query)
+        if (q.isEmpty()) return emptyList()
+        val en = aliases.firstOrNull { q.contains(it.zh) || normalize(it.en).contains(q) }?.en
+            ?: return listOf(query)
+        val out = LinkedHashSet<String>()
+        out += query
+        aliases.asSequence().filter { it.en == en }.forEach { alias ->
+            out += alias.zh
+            out += alias.en }
+        return out.toList() }
     fun hasHan(text: String): Boolean = HAN.containsMatchIn(text)
-
     fun hasLatin(text: String): Boolean = LATIN.containsMatchIn(text)
-
-    /**
-     * True when a Chinese-only query has no alias. Western catalogues cannot
-     * match it at all, and their free-text fields will happily return an
-     * unrelated work whose description mentions the word — so the repository
-     * turns this into a clean miss instead of asking the API.
-     */
-    fun isUnsearchableHan(query: String): Boolean =
-        hasHan(query) && !hasLatin(query) && english(query) == null
-
-    private fun normalize(text: String): String = text.lowercase().replace(NOISE, "")
-}
+    fun isUnsearchableHan(query: String): Boolean = hasHan(query) && !hasLatin(query) && english(query) == null
+    private fun normalize(text: String): String = text.lowercase().replace(NOISE, "") }

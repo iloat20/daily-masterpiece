@@ -1,5 +1,4 @@
 package com.dailymasterpiece.app.ui.detail
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailymasterpiece.app.data.db.Painting
@@ -19,59 +18,30 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-
-data class DetailUiState(
-    val painting: Painting? = null,
-    val poem: Poem? = null,
-    /** Whether this painting sits on the reader's own wall. */
-    val saved: Boolean = false,
-    /** Guards a double tap while the row is being written. */
-    val togglingSave: Boolean = false,
-    val progress: Float? = null,
-    val done: Boolean = false,
-    /** True while the share card is being fetched and drawn. */
-    val sharing: Boolean = false,
-    /** Set once the JPEG exists; the screen launches the chooser and clears it. */
-    val shareCard: File? = null,
-    val shareFailed: Boolean = false,
-    /** True while the same card is being written into the gallery. */
-    val savingCard: Boolean = false,
-    val cardSaved: Boolean = false,
-    val saveCardFailed: Boolean = false
-)
-
-class DetailViewModel(
-    private val paintings: PaintingSource,
-    private val poems: PoemSource,
-    private val share: ShareCardMaker,
-    private val cardSaver: CardSaver,
-    private val artwork: ArtworkRepository,
+data class DetailUiState( val painting: Painting? = null, val poem: Poem? = null, val saved: Boolean = false, val togglingSave: Boolean = false, val progress: Float? = null, val done: Boolean = false,
+    val sharing: Boolean = false, val shareCard: File? = null, val shareFailed: Boolean = false, val savingCard: Boolean = false, val cardSaved: Boolean = false, val saveCardFailed: Boolean = false,
+    val downloadFailed: Boolean = false, val loaded: Boolean = false )
+class DetailViewModel( private val paintings: PaintingSource, private val poems: PoemSource, private val share: ShareCardMaker, private val cardSaver: CardSaver, private val artwork: ArtworkRepository,
     private val favorites: FavoritesRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(DetailUiState())
     val state: StateFlow<DetailUiState> = _state
-
     fun load(id: Int) = viewModelScope.launch {
+        // 换了一件作品就整块清空：否则切日时会先闪一下上一张画。
+        if (_state.value.painting?.id != id) _state.value = DetailUiState()
         try {
-            val p = paintings.byId(id) ?: return@launch
-            // The verse is paired by index, the same rule the daily pick uses.
+            val p = paintings.byId(id)
+            if (p == null) {
+                _state.value = DetailUiState(loaded = true)
+                return@launch }
             val poem = runCatching { poems.byIndex(id) }.getOrNull()
             val saved = runCatching { favorites.isSaved(id) }.getOrDefault(false)
-            _state.value = DetailUiState(painting = p, poem = poem, saved = saved)
+            _state.value = DetailUiState(painting = p, poem = poem, saved = saved, loaded = true)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // A corrupt/absent DB row must not crash the process; the screen
-            // keeps its empty state instead of a hard close.
             android.util.Log.e("DetailViewModel", "load failed for $id", e)
-        }
-    }
-
-    /**
-     * Heart on the artwork. The repository returns the new state instead of the
-     * UI flipping an optimistic boolean, so a failed write simply leaves the
-     * heart where it was and the reader sees the truth.
-     */
+            _state.value = _state.value.copy(loaded = true) } }
     fun toggleSaved() {
         val current = _state.value
         val painting = current.painting ?: return
@@ -85,15 +55,7 @@ class DetailViewModel(
                 throw e
             } catch (e: Exception) {
                 android.util.Log.e("DetailViewModel", "toggle favorite failed for ${painting.id}", e)
-                _state.update { it.copy(togglingSave = false) }
-            }
-        }
-    }
-
-    /**
-     * The palette is passed in rather than read here: the card must be drawn in
-     * the theme the reader is standing in, and the theme is UI state.
-     */
+                _state.update { it.copy(togglingSave = false) } } } }
     fun share(palette: ThemeColors) {
         val current = _state.value
         val painting = current.painting ?: return
@@ -107,21 +69,9 @@ class DetailViewModel(
                 throw e
             } catch (e: Exception) {
                 android.util.Log.e("DetailViewModel", "share card failed for $painting.id", e)
-                _state.update { it.copy(sharing = false, shareFailed = true) }
-            }
-        }
-    }
-
-    /** The chooser has been handed the file; do not launch it twice. */
+                _state.update { it.copy(sharing = false, shareFailed = true) } } } }
     fun onShareLaunched() {
-        _state.update { it.copy(shareCard = null) }
-    }
-
-    /**
-     * Same sheet as the share card, written into `Pictures/每日一画/` instead of
-     * handed to another app — the card is what the reader wants to keep, and
-     * the original artwork already has its own download.
-     */
+        _state.update { it.copy(shareCard = null) } }
     fun save(palette: ThemeColors) {
         val current = _state.value
         val painting = current.painting ?: return
@@ -133,28 +83,17 @@ class DetailViewModel(
                 val bytes = withContext(Dispatchers.IO) { file.readBytes() }
                 val result = cardSaver.saveJpeg(bytes, cardFileName(painting.title))
                 _state.update {
-                    it.copy(
-                        savingCard = false,
-                        cardSaved = result.isSuccess,
-                        saveCardFailed = result.isFailure
-                    )
-                }
+                    it.copy( savingCard = false, cardSaved = result.isSuccess, saveCardFailed = result.isFailure
+                    ) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 android.util.Log.e("DetailViewModel", "saving card failed for ${painting.id}", e)
-                _state.update { it.copy(savingCard = false, saveCardFailed = true) }
-            }
-        }
-    }
-
+                _state.update { it.copy(savingCard = false, saveCardFailed = true) } } } }
     fun download(id: Int) = viewModelScope.launch {
-        _state.value = _state.value.copy(progress = 0f)
+        _state.value = _state.value.copy(progress = 0f, downloadFailed = false)
         artwork.download(id) { pct -> _state.value = _state.value.copy(progress = pct) }
-            .onSuccess { _state.value = _state.value.copy(progress = null, done = true) }
+            .onSuccess { _state.value = _state.value.copy(progress = null, done = true, downloadFailed = false) }
             .onFailure { e ->
                 if (e is CancellationException) throw e
-                _state.value = _state.value.copy(progress = null, done = false)
-            }
-    }
-}
+                _state.value = _state.value.copy(progress = null, done = false, downloadFailed = true) } } }

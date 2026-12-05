@@ -102,15 +102,14 @@ class MuseumsTest {
     }
 
     @Test
-    fun withdrawnMuseumWorksStayOutOfTheThemedHangs() {
-        // SMK / Yale / Smithsonian can no longer serve exhibition images:
-        // SMK's IIIF hosts time out, Yale's Lux answers with a WAF challenge,
-        // and Smithsonian's IDS takes 30 s for an 800 px JPEG. A stale work in
-        // collections.json would put a broken frame back on a wall.
+    fun reconnectedMuseumWorksAreNotSilentlyHungInOldExhibitions() {
+        // collections.json was curated before SMK / Yale / Smithsonian returned.
+        // A stale id must not put a frame back on a wall without fresh metadata
+        // and image checks, even though the three halls are searchable again.
         val ids = collections.all.flatMap { it.works }.map { it.id }
         for (prefix in listOf("smk-", "yale-", "si-")) {
             assertTrue(
-                "withdrawn source $prefix still hangs in an exhibition",
+                "stale source $prefix still hangs in an exhibition",
                 ids.none { it.startsWith(prefix) }
             )
         }

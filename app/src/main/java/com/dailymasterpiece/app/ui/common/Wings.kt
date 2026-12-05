@@ -1,17 +1,7 @@
 package com.dailymasterpiece.app.ui.common
-
 import com.dailymasterpiece.app.data.repo.ExploreRepository
 import com.dailymasterpiece.app.domain.Discovery
-
-/** A gallery wing: one museum source, with the label the switcher shows. */
-data class Wing(
-    val key: String,
-    val name: String,
-    /** 荷兰国立 has no keyword endpoint. */
-    val searchable: Boolean = true
-)
-
-/** Single registry of wings: the explorer chips and the detail-page links share it. */
+data class Wing( val key: String, val name: String, val searchable: Boolean = true )
 object Wings {
     val all = buildList {
         add(Wing(ExploreRepository.SOURCE_CLEVELAND, "克利夫兰"))
@@ -24,8 +14,8 @@ object Wings {
         add(Wing(ExploreRepository.SOURCE_NGA, "国家美术馆"))
         add(Wing(ExploreRepository.SOURCE_NATIONALMUSEUM, "瑞典国立"))
         add(Wing(ExploreRepository.SOURCE_MIA, "明尼阿波利斯"))
-    }
-
+        add(Wing(ExploreRepository.SOURCE_SMK, "丹麦国立"))
+        add(Wing(ExploreRepository.SOURCE_SI, "史密森尼"))
+        add(Wing(ExploreRepository.SOURCE_YALE, "耶鲁")) }
     fun of(museum: String): Wing? =
-        Discovery.wingOf(museum)?.let { key -> all.firstOrNull { it.key == key } }
-}
+        Discovery.wingOf(museum)?.let { key -> all.firstOrNull { it.key == key } } }

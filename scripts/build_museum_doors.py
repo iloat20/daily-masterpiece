@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the ten museum-door thumbnails shipped in the APK.
+"""Build the thirteen museum-door thumbnails shipped in the APK.
 
 The Explore page's museum rail used to be a row of text chips: a reader could
 not see which collection a wing held until they tapped the chip and waited for
@@ -30,7 +30,7 @@ from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "app" / "src" / "main" / "res" / "drawable-nodpi"
-UA = "DailyMasterpiece/2.15.2 (personal art viewer; museum-door builder)"
+UA = "DailyMasterpiece/2.16.2 (personal art viewer; museum-door builder)"
 
 # key, source work, credit line, image url
 DOORS = [
@@ -93,6 +93,24 @@ DOORS = [
         "Garden in Provence / Armand Guillaumin",
         "Armand Guillaumin",
         "https://img.artsmia.org/web_objects_cache/124000/600/60/124666/mia_8004517_400.jpg",
+    ),
+    (
+        "smk",
+        "Evening in the Living Room / Vilhelm Hammershøi",
+        "Vilhelm Hammershøi",
+        "https://iip-thumb.smk.dk/iiif/jp2/5x21tg258_KMS6658.tif.jp2/full/!1024,/0/default.jpg",
+    ),
+    (
+        "si",
+        "Excelsior Geyser, Yellowstone Park / Thomas Moran",
+        "Thomas Moran",
+        "https://ids.si.edu/ids/deliveryService?id=SAAM-1958.5.1_1&max=800",
+    ),
+    (
+        "yale",
+        "Staffa, Fingal's Cave / J. M. W. Turner",
+        "J. M. W. Turner",
+        "https://images.collections.yale.edu/iiif/2/ycba:76324c8c-635d-430a-b3db-c5da6b510151/full/!800,800/0/default.jpg",
     ),
 ]
 

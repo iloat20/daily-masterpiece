@@ -1,5 +1,5 @@
 package com.dailymasterpiece.app.ui.explore
-
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -47,6 +47,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -69,8 +70,14 @@ import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import com.dailymasterpiece.app.data.repo.ExploreItem
 import com.dailymasterpiece.app.data.repo.ExploreRepository
 import com.dailymasterpiece.app.ui.common.CachedArtworkImage
+import com.dailymasterpiece.app.ui.common.LocalGalleryWidth
+import com.dailymasterpiece.app.ui.common.Wings
 import com.dailymasterpiece.app.ui.common.galleryBrush
+import com.dailymasterpiece.app.ui.common.gridColumns
+import com.dailymasterpiece.app.ui.common.pagePadding
 import com.dailymasterpiece.app.ui.common.sharedArtworkModifier
+import com.dailymasterpiece.app.ui.common.wallMaxWidth
+import com.dailymasterpiece.app.ui.theme.GalleryType
 import com.dailymasterpiece.app.ui.theme.GoogleSans
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -80,575 +87,317 @@ import com.dailymasterpiece.app.ui.nav.ExploreKey
 import com.dailymasterpiece.app.ui.vmFactory
 import java.time.LocalDate
 import kotlin.math.roundToInt
-
 private val CATS = listOf("全部", "油画", "版画", "中国画", "日本画", "其他")
-
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ExploreScreen(
-    key: ExploreKey,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
-    onOpenDetail: (String) -> Unit,
+fun ExploreScreen( key: ExploreKey, sharedTransitionScope: SharedTransitionScope? = null, animatedVisibilityScope: AnimatedVisibilityScope? = null, onOpenDetail: (String) -> Unit,
     onOpenCollection: (String) -> Unit = {}
 ) {
     val container = (LocalContext.current.applicationContext as DailyApp).container
-    val vm: ExploreViewModel = viewModel(factory = vmFactory { ExploreViewModel(container.exploreRepository) })
-    // A detail-page label arrives as a typed key: each pushed key gets a
-    // fresh view-model (scoped by the entry decorator), so applying the
-    // filters once per instance can never reset a search the user edited.
+    val vm: ExploreViewModel = viewModel(factory = vmFactory { ExploreViewModel(container.exploreRepository, container.settings) })
     LaunchedEffect(key) {
         if (key.source.isNotBlank() || key.query.isNotBlank() || key.category.isNotBlank()) {
-            vm.applyRequest(key.source, key.query, key.category)
-        }
-    }
+            vm.onIntent(ExploreIntent.ApplyRequest(key.source, key.query, key.category)) } }
     val s by vm.state.collectAsStateWithLifecycle()
-    // The tab root opens on the ten museum doors alone. The all-works wall is
-    // deliberately not painted underneath them until a door is chosen (or a
-    // search/key arrives with a target), so the entry stays a door, not a
-    // generic oil-painting feed.
     var wingOpen by rememberSaveable {
-        mutableStateOf(key.source.isNotBlank() || key.query.isNotBlank() || key.category.isNotBlank())
-    }
+        mutableStateOf(key.source.isNotBlank() || key.query.isNotBlank() || key.category.isNotBlank()) }
+    var searchFocused by rememberSaveable { mutableStateOf(false) }
     val showWall = wingOpen || s.query.isNotBlank()
     val collections = remember { container.collections.all }
     val imageCache = container.exhibitionImages
-    // The app warms the whole year at startup on Wi-Fi. Re-arm just the
-    // visible part here in case the first run was offline or paused on mobile
-    // data; the cache itself holds the plan until an unmetered link appears.
     LaunchedEffect(Unit) {
         val plan = ExhibitionImageCache.plan(collections, LocalDate.now().monthValue)
-        imageCache.warm(plan.priority)
-    }
+        imageCache.warm(plan.priority) }
     val c = LocalThemeColors.current
     val focus = LocalFocusManager.current
-
-    BoxWithConstraints(Modifier.fillMaxSize().background(galleryBrush(c.wall, c.surface))) {
-        val columns = when {
-            maxWidth < 600.dp -> 2
-            maxWidth < 900.dp -> 3
-            else -> 4
-        }
+    BackHandler(enabled = searchFocused) { focus.clearFocus() }
+    val galleryWidth = LocalGalleryWidth.current
+    val columns = galleryWidth.gridColumns
+    Box(Modifier.fillMaxSize().background(galleryBrush(c.wall, c.surface))) {
         WallGlow(Modifier.matchParentSize())
-
-        // The exhibitions come first: this page is a curated calendar, not a
-        // search box with a shop window under it. Search and the wing filters
-        // ride along in the same scroll, so nothing sits pinned above the shows.
-        val showCollections =
-            collections.isNotEmpty() && s.query.isBlank() && s.category == "全部"
+        val showCollections = collections.isNotEmpty() && s.query.isBlank() && s.category == "全部"
         val refreshing = s.browseLoading && s.loaded
         val pullState = rememberPullToRefreshState()
-
-        PullToRefreshBox(
-            isRefreshing = refreshing,
-            onRefresh = { vm.refresh() },
-            state = pullState,
-            modifier = Modifier.align(Alignment.TopCenter)
-                .widthIn(max = 1120.dp)
-                .fillMaxWidth()
-                .fillMaxHeight(),
+        PullToRefreshBox( isRefreshing = refreshing,
+            onRefresh = { vm.onIntent(ExploreIntent.Refresh) }, state = pullState,
+            modifier = Modifier.align(Alignment.TopCenter).widthIn(max = galleryWidth.wallMaxWidth).fillMaxWidth().fillMaxHeight(),
             indicator = {
-                // M3 1.6's LoadingIndicator morphs its shape instead of
-                // swapping between a ring and a static bar.
                 PullToRefreshDefaults.LoadingIndicator(
                     state = pullState,
                     isRefreshing = refreshing,
                     modifier = Modifier.align(Alignment.TopCenter)
-                )
-            }
+                ) }
         ) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(columns),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+            LazyVerticalGrid( columns = GridCells.Fixed(columns), modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = galleryWidth.pagePadding, end = galleryWidth.pagePadding, top = 24.dp, bottom = 28.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (galleryWidth.isWide) 20.dp else 14.dp),
+                verticalArrangement = Arrangement.spacedBy(if (galleryWidth.isWide) 28.dp else 22.dp)
         ) {
             if (showCollections) {
                 item(key = "collections", span = { GridItemSpan(maxLineSpan) }, contentType = "collections") {
-                    CollectionStrip(collections, imageCache, onOpenCollection)
-                }
-            }
+                    CollectionStrip(collections, imageCache, onOpenCollection) } }
             item(key = "filters", span = { GridItemSpan(maxLineSpan) }, contentType = "filters") {
                 Column(Modifier.fillMaxWidth()) {
-                    SearchField(
-                        query = s.query,
-                        onQuery = vm::setQuery,
-                        onClear = vm::clearQuery,
-                        onSearch = { focus.clearFocus() }
-                    )
-                    Spacer(Modifier.height(10.dp))
-
+                    SearchField( query = s.query, onQuery = { vm.onIntent(ExploreIntent.QueryChanged(it)) }, onClear = { vm.onIntent(ExploreIntent.ClearQuery) },
+                        onSearch = { focus.clearFocus(); vm.onIntent(ExploreIntent.SubmitSearch) },
+                        onFocusChanged = { searchFocused = it } )
+                    Spacer(Modifier.height(18.dp))
                     if (s.query.isBlank()) {
-                        MuseumRail(
-                            selected = s.source,
+                        MuseumRail( selected = s.source,
                             onSelect = {
                                 wingOpen = true
-                                vm.setSource(it)
-                            }
-                        )
-                        Spacer(Modifier.height(10.dp))
-                    }
-
-                    // The all-works wall has no place under the doors until a
-                    // reader picks one. A plain sentence points at the rail;
-                    // the count and medium tabs belong to the wall, so they wait
-                    // with it. A search still uses the full row.
+                                vm.onIntent(ExploreIntent.SourceSelected(it)) } )
+                        Spacer(Modifier.height(18.dp)) }
                     if (s.query.isBlank() && !wingOpen) {
-                        Text(
-                            "点一扇门，进入馆藏",
-                            color = c.muted,
-                            fontSize = 10.sp,
-                            letterSpacing = 1.2.sp,
-                            modifier = Modifier.padding(top = 2.dp, bottom = 8.dp)
-                        )
+                        Text( "点一扇门，进入馆藏", color = c.muted, style = GalleryType.label, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp) )
                     } else {
-                        Row(
-                            Modifier.fillMaxWidth().padding(top = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        Row( Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically
                         ) {
                             if (s.query.isBlank()) {
-                                Row(
-                                    Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.spacedBy(18.dp)
+                                Row( Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(24.dp)
                                 ) {
-                                    CATS.forEach { cat -> CategoryTab(cat, cat == s.category) { vm.setCategory(cat) } }
-                                }
+                                    CATS.forEach { cat -> CategoryTab(cat, cat == s.category) { vm.onIntent(ExploreIntent.CategorySelected(cat)) } } }
                             } else {
-                                Text(
-                                    "全馆检索 · 十家博物馆",
-                                    color = c.muted, fontSize = 10.sp, letterSpacing = 1.2.sp,
-                                    maxLines = 1, modifier = Modifier.weight(1f)
-                                )
-                            }
-                            Spacer(Modifier.width(10.dp))
+                                Text( "全馆检索 · ${Wings.all.size} 家博物馆", color = c.muted, style = GalleryType.label, maxLines = 1, modifier = Modifier.weight(1f)
+                                ) }
+                            Spacer(Modifier.width(12.dp))
                             Text(
                                 buildString {
                                     if (s.degraded && !s.searching) append("离线 · ")
                                     if (s.searching && s.items.isEmpty()) append("检索中…")
                                     else append("${s.items.size} 件")
-                                },
-                                color = c.muted, fontSize = 10.sp, maxLines = 1
-                            )
-                        }
-                    }
-                }
-            }
-
+                                }, color = c.muted, style = GalleryType.footnote, maxLines = 1
+                            ) } } } }
+            if (searchFocused && s.query.isBlank() && s.recentSearches.isNotEmpty()) {
+                item(key = "recent-searches", span = { GridItemSpan(maxLineSpan) }, contentType = "recent") {
+                    RecentSearchesPanel(
+                        searches = s.recentSearches,
+                        onPick = { query ->
+                            focus.clearFocus()
+                            vm.onIntent(ExploreIntent.RecentSearchPicked(query)) },
+                        onClear = { vm.onIntent(ExploreIntent.ClearRecentSearches) }
+                    ) } }
             if (showWall) {
                 when {
                     s.loading && s.items.isEmpty() -> item(key = "loading", span = { GridItemSpan(maxLineSpan) }, contentType = "loading") {
-                        Box(
-                            Modifier.fillMaxWidth().padding(vertical = 32.dp),
-                            contentAlignment = Alignment.Center
-                        ) { LoadingFrames(columns) }
-                    }
+                        Box( Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center
+                        ) { LoadingFrames(columns) } }
                     s.items.isEmpty() -> item(key = "empty", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
-                        Box(
-                            Modifier.fillMaxWidth().padding(vertical = 48.dp),
-                            contentAlignment = Alignment.Center
+                        Box( Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center
                         ) {
                             EmptyNotice(
                                 text = when {
                                     s.query.isBlank() -> "此处暂无藏品"
-                                    else -> "十家博物馆都没有找到「${s.query.trim()}」"
-                                },
-                                action = if (s.degraded) "重新检索" else null,
-                                onAction = if (s.degraded) ({ vm.refresh() }) else null
-                            )
-                        }
-                    }
-                    else -> itemsIndexed(
-                        s.items,
+                                    else -> "${Wings.all.size} 家博物馆都没有找到「${s.query.trim()}」"
+                                }, action = if (s.degraded) "重新检索" else null,
+                                onAction = if (s.degraded) ({ vm.onIntent(ExploreIntent.Refresh) }) else null
+                            ) } } else -> itemsIndexed( s.items,
                         key = { _, item -> item.id },
                         contentType = { _, _ -> "tile" }
                     ) { index, item ->
-                        ArtworkTile(
-                            item = item,
-                            cache = imageCache,
-                            animate = index < 8,
-                            sharedTransitionScope = sharedTransitionScope,
-                            animatedVisibilityScope = animatedVisibilityScope
-                        ) { onOpenDetail(item.id) }
-                    }
-                }
-            }
-            }
-        }
-    }
-}
-
-/** One soft pool of ceiling light; nothing else competes with the artworks. */
+                        ArtworkTile( item = item, cache = imageCache, animate = index < 8, sharedTransitionScope = sharedTransitionScope, animatedVisibilityScope = animatedVisibilityScope
+                        ) { onOpenDetail(item.id) } } } } } } } }
 @Composable
 private fun WallGlow(modifier: Modifier = Modifier) {
     val c = LocalThemeColors.current
     Canvas(modifier) {
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(c.accent.copy(alpha = 0.07f), Color.Transparent),
-                center = Offset(size.width * 0.5f, -size.height * 0.04f),
-                radius = size.height * 0.55f
-            )
-        )
-    }
-}
-
+        // 洗墙光：用中性色而不是 accent，避免整片墙被染成金色。
+        drawRect( brush = Brush.radialGradient( colors = listOf(c.surface.copy(alpha = 0.34f), Color.Transparent), center = Offset(size.width * 0.5f, -size.height * 0.04f), radius = size.height * 0.55f )
+        ) } }
 @Composable
-private fun SearchField(
-    query: String,
-    onQuery: (String) -> Unit,
-    onClear: () -> Unit,
-    onSearch: () -> Unit
+private fun RecentSearchesPanel(searches: List<String>, onPick: (String) -> Unit, onClear: () -> Unit) {
+    val c = LocalThemeColors.current
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 10.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("最近搜索", color = c.muted, style = GalleryType.label, modifier = Modifier.weight(1f))
+            Text("清除记录", color = c.accent, style = GalleryType.footnote, modifier = Modifier.clip(RoundedCornerShape(2.dp)).clickable(onClick = onClear).padding(horizontal = 6.dp, vertical = 4.dp)) }
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            searches.forEach { query ->
+                Row( Modifier.clip(RoundedCornerShape(2.dp)).background(c.plate).clickable { onPick(query) }.padding(horizontal = 14.dp, vertical = 8.dp)
+                ) {
+                    Text(query, color = c.ink, style = GalleryType.fact, maxLines = 1, overflow = TextOverflow.Ellipsis) } } } } }
+@Composable
+private fun SearchField( query: String, onQuery: (String) -> Unit, onClear: () -> Unit, onSearch: () -> Unit,
+    onFocusChanged: (Boolean) -> Unit = {}
 ) {
     val c = LocalThemeColors.current
-    val shape = RoundedCornerShape(999.dp)
-    // Compose 1.13: the old value/onValueChange BasicTextField is deprecated.
-    // The field now owns a TextFieldState (cursor, selection, IME composition),
-    // while the view-model remains the single source of the query; the
-    // snapshotFlow below is the bridge, and the LaunchedEffect is the reverse
-    // bridge for clear/saved searches.
+    val shape = RoundedCornerShape(2.dp)
     val textState = rememberTextFieldState(initialText = query)
     val currentQuery by rememberUpdatedState(query)
     LaunchedEffect(query) {
-        if (textState.text.toString() != query) textState.setTextAndPlaceCursorAtEnd(query)
-    }
+        if (textState.text.toString() != query) textState.setTextAndPlaceCursorAtEnd(query) }
     LaunchedEffect(textState) {
-        snapshotFlow { textState.text.toString() }
-            .distinctUntilChanged()
-            .collect { if (it != currentQuery) onQuery(it) }
-    }
-    // Fill only, no outline: an outlined pill read as one more yellow box on
-    // the wall. The surface tone separates it from the background by itself.
-    Row(
-        Modifier.fillMaxWidth().height(42.dp)
-            .clip(shape)
-            .background(c.surface)
-            .padding(start = 14.dp, end = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
+        snapshotFlow { textState.text.toString() }.distinctUntilChanged()
+            .collect { if (it != currentQuery) onQuery(it) } }
+    Row( Modifier.fillMaxWidth().height(46.dp).clip(shape).background(c.plate).padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Outlined.Search, null, tint = c.muted, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(9.dp))
+        Icon(Icons.Outlined.Search, null, tint = c.muted, modifier = Modifier.size(15.dp))
+        Spacer(Modifier.width(11.dp))
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (textState.text.isEmpty()) {
-                Text("全馆搜索艺术家或作品", color = c.muted, fontSize = 12.sp)
-            }
-            BasicTextField(
-                state = textState,
-                textStyle = TextStyle(color = c.ink, fontSize = 13.sp),
-                cursorBrush = SolidColor(c.accent),
-                lineLimits = TextFieldLineLimits.SingleLine,
+                Text("全馆搜索艺术家或作品", color = c.muted, style = GalleryType.fact) }
+            BasicTextField( state = textState, textStyle = GalleryType.item.copy(color = c.ink), cursorBrush = SolidColor(c.accent), lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                onKeyboardAction = KeyboardActionHandler { onSearch() },
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+                onKeyboardAction = KeyboardActionHandler { onSearch() }, modifier = Modifier.fillMaxWidth().onFocusChanged { onFocusChanged(it.isFocused) }
+            ) }
         if (textState.text.isNotEmpty()) {
-            Box(
-                Modifier.size(30.dp).clip(RoundedCornerShape(999.dp))
+            Box( Modifier.size(30.dp).clip(RoundedCornerShape(2.dp))
                     .clickable {
                         onClear()
                         textState.setTextAndPlaceCursorAtEnd("")
-                    },
-                contentAlignment = Alignment.Center
+                    }, contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Outlined.Close, "清除", tint = c.muted, modifier = Modifier.size(15.dp))
-            }
-            Spacer(Modifier.width(4.dp))
-        }
-    }
-}
-
+                Icon(Icons.Outlined.Close, "清除", tint = c.muted, modifier = Modifier.size(14.dp)) }
+            Spacer(Modifier.width(4.dp)) } } }
+/** 分类标签：选中 = 墨色 + 一条发丝线，不填色块。 */
 @Composable
 private fun CategoryTab(label: String, selected: Boolean, onClick: () -> Unit) {
     val c = LocalThemeColors.current
-    Text(
-        label,
-        color = if (selected) c.ink else c.muted,
-        fontSize = 11.sp,
-        fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(vertical = 6.dp)
-    )
-}
-
-/** Framed image on the wall, with a two-line label beneath it. */
+    Column(
+        Modifier.clickable(onClick = onClick).padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            label, color = if (selected) c.ink else c.muted, fontSize = 11.sp,
+            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal, letterSpacing = 1.2.sp
+        )
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.width(16.dp).height(1.dp).background(if (selected) c.ink else Color.Transparent))
+    } }
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-internal fun ArtworkTile(
-    item: ExploreItem,
-    cache: ExhibitionImageCache,
-    animate: Boolean,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
+internal fun ArtworkTile( item: ExploreItem, cache: ExhibitionImageCache, animate: Boolean, sharedTransitionScope: SharedTransitionScope? = null, animatedVisibilityScope: AnimatedVisibilityScope? = null,
     onClick: () -> Unit
 ) {
     val c = LocalThemeColors.current
     var appeared by remember(item.id) { mutableStateOf(!animate) }
     LaunchedEffect(item.id) { appeared = true }
-    val alpha by animateFloatAsState(if (appeared) 1f else 0f, tween(220), label = "alpha")
-    val sharedImage = Modifier.sharedArtworkModifier(
-        sharedTransitionScope,
-        animatedVisibilityScope,
-        key = "explore-art-${item.id}"
-    )
-
+    val alpha by animateFloatAsState(if (appeared) 1f else 0f, tween(260), label = "alpha")
+    val sharedImage = Modifier.sharedArtworkModifier( sharedTransitionScope, animatedVisibilityScope,
+        key = "explore-art-${item.id}" )
     Column(
         Modifier.graphicsLayer { this.alpha = alpha }.clickable(onClick = onClick)
     ) {
-        Box(
-            Modifier.fillMaxWidth().aspectRatio(0.78f)
-                .then(sharedImage)
-                .background(c.frame)
-                .border(1.dp, c.matte.copy(alpha = 0.30f))
+        // 迷你装裱：卡纸窗口 + 极淡的框线，是全 app 允许保留的「边框」之一。
+        Box( Modifier.fillMaxWidth().aspectRatio(0.78f).then(sharedImage).background(c.matBoard).border(1.dp, c.frame.copy(alpha = 0.55f))
         ) {
-            CachedArtworkImage(
-                url = item.imageUrl,
-                contentDescription = item.title,
-                contentScale = ContentScale.Crop,
-                width = 600,
-                cache = cache,
-                modifier = Modifier.matchParentSize().padding(3.dp)
-            )
-        }
-        Spacer(Modifier.height(7.dp))
-        Text(
-            item.title, color = c.ink, fontSize = 11.5.sp,
-            fontFamily = GoogleSans, fontWeight = FontWeight.Medium,
-            maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp
-        )
+            CachedArtworkImage( url = item.imageUrl, contentDescription = item.title, contentScale = ContentScale.Crop, width = 600, cache = cache, modifier = Modifier.matchParentSize().padding(4.dp)
+            ) }
+        Spacer(Modifier.height(10.dp))
+        Text( item.title, color = c.ink, fontSize = 12.sp, fontFamily = GoogleSans, fontWeight = FontWeight.Medium, letterSpacing = 0.2.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp )
         if (item.artist.isNotBlank()) {
-            Spacer(Modifier.height(2.dp))
-            Text(
-                item.artist, color = c.muted, fontSize = 9.5.sp,
-                fontFamily = GoogleSans, fontStyle = FontStyle.Italic,
-                maxLines = 1, overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-/** Empty frames waiting on the wall. */
+            Spacer(Modifier.height(3.dp))
+            Text( item.artist, color = c.muted, fontSize = 10.sp, fontFamily = GoogleSans, fontStyle = FontStyle.Italic, maxLines = 1, overflow = TextOverflow.Ellipsis
+            ) } } }
 @Composable
 private fun LoadingFrames(columns: Int) {
     val c = LocalThemeColors.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         repeat(2) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
                 repeat(columns) {
-                    Box(
-                        Modifier.weight(1f).aspectRatio(0.78f)
-                            .background(c.surface.copy(alpha = 0.5f))
-                    )
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-        }
-        Spacer(Modifier.height(6.dp))
-        Text("正在布展…", color = c.muted, fontSize = 11.sp, letterSpacing = 2.sp)
-    }
-}
-
+                    Box( Modifier.weight(1f).aspectRatio(0.78f).background(c.plate.copy(alpha = 0.6f))
+                    ) } }
+            Spacer(Modifier.height(18.dp)) }
+        Spacer(Modifier.height(10.dp))
+        Text("正在布展…", color = c.muted, style = GalleryType.label) } }
 @Composable
 private fun EmptyNotice(text: String, action: String?, onAction: (() -> Unit)?) {
     val c = LocalThemeColors.current
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-        Text(text, color = c.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
+        Text(text, color = c.muted, style = GalleryType.fact, textAlign = TextAlign.Center)
         if (action != null && onAction != null) {
-            TextButton(onClick = onAction) { Text(action, color = c.accent, fontSize = 12.sp) }
-        }
-    }
-}
-
-/**
- * The exhibition calendar, anchored like the daily edition: one museum hangs
- * per month. This month's show gets a full salon hang; the other eleven stay
- * browsable as small duo-framed cards below.
- */
+            Spacer(Modifier.height(6.dp))
+            TextButton(onClick = onAction) { Text(action, color = c.accent, style = GalleryType.action) } } } }
 @Composable
-private fun CollectionStrip(
-    collections: List<ArtCollection>,
-    cache: ExhibitionImageCache,
-    onOpen: (String) -> Unit
+private fun CollectionStrip( collections: List<ArtCollection>, cache: ExhibitionImageCache, onOpen: (String) -> Unit
 ) {
     val c = LocalThemeColors.current
     val status by cache.status.collectAsStateWithLifecycle()
-    // Key on the month too: an app left open across a month boundary used to
-    // keep showing last month's exhibition as "本月的特展".
     val month = LocalDate.now().monthValue
     val current = remember(collections, month) {
-        collections.firstOrNull { it.month == month }
-    }
+        collections.firstOrNull { it.month == month } }
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "特展", color = c.ink, fontSize = 12.sp,
-                letterSpacing = 2.sp, fontWeight = FontWeight.Medium
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                "EXHIBITIONS · 每月一题", color = c.muted, fontSize = 8.sp, letterSpacing = 1.2.sp
-            )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            Text( "特展", color = c.ink, style = GalleryType.section )
+            Spacer(Modifier.width(10.dp))
+            Text( "每月一题", color = c.muted, style = GalleryType.footnote, modifier = Modifier.padding(bottom = 1.dp) )
             Spacer(Modifier.weight(1f))
             Text(
-                current?.let { "本月 · ${romanMonth(it.month)}" } ?: "${collections.size} 个主题",
-                color = c.accent, fontSize = 10.sp, maxLines = 1
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-        // Only while something is still missing: once every work is on disk
-        // the notice disappears instead of nagging the reader forever.
+                current?.let { "本月 · ${romanMonth(it.month)}" } ?: "${collections.size} 个主题", color = c.accent, style = GalleryType.footnote, maxLines = 1
+            ) }
+        Spacer(Modifier.height(14.dp))
         if (status.pending > 0) {
             CacheNotice(status)
-            Spacer(Modifier.height(10.dp))
-        }
+            Spacer(Modifier.height(12.dp)) }
         current?.let { CurrentShowCard(it, cache, onOpen) }
         if (collections.size > 1) {
-            Spacer(Modifier.height(10.dp))
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            Spacer(Modifier.height(14.dp))
+            Row( Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 collections.filter { it.id != current?.id }.forEach {
-                    CollectionCard(it, cache, onOpen)
-                }
-            }
-        }
-    }
-}
-
-/**
- * Wi-Fi nudge. On mobile data the warm-up is paused, so tell the reader why
- * frames may still be empty and what will happen without any action from them.
- * The estimate uses the measured mean size of a 640px rendition.
- *
- * A caption line, not a boxed alert: no border, no fill — the wall already
- * frames it, and a bordered strip above the salon hang read as a system banner.
- */
+                    CollectionCard(it, cache, onOpen) } } } } }
 @Composable
 private fun CacheNotice(status: ExhibitionImageCache.Status) {
     val c = LocalThemeColors.current
-    val mb = (status.pending * ExhibitionImageCache.AVG_CACHE_KB / 1024f)
-        .roundToInt().coerceAtLeast(1)
+    val mb = (status.pending * ExhibitionImageCache.AVG_CACHE_KB / 1024f).roundToInt().coerceAtLeast(1)
     val text = if (status.metered) {
         "移动数据下已暂停 · 连接 Wi-Fi 后自动缓存剩余 ${status.pending} 张（约 $mb MB）"
     } else {
-        "正在 Wi-Fi 下缓存特展图片 · 剩余 ${status.pending} 张（约 $mb MB）"
-    }
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
+        "正在 Wi-Fi 下缓存特展图片 · 剩余 ${status.pending} 张（约 $mb MB）" }
+    Row( Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(4.dp).clip(CircleShape).background(c.seal.copy(alpha = 0.85f)))
-        Spacer(Modifier.width(7.dp))
-        Text(text, color = c.muted, fontSize = 10.sp, lineHeight = 15.sp)
-    }
-}
-
-/**
- * This month's show: a wall of four framed works above a museum wall label.
- * The pictures sit on the wall — the text has its own panel underneath, so
- * nothing is written across a painting.
- */
+        Box(Modifier.size(3.dp).clip(CircleShape).background(c.muted))
+        Spacer(Modifier.width(8.dp))
+        Text(text, color = c.muted, style = GalleryType.footnote, lineHeight = 15.sp) } }
 @Composable
-private fun CurrentShowCard(
-    collection: ArtCollection,
-    cache: ExhibitionImageCache,
-    onOpen: (String) -> Unit
+private fun CurrentShowCard( collection: ArtCollection, cache: ExhibitionImageCache, onOpen: (String) -> Unit
 ) {
     val c = LocalThemeColors.current
-    val shape = RoundedCornerShape(6.dp)
-    Column(
-        Modifier.fillMaxWidth()
-            .clip(shape)
-            .background(exhibitionWallBrush(c.frame, c.wall))
+    val shape = RoundedCornerShape(2.dp)
+    Column( Modifier.fillMaxWidth().clip(shape).background(exhibitionWallBrush(c.frame, c.wall))
             .clickable { onOpen(collection.id) }
     ) {
-        // Catalogue rail above the hang.
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Row( Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically
         ) {
             ExhibitionSeal(collection.month)
-            Spacer(Modifier.width(9.dp))
+            Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
-                Text(
-                    "本月的特展", color = Color.White.copy(alpha = 0.62f),
-                    fontSize = 8.sp, letterSpacing = 1.6.sp
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    exhibitionCredit(collection), color = Color.White.copy(alpha = 0.82f),
-                    fontSize = 9.sp, letterSpacing = 0.8.sp, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Spacer(Modifier.width(8.dp))
+                Text( "本月的特展", color = Color.White.copy(alpha = 0.55f), style = GalleryType.label )
+                Spacer(Modifier.height(3.dp))
+                Text( exhibitionCredit(collection), color = Color.White.copy(alpha = 0.78f), style = GalleryType.footnote, maxLines = 1, overflow = TextOverflow.Ellipsis
+                ) }
+            Spacer(Modifier.width(10.dp))
             Text(
-                "${collection.works.size} 件", color = Color.White.copy(alpha = 0.6f), fontSize = 9.sp
-            )
-        }
-        // The hang itself: four pictures at different heights and widths.
-        Box(
-            Modifier.fillMaxWidth().height(126.dp).padding(horizontal = 12.dp)
+                "${collection.works.size} 件", color = Color.White.copy(alpha = 0.55f), style = GalleryType.footnote
+            ) }
+        Box( Modifier.fillMaxWidth().height(132.dp).padding(horizontal = 16.dp)
         ) {
-            ExhibitionWall(collection, cache, Modifier.fillMaxSize(), slots = 4)
-        }
-        Spacer(Modifier.height(11.dp))
-        Box(
-            Modifier.fillMaxWidth().background(exhibitionLabelBackdrop())
-                .padding(horizontal = 14.dp, vertical = 12.dp)
+            ExhibitionWall(collection, cache, Modifier.fillMaxSize(), slots = 4) }
+        Spacer(Modifier.height(14.dp))
+        Box( Modifier.fillMaxWidth().background(exhibitionLabelBackdrop()).padding(horizontal = 18.dp, vertical = 16.dp)
         ) {
-            ExhibitionLabel(collection)
-        }
-    }
-}
-
-/** A browsable month: two small pictures above a compact wall label. */
+            ExhibitionLabel(collection) } } }
 @Composable
-private fun CollectionCard(
-    collection: ArtCollection,
-    cache: ExhibitionImageCache,
-    onOpen: (String) -> Unit
+private fun CollectionCard( collection: ArtCollection, cache: ExhibitionImageCache, onOpen: (String) -> Unit
 ) {
     val c = LocalThemeColors.current
-    val shape = RoundedCornerShape(6.dp)
-    Column(
-        Modifier.width(178.dp)
-            .clip(shape)
-            .background(exhibitionWallBrush(c.frame, c.wall))
+    val shape = RoundedCornerShape(2.dp)
+    Column( Modifier.width(184.dp).clip(shape).background(exhibitionWallBrush(c.frame, c.wall))
             .clickable { onOpen(collection.id) }
     ) {
-        Box(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 7.dp, vertical = 7.dp)) {
-            ExhibitionDuo(collection, cache, Modifier.fillMaxSize())
-        }
-        Box(
-            Modifier.fillMaxWidth().background(exhibitionLabelBackdrop())
-                .padding(horizontal = 9.dp, vertical = 8.dp)
+        Box(Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 9.dp, vertical = 9.dp)) {
+            ExhibitionDuo(collection, cache, Modifier.fillMaxSize()) }
+        Box( Modifier.fillMaxWidth().background(exhibitionLabelBackdrop()).padding(horizontal = 12.dp, vertical = 11.dp)
         ) {
-            // A Box stacks its children on the same origin: the tagline used to
-            // be painted straight over the title.
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        romanMonth(collection.month), color = c.seal.copy(alpha = 0.95f),
-                        fontSize = 9.sp, fontFamily = GoogleSans, fontWeight = FontWeight.Bold
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        collection.title, color = Color.White, fontSize = 11.5.sp,
-                        fontFamily = GoogleSans, fontWeight = FontWeight.Bold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Spacer(Modifier.height(3.dp))
+                    Text( romanMonth(collection.month), color = c.sealInk, fontSize = 9.sp, fontFamily = GoogleSans, fontWeight = FontWeight.Medium, letterSpacing = 0.6.sp )
+                    Spacer(Modifier.width(7.dp))
+                    Text( collection.title, color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, fontFamily = GoogleSans, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+                    ) }
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    "${collection.tagline} · ${collection.works.size} 件",
-                    color = Color.White.copy(alpha = 0.62f), fontSize = 8.5.sp,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
+                    "${collection.tagline} · ${collection.works.size} 件", color = Color.White.copy(alpha = 0.55f), style = GalleryType.footnote, maxLines = 1, overflow = TextOverflow.Ellipsis
+                ) } } } }

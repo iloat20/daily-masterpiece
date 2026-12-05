@@ -66,6 +66,9 @@ class FakeExploreDao : ExploreDao {
     override suspend fun deleteBySource(key: String) {
         store.entries.removeAll { it.value.source == key }
     }
+    override suspend fun deleteLegacySourceKeys() {
+        store.entries.removeAll { !it.value.source.contains(":") }
+    }
     override suspend fun pruneOlderThan(before: Long) {
         store.entries.removeAll { it.value.fetchedAt < before }
     }
@@ -129,7 +132,7 @@ class ExploreRepositoryTest {
     @Test
     fun refreshFallsBackToCacheOnError() = runBlocking {
         val dao = FakeExploreDao()
-        dao.insertAll(listOf(ExploreCache("old", "cleveland", "Cached", "A", "https://x", "https://x", "油画", 1L)))
+        dao.insertAll(listOf(ExploreCache("old", "cleveland:", "Cached", "A", "https://x", "https://x", "油画", 1L)))
         val api = object : ClevelandApi {
             override suspend fun list(
                 hasImage: Int, limit: Int, skip: Int, type: String?, q: String?
@@ -219,6 +222,19 @@ class ExploreRepositoryTest {
 
         assertTrue("browse card ${first.id} must be persisted", dao.store.containsKey(first.id))
         assertEquals(first.id, repo.byId(first.id)?.id)
+    }
+
+    @Test
+    fun localSearchResultOpensWithoutBeingCachedFirst() = runBlocking {
+        val collections = com.dailymasterpiece.app.data.repo.CollectionIndex.fromJson(
+            File("src/main/assets/collections.json").readText()
+        )
+        val dao = FakeExploreDao()
+        val repo = ExploreRepository(FakeClevelandApi(emptyMap()), dao, collections = collections)
+        val item = repo.localSearch("Moonlight", 24).first { it.id == "ngaidx-42927" }
+
+        assertFalse("local hits must not write per-keystroke cache rows", dao.store.containsKey(item.id))
+        assertEquals(item.id, repo.byId(item.id)?.id)
     }
 
     @Test
@@ -338,6 +354,35 @@ class ExploreRepositoryTest {
         assertTrue(res.items.isEmpty())
         assertFalse(res.degraded)
         assertTrue(api.queries.isEmpty())
+    }
+
+    @Test
+    fun aQueryRefreshKeepsTheOlderCachedResultsItWasMeantToKeep() = runBlocking {
+        val dao = FakeExploreDao()
+        dao.insertAll(
+            listOf(
+                ExploreCache(
+                    sourceId = "cleveland-99",
+                    source = "cleveland:monet",
+                    title = "Cached Monet",
+                    artist = "Claude Monet",
+                    imageUrl = "https://cdn/99-w.jpg",
+                    printUrl = "https://cdn/99-p.jpg",
+                    category = "油画",
+                    fetchedAt = System.currentTimeMillis()
+                )
+            )
+        )
+        val api = FakeClevelandApi(
+            emptyMap(),
+            searchResults = mapOf("monet" to listOf(artwork(11, "European Painting", type = "Painting")))
+        )
+
+        val result = ExploreRepository(api, dao).search(ExploreRepository.SOURCE_CLEVELAND, "monet")
+
+        assertEquals(1, result.items.size)
+        assertTrue(dao.store.containsKey("cleveland-99"))
+        assertTrue(dao.store.containsKey("11"))
     }
 
     @Test

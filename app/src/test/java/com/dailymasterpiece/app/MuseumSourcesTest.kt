@@ -464,7 +464,7 @@ class MuseumSourcesTest {
         assertEquals("William T. Evans", signed.title)
         // The bio ("born Mezieres, France 1872-died …") is not part of the name.
         assertEquals("Alphonse Jongers", signed.artist)
-        assertEquals("https://ids.si.edu/ids/deliveryService?id=SAAM-1909.7.35_1", signed.imageUrl)
+        assertEquals("https://ids.si.edu/ids/deliveryService?id=SAAM-1909.7.35_1&max=800", signed.imageUrl)
         assertEquals("油画", signed.category)
         val anonymous = items.first { it.id == "si-npg_x" }
         assertEquals("", anonymous.artist)

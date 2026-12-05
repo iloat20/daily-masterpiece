@@ -98,6 +98,29 @@ class ExhibitionImageCacheTest {
         assertEquals(12 * 30, (plan.priority + plan.rest).distinct().size)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun clearDropsOnlyTheRebuildableWallCache() = runTest {
+        val root = Files.createTempDirectory("exhibit-clear").toFile()
+        try {
+            val dir = File(root, "exhibitions/v${ExhibitionImageCache.CACHE_VERSION}").apply { mkdirs() }
+            val url = "https://example.test/wall.jpg"
+            val file = File(dir, "${ExhibitionImageCache.key(url)}.jpg").apply { writeBytes(fakeJpeg) }
+            val cache = ExhibitionImageCache(dir, OkHttpClient(), this, Dispatchers.Unconfined)
+            advanceUntilIdle()
+            assertTrue(cache.sizeBytes() > 0L)
+            assertNotNull(cache.cached(url))
+
+            cache.clear()
+            assertEquals(0L, cache.sizeBytes())
+            assertNull(cache.cached(url))
+            assertEquals(0, cache.status.value.cached)
+            assertFalse("files must be gone", file.exists())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
     @Test
     fun statusOnlyFlagsPausedWhileSomethingIsStillMissing() {
         assertTrue(ExhibitionImageCache.Status(metered = true, cached = 10, total = 360).paused)
@@ -165,6 +188,40 @@ class ExhibitionImageCacheTest {
             assertNotNull(cache.cached(url))
             assertFalse(cache.status.value.paused)
             assertEquals(0, cache.status.value.pending)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun warmAndWaitReportsWhetherItActuallyRan() = runTest {
+        val root = Files.createTempDirectory("exhibit-wait").toFile()
+        try {
+            var requests = 0
+            val client = OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    requests++
+                    Response.Builder()
+                        .request(chain.request())
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(fakeJpeg.toResponseBody("image/jpeg".toMediaType()))
+                        .build()
+                }.build()
+            val dir = File(root, "exhibitions/v${ExhibitionImageCache.CACHE_VERSION}")
+            val cache = ExhibitionImageCache(dir, client, this, Dispatchers.Unconfined)
+            val url = "https://api.nga.gov/iiif/abc/full/!800,800/0/default.jpg"
+
+            assertFalse("metered batch must report that it did not run", cache.warmAndWait(listOf(url)))
+            assertEquals(0, requests)
+
+            cache.setMetered(false)
+            advanceUntilIdle()
+            assertTrue("unmetered batch must report success", cache.warmAndWait(listOf(url)))
+            assertTrue(requests > 0)
+            assertNotNull(cache.cached(url))
         } finally {
             root.deleteRecursively()
         }

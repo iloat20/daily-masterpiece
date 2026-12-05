@@ -1,9 +1,7 @@
 package com.dailymasterpiece.app.ui.detail
-
 import android.content.Intent
-import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionScope
+import android.graphics.Bitmap
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -17,7 +15,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
@@ -29,333 +26,339 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dailymasterpiece.app.DailyApp
-import com.dailymasterpiece.app.data.repo.RoomPaintingSource
-import com.dailymasterpiece.app.data.repo.RoomPoemSource
-import androidx.compose.foundation.border
+import com.dailymasterpiece.app.data.db.Poem
+import com.dailymasterpiece.app.widget.WidgetSchedule
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Fullscreen
 import com.dailymasterpiece.app.domain.Discovery
 import com.dailymasterpiece.app.ui.common.ArtworkViewer
 import com.dailymasterpiece.app.ui.common.Wings
 import com.dailymasterpiece.app.ui.common.DownloadButton
 import com.dailymasterpiece.app.ui.common.EmptyState
 import com.dailymasterpiece.app.ui.common.GalleryLightPool
+import com.dailymasterpiece.app.ui.common.HANDSCROLL_ASPECT
+import com.dailymasterpiece.app.ui.common.Hairline
+import com.dailymasterpiece.app.ui.common.HandscrollStrip
+import com.dailymasterpiece.app.ui.common.LocalGalleryWidth
 import com.dailymasterpiece.app.ui.common.PaintingMount
 import com.dailymasterpiece.app.ui.common.SourceBadge
 import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.common.institutionShortName
-import com.dailymasterpiece.app.ui.common.sharedArtworkModifier
+import com.dailymasterpiece.app.ui.common.pagePadding
+import com.dailymasterpiece.app.ui.common.rememberGalleryWriteGate
+import com.dailymasterpiece.app.ui.theme.GalleryType
 import com.dailymasterpiece.app.ui.theme.GoogleSans
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 import com.dailymasterpiece.app.ui.vmFactory
-
-@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * 详情页：画作 + 展签式元信息 + 动作。
+ *
+ * 元信息不再是「一块圆角卡片里六行键值」，改成展签的排法——标签与值之间靠字距和
+ * 发丝线分栏，整体不填色块。桌面端把画作与展签左右并置；手机保持单列。
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DetailScreen(
     id: Int,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
-    onOpenExplore: (source: String, query: String, category: String) -> Unit = { _, _, _ -> }
+    onOpenExplore: (source: String, query: String, category: String) -> Unit = { _, _, _ -> },
+    isTodaySurface: Boolean = false
 ) {
     val context = LocalContext.current
     val container = (context.applicationContext as DailyApp).container
+    val galleryGate = rememberGalleryWriteGate()
     val vm: DetailViewModel = viewModel(
         factory = vmFactory {
             DetailViewModel(
-                RoomPaintingSource(container.db.paintingDao()),
-                RoomPoemSource(container.db.poemDao()),
+                container.paintingSource,
+                container.poemSource,
                 container.shareComposer,
                 container.cardSaver,
                 container.artworkRepository,
                 container.favorites
-            )
-        }
-    )
+            ) } )
     LaunchedEffect(id) { vm.load(id) }
     val s by vm.state.collectAsStateWithLifecycle()
     val c = LocalThemeColors.current
+    val width = LocalGalleryWidth.current
+    val p = s.painting
     val heartScale = remember { Animatable(1f) }
-    val heartWasSaved = remember { mutableStateOf(s.saved) }
+    // 长按/点按的初始值必须等画作真正加载后再取，否则「本来就已收藏」也会播一次心跳。
+    val heartWasSaved = remember(p?.id) { mutableStateOf(s.saved) }
     val heartSpring = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     LaunchedEffect(s.saved) {
         if (heartWasSaved.value == s.saved) return@LaunchedEffect
         heartWasSaved.value = s.saved
+        // 反馈克制：收藏只做一次很轻的呼吸（1.10 / 0.94），不做弹跳。
         if (s.saved) {
-            heartScale.animateTo(1.18f, heartSpring)
+            heartScale.animateTo(1.10f, heartSpring)
         } else {
-            heartScale.animateTo(0.88f, heartSpring)
-        }
-        heartScale.animateTo(1f, heartSpring)
-    }
-
-    // The card is drawn on a worker thread; the chooser opens here, on the
-    // main thread, and only once per generated file.
+            heartScale.animateTo(0.94f, heartSpring) }
+        heartScale.animateTo(1f, heartSpring) }
     LaunchedEffect(s.shareCard) {
         val file = s.shareCard
         val p = s.painting
         if (file != null && p != null) {
             val send = container.shareComposer.shareIntent(file, p, s.poem)
-            // The chooser needs the grant as well; without it the target opens
-            // and the picture fails to load.
             val chooser = Intent.createChooser(send, "分享今日画作").apply {
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             context.startActivity(chooser)
-            vm.onShareLaunched()
-        }
+            vm.onShareLaunched() } }
+    var immersive by remember { mutableStateOf(false) }
+    BackHandler(enabled = immersive) { immersive = false }
+    val onImageLoaded = remember(p?.id, isTodaySurface) {
+        if (!isTodaySurface || p == null) null
+        else { bitmap: Bitmap -> WidgetSchedule.onTodayPaintingLoaded(context, p.id, bitmap) }
     }
-
-    Column(
-        Modifier.fillMaxSize().background(galleryBrush(c.wall, c.surface))
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 22.dp)
-    ) {
-        val p = s.painting
-        if (p != null) {
-            // Where this painting's labels can lead: the wing that holds the
-            // museum, and the artist spelling the museum APIs index (the
-            // Chinese name is a local transliteration they never match).
-            val wing = Wings.of(p.museum)
-            val artistQuery = Discovery.artistQuery(p.artist, p.artistEn)
-            val sharedPainting = Modifier.sharedArtworkModifier(
-                sharedTransitionScope,
-                animatedVisibilityScope,
-                key = "today-art-${p.id}"
-            )
-            // Match the detail mount to the actual canvas instead of parking a
-            // landscape inside a fixed 440dp letterbox. Stored dimensions are
-            // canonical, so the frame cannot resize while the shared element
-            // is flying if Coil's decoded pixels round a ratio differently.
-            val storedAspect = p.imageWidth > 0 && p.imageHeight > 0
-            var contentAspect by remember(p.id) {
-                mutableFloatStateOf(
-                    if (storedAspect) {
-                        p.imageWidth.toFloat() / p.imageHeight
-                    } else {
-                        4f / 3f
-                    }
-                )
-            }
-            // The heart rides on the mount's top-right corner rather than in a
-            // toolbar: this page has no chrome, and the gesture belongs to the
-            // artwork. A 38dp disc with a hairline reads as a museum label dot.
-            Box(Modifier.fillMaxWidth()) {
-                // The 1.14 lighting layer sits behind the frame, never as a
-                // tint over the painting itself. No vertical wall margin here:
-                // the frame must start at the same y as Today's frame so the
-                // shared element can cross-fade without moving the artwork.
-                GalleryLightPool(Modifier.matchParentSize())
-                Box(Modifier.fillMaxWidth()) {
-                    PaintingMount(
-                        // Share the whole mounting, not just the canvas: the
-                        // home wall also shares its complete frame. Sharing a
-                        // frame-shaped source into a bare painting target was
-                        // the scale mismatch that read as a nervous zoom.
-                        modifier = sharedPainting.fillMaxWidth(),
-                        contentAspect = contentAspect
-                    ) {
-                        ArtworkViewer(
-                            p.commonsUrl,
-                            contentDescription = p.title,
-                            modifier = Modifier.fillMaxSize(),
-                            fill = true,
-                            onAspect = {
-                                if (!storedAspect) contentAspect = it
-                            }
-                        )
-                    }
-                    Box(
-                        Modifier.align(Alignment.TopEnd).padding(12.dp).size(38.dp)
-                            .clip(CircleShape)
-                            .background(c.surface.copy(alpha = 0.92f))
-                            .border(1.dp, c.ink.copy(alpha = 0.10f), CircleShape)
-                            .semantics { traversalIndex = 0f }
-                            .clickable(enabled = !s.togglingSave) { vm.toggleSaved() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            if (s.saved) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = if (s.saved) "取消收藏" else "收藏",
-                            tint = if (s.saved) c.accent else c.ink,
-                            modifier = Modifier.size(17.dp).graphicsLayer {
-                                scaleX = heartScale.value
-                                scaleY = heartScale.value
-                            }
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(18.dp))
-            Text(p.title, color = c.ink, fontSize = 26.sp, fontFamily = GoogleSans, fontWeight = FontWeight.Bold)
-            Text(p.titleEn, color = c.muted, fontSize = 12.sp, fontStyle = FontStyle.Italic)
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SourceBadge(institutionShortName(p.museum))
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    if (wing != null) "${p.category} ›" else p.category,
-                    color = c.accent,
-                    fontSize = 10.sp,
-                    modifier = if (wing != null) {
-                        Modifier.clip(RoundedCornerShape(4.dp))
-                            .clickable { onOpenExplore(wing.key, "", p.category) }
-                            .padding(2.dp)
-                    } else {
-                        Modifier
-                    }
-                )
-            }
-            Spacer(Modifier.height(16.dp))
-
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                    .background(c.surface)
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+    val storedAspect = p != null && p.imageWidth > 0 && p.imageHeight > 0
+    var contentAspect by remember(p?.id) {
+        mutableFloatStateOf(
+            if (p == null) {
+                4f / 3f
+            } else if (storedAspect) {
+                p.imageWidth.toFloat() / p.imageHeight
+            } else {
+                4f / 3f }
+        ) }
+    val handscroll = contentAspect >= HANDSCROLL_ASPECT
+    Box(Modifier.fillMaxSize().background(galleryBrush(c.wall, c.surface))) {
+        if (p == null) {
+            // 首帧还没读到作品时留一面空墙，不要先闪一行「未找到该作品」。
+            if (s.loaded) {
+                EmptyState("未找到该作品，请返回重试", modifier = Modifier.align(Alignment.Center)) }
+            return@Box }
+        if (immersive) {
+            // 沉浸看画：只剩画和一面近黑的墙。双指缩放 / 双击放大照常可用，轻点任意处退出。
+            // 手卷不缩放，给一个更高的纸带，横着读完整卷。
+            Box(
+                Modifier.fillMaxSize().background(c.shadow).clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClickLabel = "退出沉浸看画"
+                ) { immersive = false }
             ) {
-                MetaRow(
-                    "作者", p.artist,
-                    // Rijks only filters its browse pool, so an artist link
-                    // there would almost always land on an empty hall.
+                if (handscroll) {
+                    BoxWithConstraints(Modifier.fillMaxSize()) {
+                        HandscrollStrip(
+                            url = p.commonsUrl, aspect = contentAspect, contentDescription = p.title,
+                            height = (maxHeight * 0.58f).coerceAtMost(360.dp),
+                            modifier = Modifier.align(Alignment.Center).padding(horizontal = 10.dp),
+                            onImageLoaded = onImageLoaded ) } }
+                else {
+                    PaintingMount(modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 12.dp), contentAspect = contentAspect) {
+                        ArtworkViewer(p.commonsUrl, contentDescription = p.title, modifier = Modifier.fillMaxSize(), fill = true,
+                            onAspect = { if (!storedAspect) contentAspect = it },
+                            onTap = { immersive = false }, onImageLoaded = onImageLoaded )
+                    } }
+                Text(
+                    p.title, color = c.muted, style = GalleryType.footnote,
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 20.dp)
+                )
+            }
+            return@Box
+        }
+        val wing = Wings.of(p.museum)
+        val artistQuery = Discovery.artistQuery(p.artist, p.artistEn)
+        val artwork = @Composable { modifier: Modifier ->
+            Box(modifier) {
+                if (handscroll) {
+                    // 长卷不装框：一段纸带贴在墙上，能拖到哪儿就看到哪儿。
+                    HandscrollStrip( url = p.commonsUrl, aspect = contentAspect, contentDescription = p.title,
+                        height = if (width.isExpanded) 300.dp else 190.dp, onImageLoaded = onImageLoaded )
+                } else {
+                    GalleryLightPool(Modifier.matchParentSize())
+                    PaintingMount( modifier = Modifier.fillMaxWidth(), contentAspect = contentAspect
+                    ) {
+                        ArtworkViewer( p.commonsUrl, contentDescription = p.title, modifier = Modifier.fillMaxSize(), fill = true,
+                            onAspect = {
+                                if (!storedAspect) contentAspect = it },
+                            onImageLoaded = onImageLoaded
+                        ) } } } }
+        val label = @Composable { modifier: Modifier ->
+            Column(modifier) {
+                Text(p.title, color = c.ink, style = GalleryType.display)
+                if (p.titleEn.isNotBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(p.titleEn, color = c.muted, style = GalleryType.original, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                Spacer(Modifier.height(14.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SourceBadge(institutionShortName(p.museum))
+                    Spacer(Modifier.width(14.dp))
+                    Text(
+                        if (wing != null) "${p.category} ›" else p.category, color = c.accent, style = GalleryType.label,
+                        modifier = if (wing != null) {
+                            Modifier.clip(RoundedCornerShape(2.dp))
+                                .clickable { onOpenExplore(wing.key, "", p.category) }.padding(2.dp)
+                        } else {
+                            Modifier }
+                    ) }
+                Spacer(Modifier.height(18.dp))
+                Hairline()
+                Spacer(Modifier.height(6.dp))
+                MetaRow( "作者", p.artist,
                     onClick = if (wing != null && wing.searchable && artistQuery != null) {
                         { onOpenExplore(wing.key, artistQuery, "全部") }
                     } else {
-                        null
-                    }
-                )
+                        null } )
                 MetaRow("年代", p.year)
                 MetaRow("材质", p.medium)
                 if (p.size.isNotBlank()) MetaRow("尺寸", p.size)
-                MetaRow(
-                    "馆藏", p.museum,
+                MetaRow( "馆藏", p.museum,
                     onClick = if (wing != null) {
                         { onOpenExplore(wing.key, "", "全部") }
                     } else {
-                        null
-                    }
-                )
+                        null } )
                 MetaRow("编号", if (p.accession.isNotEmpty()) p.accession else p.department)
-            }
-            Spacer(Modifier.height(14.dp))
-            Text(p.description, color = c.muted, fontSize = 12.sp, lineHeight = 19.sp)
-            Spacer(Modifier.height(18.dp))
-            DownloadButton(
-                "${p.imageWidth} × ${p.imageHeight}",
-                s.progress,
-                s.done,
-                modifier = Modifier.semantics { traversalIndex = 1f }
-            ) { vm.download(p.id) }
-            Spacer(Modifier.height(6.dp))
-            // Both actions belong to the same sheet, so they sit centred under
-            // the artwork as a pair rather than stacked at the left margin.
+                Spacer(Modifier.height(6.dp))
+                Hairline()
+                Spacer(Modifier.height(18.dp))
+                Text(p.description, color = c.ink.copy(alpha = 0.86f), style = GalleryType.body)
+                // 诗句从今日页搬到这里，落在下载与动作轨之上：先读完画，再读一句，再决定怎么处理它。
+                val poem = s.poem
+                if (poem != null && poem.line.isNotBlank()) {
+                    Spacer(Modifier.height(26.dp))
+                    Hairline()
+                    Spacer(Modifier.height(16.dp))
+                    Text("诗句", color = c.muted, style = GalleryType.label)
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        poem.line, color = c.ink, fontSize = 16.sp, fontFamily = GoogleSans,
+                        lineHeight = 27.sp, letterSpacing = 0.6.sp )
+                    Spacer(Modifier.height(10.dp))
+                    Text(poemCredit(poem), color = c.muted, style = GalleryType.fact) }
+                Spacer(Modifier.height(26.dp))
+                DownloadButton(
+                    if (p.imageWidth > 0 && p.imageHeight > 0) "${p.imageWidth} × ${p.imageHeight}" else "",
+                    s.progress, s.done,
+                    modifier = Modifier.semantics { traversalIndex = 1f }
+                ) { galleryGate { vm.download(p.id) } }
+                Spacer(Modifier.height(16.dp))
+                Hairline()
+                ActionRail(
+                    onImmersive = { immersive = true },
+                    onShare = { vm.share(c) }, sharing = s.sharing,
+                    onSaveCard = { galleryGate { vm.save(c) } }, savingCard = s.savingCard, cardSaved = s.cardSaved,
+                    onToggleFavorite = { vm.toggleSaved() }, saved = s.saved, togglingFavorite = s.togglingSave,
+                    heartScale = heartScale.value
+                )
+                val hint = when {
+                    s.downloadFailed -> "下载失败，检查网络或相册权限后重试"
+                    s.shareFailed -> "制卡失败，稍后再试"
+                    s.saveCardFailed -> "保存失败，检查相册权限后重试"
+                    else -> null }
+                if (hint != null) {
+                    Text( hint, color = c.muted, style = GalleryType.footnote, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    ) }
+                Spacer(Modifier.height(28.dp))
+            } }
+        if (width.isExpanded) {
             Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+                Modifier.align(Alignment.TopCenter).widthIn(max = 1180.dp).fillMaxSize()
+                    .padding(horizontal = width.pagePadding, vertical = 32.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(48.dp)
             ) {
-                TextButton(
-                    onClick = { vm.share(c) },
-                    enabled = !s.sharing,
-                    modifier = Modifier.semantics { traversalIndex = 2f },
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Icon(
-                        Icons.Outlined.Share, null,
-                        tint = if (s.sharing) c.muted else c.accent,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.width(7.dp))
-                    Text(
-                        if (s.sharing) "正在制卡…" else "分享成图",
-                        color = if (s.sharing) c.muted else c.accent,
-                        fontSize = 12.sp
-                    )
-                }
-                Text(
-                    "·",
-                    color = c.matte,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(horizontal = 6.dp)
-                )
-                TextButton(
-                    onClick = { vm.save(c) },
-                    enabled = !s.savingCard,
-                    modifier = Modifier.semantics { traversalIndex = 3f },
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Icon(
-                        Icons.Outlined.SaveAlt, null,
-                        tint = when {
-                            s.savingCard -> c.muted
-                            s.cardSaved -> c.accent
-                            else -> c.ink
-                        },
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.width(7.dp))
-                    Text(
-                        when {
-                            s.savingCard -> "正在保存…"
-                            s.cardSaved -> "已存到相册"
-                            else -> "保存为图片"
-                        },
-                        color = if (s.cardSaved) c.accent else c.ink,
-                        fontSize = 12.sp
-                    )
-                }
-            }
-            val hint = when {
-                s.shareFailed -> "制卡失败，稍后再试"
-                s.saveCardFailed -> "保存失败，检查相册权限后重试"
-                else -> null
-            }
-            if (hint != null) {
-                Text(
-                    hint,
-                    color = c.muted,
-                    fontSize = 11.sp,
-                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
+                artwork(Modifier.weight(1.2f))
+                label(Modifier.weight(1f).widthIn(max = 440.dp).verticalScroll(rememberScrollState()))
             }
         } else {
-            EmptyState("未找到该作品，请返回重试")
-        }
-        Spacer(Modifier.height(24.dp))
-    }
-}
-
+            Column(
+                Modifier.align(Alignment.TopCenter).widthIn(max = 720.dp).fillMaxSize()
+                    .verticalScroll(rememberScrollState()).padding(horizontal = width.pagePadding, vertical = 28.dp)
+            ) {
+                artwork(Modifier.fillMaxWidth())
+                Spacer(Modifier.height(26.dp))
+                label(Modifier.fillMaxWidth())
+            } } } }
+/**
+ * 展签事实行：标签宽字距居左、值居右，中间不填色块，只靠间距分栏。
+ * 可点击的行（作者、馆藏）用 accent 提示，仍是一行文字而不是按钮。
+ */
 @Composable
 private fun MetaRow(label: String, value: String, onClick: (() -> Unit)? = null) {
     val c = LocalThemeColors.current
     Row(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(6.dp))
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(vertical = if (onClick != null) 2.dp else 0.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .then(if (onClick != null) Modifier.clip(RoundedCornerShape(2.dp)).clickable(onClick = onClick) else Modifier)
+            .padding(vertical = 9.dp),
+        verticalAlignment = Alignment.Top
     ) {
-        Text(label, color = c.muted, fontSize = 11.sp)
-        // Accent colour plus a chevron is the only affordance the row needs:
-        // the value itself is the link, exactly like a wall label's cross-reference.
+        Text(label, color = c.muted, style = GalleryType.label, modifier = Modifier.width(72.dp))
         Text(
             if (onClick != null) "$value ›" else value,
             color = if (onClick != null) c.accent else c.ink,
-            fontSize = 12.sp,
-            modifier = Modifier.padding(start = 16.dp).weight(1f, fill = false),
-            maxLines = 2
-        )
-    }
+            style = GalleryType.fact,
+            modifier = Modifier.weight(1f),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        ) } }
+/**
+ * 底部动作轨：四格等宽，格间一条发丝线，图标在上、动作名在下。
+ *
+ * 收藏从画框右上角挪到这里，成为整页最后一个动作——看完再决定是否留下。
+ * 只有「已收藏」用 sealInk、「已保存」用 accent，其余一律 muted，不给按钮上底色。
+ */
+@Composable
+private fun ActionRail(
+    onImmersive: () -> Unit,
+    onShare: () -> Unit, sharing: Boolean,
+    onSaveCard: () -> Unit, savingCard: Boolean, cardSaved: Boolean,
+    onToggleFavorite: () -> Unit, saved: Boolean, togglingFavorite: Boolean,
+    heartScale: Float,
+    modifier: Modifier = Modifier
+) {
+    val c = LocalThemeColors.current
+    Row(modifier.fillMaxWidth().height(66.dp), verticalAlignment = Alignment.CenterVertically) {
+        RailCell( Icons.Outlined.Fullscreen, "沉浸", c.muted, onImmersive,
+            Modifier.weight(1f).semantics { traversalIndex = 2f } )
+        RailDivider()
+        RailCell( Icons.Outlined.Share, if (sharing) "制卡中" else "分享", c.muted, onShare,
+            Modifier.weight(1f).semantics { traversalIndex = 3f }, enabled = !sharing )
+        RailDivider()
+        RailCell( Icons.Outlined.SaveAlt, when { savingCard -> "保存中"; cardSaved -> "已保存"; else -> "保存" },
+            if (cardSaved) c.accent else c.muted, onSaveCard,
+            Modifier.weight(1f).semantics { traversalIndex = 4f }, enabled = !savingCard )
+        RailDivider()
+        RailCell( if (saved) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, if (saved) "已收藏" else "收藏",
+            if (saved) c.sealInk else c.muted, onToggleFavorite,
+            Modifier.weight(1f).semantics { traversalIndex = 5f }, enabled = !togglingFavorite, iconScale = heartScale ) }
+}
+@Composable
+private fun RailCell( icon: ImageVector, label: String, tint: Color, onClick: () -> Unit,
+    modifier: Modifier = Modifier, enabled: Boolean = true, iconScale: Float = 1f
+) {
+    Column( modifier.fillMaxHeight().clip(RoundedCornerShape(2.dp)).clickable(enabled = enabled, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+    ) {
+        Icon( icon, contentDescription = null, tint = tint,
+            modifier = Modifier.size(18.dp).graphicsLayer {
+                scaleX = iconScale
+                scaleY = iconScale } )
+        Spacer(Modifier.height(7.dp))
+        Text(label, color = tint, style = GalleryType.action, maxLines = 1) }
+}
+@Composable
+private fun RailDivider() {
+    val c = LocalThemeColors.current
+    Box(Modifier.width(1.dp).height(24.dp).background(c.hairline))
+}
+/** 诗句出处：缺字段时不留悬空的分隔符或书名号。 */
+private fun poemCredit(poem: Poem): String {
+    val who = listOf(poem.dynasty, poem.author).filter { it.isNotBlank() }.joinToString(" · ")
+    val title = poem.title.takeIf { it.isNotBlank() }?.let { "《$it》" }.orEmpty()
+    return who + title
 }

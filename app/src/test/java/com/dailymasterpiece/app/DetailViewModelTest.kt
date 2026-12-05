@@ -10,7 +10,7 @@ import com.dailymasterpiece.app.data.repo.PoemSource
 import com.dailymasterpiece.app.data.repo.Quality
 import com.dailymasterpiece.app.ui.detail.DetailViewModel
 import com.dailymasterpiece.app.ui.detail.ShareCardMaker
-import com.dailymasterpiece.app.ui.theme.Nocturne
+import com.dailymasterpiece.app.ui.theme.Gallery
 import com.dailymasterpiece.app.ui.theme.ThemeColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -108,7 +108,7 @@ class DetailViewModelTest {
         val (vm, share, _) = viewModel(poem = poem, paintings = arrayOf(painting(3)))
         vm.load(3)
         withTimeout(10_000) { vm.state.first { it.painting != null } }
-        vm.share(Nocturne)
+        vm.share(Gallery)
         val state = withTimeout(10_000) { vm.state.first { it.shareCard != null } }
         assertNotNull(state.shareCard)
         assertEquals(1, share.calls)
@@ -123,7 +123,7 @@ class DetailViewModelTest {
         val (vm, share, _) = viewModel(poem = poem, saver = saver, paintings = arrayOf(painting(9)))
         vm.load(9)
         withTimeout(10_000) { vm.state.first { it.painting != null } }
-        vm.save(Nocturne)
+        vm.save(Gallery)
         val state = withTimeout(10_000) { vm.state.first { it.cardSaved } }
         assertTrue(state.cardSaved)
         assertEquals(1, share.calls)
@@ -137,7 +137,7 @@ class DetailViewModelTest {
         val vm = viewModel(saver = saver, paintings = arrayOf(painting(11))).first
         vm.load(11)
         withTimeout(10_000) { vm.state.first { it.painting != null } }
-        vm.save(Nocturne)
+        vm.save(Gallery)
         val state = withTimeout(10_000) { vm.state.first { it.saveCardFailed } }
         assertFalse(state.cardSaved)
         assertNotNull(state.painting)

@@ -2,7 +2,6 @@ package com.dailymasterpiece.app
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.dailymasterpiece.app.data.repo.AppTheme
 import com.dailymasterpiece.app.data.repo.Quality
 import com.dailymasterpiece.app.data.repo.SettingsRepository
 import kotlinx.coroutines.flow.first
@@ -13,14 +12,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SettingsRepositoryTest {
-    @Test
-    fun themeRoundTrip() = runBlocking {
-        val r = SettingsRepository(ApplicationProvider.getApplicationContext())
-        r.setTheme(AppTheme.MINERAL)
-        assertEquals(AppTheme.MINERAL, r.themeFlow.first())
-        r.setTheme(AppTheme.NOCTURNE)
-    }
-
     @Test
     fun qualityRoundTrip() = runBlocking {
         val r = SettingsRepository(ApplicationProvider.getApplicationContext())

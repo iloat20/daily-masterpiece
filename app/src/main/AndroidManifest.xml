@@ -3,12 +3,22 @@
     <!-- Lets the exhibition warm-up pause on metered links and resume on Wi-Fi. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Android 8-9 (API 26-28) has no scoped storage, so saving into
+         Pictures/每日一画 writes the public directory directly. API 29+ uses
+         MediaStore with IS_PENDING and needs no storage permission at all,
+         hence the maxSdkVersion cap. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28"/>
     <!-- The push alarm and the midnight widget flip are restored after a
          reboot from prefs, so the app has to hear about it. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application android:name=".DailyApp" android:label="每日一画"
         android:enableOnBackInvokedCallback="true"
-        android:icon="@android:drawable/ic_menu_gallery" android:theme="@android:style/Theme.Material.NoActionBar">
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/Theme.DailyMasterpiece">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>

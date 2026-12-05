@@ -81,7 +81,7 @@ class MetExploreTest {
         val dao = FakeExploreDao()
         dao.insertAll(
             listOf(
-                ExploreCache("met-old", "met", "Cached Met", "A", "https://x", "https://x", "油画", 1L)
+                ExploreCache("met-old", "met:", "Cached Met", "A", "https://x", "https://x", "油画", 1L)
             )
         )
         val api = object : MetApi {
@@ -100,8 +100,8 @@ class MetExploreTest {
         val dao = FakeExploreDao()
         dao.insertAll(
             listOf(
-                ExploreCache("c1", "cleveland", "Cleveland", "A", "https://x", "https://x", "油画", 1L),
-                ExploreCache("m1", "met", "Met", "B", "https://y", "https://y", "油画", 2L)
+                ExploreCache("c1", "cleveland:", "Cleveland", "A", "https://x", "https://x", "油画", 1L),
+                ExploreCache("m1", "met:", "Met", "B", "https://y", "https://y", "油画", 2L)
             )
         )
         val (r, _) = repo(FakeMetApi(emptyList(), emptyMap()), MetMirror.empty(), dao)

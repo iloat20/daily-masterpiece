@@ -1,5 +1,6 @@
 package com.dailymasterpiece.app.ui.explore
 
+import com.dailymasterpiece.app.data.net.SmithsonianModule
 import com.dailymasterpiece.app.data.repo.ExploreRepository
 import com.dailymasterpiece.app.ui.common.Wings
 import org.junit.Assert.assertEquals
@@ -27,11 +28,22 @@ class MuseumDoorsTest {
     @Test
     fun onlyMuseumsAboveTheContentFloorGetADoor() {
         assertEquals(
-            MuseumDoors.all.filter { it.works >= MuseumDoors.MIN_WORKS },
+            MuseumDoors.all.filter {
+                it.works >= MuseumDoors.MIN_WORKS &&
+                    (it.wing.key != ExploreRepository.SOURCE_SI || SmithsonianModule.isConfigured)
+            },
             MuseumDoors.visible
         )
         assertTrue(MuseumDoors.visible.all { it.works >= MuseumDoors.MIN_WORKS })
         assertTrue(MuseumDoors.visible.none { it.wing.key == ExploreRepository.SOURCE_NATIONALMUSEUM })
+    }
+
+    @Test
+    fun reconnectedMuseumsHaveADoor() {
+        val visible = MuseumDoors.visible.map { it.wing.key }.toSet()
+        assertTrue(ExploreRepository.SOURCE_SMK in visible)
+        if (SmithsonianModule.isConfigured) assertTrue(ExploreRepository.SOURCE_SI in visible)
+        assertTrue(ExploreRepository.SOURCE_YALE in visible)
     }
 
     @Test

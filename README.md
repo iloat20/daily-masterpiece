@@ -1,36 +1,51 @@
 # 每日一画 · Daily Masterpiece
 
-一款 Android 应用：每天一幅画，配一句古典诗词——**不限于名家名作**，冷门佳作同样上榜。覆盖 365 天不重复的每日推荐、可回溯的时间线、十家博物馆的全馆检索与九扇入口门、一枚 4×2 桌面小组件，以及详情页的「分享成图」：画作、元数据、完整简介与诗句排成一张 1080 宽、至少 1920 高的竖版卡片（简介多时自动加高），经系统分享面板发到社交平台。
+一款 Android 应用：每天一幅画，配一句古典诗词——**不限于名家名作**，冷门佳作同样上榜。覆盖 365 天不重复的每日推荐、可回溯的时间线、十三家博物馆的全馆检索与十二道入口门、一枚 4×2 桌面小组件，以及详情页的「分享成图」：画作、元数据、完整简介与诗句排成一张 1080 宽、至少 1920 高的竖版卡片（简介多时自动加高），经系统分享面板发到社交平台。
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.15.8 (versionCode 38)
+- 包名 `com.dailymasterpiece.app` · 版本 2.16.6 (versionCode 45)
 - minSdk 26 / targetSdk 35 / compileSdk 37.2 · Kotlin 2.5.0-RC2（AGP 9.6 alpha07 内建 Kotlin）+ Jetpack Compose
+
+## 下载
+
+- 当前版本 APK：[DailyMasterpiece-v2.16.6-arm64.apk](releases/DailyMasterpiece-v2.16.6-arm64.apk)（arm64-v8a，Android 8.0+）
+- SHA-256：`ebde60c58765b60621338274a7805331f0e1185097c2cc6a048b716ad66a04ef`
+- 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.16.6-arm64.apk`。
 
 ## 功能
 
 | 模块 | 说明 |
 |---|---|
-| 今日 | 整页只有画作、墙签与配对诗句，无标题、无日期控件、无下载按钮；**画框按原画画布比例自适应**（横画不再被竖向画框裁掉两侧，竖画也不会压扁），**卡纸内容窗口正好等于原画比例，画面不会在画框里再套一层 letterbox**，点画作或墙签「详情」进作品页，回溯任意一天走时间线；画框 / 卡纸由 Compose 1.14 光照照亮，画布本身不加高光 |
-| 详情 | 与今日同一套实体装裱画框，**画框按原画画布比例自适应，卡纸内容窗口正好等于原画比例，不再用固定 440dp 的灰色底板，也不在画框里二次留白**；**画框右上角一颗心**（收藏 / 取消收藏，状态从 Room 读，不做乐观翻转），可缩放高清大图（双指缩放至 4×、双击切换、松手不越界）、元数据（作者 / 年代 / 材质 / 尺寸 / 馆藏号）、两段式解读（墙签 + 创作与流传小史）；**作者 / 馆藏 / 分类可直接跳进对应展厅**，可下载馆方母版原图到相册——按钮上标的尺寸就是实际落盘那份文件的像素（见下文「下载原图」）；页脚居中并排两个动作——**分享成图**与**保存为图片**（同一张卡片，一个发出去、一个进相册，见下文「分享成图」）；不显示诗句；从今日画框 / 探索卡片以共享元素放大进入，画作背后有画廊光池 |
-| 时间线 | **顶部是「收藏 · N」横条**（有收藏才出现，78dp 装裱小样 + 标题 + 画家，点开进详情；取消收藏后立刻消失，不需要刷新）；下面是近 30 天横向滚动日历 chip + 历史列表，点任意一格跳回该日 |
-| 探索 | 十家馆藏的全馆检索与挂画墙：**页首是 12 个每月主题特展**（各展 23–88 幅、全年 592 幅不重复、多图画廊墙、图片预先缓存）；检索框下方的**博物馆入口是九扇随包门图**（360px JPEG、馆名 + 代表作署名、选中的馆换成墨色展签 + 朱红小印），首帧/飞行模式就有画面，不需要先点进馆再等图；检索框是**全馆检索**——一次并发查十家博物馆并在结果返回时逐馆上墙，不受当前选中的博物馆限制；分类筛选只作用于浏览；查询级缓存与离线降级；检索会把常见中文画家名（莫奈、梵高、伦勃朗……）换成馆方英文索引再查；支持下拉刷新 |
+| 今日 | **今日 Tab 的根就是作品详情页**：画作、展签、诗句、下载与动作轨同页，不再有独立首页，也没有「今日 → 详情」的二跳；**画框按原画画布比例自适应**（横画不再被竖向画框裁掉两侧，竖画也不会压扁），**卡纸内容窗口正好等于原画比例，画面不会在画框里再套一层 letterbox**；宽高比 ≥5:1 的长卷不装框，走可左右拖动的 `HandscrollStrip`；画框 / 卡纸由 Compose 1.14 光照照亮，画布本身不加高光；回溯任意一天走时间线 |
+| 详情 | 与今日同一套实体装裱画框，**画框按原画画布比例自适应，卡纸内容窗口正好等于原画比例，不再用固定 440dp 的灰色底板，也不在画框里二次留白**；可缩放高清大图（双指缩放至 4×、双击切换、松手不越界）、元数据（作者 / 年代 / 材质 / 尺寸 / 馆藏号）、两段式解读（墙签 + 创作与流传小史）；**作者 / 馆藏 / 分类可直接跳进对应展厅**，可下载馆方母版原图到相册——按钮上标的尺寸就是实际落盘那份文件的像素（见下文「下载原图」）；诗句排在解读之后、下载之前，不铺底色、不做卡片；下载按钮下是四格动作轨——**沉浸 / 分享 / 保存 / 收藏**（收藏状态从 Room 读，不做乐观翻转）；从探索卡片以共享元素放大进入，画作背后有画廊光池 |
+| 时间线 | **顶部是「收藏 · N」横条**（有收藏才出现，78dp 装裱小样 + 标题 + 画家，点开进详情；取消收藏后立刻消失，不需要刷新）；下面是近 30 天历史列表，按月分组，今天用 `accent` 标记，点任意一行跳回该日；顶部日历 chip 已删除 |
+| 探索 | 十三家馆藏的全馆检索与挂画墙：**页首是 12 个每月主题特展**（各展 23–88 幅、全年 592 幅不重复、多图画廊墙、图片预先缓存）；检索框下方的**博物馆入口是十二扇随包门图**（缺 `SI_API_KEY` 时十一扇；Nationalmuseum 馆藏量低于门槛不设门；360px WebP、馆名 + 代表作署名、选中的馆换成墨色展签 + 朱红小印），首帧/飞行模式就有画面，不需要先点进馆再等图；检索框是**全馆检索**——一次并发查十三家博物馆并在结果返回时逐馆上墙，不受当前选中的博物馆限制；分类筛选只作用于浏览；**聚焦空搜索框会显示最近 8 条查询，点一条即可重搜，可一键清除**；查询级缓存与离线降级；检索会把常见中文画家名（莫奈、梵高、伦勃朗……）换成馆方英文索引再查；支持下拉刷新 |
 | 桌面小组件 | 4×2：左侧当日画作（**列宽按画布比例自适应、最多占七成；画面缩放到顶到底铺满左栏，不留黑边**，也不压任何文字），右侧砖墙展签自上而下为标题 / 「画家 · 年代」/ 馆名，**日期与星期钉在底边**：左端 `11/14`、右端 `星期六`；标题按剩余高度取 2–4 行，并用与渲染一致的 sans-serif、按系统字号实测排版，长标题不再被省略号截断；点按进入今日页。当日画作优先复用今日页 Coil 已解码的那张（`storeFromApp` 直接落盘），没有才由共享 OkHttp 按 `CommonsImage` 的候选链逐条回退；源图与裁切都缓存在 `noBackupFilesDir/widget/`，并优先复用 `DailyImageCache` 的 960px 文件。**换日由 `AlarmManager` 在 00:05 触发**，而画作源图在前一天就已预下载，零点只做解码与裁切；**推送发出时再刷新一次**，零点那次失败也能在通知到达时补上；Android 15+ 在小组件选择器显示生成的实时预览 |
 | 通知 | 每日定时推送当日画名与诗句（时间可改，默认 08:00；`AlarmManager` 触发，Android 13+ 首次启动申请权限） |
-| 设置 | 三套主题（Nocturne / Archive / Mineral）、推送开关与时间、下载画质 |
+| 设置 | 推送开关与时间、下载画质；**存储与缓存**区块把可清理的特展墙图 / 通用图片与保留的每日离线画作 / 小组件分开显示，清理前二次确认。（主题切换已移除，全应用只有一套「暗厅」配色） |
 
 ### 2.15.x 的预览能力（2026-11-30 起）
 
-- **共享元素 + Nav3 转场**：`AppNav` 用 `SharedTransitionLayout` 包住 `NavDisplay`，Tab 切换走 Material 3 的 `FadeThroughNavigationTransitions`，详情推入 / 返回走 cross-fade（`fadeIn` / `fadeOut`），不用 `HorizontalSharedAxisNavigationTransitions`；今日画框、探索卡片、收藏墙与详情页画作通过 `sharedArtworkModifier` 互相形变。
+- **共享元素 + Nav3 转场**：`AppNav` 用 `SharedTransitionLayout` 包住 `NavDisplay`，Tab 切换走 Material 3 的 `FadeThroughNavigationTransitions`，详情推入 / 返回走 cross-fade（`fadeIn` / `fadeOut`），不用 `HorizontalSharedAxisNavigationTransitions`；**只有探索卡片 → 探索详情**通过 `sharedArtworkModifier` 形变，今日 Tab 的根已经是详情页，没有第二跳；时间线收藏横条也不接共享元素。
 - **Material 3 MotionScheme**：主题使用 `MotionScheme.expressive()`；详情页心形收藏用 `fastSpatialSpec` 的弹簧，底栏 tint 用 `fastEffectsSpec` 过渡。
 - **Glance 生成预览**：`ArtworkWidget` 声明响应式 `previewSizeMode` 与 `providePreview`，API 35+ 由 `GlanceAppWidgetManager.setWidgetPreviews` 发布从真实渲染路径生成的预览；预览模式不联网、不触发 worker。
 - **探索下拉刷新**：`PullToRefreshBox` 包住挂画墙，指示器使用 M3 1.6 的 `PullToRefreshDefaults.LoadingIndicator`。
 - **Compose 1.14 光照**：`Modifier.galleryLight` 用 `DirectionalLight` 主光 / 补光 + `SurfaceMaterial` + `SurfaceGeometrySpec.convex` 照亮画框、卡纸和展签；`GalleryLightPool` 用径向渐变 + `SpotLight` + `illuminate` 给详情页画作背后打一束有边界的墙面光；**只照画框、卡纸、展签与墙面，不照画作本身**，API 33 以下自动退回无光照。
-- **edge-to-edge 与无障碍**：`WindowCompat.enableEdgeToEdge` 真正铺满系统栏，状态栏 / 导航栏图标明暗跟随主题；详情页用 `traversalIndex` 固定心形 → 下载 → 分享 → 保存的 TalkBack 顺序。
+- **edge-to-edge 与无障碍**：`WindowCompat.enableEdgeToEdge` 真正铺满系统栏；墙面恒为深色，状态栏 / 导航栏图标恒为浅色；详情页用 `traversalIndex` 固定 TalkBack 顺序——下载 → 沉浸 → 分享 → 保存 → 收藏（下载按钮是 1，动作轨从 2 到 5）。
+
+### 2.16.0 的 Telegram 式改进（2026-12-04）
+
+参考 [Telegram Android](https://github.com/DrKLO/Telegram) 的设置与缓存组织方式，只借鉴产品与架构做法，不复制其 GPL-2.0 源码：
+
+- **最近搜索**：搜索框聚焦且为空时显示最近 8 条查询；提交搜索或点最近项都会把查询移到最前，忽略大小写去重；可一键清除。历史存 DataStore（`recent_searches`），由纯 Kotlin 的 `RecentSearches` 做 trim、空白压缩、48 字截断和控制字符清洗，`ExploreViewModel` 通过 `SearchHistory` 接口读取，不直接依赖 Android。
+- **存储与缓存**：设置页新增“存储与缓存”，分开展示特展墙图 / Coil 通用图片（可清理）与每日离线画作 / 小组件（保留）；清理范围仅限可重建图片，收藏、历史、设置和已保存图片不动。`ExhibitionImageCache.clear()` 用 generation 防止清理时旧下载回写；`ImageCacheStore` 统一统计与清理，Coil 的 disk/memory cache 一并释放。
+
+这两项都不新增依赖、不改 Room schema；Telegram 的聊天协议、账号体系和云端媒体管线没有引入。
 
 ## 数据来源
 
-每日推荐共 365 幅，来自九家机构（其中 SMK 25 幅的图片源已失效，待内容轮换时替换），**按流派配额重新策展**（`scripts/seed_canon.mjs` + `scripts/build_curated_seed.mjs`，每年重跑一次）。策展规则不是「凑名画」：24 个流派块各有自己的名额，每位画家只取代表作且全年最多 4 件（莫奈、梵高各 4 件，其余至多 3 件），**佚名 0 件**——旧数据里同一画家十几幅、大量「佚名」的问题由此消失。名画与冷门佳作并置：库因吉的《第聂伯河上的月夜》、萨夫拉索夫的《白嘴鸦归来》这类在本国极重要、在中文世界少有人提的作品，与莫奈、梵高同样排进 365 天。2.10 起，13 个「同一画家在国家美术馆还有第二件」的冗余槽被等量替换为丹麦国立美术馆（SMK）的黄金时代真迹；2.12 再接五批：12 件 SMK（本茨两件学院写生、扎尔特曼三件、安切尔夫妇三件、达尔斯高、维尔梅伦、斯科夫高）并把「1870–1905 的丹麦」单独立为 `丹麦现实主义` 块，8 件 Getty 油画（伦勃朗《劫掠欧罗巴》、鲁本斯《卡吕冬的野猪狩猎》、马奈《春天》等），4 件 V&A 油画（罗塞蒂《白日梦》、兰西尔《老牧羊人的首席哀悼者》、博宁顿《莫拉尔广场》、康斯特布尔《水闸》油彩草图），6 件特列季亚科夫（列宾《不期而至》、克拉姆斯柯依《无名女郎》、苏里科夫《女贵族莫洛佐娃》、瓦斯涅佐夫《三勇士》、弗鲁贝尔《天鹅公主》、库斯托季耶夫《莫斯科的食肆》），10 件荷兰国立（伦勃朗《夜巡》《犹太新娘》、维米尔《倒牛奶的女仆》《代尔夫特小街》、哈尔斯《快乐的酒徒》、斯蒂恩《快乐的一家》、雷斯达尔《有瀑布的风景》、阿弗坎普《冬季滑冰》、特博尔赫《求爱对话》、范·德·维尔德《炮击》）。五批都只换不扩容，所以 365 与配诗句数的一比一契约原样保留，NGA 占比从 54% 降到 43.0%。365 段解读互不重复（108–322 字），每件的第二段讲创作与流传：其中 322 条据馆方公开文本改写（NGA 157、克利夫兰 89、Getty 26、SMK 25、荷兰国立 10、V&A 9、特列季亚科夫 6，均标明来源与权利，不是馆方官方译文），其余 43 条因缺少可核实文本，改用项目原创的题材与技法提示。年代统一中文化（`early 1640s` → `1640 年代初`、`winter 1905–6, printed 1913` → `1905–1906（1913 年印制）`）。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，Getty 作品说明为 CC BY 4.0，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
+每日推荐共 365 幅，来自九家机构（SMK 25 幅图片域此前曾超时，2026-12 已恢复），**按流派配额重新策展**（`scripts/seed_canon.mjs` + `scripts/build_curated_seed.mjs`，每年重跑一次）。策展规则不是「凑名画」：24 个流派块各有自己的名额，每位画家只取代表作且全年最多 4 件（莫奈、梵高各 4 件，其余至多 3 件），**佚名 0 件**——旧数据里同一画家十几幅、大量「佚名」的问题由此消失。名画与冷门佳作并置：库因吉的《第聂伯河上的月夜》、萨夫拉索夫的《白嘴鸦归来》这类在本国极重要、在中文世界少有人提的作品，与莫奈、梵高同样排进 365 天。2.10 起，13 个「同一画家在国家美术馆还有第二件」的冗余槽被等量替换为丹麦国立美术馆（SMK）的黄金时代真迹；2.12 再接五批：12 件 SMK（本茨两件学院写生、扎尔特曼三件、安切尔夫妇三件、达尔斯高、维尔梅伦、斯科夫高）并把「1870–1905 的丹麦」单独立为 `丹麦现实主义` 块，8 件 Getty 油画（伦勃朗《劫掠欧罗巴》、鲁本斯《卡吕冬的野猪狩猎》、马奈《春天》等），4 件 V&A 油画（罗塞蒂《白日梦》、兰西尔《老牧羊人的首席哀悼者》、博宁顿《莫拉尔广场》、康斯特布尔《水闸》油彩草图），6 件特列季亚科夫（列宾《不期而至》、克拉姆斯柯依《无名女郎》、苏里科夫《女贵族莫洛佐娃》、瓦斯涅佐夫《三勇士》、弗鲁贝尔《天鹅公主》、库斯托季耶夫《莫斯科的食肆》），10 件荷兰国立（伦勃朗《夜巡》《犹太新娘》、维米尔《倒牛奶的女仆》《代尔夫特小街》、哈尔斯《快乐的酒徒》、斯蒂恩《快乐的一家》、雷斯达尔《有瀑布的风景》、阿弗坎普《冬季滑冰》、特博尔赫《求爱对话》、范·德·维尔德《炮击》）。五批都只换不扩容，所以 365 与配诗句数的一比一契约原样保留，NGA 占比从 54% 降到 43.0%。365 段解读互不重复（108–322 字），每件的第二段讲创作与流传：其中 322 条据馆方公开文本改写（NGA 157、克利夫兰 89、Getty 26、SMK 25、荷兰国立 10、V&A 9、特列季亚科夫 6，均标明来源与权利，不是馆方官方译文），其余 43 条因缺少可核实文本，改用项目原创的题材与技法提示。年代统一中文化（`early 1640s` → `1640 年代初`、`winter 1905–6, printed 1913` → `1905–1906（1913 年印制）`）。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，Getty 作品说明为 CC BY 4.0，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
 
 | 机构 | 数量 | 接口 |
 |---|---|---|
@@ -46,7 +61,7 @@
 
 流派分布（每块一名额，块内交替馆别，2.12 实测 24 块）：巴洛克 37、荷兰黄金时代 28、浪漫主义 / 印象派各 24、后印象派 21、现实主义 / 巡回展览画派各 20、中国画·明清 18、文艺复兴早期 / 北方文艺复兴 / 浮世绘各 16、洛可可 14、文艺复兴盛期与威尼斯 13、象征主义 12、拉斐尔前派与学院派 / 美国现实主义与印象派各 11、新古典主义 / 现代主义前夜各 10、丹麦现实主义 9、丹麦黄金时代 / 18 世纪英国各 8、哈德逊河派 7、样式主义 / 中国画·宋元各 6。按品类：油画 305、中国画 24、版画 20、日本画 16。
 
-明尼阿波利斯（Mia）在每日轮播里没有位置：它的图片只有 400px 与 52MB 两档，没有适合 748px 小组件主图的中间档，因此只保留在探索页的展厅（见下方展厅表）。Art Institute（Cloudflare 403）只做过探测、未接入；耶鲁的 Lux 接口 2026-11 起返回 WAF challenge，已撤出；SMK 的图片域 30s 超时、史密森尼的 800px 图要 30s，也撤出探索页；大都会改走 API 同域图片端点，重新挂回探索页；瑞典国立以 187 幅随包 PD 油画新增。
+明尼阿波利斯（Mia）在每日轮播里没有位置：它的图片只有 400px 与 52MB 两档，没有适合 748px 小组件主图的中间档，因此只保留在探索页的展厅（见下方展厅表）。Art Institute（Cloudflare 403）只做过探测、未接入。耶鲁的 Lux 接口 2026-11 起返回 WAF challenge，2.16.2 改用随包 24 件 IIIF 精选索引兜底；SMK 的 `iip.smk.dk` 曾 30s 超时，2.16.2 改走 `iip-thumb.smk.dk` 恢复；史密森尼的 800px 图仍慢，仅在配置 `SI_API_KEY` 时进入探索页。大都会改走 API 同域图片端点；瑞典国立以 187 幅随包 PD 油画新增。
 
 **大都会的图片不在 `images.metmuseum.org` 上取**：那是 Imperva 后面的一台，DNS 正常（`45.60.83.20`）、TLS 握手直接被丢，HTTP 80 只回空响应，任何改写 URL 的路子都无效。但**同一台 API 主机**也发图片：
 
@@ -60,30 +75,29 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 
 每日期号锚定 **2026-01-01**：当天为第 1 期，此后每天 +1，365 天后回到第 1 期开始新一年——数据集每年由脚本重建一次，`DailySelector.ANCHOR_EPOCH_DAY` 是唯一的时间锚点。
 
-探索页共十个展厅（门排显示九扇，瑞典国立仅检索）：克利夫兰 / V&A / 荷兰国立 / 盖蒂 / 大都会 / 故宫 / 华盛顿国家美术馆 / 瑞典国立 / 明尼阿波利斯 / 特列季亚科夫。
+探索页共十三个展厅（门排显示十二扇，瑞典国立仅检索）：克利夫兰 / V&A / 荷兰国立 / 盖蒂 / 大都会 / 故宫 / 华盛顿国家美术馆 / 瑞典国立 / 明尼阿波利斯 / 特列季亚科夫 / 丹麦国立 / 史密森尼 / 耶鲁。
 
-| 展厅 | 接口 / 数据 | 说明 |
+| 展厅（节选） | 接口 / 数据 | 说明 |
 |---|---|---|
 | 大都会 | `collectionapi.metmuseum.org`（v1.1 检索 + 对象 JSON） | 重新挂载；图片走同域 `…/iiif/{id}/main-image`，不再经过 `images.metmuseum.org` |
-| 故宫博物院 | `digicol.dpm.org.cn` `POST /cultural/queryList` | `categoryList:[17]` 限定绘画，13,845 幅 |
+| 故宫博物院 | `digicol.dpm.org.cn` `POST /cultural/queryList` | `categoryList:[17]` 限定绘画，13,844 幅 |
 | 华盛顿国家美术馆 | GitHub `NationalGalleryOfArt/opendata`（CC0） | 随包索引 2,916 幅，本地检索，无实时接口 |
 | 瑞典国立博物馆 | `collection.nationalmuseum.se` 对象页 + `nationalmuseumse.iiifhosting.com` IIIF | 随包索引 187 幅公有领域油画（老大师 + 19 世纪），本地检索；III 服务上限 1000px |
 | 明尼阿波利斯 | `search.artsmia.org`（匿名 Elasticsearch） | 客户端过滤 CC0 + 有效图，图片 URL 由缓存路径构造 |
 | 特列季亚科夫画廊 | `my.tretyakov.ru`（非正式接口，`lang=en` + `pageNum`） | 英文子集约 1.7 千件俄国名作，仅浏览（`q` 参数被服务端忽略）；馆首固定 1882 年复作《第聂伯河上的月夜》（104 × 143 cm），原作在俄罗斯国家博物馆 |
 
-### 接口核对（2026-11-28 实测）
+### 接口核对（2026-11-28 实测，2026-12-04 复核）
 
-> 复核 10 个在用馆源与 3 个已撤馆源：Met、Nationalmuseum、Cleveland、V&A、Rijks、Getty、故宫、NGA、Mia、Tretyakov 的检索与图片链路均可用；SMK、Yale、Smithsonian 的图片链路不可用，已从探索页撤下。
+> 复核 13 家在用馆源：Cleveland、V&A、Rijks、Getty、Met、Tretyakov、故宫、NGA、Nationalmuseum、Mia 的检索与图片链路均可用；SMK、Yale、Smithsonian 在 2.16.2 以不同方式恢复（SMK 换缩略图主机、Yale 用随包索引兜底、Smithsonian 配置 Key 后启用）。
 
 | 机构 | 实测结果 | 处置 |
 |---|---|---|
-| SMK | 元数据 `api.smk.dk` 200；`iip.smk.dk` / `iip-thumb.smk.dk` / `api.smk.dk/api/v1/download` TCP 连上后 HTTP 30s 无响应，`-4`、浏览器 UA、Referer 均无效 | 撤出探索页；每日 25 件 SMK 仍留在轮播，但图片源同样失效，待内容轮换时替换 |
-| 耶鲁（YCBA / YUAG） | `lux.collections.yale.edu/api/search/item` 返回 **202 + text/html + 空 body**，`x-amzn-waf-action: challenge`；备用 `collections.lux.yale.edu` DNS 失败 | 撤出探索页；无每日/特展作品，移除面较小 |
-| 史密森尼 | `api.si.edu` 带 Key 返回 200（4,904 幅有图绘画）；`ids.si.edu` 的 `max=800` 需 30s、`_thumb` 1.7s 但仅 10KB | 撤出探索页（清晰度与耗时都不达门禁） |
+| SMK | 元数据 `api.smk.dk` 200；`iip.smk.dk` 仍慢，`iip-thumb.smk.dk` 同 id 可用且支持到 `!2400,2400` | 2.16.2 起 `CommonsImage.isSmkUrl` 统一改写缩略图主机；每日 25 件 + 探索展厅 |
+| 耶鲁（YCBA / YUAG） | `lux.collections.yale.edu/api/search/item` 返回 **202 + text/html + 空 body**，`x-amzn-waf-action: challenge`；备用 `lux.collections.yale.edu` 同样不可用 | 2.16.2 起以 24 件随包 `yale_24.json` IIIF 索引兜底；运行时仍先试 Lux，失败才回落 |
+| 史密森尼 | `api.si.edu` 带 Key 返回 200（4,904 幅有图绘画）；`ids.si.edu` 的 `max=800` 仍偏慢 | 仅在配置 `SI_API_KEY` 时进入 `Wings` / 门排 / 全馆检索；缺 Key 时自动隐藏 |
 | 大都会 | v1.1 检索 200（2,079 件高亮，100 IDs/页）、对象 200、`…/iiif/436535/main-image` 200 / 231,728 bytes | 重新挂载，代码沿用既有 `refreshMet` / `searchMet` |
 | 瑞典国立 | 对象页 200（`__NEXT_DATA__` 可取标题/作者/IIIF）；`…/full/!800,800/0/default.jpg` 200，`full/full` 1000px；`!1200` 返回 501 | 新增随包索引 187 幅 PD 油画 |
 | 芝加哥艺术博物馆 | `api.artic.edu` / `www.artic.edu/iiif` 仍 403（换 UA、`AIC-User-Agent` 无效） | 仍不接入 |
-| 史密森尼 Key | `local.properties` 仍有 Key，但 `Wings` 不再读取 | 代码保留供将来恢复，不再影响展厅列表 |
 
 ## 内容编排
 
@@ -96,7 +110,7 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 
 ## 分享成图
 
-详情页“下载原图”下的 **分享成图 · 保存为图片** 是一对居中并排的动作，共用同一张竖版卡片（1080 宽、至少 1920 高的 JPEG；简介多时自动加高）：点前者交给系统分享面板，点后者写进相册 `Pictures/每日一画/`。
+详情页底部是一条四格动作轨：**沉浸 / 分享 / 保存 / 收藏**。其中「分享」与「保存」共用同一张竖版卡片（1080 宽、至少 1920 高的 JPEG；简介多时自动加高）：点分享交给系统分享面板，点保存写进相册 `Pictures/每日一画/`；沉浸与收藏各自独立。
 
 - **不用截图**：离屏 Compose 需要真实 window 与 layout pass，无法在后台完成。`ShareCard` 直接在一个 `Canvas` 上用 `StaticLayout` 排版，在 IO 线程画完，因此可以后台生成、版式确定、不依赖当前屏幕尺寸与主题。
 - **取图**：`ShareComposer` 走 `CommonsImage.candidates()` 的候选链（最多 3 个 URL），解码上限约 1600px；取不到图不算失败——卡片照画，画框留空，标签本身仍值得分享。
@@ -157,13 +171,13 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 
 ### 展示与预缓存
 
-探索页自上而下是**特展 → 检索框 → 博物馆入口**，三块前置内容同处一个滚动网格，特展不会被检索框压到屏外。检索框下面不是一排文字 chip，而是**九扇随包图像门**：每扇门一张 360px 代表作 JPEG、馆名与作者署名，选中的馆换成墨色展签 + 朱红小印；图片由资源直接解码，冷启动与飞行模式第一帧就能看见，点门只切换馆别和挂画墙，不需要先进馆再等图。第十家瑞典国立博物馆的本地索引只有 187 件，低于 500 件的内容门槛，不设门；它仍保留在全馆检索与深链里，不为凑数把一扇空门放回入口。**进入页时不铺「全部作品」墙**：门下方只有一句「点一扇门，进入馆藏」，分类与挂画墙都等到选门后才出现；搜索或详情页深链仍直接展开结果。特展不再是一张裁切封面：本月大卡是 **4 幅作品错落挂置的画廊墙**（画框 + 卡纸边 + 月份朱红印章 + 展签），其余 11 个小卡各挂 2 幅；点进专题页顶部是一整排 4 幅挂画，下面才是按年代排列的整展作品网格（23–88 幅）。三种挂画构图按月轮换，每展另有自己的策展短句、跨馆借展署名与年代跨度，因此 12 个展各有辨识度。
+探索页自上而下是**特展 → 检索框 → 博物馆入口**，三块前置内容同处一个滚动网格，特展不会被检索框压到屏外。检索框下面不是一排文字 chip，而是**十二扇随包图像门**：每扇门一张 360px 代表作 WebP、馆名与作者署名，选中的馆换成墨色展签 + 朱红小印；图片由资源直接解码，冷启动与飞行模式第一帧就能看见，点门只切换馆别和挂画墙，不需要先进馆再等图。瑞典国立博物馆的本地索引只有 187 件，低于 500 件的内容门槛，不设门；它仍保留在全馆检索与深链里，不为凑数把一扇空门放回入口。耶鲁馆藏走随包 24 件精选索引（LUX 端点被 WAF 拦时仍可浏览），丹麦国立与史密森尼走各自 API；史密森尼未配置 Key 时只隐藏入口、不阻塞其余馆。**进入页时不铺「全部作品」墙**：门下方只有一句「点一扇门，进入馆藏」，分类与挂画墙都等到选门后才出现；搜索或详情页深链仍直接展开结果。特展不再是一张裁切封面：本月大卡是 **4 幅作品错落挂置的画廊墙**（画框 + 卡纸边 + 月份朱红印章 + 展签），其余 11 个小卡各挂 2 幅；点进专题页顶部是一整排 4 幅挂画，下面才是按年代排列的整展作品网格（23–88 幅）。三种挂画构图按月轮换，每展另有自己的策展短句、跨馆借展署名与年代跨度，因此 12 个展各有辨识度。
 
 图片**先缓存再看，但只在 Wi-Fi 下**：`ExhibitionImageCache` 在应用启动后用共享 OkHttp 客户端把图片下载到 `cacheDir/exhibitions/v3/`。`DailyApp` 注册 `ConnectivityManager.NetworkCallback` 实时推送计费状态——移动数据（或网络状态未知）时**完全不预下载**，缓存计划只是被记住；切回非计费网络自动续传，无需用户操作。下载中失去 Wi-Fi 会在下一个 16KB 数据块停下，最多多花一个块的流量。探索页特展条与设置页会显示「已暂停 · 等待 Wi-Fi / 正在缓存 N 张」及剩余体积估算，全部就绪后提示自动消失。用户主动浏览时仍按需联网加载单张，只是不批量预缓存。
 
 **43 张封面随包兜底**：首次冷启动、清过缓存，或从不连 Wi-Fi 的设备上，上面的预热还没发生，特展条原本只能显示空卡。`app/src/main/assets/covers/` 随包 43 张 256px 封面（约 316 KB，`scripts/build_cover_thumbnails.mjs` 生成、`scripts/optimize_bundled_images.py` 转 WebP，与 `coverUrls()` 取到的 4 张完全一致），`CachedArtworkImage` 把它们画在真实图**下面**作底图：第一帧就有画面；640px 缓存或网络图**成功解码后即移除底图**，避免每个网格项长期多持一张 256px 位图；若真实图始终失败，底图继续兜底。有本地缓存文件时跳过底图，不做多余解码。只剩克利夫兰 5 格因 CDN 无小尺寸档（`_web` 单张 653 KB）不进包；故宫两张已包含（馆方版权，个人非商业使用）。
 
-**10 张博物馆门图，9 扇可见**：`res/drawable-nodpi/museum_*.webp` 是 10 张 360px 代表作，约 196 KB，由 `scripts/build_museum_doors.py` 从馆方 URL 生成、`scripts/optimize_bundled_images.py` 转 WebP；`MuseumRail` 用 `painterResource` 直接解码，不经过 Coil、磁盘缓存或网络。门上的馆名与作者署名来自 `MuseumDoors` 的同一张注册表，顺序由 `Wings.all` 决定；`MuseumDoors.visible` 只放出达到 500 件内容门槛的馆，Nationalmuseum 的 187 件索引被拦在门外，其余九家都远高于门槛。单测会检查十家注册表一家不缺、可见门不越门槛、可见顺序不漂移。图片用 `ContentScale.Fit` 放在卡纸里，竖幅作品不会被裁成横幅。
+**13 张博物馆门图，12 扇可见**：`res/drawable-nodpi/museum_*.webp` 是 13 张 360px 代表作，约 228 KB，由 `scripts/build_museum_doors.py` 从馆方 URL 生成、`scripts/optimize_bundled_images.py` 转 WebP；`MuseumRail` 用 `painterResource` 直接解码，不经过 Coil、磁盘缓存或网络。门上的馆名与作者署名来自 `MuseumDoors` 的同一张注册表，顺序由 `Wings.all` 决定；`MuseumDoors.visible` 只放出达到 500 件内容门槛的馆（史密森尼另要求已配置 API Key），Nationalmuseum 的 187 件索引被拦在门外，其余十二家都远高于门槛。单测会检查十三家注册表一家不缺、可见门不越门槛、可见顺序不漂移。图片用 `ContentScale.Fit` 放在卡纸里，竖幅作品不会被裁成横幅。
 
 **清晰度与空间的平衡**：缓存只保留 640px「展墙图」，不存最高清主图。画廊墙、双图小卡与网格 tile 的实际显示尺寸都在这个范围内；详情页、缩放查看器与下载仍按需联网取 800px 回退图或 `viewerUrl` / `highResUrl` 高清图，不占缓存。按 592 幅各图片域实测采样：
 
@@ -216,13 +230,13 @@ app/src/main/java/com/dailymasterpiece/app/
   domain/           每日选片与期号
   ui/today|timeline|explore|detail|settings|nav|theme|common
   ui/detail/        DetailScreen、ShareCard（Canvas 分享卡排版）、ShareComposer（取图 / 落盘 / Intent）
-  ui/explore/       ExploreScreen、CollectionScreen、ExhibitionArt（多图画廊墙 / 印章 / 展签）、MuseumRail（9 扇可见、10 张随包图的博物馆入口）
+  ui/explore/       ExploreScreen、CollectionScreen、ExhibitionArt（多图画廊墙 / 印章 / 展签）、MuseumRail（12 扇可见、13 张随包图的博物馆入口）
   ui/common/        CachedArtworkImage（本地缓存优先的 Coil 图片组件）等共享组件
   ui/settings/      SettingsScreen、LegalScreen（代码许可 / 逐馆归因 / 隐私）
   notify/           每日推送与调度
   widget/           4×2 桌面小组件（Provider / 位图绘制 / 排版 / 调度）
 app/src/main/assets/  seed_paintings.json、seed_poems.json、met_mirror.json、nga_paintings.json、nationalmuseum_paintings.json、collections.json、covers/（43 张 256px WebP 封面）
-app/src/main/res/drawable-nodpi/  museum_*.webp（10 张 360px 博物馆入口，约 196 KB）
+app/src/main/res/drawable-nodpi/  museum_*.webp（13 张 360px 博物馆入口，约 228 KB）
 scripts/             数据集构建与校验（build_thematic_collections.mjs 生成 12 个主题展）
 LICENSE              MIT（仅覆盖代码与原创文字）
 NOTICE.md            逐馆归因、数据再分发、第三方组件
@@ -242,7 +256,7 @@ adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ## 测试
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 242 项单元测试（执行约 4s）
+./gradlew :app:testDebugUnitTest          # 280 项单元测试（执行约 5s）
 ./gradlew :app:compileDebugAndroidTestKotlin
 ./gradlew :app:assembleRelease            # 一并验证 R8 全模式下的本地文件解码链路
 node scripts/verify_all.mjs               # 一键验收：数据集不变量 + 9 馆真图可达 + 单测（--fast 跳过 Gradle）
@@ -266,7 +280,7 @@ node scripts/build_thematic_collections.mjs --dry-run  # 试算 12 个主题展�
 node scripts/build_thematic_collections.mjs            # 重建 collections.json（纯离线、幂等）
 node scripts/build_cover_thumbnails.mjs                # 重新生成随包 43 张 256px 封面（约 316 KB，随后转 WebP）
 python scripts/optimize_bundled_images.py              # 将封面与博物馆门图转 WebP 并刷新 index 的 bytes
-python scripts/build_museum_doors.py                 # 重新生成 10 张 360px 博物馆入口（约 268 KB）
+python scripts/build_museum_doors.py                 # 重新生成 13 张 360px 博物馆入口（WebP 约 228 KB）
 python scripts/archive/preview_share_card.py 0 318 235         # 桌面预览分享卡（PIL 近似，坐标与 ShareCard 对齐）
 python scripts/build_nga_index.py nga.zip # 由 NGA 开放数据生成随包索引
 python scripts/build_nationalmuseum_index.py # 由已保存的 nmpaint.html 重建 Nationalmuseum 187 幅 PD 油画索引
@@ -288,6 +302,13 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 
 | 版本 | 主要变化 |
 |---|---|
+| 2.16.6 | **第三轮数据一致性 / 预热 / 小组件缓存**：种子导入事务内先清空 `paintings` / `poems` 再写入，数据集换版后退役作品不再残留并重新进入 365 天轮转；`warmAndWait` 返回本轮是否真正执行，计费网络下不再把当天误标为已预热，清空特展缓存会重置预热日；小组件互斥取图不再把上一张的 `READY` 当成当前作品就绪，损坏源图自动删除后重新取图，超过 10 分钟的 `.part` 临时文件会被清理。新增 3 条回归测试。单测 280 项、lint 0 error。版本 2.16.6 / 45。 |
+| 2.16.5 | **第二轮持久化 / 通知 / 生命周期打磨**：关闭每日推送会同时取消已排队的 `PUSH_ONCE_ID` 与现有通知，`NotificationWorker` 显示前再读一次设置，关闭后不再补发；时间线在 `ON_RESUME` 重读 Room history，从详情返回后已读点即时刷新；`ExploreRepository.store(keepExisting=true)` 不再先删缓存，搜索补写不会把浏览池的旧行清掉；IME 搜索键立即检索、跳过 350ms 防抖；`WidgetImageStore` / `ExhibitionImageCache` 重抛 `CancellationException`，清缓存 / 退页不再留幽灵下载；分享卡裁剪启动图标后回收源 Bitmap；README / AGENT 的共享元素、动作轨与推送契约同步到当前代码。单测 277 项、lint 0 error。版本 2.16.5 / 44。 |
+| 2.16.4 | **全项目二次打磨**：给今日页的 `ArtworkViewer` / `HandscrollStrip` 补 `onImageLoaded` 回调，恢复「今日页 Coil 已解码的 Bitmap 直接写小组件源图」的最快取图路径（`isTodaySurface` 才写，回溯日与跨零点不会串画）；沉浸模式补 `BackHandler` 与点画退出，系统返回不再直接退出页面；探索详情补 `loaded` 状态、加载失败文案和下载失败提示，长卷改走 `HandscrollStrip`；最近搜索点击后真正置顶；通知点击先 `resetToday()` 再回根，不会停在回溯日；下载落盘严格识别 JPEG/PNG/GIF/WebP，200 的 HTML 错误页不再被当成 .jpg 存进相册；今日首帧不再预热 epochDay 0；空诗句、0×0 尺寸与已收藏首次加载误播心跳一并修掉；许可页补齐史密森尼与耶鲁、SMK 文案同步，README / AGENT 的旧页面描述全部对齐 2.16.3 代码；启动主题改用展墙色，消除冷启动灰闪。单测 275 项、lint 0 error。版本 2.16.4 / 43。 |
+| 2.16.3 | **今日即详情，画框收窄，长卷展开**：今日 Tab 的根改为直接渲染 `DetailScreen`，删除独立首页与「今日 → 详情」共享元素跳转，消除同一幅画在两张页面里尺寸不同导致的进出闪烁；装裱从 28dp 收到 14dp（8dp 框条 + 1.6dp 金线 + 4.4dp 卡纸），投影 7dp；宽高比 ≥5:1 的长卷改用可左右拖动的 `HandscrollStrip`（手机 190dp / 桌面 300dp），不再压进 4:3 画框；详情动作轨重排为沉浸 / 分享 / 保存 / 收藏，诗句回到解读之后；时间线删除日历 chip，改为收藏横条 + 按月分组的 30 天列表。单测 265 项、lint 0 error。版本 2.16.3 / 42。 |
+| 2.16.2 | **接回三家馆 + 审计二次修复**：SMK（丹麦国立，API 缩略图恢复）、史密森尼（SAAM/NPG/HMSG 4,904 件，需 `SI_API_KEY`）、耶鲁（LUX 被 WAF 拦时回退到 24 件随包 IIIF 精选）重新进入 `Wings`、门排、详情深链和全馆检索；门图从 10 张增至 13 张（约 228 KB），可见门从 9 扇增至 12 扇。另修：自适应图标与通知剪影、`allowBackup` 只备份数据库与设置、小组件回前台不再重复刷新、`ImageWarm` 每日只跑一次、时间线 30 次取画合并为 1 次批量、分享卡复用本地缓存、下载失败提示、NGA/Nationalmuseum/耶鲁静态索引去重、旧探索缓存清理、故宫 13,844 修正。单测 260 项、lint 0 error。版本 2.16.2 / 41。 |
+| 2.16.1 | **全项目审计修复**：Android 8–9 保存到相册补上 `WRITE_EXTERNAL_STORAGE`（`maxSdkVersion=28`，保存前请求，Android 10+ 不申请）；删除 `Icons.kt` 死文件；`AppContainer` 只保留一个 `MediaStoreSaver`；`SeedImporter` 不再用 `available()` 量资产；UA 跟随版本号；小组件 `.part` 超 10 分钟清理；`CachedArtworkImage` 与分享卡对空候选、0 尺寸比例兜底。完整审计清单见 `docs/review/2026-12-04-project-audit.md`。单测 254 项、lint 0 error，APK 3.85 MB。版本 2.16.1 / 40。 |
+| 2.16.0 | **从 Telegram Android 借鉴两处产品做法**：探索页新增最近搜索（DataStore 持久化、最多 8 条、去重、可清除）；设置页新增“存储与缓存”，把可清理的特展墙图 / Coil 图片与保留的每日离线画作 / 小组件分开统计，清理只动可重建图片；`ExhibitionImageCache` 加 generation 防清理回写。仅借鉴做法，不复制 GPL 源码，不引入聊天协议 / 账号体系；无新依赖、无 Room schema 变更。单测 254 项、lint 0 error，APK 3.85 MB。版本 2.16.0 / 39。 |
 | 2.15.8 | **审查修复 + 体积收敛**：完成 Super-agent 审计的 14 条 P2 修复（Getty 1024 上限、通知补发窗口、探索加载态、浏览缓存契约、小组件哨兵值、展览缓存清理、权限声明等）；资源只打包 `zh`，43 张封面与 10 张博物馆门图转 WebP，移除无 `@Preview` 的 `ui-tooling-preview` 依赖；APK 从 4.48 MB 降到 3.82 MB（−14.75%），单测 242 项、lint 0 error。版本 2.15.8 / 38。 |
 | 2.15.7 | **分享卡装下完整简介**：`ShareCard` 不再固定 1920 高、也不再把简介压成三行或按换行截断；`StaticLayout` 按完整 `Painting.description` 测量，海报高度取 1920 与「画作 + 元数据 + 全文 + 诗句/页脚」所需高度的较大值。简介越长，分享图越高，正文不省略、不丢第二段；诗句仍贴底，页脚与印章随高度下移。版本 2.15.7 / 37。 |
 | 2.15.6 | **九馆首屏换成「24 件有名」**：新增随包策展资产 `famous_24.json`（191 件：Cleveland / V&A / Getty / NGA / DPM / Mia 各 24，特列季亚科夫 23 加馆藏 1882 复作，Rijks 18、Met 6），`FamousIndex` 接管 `ExploreRepository.browse`，按馆固定返回名作而不是随机馆藏流；不足 24 的 Rijks / Met 由馆方高亮实时补足，V&A 另补 Constable 两件与 Landseer、Blake、Stubbs、Gainsborough、Reynolds、Turner、Sargent 共九件；策展卡片先写入 `ExploreCache`，详情页可按 id 打开。特列季亚科夫仍把《第聂伯河上的月夜（1882 年复作）》钉在第一位。单测 238 项。版本 2.15.6 / 36。 |
@@ -334,7 +355,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - **耶鲁 Lux 的版权解析（历史问题，代码保留但已不挂载）**：旧的 10 月「英国水彩与透纳」月展曾因构建机静默丢弃全部候选，改用克利夫兰「纸上作品」替代展。根因不是 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement`，旧解析器只查顶层。`scripts/archive/yale_lux.mjs` 曾改为全文查找（已归档）（并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。2026-11-28 起 Lux 返回 `202 + x-amzn-waf-action: challenge`，`Wings` 不再挂载耶鲁；解析代码与测试保留，供接口恢复时重新启用。
 - **Wikimedia Commons 图源（现已退出数据链路）**：旧的 11 月「名作的源头」与早年的 Met 每日画作都依赖 Commons。`Special:FilePath` 只是到 `upload.wikimedia.org` 的 302，主站被阻断时连重定向都拿不到；`CommonsImage` 因此改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图，并给出「CDN 缩略图 → FilePath → 原图」回退链。主题特展与每日轮播现在都**不含任何 Commons URL**，`met_mirror.json` 与相关代码只为已撤下的大都会展厅保留，日常路径不再经过它。
 - **每日画作离线缓存**：`DailyImageCache` 把 365 幅每日画作预先下载到 `noBackupFilesDir/daily/v1/`，按 960px 存盘、单张上限 4MB，总量 140MB / 400 文件封顶；只在非计费网络预热，今日 / 昨日 / 明日优先，再排其余全年。`TodayScreen` 的挂画框先读本地文件，因此飞行模式也能打开已缓存的当天画作；首次安装、清除应用数据或从未连 Wi-Fi 时仍需要一次网络。首页小组件也优先复用这份 960px 文件，源图与裁切落在 `noBackupFilesDir/widget`，不再单独维护一份易被系统回收的 `cacheDir` 缓存。查看大图 / 下载原图不写入这份缓存。
-- **特展预缓存需要 Wi-Fi，只有封面随包**：`collections.json` 只有 URL，592 幅 640px 展墙图首次启动后在非计费网络下用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v3/`。首次冷启动、清过缓存、全程移动数据或完全离线时，本地文件尚未落盘，UI 会回退到网络候选链；**43 张随包封面在此刻接管**，特展条不再是空的，但看不清细节——那是 256px 占位图，不是正式展墙。只有克利夫兰的 5 格没有占位，仍靠网络。**博物馆入口的 10 张 360px 门图不在此列，它们始终由资源直接解码，不依赖 Wi-Fi 预热（门排显示其中 9 张）**。缓存总量 140MB / 700 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。查看详情 / 缩放 / 下载的高清大图始终走网络，不写入缓存。
+- **特展预缓存需要 Wi-Fi，只有封面随包**：`collections.json` 只有 URL，592 幅 640px 展墙图首次启动后在非计费网络下用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v3/`。首次冷启动、清过缓存、全程移动数据或完全离线时，本地文件尚未落盘，UI 会回退到网络候选链；**43 张随包封面在此刻接管**，特展条不再是空的，但看不清细节——那是 256px 占位图，不是正式展墙。只有克利夫兰的 5 格没有占位，仍靠网络。**博物馆入口的 13 张 360px 门图不在此列，它们始终由资源直接解码，不依赖 Wi-Fi 预热（门排显示其中 12 张）**。缓存总量 140MB / 700 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。查看详情 / 缩放 / 下载的高清大图始终走网络，不写入缓存。
 - **主题特展是随包快照**：12 个主题展（23–88 幅）全部来自随包的 365 幅每日 seed 与 NGA 2,916 幅开放数据索引，不是实时馆藏；「知名」由脚本内的名家白名单与主题画家名单决定，未接入外部权威名作榜单。新增或替换作品需重跑 `build_thematic_collections.mjs` 并重新打包。
 - 推送与小组件换日改由 `AlarmManager.setAndAllowWhileIdle` 触发（推送默认 08:00，小组件 00:05）。它能在 Doze 中唤醒，但**不是精确闹钟**（未申请 `SCHEDULE_EXACT_ALARM`），系统仍可能做几分钟的整点对齐；部分厂商的省电策略会额外延后。若闹铃被强制停止 / 厂商清理掉，打开 App 会重排，且当天推送在时间点后 60 分钟内打开 App 会补发一次（跨天不会补）。
 - 小组件的画作源图会在前一天预下载（每日 20:00 的周期任务，以及每次前台刷新之后的空闲时机），零点只做本地改名、解码与裁切，所以正常情况下换日不再出现占位空白。预下载失败（夜间无网 / 周期任务被系统顺延）时，零点会回退到联网取图，仍可能出现 2–20 秒的占位图；下一次前台 `onResume` 或 20:00 的任务会继续补。
@@ -347,7 +368,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 | 源代码、策展文案、诗词选句与界面 | **MIT** | [`LICENSE`](LICENSE) |
 | 据馆方文本改写的作品小史（322 条） | NGA / 克利夫兰 / SMK / 荷兰国立为 CC0；Getty 为 **CC BY 4.0**（署名 The J. Paul Getty Museum）；V&A 限**非商业**；特列季亚科夫为馆方版权（仅个人研习）。不是馆方官方译文 | [`scripts/artwork_history.json`](scripts/artwork_history.json) |
 | 馆藏图像 | 版权归各馆；多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权 | 客户端运行时直连，仓库不再分发 |
-| 随包数据集（七个 JSON + 43 张封面 + 10 张博物馆门图） | 元数据多为 CC0 / 公有领域；封面与门图中含故宫作品，版权归馆方，个人非商业使用 | [`NOTICE.md`](NOTICE.md) |
+| 随包数据集（八个 JSON + 43 张封面 + 13 张博物馆门图） | 元数据多为 CC0 / 公有领域；封面与门图中含故宫作品，版权归馆方，个人非商业使用 | [`NOTICE.md`](NOTICE.md) |
 | 界面字体 Google Sans Flex | **SIL OFL 1.1**（版权 2015 The Google Sans Flex Authors） | [`assets/licenses/google_sans_flex-OFL.txt`](app/src/main/assets/licenses/google_sans_flex-OFL.txt) |
 | 你的数据 | 不收集 | [`PRIVACY.md`](PRIVACY.md) |
 
@@ -355,7 +376,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - **MIT 的边界**：只覆盖代码与本项目原创文字。馆藏图像、馆方元数据、据馆方文本改写的作品小史、第三方组件（Compose / Coil / OkHttp / Retrofit / Room / Navigation 3 / Glance，均为 Apache-2.0）不在其中；界面字体 Google Sans Flex 以 SIL OFL 1.1 随包，也不在 MIT 范围内。
 - **字体**：Google Sans Flex（`app/src/main/res/font/google_sans_flex.ttf`）是拉丁 / 希腊 / 西里尔字体，**没有 CJK 字形**；中文按系统字体回退到设备自带黑体，这是有意的配对，不是缺字。随包的变量字体只保留 `wght` 与 `slnt` 两轴，约 340 KB。
 - **作品小史**：322 条的创作与流传信息依据馆方公开文本改写，逐件记录来源与链接于 `scripts/artwork_history.json`；Getty 的 26 条按 CC BY 4.0 署名，V&A 的 9 条仅限非商业使用，特列季亚科夫 6 条仅个人研习。馆方写「可能」「据称」处保留推测语气，不补写来源中没有的细节。
-- **数据再分发**：七个 JSON 中可自由再分发的元数据，保留本文件与署名即可；故宫与特列季亚科夫两馆条目**不在开放许可内**，公开发布前请取得馆方授权或删除对应条目。批量抓取馆方服务器仍需遵守各馆 API 条款。
+- **数据再分发**：八个 JSON 中可自由再分发的元数据，保留本文件与署名即可；故宫与特列季亚科夫两馆条目**不在开放许可内**，公开发布前请取得馆方授权或删除对应条目。批量抓取馆方服务器仍需遵守各馆 API 条款。
 - **隐私**：无账号、无广告、无统计/崩溃 SDK、无自建服务器；三个业务权限（`INTERNET` / `ACCESS_NETWORK_STATE` / `POST_NOTIFICATIONS`）逐条说明见 `PRIVACY.md`，保存相册仅在点「保存」时写入 `Pictures/每日一画/`。
 - 应用与上述任何机构**没有隶属或合作关系**，也未获其背书。**本项目不用于商业用途，仅供个人学习与研究**：作者本人不上架、不收费、不接广告。
 

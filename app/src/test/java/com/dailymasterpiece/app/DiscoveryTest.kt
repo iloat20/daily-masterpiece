@@ -42,11 +42,10 @@ class DiscoveryTest {
     }
 
     @Test
-    fun withdrawnHallsDoNotLinkToAnEmptyRoom() {
-        // SMK's IIIF hosts hang and Yale's Lux API answers with a WAF challenge;
-        // both wings are gone, so their labels stay a terminus.
-        assertNull(Discovery.wingOf("丹麦国立美术馆"))
-        assertNull(Discovery.wingOf("耶鲁大学美术馆 / 英国艺术中心"))
+    fun reconnectedHallsLinkToTheirWing() {
+        assertEquals(ExploreRepository.SOURCE_SMK, Discovery.wingOf("丹麦国立美术馆"))
+        assertEquals(ExploreRepository.SOURCE_SI, Discovery.wingOf("史密森尼艺术博物馆"))
+        assertEquals(ExploreRepository.SOURCE_YALE, Discovery.wingOf("耶鲁大学美术馆 / 英国艺术中心"))
         assertNull(Discovery.wingOf(""))
     }
 }
