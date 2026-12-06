@@ -60,8 +60,8 @@ android {
         //  - MediaStore: saving uses IS_PENDING + RELATIVE_PATH (API 29+); the
         //    pre-Q branch stays behind the WRITE_EXTERNAL_STORAGE cap.
         targetSdk = 37
-        versionCode = 45
-        versionName = "2.16.6"
+        versionCode = 46
+        versionName = "2.16.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Empty when no key is configured: the Smithsonian hall hides itself
         // instead of opening an empty room.

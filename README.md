@@ -4,14 +4,14 @@
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.16.6 (versionCode 45)
+- 包名 `com.dailymasterpiece.app` · 版本 2.16.7 (versionCode 46)
 - minSdk 26 / targetSdk 37 / compileSdk 37.2 · Kotlin 2.5.0-RC2（AGP 9.6 alpha07 内建 Kotlin）+ Jetpack Compose
 
 ## 下载
 
-- 当前版本 APK：[DailyMasterpiece-v2.16.6-arm64.apk](releases/DailyMasterpiece-v2.16.6-arm64.apk)（arm64-v8a，Android 8.0+）
+- 当前版本 APK：[DailyMasterpiece-v2.16.7-arm64.apk](releases/DailyMasterpiece-v2.16.7-arm64.apk)（arm64-v8a，Android 8.0+）
 - SHA-256：`ebde60c58765b60621338274a7805331f0e1185097c2cc6a048b716ad66a04ef`
-- 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.16.6-arm64.apk`。
+- 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.16.7-arm64.apk`。
 
 ## 功能
 
@@ -301,9 +301,9 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 
 | 版本 | 主要变化 |
 |---|---|
+| 2.16.7 | 沉浸看画隐藏底栏/侧栏与墙面暗角，画作按原始尺寸呈现；`targetSdk` 升到 37；时钟与裁剪节流改为可注入单调时间，取消不再被 best-effort 包装吞掉；仓库文档契约收敛为根入口 + 两份规范索引。 |
 | 2.16.6 | 种子导入先清空旧数据集，退役作品不再残留；预热返回真实执行结果，计费网络不误标已预热；小组件取图修复旧 READY、损坏源图与过期 `.part`。 |
 | 2.16.5 | 关闭推送同时取消排队任务与通知；时间线回前台刷新已读状态；探索缓存保留旧浏览池；取消协程重抛；分享卡回收源图。 |
-| 2.16.4 | 今日页与长卷恢复本地解码图直供小组件；沉浸补返回键；探索详情补加载/失败态；下载按魔数识别格式；许可页同步馆源。 |
 
 ## 已知限制
 
