@@ -60,7 +60,7 @@ fun Hairline(modifier: Modifier = Modifier) {
  * 不再有 accent 竖条——章节靠留白和字距区分，不靠色块。
  */
 @Composable
-fun SectionHeader(title: String, subtitle: String? = null, modifier: Modifier = Modifier) {
+fun SectionHeader(title: String, modifier: Modifier = Modifier, subtitle: String? = null) {
     val c = LocalThemeColors.current
     Column(modifier.padding(top = 26.dp, bottom = 10.dp)) {
         Text(title, color = c.ink, style = GalleryType.section)
@@ -204,7 +204,7 @@ private fun DrawScope.profileRing(inset: Float, width: Float, color: Color) {
  * 改成展签末尾的一行「指引」——中性色填充、细字距、进度条只在进行时出现。
  */
 @Composable
-fun DownloadButton( res: String, progress: Float?, done: Boolean, label: String = "下载原图", modifier: Modifier = Modifier, onClick: () -> Unit
+fun DownloadButton( res: String, progress: Float?, done: Boolean, modifier: Modifier = Modifier, label: String = "下载原图", onClick: () -> Unit
 ) {
     val c = LocalThemeColors.current
     Column(modifier.fillMaxWidth()) {
@@ -230,14 +230,14 @@ fun DownloadButton( res: String, progress: Float?, done: Boolean, label: String 
                 progress = { progress.coerceIn(0f, 1f) }, color = c.accent, trackColor = c.hairline, modifier = Modifier.fillMaxWidth().height(6.dp)
             ) } } }
 @Composable
-fun LoadingState(text: String = "正在布展…", modifier: Modifier = Modifier) {
+fun LoadingState(modifier: Modifier = Modifier, text: String = "正在布展…") {
     val c = LocalThemeColors.current
     Column(modifier.fillMaxWidth().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         CircularWavyProgressIndicator( color = c.muted, trackColor = c.matte.copy(alpha = 0.25f), modifier = Modifier.size(26.dp) )
         Spacer(Modifier.height(16.dp))
         Text(text, color = c.muted, style = GalleryType.label) } }
 @Composable
-fun EmptyState( text: String, actionLabel: String? = null, onAction: (() -> Unit)? = null, modifier: Modifier = Modifier
+fun EmptyState( text: String, modifier: Modifier = Modifier, actionLabel: String? = null, onAction: (() -> Unit)? = null
 ) {
     val c = LocalThemeColors.current
     Column(modifier.fillMaxWidth().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -263,8 +263,8 @@ const val HANDSCROLL_ASPECT = 5f
 fun HandscrollStrip(
     url: String,
     aspect: Float,
-    contentDescription: String? = null,
     modifier: Modifier = Modifier,
+    contentDescription: String? = null,
     height: Dp = 190.dp,
     showHint: Boolean = true,
     onImageLoaded: ((Bitmap) -> Unit)? = null

@@ -8,12 +8,14 @@
      rolled over opens the database or the network. 1800000 is the platform's
      shortest allowed period. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:minWidth="250dp"
     android:minHeight="110dp"
     android:minResizeWidth="200dp"
     android:minResizeHeight="100dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
+    tools:targetApi="s"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:resizeMode="horizontal|vertical"

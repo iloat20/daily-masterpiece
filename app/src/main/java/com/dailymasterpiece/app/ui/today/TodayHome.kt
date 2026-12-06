@@ -26,7 +26,8 @@ import com.dailymasterpiece.app.ui.theme.LocalThemeColors
  * 首页直接按详情页排：画、展签、诗句、下载与动作轨，同一套版式，没有跳转就没有闪。
  */
 @Composable
-fun TodayHome( vm: TodayViewModel, cache: DailyImageCache, onOpenExplore: (source: String, query: String, category: String) -> Unit
+fun TodayHome( vm: TodayViewModel, cache: DailyImageCache, onOpenExplore: (source: String, query: String, category: String) -> Unit,
+    onImmersiveChange: (Boolean) -> Unit = {}
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     val c = LocalThemeColors.current
@@ -45,7 +46,8 @@ fun TodayHome( vm: TodayViewModel, cache: DailyImageCache, onOpenExplore: (sourc
             id = p.id,
             onOpenExplore = onOpenExplore,
             // 回溯日也走同一个详情页，但只有真正的「今天」才把已解码的图交给小组件。
-            isTodaySurface = s.epochDay == s.todayEpoch
+            isTodaySurface = s.epochDay == s.todayEpoch,
+            onImmersiveChange = onImmersiveChange
         )
         return }
     Box(Modifier.fillMaxSize().background(galleryBrush(c.wall, c.surface)), contentAlignment = Alignment.Center) {

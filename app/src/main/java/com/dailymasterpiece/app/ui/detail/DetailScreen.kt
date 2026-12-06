@@ -16,10 +16,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -75,7 +78,8 @@ import com.dailymasterpiece.app.ui.vmFactory
 fun DetailScreen(
     id: Int,
     onOpenExplore: (source: String, query: String, category: String) -> Unit = { _, _, _ -> },
-    isTodaySurface: Boolean = false
+    isTodaySurface: Boolean = false,
+    onImmersiveChange: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val container = (context.applicationContext as DailyApp).container
@@ -117,8 +121,22 @@ fun DetailScreen(
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             context.startActivity(chooser)
             vm.onShareLaunched() } }
-    var immersive by remember { mutableStateOf(false) }
+    var immersive by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = immersive) { immersive = false }
+    // AppNav owns the tab bar, so the detail screen reports immersion instead
+    // of trying to hide a bar it does not own. Report only real transitions:
+    // a second DetailScreen may still be composed during a nav transition, and
+    // an initial false from it must not cancel the active one.
+    val currentOnImmersiveChange by rememberUpdatedState(onImmersiveChange)
+    var immersiveReported by remember { mutableStateOf(false) }
+    LaunchedEffect(immersive) {
+        if (immersive == immersiveReported) return@LaunchedEffect
+        immersiveReported = immersive
+        currentOnImmersiveChange(immersive)
+    }
+    DisposableEffect(Unit) {
+        onDispose { if (immersiveReported) currentOnImmersiveChange(false) }
+    }
     val onImageLoaded = remember(p?.id, isTodaySurface) {
         if (!isTodaySurface || p == null) null
         else { bitmap: Bitmap -> WidgetSchedule.onTodayPaintingLoaded(context, p.id, bitmap) }
@@ -141,8 +159,8 @@ fun DetailScreen(
                 EmptyState("未找到该作品，请返回重试", modifier = Modifier.align(Alignment.Center)) }
             return@Box }
         if (immersive) {
-            // 沉浸看画：只剩画和一面近黑的墙。双指缩放 / 双击放大照常可用，轻点任意处退出。
-            // 手卷不缩放，给一个更高的纸带，横着读完整卷。
+            // 沉浸看画：只剩画和一面近黑的墙。画作按位图原始像素显示（1:1），
+            // 不再 fit 到屏幕；超出部分用单指拖动查看，双指仍可缩放。
             Box(
                 Modifier.fillMaxSize().background(c.shadow).clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -150,19 +168,11 @@ fun DetailScreen(
                     onClickLabel = "退出沉浸看画"
                 ) { immersive = false }
             ) {
-                if (handscroll) {
-                    BoxWithConstraints(Modifier.fillMaxSize()) {
-                        HandscrollStrip(
-                            url = p.commonsUrl, aspect = contentAspect, contentDescription = p.title,
-                            height = (maxHeight * 0.58f).coerceAtMost(360.dp),
-                            modifier = Modifier.align(Alignment.Center).padding(horizontal = 10.dp),
-                            onImageLoaded = onImageLoaded ) } }
-                else {
-                    PaintingMount(modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 12.dp), contentAspect = contentAspect) {
-                        ArtworkViewer(p.commonsUrl, contentDescription = p.title, modifier = Modifier.fillMaxSize(), fill = true,
-                            onAspect = { if (!storedAspect) contentAspect = it },
-                            onTap = { immersive = false }, onImageLoaded = onImageLoaded )
-                    } }
+                ArtworkViewer(
+                    p.commonsUrl, contentDescription = p.title,
+                    modifier = Modifier.fillMaxSize(), fill = true, nativeSize = true,
+                    onAspect = { if (!storedAspect) contentAspect = it },
+                    onTap = { immersive = false }, onImageLoaded = onImageLoaded )
                 Text(
                     p.title, color = c.muted, style = GalleryType.footnote,
                     modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 20.dp)

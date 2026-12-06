@@ -1,6 +1,5 @@
 package com.dailymasterpiece.app.ui.explore
 
-import com.dailymasterpiece.app.data.net.SmithsonianModule
 import com.dailymasterpiece.app.data.repo.ExploreRepository
 import com.dailymasterpiece.app.ui.common.Wings
 import org.junit.Assert.assertEquals
@@ -27,22 +26,34 @@ class MuseumDoorsTest {
 
     @Test
     fun onlyMuseumsAboveTheContentFloorGetADoor() {
+        val visible = MuseumDoors.visible(siConfigured = true)
         assertEquals(
             MuseumDoors.all.filter {
-                it.works >= MuseumDoors.MIN_WORKS &&
-                    (it.wing.key != ExploreRepository.SOURCE_SI || SmithsonianModule.isConfigured)
+                it.works >= MuseumDoors.MIN_WORKS
             },
-            MuseumDoors.visible
+            visible
         )
-        assertTrue(MuseumDoors.visible.all { it.works >= MuseumDoors.MIN_WORKS })
-        assertTrue(MuseumDoors.visible.none { it.wing.key == ExploreRepository.SOURCE_NATIONALMUSEUM })
+        assertTrue(visible.all { it.works >= MuseumDoors.MIN_WORKS })
+        assertTrue(visible.none { it.wing.key == ExploreRepository.SOURCE_NATIONALMUSEUM })
+    }
+
+    @Test
+    fun unconfiguredSmithsonianDoorIsHiddenWithoutTouchingOtherMuseums() {
+        val visible = MuseumDoors.visible(siConfigured = false)
+        assertTrue(visible.none { it.wing.key == ExploreRepository.SOURCE_SI })
+        assertEquals(
+            MuseumDoors.visible(siConfigured = true).filterNot {
+                it.wing.key == ExploreRepository.SOURCE_SI
+            },
+            visible
+        )
     }
 
     @Test
     fun reconnectedMuseumsHaveADoor() {
-        val visible = MuseumDoors.visible.map { it.wing.key }.toSet()
+        val visible = MuseumDoors.visible(siConfigured = true).map { it.wing.key }.toSet()
         assertTrue(ExploreRepository.SOURCE_SMK in visible)
-        if (SmithsonianModule.isConfigured) assertTrue(ExploreRepository.SOURCE_SI in visible)
+        assertTrue(ExploreRepository.SOURCE_SI in visible)
         assertTrue(ExploreRepository.SOURCE_YALE in visible)
     }
 
@@ -52,11 +63,12 @@ class MuseumDoorsTest {
             it.wing.key == ExploreRepository.SOURCE_NATIONALMUSEUM
         }
         assertTrue(nationalmuseum.works < MuseumDoors.MIN_WORKS)
+        val visible = MuseumDoors.visible(siConfigured = true)
         assertEquals(
             Wings.all.map { it.key }.filter { key ->
-                MuseumDoors.visible.any { it.wing.key == key }
+                visible.any { it.wing.key == key }
             },
-            MuseumDoors.visible.map { it.wing.key }
+            visible.map { it.wing.key }
         )
     }
 }

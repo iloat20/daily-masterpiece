@@ -3,6 +3,7 @@ import android.content.Context
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.dailymasterpiece.app.appClock
 import com.dailymasterpiece.app.data.db.AppDatabase
 import com.dailymasterpiece.app.data.db.SeedImporter
 import com.dailymasterpiece.app.data.repo.DailyRepository
@@ -21,7 +22,7 @@ class NotificationWorker(context: Context, params: WorkerParameters) : Coroutine
         withContext(Dispatchers.IO) {
             val db = AppDatabase.get(applicationContext)
             SeedImporter.importIfNeeded(applicationContext, db)
-            val repo = DailyRepository( RoomPaintingSource(db.paintingDao()), RoomPoemSource(db.poemDao()), RoomHistorySource(db.historyDao()), CompletableDeferred<Unit>(Unit) )
+            val repo = DailyRepository( RoomPaintingSource(db.paintingDao()), RoomPoemSource(db.poemDao()), RoomHistorySource(db.historyDao()), CompletableDeferred<Unit>(Unit), clock = applicationContext.appClock() )
             val pushEnabled = SettingsRepository(applicationContext).pushEnabledFlow.first()
             if (!pushEnabled) {
                 Log.i(TAG, "push is disabled; dropping today's queued notification")
@@ -29,7 +30,7 @@ class NotificationWorker(context: Context, params: WorkerParameters) : Coroutine
                 Log.w(TAG, "seed data unavailable; skipping today's notification")
             } else {
                 val pick = repo.pickFor(repo.todayEpochDay())
-                DailyNotifier.show(applicationContext, pick.painting.title, pick.poem.line) }
+                DailyNotifier.show(applicationContext, pick.painting.id, pick.painting.title, pick.poem.line) }
             runCatching { WidgetSchedule.refreshNow(applicationContext) }
                 .onFailure { Log.w(TAG, "widget reconcile after the push failed", it) } }
         Result.success()

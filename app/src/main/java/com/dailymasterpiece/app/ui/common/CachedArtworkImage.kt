@@ -27,7 +27,7 @@ fun CachedArtworkImage( url: String, contentDescription: String?, modifier: Modi
         return
     }
     val localReady = candidates.firstOrNull() is java.io.File
-    var attempt by remember(url, localReady) { mutableStateOf(0) }
+    var attempt by remember(url, localReady) { mutableIntStateOf(0) }
     val cover = if (localReady) null else remember(url) { cache.cover(url) }
     var coverPainted by remember(url, localReady, attempt) { mutableStateOf(false) }
     var retries by remember(url) { mutableIntStateOf(0) }

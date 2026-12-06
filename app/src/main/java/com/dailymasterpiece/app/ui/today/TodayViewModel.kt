@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import com.dailymasterpiece.app.data.db.Painting
 import com.dailymasterpiece.app.data.db.Poem
 import com.dailymasterpiece.app.data.repo.DailyRepository
+import com.dailymasterpiece.app.runCatchingCancellable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -54,7 +55,7 @@ class TodayViewModel(private val repo: DailyRepository) : ViewModel() {
                 if (day - 1 >= today - MAX_LOOKBACK_DAYS) add(day - 1)
                 if (day < today) add(day + 1)
             }.mapNotNull { neighbour ->
-                runCatching { repo.pickFor(neighbour).painting.commonsUrl }.getOrNull() } }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+                runCatchingCancellable { repo.pickFor(neighbour).painting.commonsUrl }.getOrNull() } }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     fun retry() { refreshTick.value++ }
     fun resetToday() {
         selection.value = null

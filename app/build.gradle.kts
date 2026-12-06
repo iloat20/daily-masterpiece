@@ -31,13 +31,35 @@ val hasReleaseSigning = releaseStoreFile != null && releaseStoreFile.exists() &&
 android {
     namespace = "com.dailymasterpiece.app"
     // Compose 1.14 alpha and Navigation3 1.3 alpha ship AAR metadata that
-    // requires compileSdk 37.2; targetSdk stays 35 on purpose.
+    // requires compileSdk 37.2; targetSdk is 36 — see defaultConfig.
     compileSdk = 37
     compileSdkMinor = 2
     defaultConfig {
         applicationId = "com.dailymasterpiece.app"
         minSdk = 26
-        targetSdk = 35
+        // targetSdk 37 (Android 17) since 2026-12-05. Each gate was checked
+        // against the code before raising it:
+        //  - API 36 predictive back: already migrated — the only back handling
+        //    is Compose `BackHandler` and Navigation3's `onBack`, and the
+        //    manifest sets enableOnBackInvokedCallback="true". No onBackPressed
+        //    override anywhere, so "onBackPressed is no longer called" is moot.
+        //  - API 36 edge-to-edge: MainActivity calls enableEdgeToEdge() and the
+        //    theme never sets windowOptOutEdgeToEdgeEnforcement (disabled at 36).
+        //  - API 37 certificate transparency: enabled by default; all museum
+        //    hosts are public HTTPS, so CT only tightens validation.
+        //  - API 37 safer native DCL: no .so / NDK / JNI in this app.
+        //  - API 37 CP2 PII columns + strict SQL: no ContactsContract, no
+        //    READ_CONTACTS.
+        //  - API 37 static-final fields are truly final: no reflection, no
+        //    getDeclaredField/setAccessible anywhere in main.
+        //  - API 37 custom notification view limits: notifications use the
+        //    standard NotificationCompat builder, no RemoteViews.
+        //  - API 37 large-screen orientation/resizeable opt-out removal: the
+        //    manifest declares none of screenOrientation/resizeableActivity/
+        //    minAspectRatio, and setRequestedOrientation is never called.
+        //  - MediaStore: saving uses IS_PENDING + RELATIVE_PATH (API 29+); the
+        //    pre-Q branch stays behind the WRITE_EXTERNAL_STORAGE cap.
+        targetSdk = 37
         versionCode = 45
         versionName = "2.16.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -85,6 +107,22 @@ android {
     // AGP 9 built-in Kotlin: jvmTarget follows the Java toolchain; the old
     // `kotlinOptions {}` DSL belongs to the removed KGP-android plugin.
     buildFeatures { compose = true; buildConfig = true }
+
+    // Two checks are disabled deliberately, each with a reason that is not
+    // "we have not got around to it". Both were verified by hand before being
+    // switched off; a lint baseline would hide new findings in the same files.
+    lint {
+        // This app has no native code at all — no .so, no NDK, no JNI. The ABI
+        // split exists purely to name the artifact for 64-bit distribution
+        // channels; every ABI runs the same dex. Adding x86_64 would only ship
+        // a second identical APK.
+        disable += "ChromeOsAbiSupport"
+        // False positive: `<adaptive-icon>` is an API 26 element, so the
+        // `-v26` qualifier on mipmap-anydpi-v26 is required, not redundant.
+        // Renaming the folder to mipmap-anydpi breaks resource linking outright
+        // ("resource mipmap/ic_launcher not found") — verified 2026-12-05.
+        disable += "ObsoleteSdkInt"
+    }
 }
 // androidx.test 1.4 alpha pulls concurrent-futures 1.2.0, while the existing
 // resolution graph pins 1.1.0. Futures 1.2 is API-compatible and already the
@@ -143,6 +181,15 @@ dependencies {
 // table Room itself would generate (the v1 -> v2 favorites table).
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// AgentDocsContractTest reads these files directly, so Gradle must treat them
+// as test inputs; otherwise a docs-only edit can reuse a stale cached result.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    inputs.file(rootProject.file("AGENT.md"))
+    inputs.file(rootProject.file("AGENTS.md"))
+    inputs.file(rootProject.file("docs/agent/INVARIANTS.md"))
+    inputs.file(rootProject.file("docs/agent/ENFORCEMENT.md"))
 }
 
 

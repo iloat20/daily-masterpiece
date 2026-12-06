@@ -19,6 +19,7 @@ import com.dailymasterpiece.app.data.net.SmkApi
 import com.dailymasterpiece.app.data.net.SmithsonianApi
 import com.dailymasterpiece.app.data.net.VaApi
 import com.dailymasterpiece.app.data.search.SearchIndex
+import com.dailymasterpiece.app.runCatchingCancellable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -38,8 +39,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlin.random.Random
+import java.time.Clock
 data class ExploreItem( val id: String, val title: String, val artist: String, val imageUrl: String, val printUrl: String, val category: String )
 data class ExploreResult( val items: List<ExploreItem>, val degraded: Boolean = false )
+
+/** 两次裁剪之间至少隔一小时。用单调时钟度量，见 [pruneIsDue]。 */
+internal const val PRUNE_INTERVAL_MS = 60L * 60 * 1000
 object ExploreFilter {
     fun apply(items: List<ExploreItem>, category: String, query: String): List<ExploreItem> {
         val q = query.trim().lowercase()
@@ -51,10 +56,11 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
     private val siApi: SmithsonianApi? = null, private val miaApi: MiaApi? = null, private val tretyakovApi: TretyakovApi? = null, private val luxApi: LuxApi? = null,
     private val nationalmuseumIndex: NationalmuseumIndex? = null, private val famousIndex: FamousIndex? = null,
     private val collections: CollectionIndex? = null, private val paintings: PaintingSource? = null, private val seedReady: Deferred<Unit>? = null,
-    private val yaleIndex: YaleIndex? = null
+    private val yaleIndex: YaleIndex? = null, private val clock: Clock = Clock.systemDefaultZone(), private val elapsed: Elapsed = Elapsed.Default
 ) {
+    /** 单调值，不是壁钟：壁钟倒退会让节流永久停摆，见 [Elapsed]。 */
     @Volatile
-    private var lastPruneAt = 0L
+    private var lastPruneAt = Long.MIN_VALUE
     @Volatile
     private var legacyPurged = false
     private val localIndex by lazy { SearchIndex(collections, famousIndex, paintings, seedReady) }
@@ -356,7 +362,10 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         val fallback = yaleIndex?.browse(limit).orEmpty()
         val lux = luxApi ?: return fallback.ifEmpty { cached(sourceKey(SOURCE_YALE)) }
         return refresh(SOURCE_YALE) {
-            runCatching {
+            // Same cancellation tolerance as purgeLegacyOnce: searchAll() wraps
+            // each source in withTimeoutOrNull, so a timeout must degrade this
+            // source to the bundled index rather than fail the fan-out.
+            try {
                 val term = YALE_BROWSE_ARTISTS.random()
                 val probe = lux.search(miaQuery(term), page = 1)
                 val total = probe.partOf.firstOrNull()?.totalItems ?: 0
@@ -365,17 +374,21 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
                 val refs = (if (page == 1) probe else lux.search(miaQuery(term), page = page)).orderedItems
                     .filter { it.type == "HumanMadeObject" }
                 mapCapped(refs, DETAIL_CONCURRENCY) { ref -> luxWorkToItem(lux, ref.id) }.take(limit)
-            }.getOrElse { emptyList() }.ifEmpty { fallback } } }
+            } catch (_: Exception) {
+                emptyList()
+            }.ifEmpty { fallback } } }
     private suspend fun searchYale(query: String, limit: Int): List<ExploreItem> {
         val local = yaleIndex?.search(query, limit).orEmpty()
         val lux = luxApi ?: return local
         val q = miaQuery(query)
         if (q.isBlank()) return local
-        val items = runCatching {
+        val items = try {
             val refs = lux.search(q, page = 1).orderedItems
                 .filter { it.type == "HumanMadeObject" }.take(limit)
             mapCapped(refs, DETAIL_CONCURRENCY) { ref -> luxWorkToItem(lux, ref.id) }.take(limit)
-        }.getOrElse { emptyList() }
+        } catch (_: Exception) {
+            emptyList()
+        }
         return items.ifEmpty { local } }
     private suspend fun luxWorkToItem(lux: LuxApi, refId: String): ExploreItem? {
         val obj = lux.objectById(refId.substringAfterLast('/'))
@@ -427,7 +440,15 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
     private suspend fun purgeLegacyOnce() {
         if (legacyPurged) return
         legacyPurged = true
-        runCatching { dao.deleteLegacySourceKeys() } }
+        // Deliberately cancellation-tolerant: this runs at the head of `search()`,
+        // which callers wrap in `withTimeoutOrNull`. Re-throwing a timeout's
+        // cancellation here would fail the whole fan-out instead of letting the
+        // timed-out source degrade. Nothing downstream depends on the purge
+        // having finished -- it only drops pre-`source:` cache keys.
+        try {
+            dao.deleteLegacySourceKeys()
+        } catch (_: Exception) {
+        } }
     private suspend fun <T, R> mapCapped(items: List<T>, cap: Int, block: suspend (T) -> R?): List<R> {
         val out = mutableListOf<R>()
         for (chunk in items.chunked(cap)) {
@@ -462,13 +483,15 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         ) }
     private suspend fun store(items: List<ExploreItem>, key: String, keepExisting: Boolean = false) {
         purgeLegacyOnce()
-        val now = System.currentTimeMillis()
+        val nowWall = clock.millis()
         if (!keepExisting) dao.deleteBySource(key)
-        if (now - lastPruneAt >= PRUNE_INTERVAL_MS) {
-            lastPruneAt = now
-            dao.pruneOlderThan(now - CACHE_TTL_MS) }
+        // 两个 now 语义不同：节流用秒表，TTL 截止点用壁钟（库里的 fetchedAt 是壁钟写的）。
+        val nowElapsed = elapsed.millis()
+        if (pruneIsDue(nowElapsed, lastPruneAt, PRUNE_INTERVAL_MS)) {
+            lastPruneAt = nowElapsed
+            dao.pruneOlderThan(nowWall - CACHE_TTL_MS) }
         val rows = items.map {
-            ExploreCache(it.id, key, it.title, it.artist, it.imageUrl, it.printUrl, it.category, now) }
+            ExploreCache(it.id, key, it.title, it.artist, it.imageUrl, it.printUrl, it.category, nowWall) }
         if (keepExisting) dao.insertIfAbsent(rows) else dao.insertAll(rows) }
     private suspend fun fetchType(type: String): List<ClevelandArtwork> {
         val collected = LinkedHashMap<Int, ClevelandArtwork>()
@@ -503,7 +526,6 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         const val SEARCH_LIMIT = 40
         const val LOCAL_SEARCH_LIMIT = 24
         private const val SEARCH_ALL_LIMIT = 16
-        private const val PRUNE_INTERVAL_MS = 60L * 60 * 1000
         const val CACHE_SCAN_LIMIT = 400
         const val CACHE_TTL_MS = 30L * 24 * 60 * 60 * 1000
         const val SOURCE_CLEVELAND = "cleveland"

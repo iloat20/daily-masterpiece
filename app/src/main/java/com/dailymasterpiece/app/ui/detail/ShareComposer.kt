@@ -11,19 +11,24 @@ import com.dailymasterpiece.app.data.db.Painting
 import com.dailymasterpiece.app.data.db.Poem
 import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.data.img.DailyImageCache
-import com.dailymasterpiece.app.data.net.NetModule
 import com.dailymasterpiece.app.ui.theme.GoogleSansTypefaces
 import com.dailymasterpiece.app.ui.theme.ThemeColors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
+import java.time.Clock
 import java.time.LocalDate
 interface ShareCardMaker {
     suspend fun compose(painting: Painting, poem: Poem?, palette: ThemeColors): File }
-class ShareComposer(private val context: Context) : ShareCardMaker {
+class ShareComposer(
+    private val context: Context,
+    private val client: OkHttpClient,
+    private val clock: Clock = Clock.systemDefaultZone(),
+) : ShareCardMaker {
     private val dir: File by lazy { File(context.cacheDir, "share").apply { mkdirs() } }
     /** 分享卡右下角用的标识：启动图标那笔真实墨环，裁到墨迹边界，只留环本身。 */
     private val mark: Bitmap? by lazy { loadMark() }
@@ -32,7 +37,7 @@ class ShareComposer(private val context: Context) : ShareCardMaker {
             prune()
             val artwork = loadArtwork(painting)
             try {
-                val card = ShareCard.render( painting, poem, palette, artwork, LocalDate.now(), regular = GoogleSansTypefaces.regular(context), bold = GoogleSansTypefaces.bold(context), mark = mark )
+                val card = ShareCard.render( painting, poem, palette, artwork, LocalDate.now(clock), regular = GoogleSansTypefaces.regular(context), bold = GoogleSansTypefaces.bold(context), mark = mark )
                 try {
                     val file = File(dir, "dailymasterpiece-${painting.id}.jpg")
                     FileOutputStream(file).use { out ->
@@ -94,7 +99,7 @@ class ShareComposer(private val context: Context) : ShareCardMaker {
         } finally {
             temp.delete() } }
     private fun fetch(url: String, target: File): Boolean = try {
-        NetModule.shared.newCall(Request.Builder().url(url).build()).execute().use { response ->
+        client.newCall(Request.Builder().url(url).build()).execute().use { response ->
             if (!response.isSuccessful) return false
             response.body.byteStream().use { input ->
                 FileOutputStream(target).use { out ->
@@ -124,7 +129,7 @@ class ShareComposer(private val context: Context) : ShareCardMaker {
         while (longest / (sample * 2) >= target) sample *= 2
         return sample }
     private fun prune() {
-        val cutoff = System.currentTimeMillis() - 24L * 60 * 60 * 1000
+        val cutoff = clock.millis() - 24L * 60 * 60 * 1000
         try {
             dir.listFiles()?.forEach { f ->
                 if (f.isFile && f.lastModified() < cutoff) f.delete() }

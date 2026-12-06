@@ -105,8 +105,10 @@ fun ExploreScreen( key: ExploreKey, sharedTransitionScope: SharedTransitionScope
     val showWall = wingOpen || s.query.isNotBlank()
     val collections = remember { container.collections.all }
     val imageCache = container.exhibitionImages
-    LaunchedEffect(Unit) {
-        val plan = ExhibitionImageCache.plan(collections, LocalDate.now().monthValue)
+    // 月份只在这里读一次：组合期不能直接问时间，否则每次重组都是一次非确定性输入。
+    val month = remember { LocalDate.now(container.clock).monthValue }
+    LaunchedEffect(month) {
+        val plan = ExhibitionImageCache.plan(collections, month)
         imageCache.warm(plan.priority) }
     val c = LocalThemeColors.current
     val focus = LocalFocusManager.current
@@ -135,7 +137,7 @@ fun ExploreScreen( key: ExploreKey, sharedTransitionScope: SharedTransitionScope
         ) {
             if (showCollections) {
                 item(key = "collections", span = { GridItemSpan(maxLineSpan) }, contentType = "collections") {
-                    CollectionStrip(collections, imageCache, onOpenCollection) } }
+                    CollectionStrip(collections, imageCache, month, onOpenCollection) } }
             item(key = "filters", span = { GridItemSpan(maxLineSpan) }, contentType = "filters") {
                 Column(Modifier.fillMaxWidth()) {
                     SearchField( query = s.query, onQuery = { vm.onIntent(ExploreIntent.QueryChanged(it)) }, onClear = { vm.onIntent(ExploreIntent.ClearQuery) },
@@ -146,7 +148,8 @@ fun ExploreScreen( key: ExploreKey, sharedTransitionScope: SharedTransitionScope
                         MuseumRail( selected = s.source,
                             onSelect = {
                                 wingOpen = true
-                                vm.onIntent(ExploreIntent.SourceSelected(it)) } )
+                                vm.onIntent(ExploreIntent.SourceSelected(it)) },
+                            siConfigured = container.siConfigured )
                         Spacer(Modifier.height(18.dp)) }
                     if (s.query.isBlank() && !wingOpen) {
                         Text( "点一扇门，进入馆藏", color = c.muted, style = GalleryType.label, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp) )
@@ -311,11 +314,10 @@ private fun EmptyNotice(text: String, action: String?, onAction: (() -> Unit)?) 
             Spacer(Modifier.height(6.dp))
             TextButton(onClick = onAction) { Text(action, color = c.accent, style = GalleryType.action) } } } }
 @Composable
-private fun CollectionStrip( collections: List<ArtCollection>, cache: ExhibitionImageCache, onOpen: (String) -> Unit
+private fun CollectionStrip( collections: List<ArtCollection>, cache: ExhibitionImageCache, month: Int, onOpen: (String) -> Unit
 ) {
     val c = LocalThemeColors.current
     val status by cache.status.collectAsStateWithLifecycle()
-    val month = LocalDate.now().monthValue
     val current = remember(collections, month) {
         collections.firstOrNull { it.month == month } }
     Column(Modifier.fillMaxWidth()) {

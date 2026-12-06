@@ -14,6 +14,8 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withTranslation
 import com.dailymasterpiece.app.data.db.Painting
 import com.dailymasterpiece.app.data.db.Poem
 import com.dailymasterpiece.app.ui.theme.ThemeColors
@@ -27,7 +29,7 @@ object ShareCard {
     private const val FRAME = 14f
     private const val MAT = 26f
     private val DATE = DateTimeFormatter.ofPattern("yyyy.MM.dd")
-    fun render( painting: Painting, poem: Poem?, palette: ThemeColors, artwork: Bitmap?, date: LocalDate = LocalDate.now(), regular: Typeface = Typeface.SANS_SERIF, bold: Typeface = Typeface.DEFAULT_BOLD, mark: Bitmap? = null
+    fun render( painting: Painting, poem: Poem?, palette: ThemeColors, artwork: Bitmap?, date: LocalDate, regular: Typeface = Typeface.SANS_SERIF, bold: Typeface = Typeface.DEFAULT_BOLD, mark: Bitmap? = null
     ): Bitmap {
         val contentWidth = WIDTH - MARGIN * 2
         val titlePaint = paint(palette.ink, 56f, bold, letterSpacing = 0.02f)
@@ -85,7 +87,7 @@ object ShareCard {
         val posterHeight = maxOf( HEIGHT.toFloat(), bodyTop + bodyHeight + 32f + tailHeight
         ).let { ceil(it).toInt() }
         val height = posterHeight.toFloat()
-        val bitmap = Bitmap.createBitmap(WIDTH, posterHeight, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(WIDTH, posterHeight)
         val canvas = Canvas(bitmap)
         val bg = Paint().apply {
             shader = LinearGradient( 0f, 0f, 0f, height, palette.wall.toArgb(), palette.surface.toArgb(), Shader.TileMode.CLAMP
@@ -120,10 +122,7 @@ object ShareCard {
         drawLayout(canvas, artistLayout, MARGIN, artistTop)
         drawLayout(canvas, metaLayout, MARGIN, metaTop)
         descriptionLayout?.let {
-            canvas.save()
-            canvas.translate(MARGIN, bodyTop)
-            it.draw(canvas)
-            canvas.restore() }
+            canvas.withTranslation(MARGIN, bodyTop) { it.draw(canvas) } }
         if (verseLines != null) {
             val verseTop = height - 168f - verseHeight
             var vy = verseTop
@@ -131,16 +130,10 @@ object ShareCard {
             vy += 40f
             text( canvas, "今日诗句", MARGIN, vy, paint(palette.muted, 24f, regular, letterSpacing = 0.22f) )
             vy += 30f
-            canvas.save()
-            canvas.translate(MARGIN, vy)
-            verseLines.draw(canvas)
-            canvas.restore()
+            canvas.withTranslation(MARGIN, vy) { verseLines.draw(canvas) }
             vy += verseLines.height + 16f
             sourceLayout?.let {
-                canvas.save()
-                canvas.translate(MARGIN, vy)
-                it.draw(canvas)
-                canvas.restore() } }
+                canvas.withTranslation(MARGIN, vy) { it.draw(canvas) } } }
         rule(canvas, MARGIN, height - 118f, WIDTH - MARGIN, palette.matte, 1.2f, 0.3f)
         text( canvas, "每天一件，慢慢看", MARGIN, height - 72f, paint(palette.muted, 24f, regular, letterSpacing = 0.08f) )
         // 分享卡右下角不再是旧的红底「画」印，改用和启动图标同一笔墨环，只换成暖白，压在暗底上。
@@ -183,10 +176,7 @@ object ShareCard {
     private fun layoutAll( text: String, paint: TextPaint, width: Int, spacing: Float
     ): StaticLayout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width).setAlignment(Layout.Alignment.ALIGN_NORMAL).setLineSpacing(0f, spacing).setIncludePad(false).setMaxLines(Int.MAX_VALUE).build()
     private fun drawLayout(canvas: Canvas, layout: StaticLayout, x: Float, top: Float) {
-        canvas.save()
-        canvas.translate(x, top)
-        layout.draw(canvas)
-        canvas.restore() }
+        canvas.withTranslation(x, top) { layout.draw(canvas) } }
     private fun text( canvas: Canvas, text: String, x: Float, baseline: Float, paint: Paint, alignRight: Boolean = false, centerX: Boolean = false
     ) {
         val w = paint.measureText(text)

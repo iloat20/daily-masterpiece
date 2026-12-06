@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.core.view.WindowCompat
 import com.dailymasterpiece.app.ui.nav.AppNav
 import com.dailymasterpiece.app.ui.theme.AppTheme
@@ -48,7 +49,7 @@ class MainActivity : ComponentActivity() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED ) return
         val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
         if (prefs.getBoolean(KEY_PERMISSION_ASKED, false)) return
-        prefs.edit().putBoolean(KEY_PERMISSION_ASKED, true).apply()
+        prefs.edit { putBoolean(KEY_PERMISSION_ASKED, true) }
         notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
     private companion object {
         const val KEY_PERMISSION_ASKED = "notification_permission_asked" } }

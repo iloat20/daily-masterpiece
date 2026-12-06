@@ -11,6 +11,7 @@ import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.collection.intSetOf
+import androidx.core.content.edit
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
@@ -21,6 +22,8 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.dailymasterpiece.app.appClock
+import com.dailymasterpiece.app.runCatchingCancellable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,10 +31,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Duration
+import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 internal object WidgetSchedule {
     private const val REFRESH_ID = "artwork_widget_refresh"
     private const val DAILY_ID = "artwork_widget_daily"
@@ -42,8 +47,7 @@ internal object WidgetSchedule {
     private const val PREFS = "widget_schedule"
     private const val KEY_PLACED = "placed"
     private val foregroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    @Volatile
-    private var inlineFetching = false
+    private val inlineFetching = AtomicBoolean(false)
     private const val INLINE_FETCH_BUDGET_MS = 20_000L
     const val ACTION_WIDGET_FLIP = "com.dailymasterpiece.app.action.WIDGET_FLIP"
     fun refreshNow(context: Context) {
@@ -59,14 +63,14 @@ internal object WidgetSchedule {
         val ids = AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, ArtworkWidgetReceiver::class.java))
         if (ids.isEmpty()) return
         foregroundScope.launch {
-            runCatching {
+            runCatchingCancellable {
                 GlanceAppWidgetManager(context).setWidgetPreviews( ArtworkWidgetReceiver::class, intSetOf(*ids) )
             }.onFailure { Log.w(TAG, "widget preview refresh skipped", it) } } }
     fun hasWidgets(context: Context): Boolean = AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, ArtworkWidgetReceiver::class.java)).isNotEmpty()
     fun refreshIfStale(context: Context) {
         if (!hasWidgets(context)) return
         val snapshot = WidgetSnapshot.read(context)
-        val today = LocalDate.now().toEpochDay()
+        val today = LocalDate.now(context.appClock()).toEpochDay()
         val ready = snapshot != null &&
             widgetPickIsFresh( cachedDay = snapshot.dayEpoch, cachedStamp = snapshot.datasetStamp, todayEpoch = today, currentStamp = WidgetSnapshot.currentStamp(context),
             ) && WidgetImageStore.hasSource(context, snapshot.paintingId)
@@ -77,19 +81,20 @@ internal object WidgetSchedule {
             refreshInline(context) } }
     fun refreshInline(context: Context) {
         if (!hasWidgets(context)) return
-        if (inlineFetching) return
-        inlineFetching = true
+        // compareAndSet, not a volatile read-then-write: two onResume callbacks
+        // racing here would both pass the guard and run two inline fetches.
+        if (!inlineFetching.compareAndSet(false, true)) return
         foregroundScope.launch {
             try {
                 val snapshot = resolveTodaySnapshot(context) ?: return@launch
                 if (WidgetImageStore.hasSource(context, snapshot.paintingId)) {
-                    runCatching { ArtworkWidget().updateAll(context) }
+                    runCatchingCancellable { ArtworkWidget().updateAll(context) }
                     return@launch }
                 WidgetImageStore.ensure( context, snapshot.paintingId, snapshot.imageUrl, INLINE_FETCH_BUDGET_MS )
-                runCatching { ArtworkWidget().updateAll(context) }
-                runCatching { prewarmNext(context) }
+                runCatchingCancellable { ArtworkWidget().updateAll(context) }
+                runCatchingCancellable { prewarmNext(context) }
             } finally {
-                inlineFetching = false } } }
+                inlineFetching.set(false) } } }
     fun onTodayPaintingLoaded(context: Context, paintingId: Int, source: Bitmap) {
         if (!hasWidgets(context)) return
         foregroundScope.launch {
@@ -99,14 +104,14 @@ internal object WidgetSchedule {
                 if (WidgetImageStore.hasSource(context, paintingId)) return@launch
                 val record = WidgetImageStore.storeFromApp(context, paintingId, source)
                 if (record.state == WidgetFetchState.READY) {
-                    runCatching { ArtworkWidget().updateAll(context) } }
+                    runCatchingCancellable { ArtworkWidget().updateAll(context) } }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "could not hand the painting to the widget", e) } } }
     fun prewarmIfNeeded(context: Context) {
         if (!hasWidgets(context)) return
-        val tomorrow = LocalDate.now().plusDays(1).toEpochDay()
+        val tomorrow = LocalDate.now(context.appClock()).plusDays(1).toEpochDay()
         val id = WidgetSnapshot.prewarmId(context)
         val warmed = id >= 0 && widgetPrewarmIsFresh( warmDay = WidgetSnapshot.prewarmDay(context), warmStamp = WidgetSnapshot.prewarmStamp(context), targetDay = tomorrow,
             currentStamp = WidgetSnapshot.currentStamp(context), ) && WidgetImageStore.hasPrewarm(context, id)
@@ -121,16 +126,16 @@ internal object WidgetSchedule {
         if (!placed) {
             cancelDaily(context)
             return }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_PLACED, true).apply()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean(KEY_PLACED, true) }
         scheduleFlip(context)
-        val nightly = PeriodicWorkRequestBuilder<WidgetUpdateWorker>(1, TimeUnit.DAYS).setInitialDelay(millisUntilLocalTime(1, 0), TimeUnit.MILLISECONDS).build()
+        val nightly = PeriodicWorkRequestBuilder<WidgetUpdateWorker>(1, TimeUnit.DAYS).setInitialDelay(millisUntilLocalTime(1, 0, context.appClock()), TimeUnit.MILLISECONDS).build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(DAILY_ID, ExistingPeriodicWorkPolicy.UPDATE, nightly)
-        val evening = PeriodicWorkRequestBuilder<WidgetPrewarmWorker>(1, TimeUnit.DAYS).setInitialDelay(millisUntilLocalTime(20, 0), TimeUnit.MILLISECONDS).build()
+        val evening = PeriodicWorkRequestBuilder<WidgetPrewarmWorker>(1, TimeUnit.DAYS).setInitialDelay(millisUntilLocalTime(20, 0, context.appClock()), TimeUnit.MILLISECONDS).build()
         WorkManager.getInstance(context)
             .enqueueUniquePeriodicWork(PREWARM_DAILY_ID, ExistingPeriodicWorkPolicy.UPDATE, evening) }
     fun cancelDaily(context: Context) {
         alarmManager(context)?.cancel(flipIntent(context))
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_PLACED).apply()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { remove(KEY_PLACED) }
         val wm = WorkManager.getInstance(context)
         wm.cancelUniqueWork(DAILY_ID)
         wm.cancelUniqueWork(PREWARM_DAILY_ID)
@@ -140,13 +145,14 @@ internal object WidgetSchedule {
         refreshNow(context) }
     private fun scheduleFlip(context: Context) {
         val am = alarmManager(context) ?: return
-        am.setAndAllowWhileIdle( AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + millisUntilLocalTime(0, 5), flipIntent(context)
+        val clock = context.appClock()
+        am.setAndAllowWhileIdle( AlarmManager.RTC_WAKEUP, clock.millis() + millisUntilLocalTime(0, 5, clock), flipIntent(context)
         ) }
     private fun flipIntent(context: Context): PendingIntent = PendingIntent.getBroadcast( context, FLIP_REQUEST, Intent(context, WidgetFlipReceiver::class.java).setAction(ACTION_WIDGET_FLIP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE )
     private fun alarmManager(context: Context): AlarmManager? = context.getSystemService(AlarmManager::class.java)
-    private fun millisUntilLocalTime(hour: Int, minute: Int): Long {
-        val now = LocalDateTime.now()
+    private fun millisUntilLocalTime(hour: Int, minute: Int, clock: Clock): Long {
+        val now = LocalDateTime.now(clock)
         var next = now.toLocalDate().atTime(LocalTime.of(hour, minute))
         if (!next.isAfter(now)) next = next.plusDays(1)
         return Duration.between(now, next).toMillis() } }
@@ -156,7 +162,7 @@ class WidgetFlipReceiver : BroadcastReceiver() {
             runCatching { WidgetSchedule.onFlip(context) }
                 .onFailure { Log.e("WidgetFlipReceiver", "flip failed", it) } } } }
 internal suspend fun prewarmNext(context: Context): Boolean {
-    val targetDay = LocalDate.now().plusDays(1).toEpochDay()
+    val targetDay = LocalDate.now(context.appClock()).plusDays(1).toEpochDay()
     val cachedDay = WidgetSnapshot.prewarmDay(context)
     val cachedId = WidgetSnapshot.prewarmId(context)
     if (cachedId >= 0 && widgetPrewarmIsFresh( warmDay = cachedDay, warmStamp = WidgetSnapshot.prewarmStamp(context), targetDay = targetDay, currentStamp = WidgetSnapshot.currentStamp(context),
@@ -176,8 +182,8 @@ class WidgetUpdateWorker(context: Context, params: WorkerParameters) :
             val ready = snapshot != null &&
                 WidgetImageStore.ensure( applicationContext, snapshot.paintingId, snapshot.imageUrl, WidgetImageStore.WORKER_FETCH_BUDGET_MS ).state == WidgetFetchState.READY
             ArtworkWidget().updateAll(applicationContext)
-            runCatching { WidgetSchedule.publishPreviews(applicationContext) }
-            runCatching { prewarmNext(applicationContext) }
+            runCatchingCancellable { WidgetSchedule.publishPreviews(applicationContext) }
+            runCatchingCancellable { prewarmNext(applicationContext) }
             when {
                 snapshot != null && ready -> Result.success()
                 runAttemptCount >= RETRY_LIMIT -> Result.failure()

@@ -112,7 +112,7 @@ fun ExploreDetailScreen( sourceId: String, sharedTransitionScope: SharedTransiti
             Spacer(Modifier.height(18.dp))
             val item = s.item
             when {
-                !s.loaded -> LoadingState("正在取画…")
+                !s.loaded -> LoadingState(text = "正在取画…")
                 item != null -> {
                     val museum = Museums.forId(item.id)
                     val sharedPainting = Modifier.sharedArtworkModifier( sharedTransitionScope, animatedVisibilityScope,
@@ -141,7 +141,7 @@ fun ExploreDetailScreen( sourceId: String, sharedTransitionScope: SharedTransiti
                     Spacer(Modifier.height(8.dp))
                     Text(item.artist, color = c.muted, style = GalleryType.artist)
                     Spacer(Modifier.height(8.dp))
-                    SectionHeader("馆藏信息", Museums.rightsForId(item.id))
+                    SectionHeader("馆藏信息", subtitle = Museums.rightsForId(item.id))
                     DetailRow("来源", museum)
                     DetailRow("分类", item.category)
                     DetailRow("编号", item.id.substringAfter('-'))

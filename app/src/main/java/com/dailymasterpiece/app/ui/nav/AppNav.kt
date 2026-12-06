@@ -1,4 +1,7 @@
 package com.dailymasterpiece.app.ui.nav
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
@@ -19,9 +22,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -63,6 +70,28 @@ fun AppNav(jumpToToday: Int = 0) {
     val settingsStack = rememberNavBackStack(SettingsKey)
     val stacks = remember { arrayOf(todayStack, timelineStack, exploreStack, settingsStack) }
     var currentTab by rememberSaveable { mutableIntStateOf(Tab.TODAY.ordinal) }
+    // Immersive viewing is owned by DetailScreen; AppNav only reacts to it so
+    // the bottom bar / rail and wall vignette disappear with the rest of the
+    // chrome. A counter keeps two details composed during a nav transition
+    // from cancelling each other when one of them reports false.
+    var immersiveCount by remember { mutableIntStateOf(0) }
+    val immersiveViewing = immersiveCount > 0
+    val reportImmersive: (Boolean) -> Unit = { active ->
+        immersiveCount = (immersiveCount + if (active) 1 else -1).coerceAtLeast(0)
+    }
+    // Chrome is hidden once at the app root instead of by each detail screen:
+    // two details can coexist during a navigation transition, and the last one
+    // to leave must not restore the bars while the other is still immersive.
+    val view = LocalView.current
+    DisposableEffect(immersiveViewing, view) {
+        val window = view.context.findActivity()?.window
+        if (!immersiveViewing || window == null) {
+            onDispose { }
+        } else {
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+            onDispose { controller.show(WindowInsetsCompat.Type.systemBars()) } } }
     fun pop(stack: NavBackStack<NavKey>) {
         if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     val openExplore: (String, String, String) -> Unit = { source, query, category ->
@@ -81,7 +110,7 @@ fun AppNav(jumpToToday: Int = 0) {
         val galleryWidth = LocalGalleryWidth.current
         Scaffold( containerColor = c.wall, contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
             bottomBar = {
-                if (!galleryWidth.isExpanded) {
+                if (!galleryWidth.isExpanded && !immersiveViewing) {
                     BottomNav(
                         current = currentTab,
                         onSelect = { currentTab = it }
@@ -89,7 +118,7 @@ fun AppNav(jumpToToday: Int = 0) {
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
                 Row(Modifier.fillMaxSize()) {
-                if (galleryWidth.isExpanded) {
+                if (galleryWidth.isExpanded && !immersiveViewing) {
                     NavRail(
                         current = currentTab,
                         onSelect = { currentTab = it }
@@ -112,12 +141,14 @@ fun AppNav(jumpToToday: Int = 0) {
                                     TodayHome(
                                         vm = todayVm,
                                         cache = container.dailyImages,
-                                        onOpenExplore = openExplore
+                                        onOpenExplore = openExplore,
+                                        onImmersiveChange = reportImmersive
                                     ) }
                                 entry<ArtworkDetailKey> { key ->
                                     DetailScreen(
                                         id = key.id,
-                                        onOpenExplore = openExplore
+                                        onOpenExplore = openExplore,
+                                        onImmersiveChange = reportImmersive
                                     ) }
                                 entry<TimelineKey> {
                                     TimelineScreen(
@@ -157,10 +188,14 @@ fun AppNav(jumpToToday: Int = 0) {
                                 entry<LegalKey> { LegalScreen(onBack = { pop(settingsStack) }) } }
                         ) } } }
                 // 暗角盖在整棵树上：四角压暗，视线收拢到画作。不拦截触摸。
-                WallVignette(Modifier.fillMaxSize())
+                if (!immersiveViewing) WallVignette(Modifier.fillMaxSize())
             } } } }
 private fun popToRoot(stack: NavBackStack<NavKey>) {
     while (stack.size > 1) stack.removeAt(stack.lastIndex) }
+private fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null }
 /**
  * 底部导航（手机 / 小平板）。
  * 激活态仍是墨色，但底栏不再是一整块 surface：改成与墙面同色，只留一条发丝线，

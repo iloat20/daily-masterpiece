@@ -5,7 +5,9 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Bundle
+import android.util.Log
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -39,6 +41,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.dailymasterpiece.app.MainActivity
+import com.dailymasterpiece.app.appClock
 import com.dailymasterpiece.app.notify.DailyNotifier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -58,8 +61,10 @@ class ArtworkWidget : GlanceAppWidget() {
         val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetCategory)
         render(context, frameOf(context, options), preview = true) }
     private suspend fun render(context: Context, frame: Frame, preview: Boolean = false) {
-        val today = LocalDate.now()
         val snapshot = resolveTodaySnapshot(context)
+        // 日期跟着画走：不再单独读一次时钟。否则午夜前后会出现"今天的日期 + 昨天的画"，
+        // 那是一个每天一毫秒宽的窗口，平时撞不上，用假时钟一推就中。
+        val today = snapshot?.let { LocalDate.ofEpochDay(it.dayEpoch) } ?: LocalDate.now(context.appClock())
         val maxPhotoWidth = max(1, frame.width * PHOTO_WEIGHT_NUM / PHOTO_WEIGHT_DEN)
         var photoWidth = maxPhotoWidth
         var fetch: WidgetFetchRecord? = null
@@ -87,12 +92,19 @@ class ArtworkWidget : GlanceAppWidget() {
                 WidgetFetchState.NOT_IMAGE
             } else {
                 fetch?.state }
-            WidgetCopy.fetchStatus( state = shown, detail = fetch?.detail.orEmpty(), atMillis = fetch?.atMillis ?: 0L, nowMillis = System.currentTimeMillis() )
+            WidgetCopy.fetchStatus( state = shown, detail = fetch?.detail.orEmpty(), atMillis = fetch?.atMillis ?: 0L, nowMillis = context.appClock().millis() )
         } else {
             "" }
         if (!preview) {
-            when {
-                painting == null -> runCatching { WidgetSchedule.refreshNow(context) } else -> runCatching { WidgetSchedule.prewarmIfNeeded(context) } } }
+            // Rendering must never fail because a follow-up enqueue did: the panel
+            // is already composed by this point and the worker picks the rest up.
+            try {
+                if (painting == null) {
+                    WidgetSchedule.refreshNow(context)
+                } else {
+                    WidgetSchedule.prewarmIfNeeded(context) }
+            } catch (_: Exception) {
+                Log.w(TAG, "follow-up widget work could not be queued") } }
         val wall = withContext(Dispatchers.Default) {
             WidgetArt.wall(wallWidth, frame.height, frame.density) }
         val title = snapshot?.title?.let(WidgetCopy::quoted).orEmpty()
@@ -120,7 +132,7 @@ class ArtworkWidget : GlanceAppWidget() {
         provideContent {
             val openToday = Intent(context, MainActivity::class.java).apply {
                 action = Intent.ACTION_VIEW
-                data = Uri.parse(DailyNotifier.TODAY_DEEPLINK)
+                data = DailyNotifier.TODAY_DEEPLINK.toUri()
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP }
             Row( GlanceModifier.fillMaxSize().clickable(actionStartActivity(openToday))
@@ -162,7 +174,7 @@ class ArtworkWidget : GlanceAppWidget() {
         val target = cacheFile(context, snapshot.paintingId, width, height)
         if (target.isFile) {
             BitmapFactory.decodeFile(target.absolutePath)?.let { return it }
-            runCatching { target.delete() } }
+            target.delete() }
         val source = WidgetImageStore.decodeSource(context, snapshot.paintingId)
         if (source == null) {
             WidgetImageStore.dropSource(context, snapshot.paintingId)
@@ -177,7 +189,7 @@ class ArtworkWidget : GlanceAppWidget() {
             ?.firstOrNull { it.name.startsWith("${snapshot.paintingId}_") }
             ?.let { BitmapFactory.decodeFile(it.absolutePath) } }
     private fun writeCrop(target: File, bitmap: Bitmap) {
-        runCatching {
+        try {
             val tmp = File(target.parentFile, target.name + ".part")
             tmp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
             if (!tmp.renameTo(target) && tmp.isFile) {
@@ -187,7 +199,10 @@ class ArtworkWidget : GlanceAppWidget() {
                 ?.filter {
                     it.name.startsWith("${target.name.substringBefore('_')}_") &&
                         it != target && !it.name.contains(".part") }
-                ?.forEach { it.delete() } } }
+                ?.forEach { it.delete() }
+        } catch (_: Exception) {
+            // A missing crop only costs a re-compose on the next render.
+        } }
     private fun frameOf(context: Context, options: Bundle): Frame {
         val metrics = context.resources.displayMetrics
         val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
@@ -231,3 +246,4 @@ private const val CREDIT_MIN_SP = 7.5f
 private const val MUSEUM_MAX_SP = 9f
 private const val MUSEUM_MIN_SP = 7f
 private const val FOOTER_SP = 11f
+private const val TAG = "ArtworkWidget"

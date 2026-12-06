@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import androidx.core.graphics.createBitmap
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
@@ -16,7 +17,7 @@ internal object WidgetArt {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>?): Boolean =
             size > WALL_CACHE_LIMIT }
     fun photo(source: Bitmap, width: Int, height: Int): Bitmap {
-        val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(width, height)
         val canvas = Canvas(out)
         canvas.drawColor(0xFF0B0B0D.toInt())
         val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
@@ -36,7 +37,7 @@ internal object WidgetArt {
         val key = "${width}x${height}@$density"
         synchronized(wallCache) {
             wallCache[key]?.let { if (!it.isRecycled) return it } }
-        val out = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565)
+        val out = createBitmap(width, height, Bitmap.Config.RGB_565)
         val canvas = Canvas(out)
         canvas.drawColor(MORTAR)
         val brickH = 10f * density
@@ -74,7 +75,8 @@ internal object WidgetArt {
         return out }
     fun trimMemory() {
         synchronized(wallCache) { wallCache.clear() } }
-    fun placeholder(width: Int, height: Int, density: Float): Bitmap {        val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    fun placeholder(width: Int, height: Int, density: Float): Bitmap {
+        val out = createBitmap(width, height)
         val canvas = Canvas(out)
         val back = Paint().apply {
             shader = LinearGradient( 0f, 0f, width.toFloat(), height.toFloat(), intArrayOf(0xFF1C1C1E.toInt(), 0xFF0B0B0D.toInt()), null, Shader.TileMode.CLAMP

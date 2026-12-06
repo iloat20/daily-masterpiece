@@ -28,6 +28,7 @@ import com.dailymasterpiece.app.BuildConfig
 import com.dailymasterpiece.app.DailyApp
 import com.dailymasterpiece.app.data.repo.Quality
 import com.dailymasterpiece.app.data.img.ExhibitionImageCache
+import com.dailymasterpiece.app.runCatchingCancellable
 import com.dailymasterpiece.app.ui.common.SectionHeader
 import com.dailymasterpiece.app.ui.common.ReadingColumn
 import com.dailymasterpiece.app.ui.common.galleryBrush
@@ -67,7 +68,7 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) } }
     ReadingColumn(Modifier.background(galleryBrush(c.wall, c.surface))) {
-        SectionHeader("每日推送", "本地通知 · 无需联网")
+        SectionHeader("每日推送", subtitle = "本地通知 · 无需联网")
         Panel {
             Row( Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
             ) {
@@ -91,7 +92,7 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
                 ) {
                     Text("推送时间", color = c.ink, style = GalleryType.item)
                     Selector(current = time, options = TIMES.map { it to it }, onSelect = vm::setPushTime) } } }
-        SectionHeader("下载", "画质越高，文件越大")
+        SectionHeader("下载", subtitle = "画质越高，文件越大")
         Panel {
             Row( Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
             ) {
@@ -104,7 +105,7 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
         val cacheStatus by container.exhibitionImages.status.collectAsStateWithLifecycle()
         val exhibitionWorks = remember { container.collections.all.sumOf { it.works.size } }
         val budgetMb = (exhibitionWorks * ExhibitionImageCache.AVG_CACHE_KB / 1024f).roundToInt()
-        SectionHeader("特展图片", "Wi-Fi 下自动缓存 · 移动数据暂停")
+        SectionHeader("特展图片", subtitle = "Wi-Fi 下自动缓存 · 移动数据暂停")
         Panel {
             Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
                 Text(
@@ -119,7 +120,7 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
                 Spacer(Modifier.height(4.dp))
                 Text( "高清大图在查看详情或下载时按需联网，不占用缓存空间。", color = c.muted, style = GalleryType.footnote
                 ) } }
-        SectionHeader("存储与缓存", "清理可重建图片 · 收藏与离线画作不动")
+        SectionHeader("存储与缓存", subtitle = "清理可重建图片 · 收藏与离线画作不动")
         Panel {
             Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -135,10 +136,10 @@ fun SettingsScreen(onOpenLegal: () -> Unit) {
                 Spacer(Modifier.height(6.dp))
                 TextButton(onClick = { showClearCacheDialog = true }, enabled = !cacheClearing, contentPadding = PaddingValues(0.dp)) {
                     Text(if (cacheClearing) "清理中…" else "清理图片缓存 ›", color = if (cacheClearing) c.muted else c.accent, style = GalleryType.action) } } }
-        SectionHeader("关于", "开放馆藏 · 公共领域")
+        SectionHeader("关于", subtitle = "开放馆藏 · 公共领域")
         Panel {
             val datasetSize by produceState(initialValue = 0) {
-                value = runCatching { container.db.paintingDao().count() }.getOrDefault(0) }
+                value = runCatchingCancellable { container.db.paintingDao().count() }.getOrDefault(0) }
             Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
                 Text("每日一画 v${BuildConfig.VERSION_NAME}", color = c.ink, style = GalleryType.title)
                 Spacer(Modifier.height(10.dp))

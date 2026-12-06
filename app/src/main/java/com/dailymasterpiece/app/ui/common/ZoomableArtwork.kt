@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -53,6 +55,7 @@ fun ArtworkViewer(
     height: Int = 380,
     contentDescription: String? = null,
     fill: Boolean = false,
+    nativeSize: Boolean = false,
     onAspect: ((Float) -> Unit)? = null,
     onTap: (() -> Unit)? = null,
     onImageLoaded: ((Bitmap) -> Unit)? = null
@@ -65,7 +68,8 @@ fun ArtworkViewer(
             modifier = Modifier.matchParentSize(),
             onAspect = onAspect,
             onTap = onTap,
-            onImageLoaded = onImageLoaded
+            onImageLoaded = onImageLoaded,
+            nativeSize = nativeSize
         ) } }
 @Composable
 private fun ZoomableArtwork(
@@ -74,7 +78,8 @@ private fun ZoomableArtwork(
     modifier: Modifier = Modifier,
     onAspect: ((Float) -> Unit)? = null,
     onTap: (() -> Unit)? = null,
-    onImageLoaded: ((Bitmap) -> Unit)? = null
+    onImageLoaded: ((Bitmap) -> Unit)? = null,
+    nativeSize: Boolean = false
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -83,6 +88,9 @@ private fun ZoomableArtwork(
     var offset by remember(url) { mutableStateOf(Offset.Zero) }
     var container by remember { mutableStateOf(Size.Zero) }
     var intrinsic by remember(url) { mutableStateOf(Size.Zero) }
+    var nativeScale by remember(url) { mutableFloatStateOf(1f) }
+    var nativeInitialized by remember(url) { mutableStateOf(false) }
+    var nativeContainer by remember(url) { mutableStateOf(Size.Zero) }
     var aspectReported by remember(url) { mutableFloatStateOf(0f) }
     var sharpWanted by remember(url) { mutableStateOf(false) }
     var sharpLoaded by remember(url) { mutableStateOf(false) }
@@ -90,18 +98,49 @@ private fun ZoomableArtwork(
     var loading by remember(url) { mutableStateOf(true) }
     var failed by remember(url) { mutableStateOf(false) }
     val currentOnTap by rememberUpdatedState(onTap)
-    val baseCandidates = remember(url) { CommonsImage.candidates(url, CommonsImage.SCREEN_WIDTH) }
-    var baseAttempt by remember(url) { mutableStateOf(0) }
-    val baseRequest = remember(url, baseAttempt) {
-        ImageRequest.Builder(context).data(baseCandidates[baseAttempt.coerceAtMost(baseCandidates.lastIndex)]).crossfade(120)
+    val baseWidth = if (nativeSize) NATIVE_WIDTH else CommonsImage.SCREEN_WIDTH
+    val baseCandidates = remember(url, baseWidth) { CommonsImage.candidates(url, baseWidth) }
+    var baseAttempt by remember(url) { mutableIntStateOf(0) }
+    val baseRequest = remember(url, baseAttempt, nativeSize) {
+        ImageRequest.Builder(context)
+            .data(baseCandidates[baseAttempt.coerceAtMost(baseCandidates.lastIndex)])
+            .crossfade(120)
+            .apply { if (nativeSize) size(NATIVE_WIDTH) }
             .build() }
     val sharpRequest = remember(url) {
         ImageRequest.Builder(context).data(CommonsImage.viewerUrl(url, 2048)).size(2048).diskCachePolicy(CachePolicy.DISABLED).memoryCachePolicy(CachePolicy.DISABLED).crossfade(220)
             .build() }
     val sharpAlpha by animateFloatAsState( targetValue = if (sharpLoaded) 1f else 0f, animationSpec = tween(220), label = "sharp" )
+    val minScale = if (nativeSize) nativeScale else ZoomMath.MIN_SCALE
+    val maxScale = if (nativeSize) maxOf(MAX_SCALE, nativeScale) else MAX_SCALE
+    // Native mode starts at 1 image pixel = 1 screen pixel. The base bitmap is
+    // deliberately larger than normal so the user can actually pan at 100%.
+    LaunchedEffect(nativeSize, intrinsic, container) {
+        if (!nativeSize) return@LaunchedEffect
+        if (intrinsic.width <= 0f || intrinsic.height <= 0f ||
+            container.width <= 0f || container.height <= 0f) return@LaunchedEffect
+        val fitted = ZoomMath.fittedSize(intrinsic, container)
+        if (fitted.width <= 0f) return@LaunchedEffect
+        val targetNative = intrinsic.width / fitted.width
+        if (!nativeInitialized) {
+            nativeScale = targetNative
+            scale = targetNative
+            offset = Offset.Zero
+            nativeContainer = container
+            nativeInitialized = true
+        } else if (nativeContainer != container) {
+            // Entering immersion removes the tab bar and system bars, which
+            // changes the container height. Keep the user's relative zoom but
+            // re-anchor 100% to the new 1:1 scale.
+            val relativeZoom = if (nativeScale > 0f) scale / nativeScale else 1f
+            nativeScale = targetNative
+            scale = (targetNative * relativeZoom).coerceIn(targetNative, maxOf(MAX_SCALE, targetNative))
+            offset = Offset.Zero
+            nativeContainer = container
+        } }
     Box( modifier.clipToBounds()
             .onSizeChanged { container = Size(it.width.toFloat(), it.height.toFloat()) }
-            .pointerInput(url) {
+            .pointerInput(url, nativeSize, nativeScale) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
                     while (true) {
@@ -110,25 +149,29 @@ private fun ZoomableArtwork(
                         val zoomChange = event.calculateZoom()
                         val panChange = event.calculatePan()
                         if (zoomChange == 1f && panChange == Offset.Zero) continue
-                        if (event.changes.count { it.pressed } < 2 && scale <= 1.005f) continue
+                        val fitted = ZoomMath.fittedSize(intrinsic, container)
+                        val panBounds = ZoomMath.maxOffset(scale, fitted, container)
+                        if (event.changes.count { it.pressed } < 2 && panBounds == Offset.Zero) continue
                         val next = ZoomMath.transform(
                             current = ZoomMath.Transform(scale, offset),
                             centroid = event.calculateCentroid(),
                             container = container,
-                            fitted = ZoomMath.fittedSize(intrinsic, container),
+                            fitted = fitted,
                             pan = panChange,
                             zoom = zoomChange,
-                            maxScale = MAX_SCALE
+                            maxScale = maxScale,
+                            minScale = minScale
                         )
                         scale = next.scale
                         offset = next.offset
-                        if (!sharpWanted && !sharpFailed && next.scale >= SHARP_AT) sharpWanted = true
+                        if (!nativeSize && !sharpWanted && !sharpFailed && next.scale >= SHARP_AT) sharpWanted = true
                         event.changes.forEach { if (it.pressed) it.consume() } } } }
-            .pointerInput(url, onTap != null) {
+            .pointerInput(url, onTap != null, nativeSize, nativeScale) {
                 detectTapGestures(
                     onTap = { currentOnTap?.invoke() },
                     onDoubleTap = { tap ->
-                    val target = if (scale > 1.01f) 1f else 2.5f
+                    val reset = if (nativeSize) nativeScale else 1f
+                    val target = if (scale > reset * 1.01f) reset else minOf(maxScale, maxOf(2.5f, reset * 2f))
                     val from = ZoomMath.Transform(scale, offset)
                     val to = ZoomMath.transform(
                         current = from,
@@ -137,7 +180,8 @@ private fun ZoomableArtwork(
                         fitted = ZoomMath.fittedSize(intrinsic, container),
                         pan = Offset.Zero,
                         zoom = target / from.scale,
-                        maxScale = MAX_SCALE
+                        maxScale = maxScale,
+                        minScale = minScale
                     )
                     scope.launch {
                         animate(0f, 1f, animationSpec = tween(220)) { t, _ ->
@@ -157,8 +201,14 @@ private fun ZoomableArtwork(
                 onSuccess = {
                     loading = false
                     failed = false
-                    (it.result.image as? BitmapImage)?.bitmap?.let { bitmap -> onImageLoaded?.invoke(bitmap) }
-                    val intrinsicSize = it.painter.intrinsicSize
+                    val bitmap = (it.result.image as? BitmapImage)?.bitmap
+                    bitmap?.let { bmp -> onImageLoaded?.invoke(bmp) }
+                    val painterSize = it.painter.intrinsicSize
+                    val intrinsicSize = if (painterSize.width > 0f && painterSize.height > 0f) {
+                        painterSize
+                    } else {
+                        bitmap?.let { bmp -> Size(bmp.width.toFloat(), bmp.height.toFloat()) } ?: Size.Zero
+                    }
                     intrinsic = intrinsicSize
                     if (intrinsicSize.width > 0f && intrinsicSize.height > 0f) {
                         val ratio = intrinsicSize.width / intrinsicSize.height
@@ -170,7 +220,7 @@ private fun ZoomableArtwork(
                     loading = false
                     failed = true
                     if (baseAttempt < baseCandidates.lastIndex) baseAttempt = baseAttempt + 1 } )
-            if (sharpWanted && !sharpFailed) {
+            if (!nativeSize && sharpWanted && !sharpFailed) {
                 AsyncImage( model = sharpRequest, contentDescription = null, contentScale = ContentScale.Fit, filterQuality = FilterQuality.High,
                     modifier = Modifier.matchParentSize().graphicsLayer { alpha = sharpAlpha },
                     onSuccess = { sharpLoaded = true },
@@ -186,3 +236,4 @@ private fun ZoomableArtwork(
             ) } } }
 private const val MAX_SCALE = 4f
 private const val SHARP_AT = 1.5f
+private const val NATIVE_WIDTH = 2048

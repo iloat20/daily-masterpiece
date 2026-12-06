@@ -100,4 +100,25 @@ class ZoomMathTest {
         assertEquals(500f, bounds.x, 0.01f)
         assertEquals(0f, bounds.y, 0.01f)
     }
+
+    @Test
+    fun nativeScaleCanGoBelowFitForASmallBitmap() {
+        val fitted = Size(500f, 500f)
+        val next = ZoomMath.transform(
+            ZoomMath.Transform(1f, Offset.Zero), centre, container, fitted,
+            pan = Offset.Zero, zoom = 0.5f, maxScale = 4f, minScale = 0.5f
+        )
+        assertEquals(0.5f, next.scale, 0.001f)
+        assertEquals(Offset.Zero, next.offset)
+    }
+
+    @Test
+    fun nativeScaleIsTheFloorForPinchingOut() {
+        val fitted = Size(2000f, 1000f)
+        val next = ZoomMath.transform(
+            ZoomMath.Transform(2f, Offset.Zero), centre, container, fitted,
+            pan = Offset.Zero, zoom = 0.1f, maxScale = 4f, minScale = 2f
+        )
+        assertEquals(2f, next.scale, 0.001f)
+    }
 }

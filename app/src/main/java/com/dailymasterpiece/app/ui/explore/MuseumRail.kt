@@ -36,7 +36,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailymasterpiece.app.R
-import com.dailymasterpiece.app.data.net.SmithsonianModule
 import com.dailymasterpiece.app.data.repo.ExploreRepository
 import com.dailymasterpiece.app.ui.common.Wing
 import com.dailymasterpiece.app.ui.common.Wings
@@ -64,17 +63,17 @@ internal object MuseumDoors {
             val artist = artists[wing.key] ?: return@mapNotNull null
             val works = inventories[wing.key] ?: return@mapNotNull null
             MuseumDoor(wing, cover, artist, works) } }
-    val visible: List<MuseumDoor> by lazy {
-        all.filter { it.works >= MIN_WORKS && (it.wing.key != ExploreRepository.SOURCE_SI || SmithsonianModule.isConfigured) } } }
+    fun visible(siConfigured: Boolean): List<MuseumDoor> =
+        all.filter { it.works >= MIN_WORKS && (it.wing.key != ExploreRepository.SOURCE_SI || siConfigured) } }
 /**
  * 博物馆门：每家馆一扇「门洞」，画作装裱在上、馆名在下。
  * 选中态仍是墨色底（既有约定），但底栏从整块 surface 改成一条窄的墨色标签。
  */
 @Composable
-internal fun MuseumRail( selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier
+internal fun MuseumRail( selected: String, onSelect: (String) -> Unit, siConfigured: Boolean, modifier: Modifier = Modifier
 ) {
     val c = LocalThemeColors.current
-    val doors = remember { MuseumDoors.visible }
+    val doors = remember(siConfigured) { MuseumDoors.visible(siConfigured) }
     val listState = rememberLazyListState()
     LaunchedEffect(selected, doors) {
         val index = doors.indexOfFirst { it.wing.key == selected }

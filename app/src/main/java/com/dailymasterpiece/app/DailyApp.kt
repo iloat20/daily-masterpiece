@@ -18,6 +18,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.content.Context
 import okio.Path.Companion.toOkioPath
+import java.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 class DailyApp : Application(), SingletonImageLoader.Factory {
+    /**
+     * 全应用的时间轴。生产环境就是系统时钟；快进 365 天的测试替身从这里换掉，
+     * 主进程、worker、receiver 与小组件才会读到同一个"今天"。
+     */
+    val clock: Clock = Clock.systemDefaultZone()
     lateinit var container: AppContainer
         private set
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -48,7 +54,7 @@ class DailyApp : Application(), SingletonImageLoader.Factory {
         WidgetArt.trimMemory() }
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this, appScope)
+        container = AppContainer(this, appScope, clock)
         observeExhibitionNetwork()
         appScope.launch {
             runCatching { ImageWarm.schedule(this@DailyApp) }

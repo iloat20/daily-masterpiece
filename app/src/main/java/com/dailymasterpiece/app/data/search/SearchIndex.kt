@@ -92,9 +92,13 @@ class SearchIndex(
         famous?.all()?.forEach(::add)
         val dailySource = paintings
         if (dailySource != null && (seedReady == null || seedReady.isCompleted)) {
-            runCatching {
+            // Cancellation-tolerant on purpose: an abandoned query should leave
+            // the index unbuilt rather than propagate out of load().
+            try {
                 dailySource.all().forEach { painting -> add(painting.toItem()) }
-            }.onFailure { Log.w(TAG, "daily index skipped", it) }
+            } catch (e: Exception) {
+                Log.w(TAG, "daily index skipped", e)
+            }
         }
         return byId.values.map { item ->
             val museum = Museums.forId(item.id)

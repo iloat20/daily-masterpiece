@@ -15,9 +15,10 @@ object ZoomMath {
         return Size(intrinsic.width * scale, intrinsic.height * scale) }
     fun maxOffset(scale: Float, fitted: Size, container: Size): Offset = Offset( max(0f, (fitted.width * scale - container.width) / 2f), max(0f, (fitted.height * scale - container.height) / 2f) )
     fun clampOffset(offset: Offset, bounds: Offset): Offset = Offset( offset.x.coerceIn(-bounds.x, bounds.x), offset.y.coerceIn(-bounds.y, bounds.y) )
-    fun transform( current: Transform, centroid: Offset, container: Size, fitted: Size, pan: Offset, zoom: Float, maxScale: Float
+    fun transform( current: Transform, centroid: Offset, container: Size, fitted: Size, pan: Offset, zoom: Float, maxScale: Float,
+        minScale: Float = MIN_SCALE
     ): Transform {
-        val scale = (current.scale * zoom).coerceIn(MIN_SCALE, maxScale)
+        val scale = (current.scale * zoom).coerceIn(minScale, maxScale)
         val ratio = if (current.scale <= 0f) 1f else scale / current.scale
         val centre = Offset(container.width / 2f, container.height / 2f)
         val anchored = current.offset * ratio + (centroid - centre) * (1f - ratio) + pan

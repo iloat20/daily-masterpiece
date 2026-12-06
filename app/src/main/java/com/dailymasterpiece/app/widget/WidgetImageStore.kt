@@ -6,6 +6,9 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.SystemClock
 import android.util.Log
+import androidx.core.content.edit
+import androidx.core.graphics.scale
+import com.dailymasterpiece.app.appClock
 import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.data.img.DailyImageCache
 import com.dailymasterpiece.app.data.net.NetModule
@@ -46,7 +49,11 @@ internal object WidgetImageStore {
     fun hasPrewarm(context: Context, paintingId: Int): Boolean =
         prewarmFile(context, paintingId).let { it.isFile && it.length() > 0L }
     fun dropSource(context: Context, paintingId: Int) {
-        runCatching { sourceFile(context, paintingId).delete() } }
+        try {
+            sourceFile(context, paintingId).delete()
+        } catch (_: Exception) {
+            // Best effort: a surviving stale file is re-validated by decodeSource.
+        } }
     private suspend fun adoptDaily( context: Context, url: String, target: File,
     ): Boolean = withContext(Dispatchers.IO) {
         val daily = DailyImageCache.cachedFile(context, url) ?: return@withContext false
@@ -62,15 +69,18 @@ internal object WidgetImageStore {
                 return@runCatching false }
             true
         }.getOrDefault(false) }
-    fun lastFetch(context: Context): WidgetFetchRecord? {
-        val prefs = context.getSharedPreferences(FETCH_PREFS, Context.MODE_PRIVATE)
+    fun lastFetch(context: Context): WidgetFetchRecord? {        val prefs = context.getSharedPreferences(FETCH_PREFS, Context.MODE_PRIVATE)
         val name = prefs.getString(KEY_STATE, null) ?: return null
         val state = runCatching { WidgetFetchState.valueOf(name) }.getOrNull() ?: return null
         return WidgetFetchRecord( state = state, detail = prefs.getString(KEY_DETAIL, null).orEmpty(), atMillis = prefs.getLong(KEY_AT, 0L)
         ) }
     private fun record(context: Context, state: WidgetFetchState, detail: String = ""): WidgetFetchRecord {
-        val record = WidgetFetchRecord(state, detail, System.currentTimeMillis())
-        context.getSharedPreferences(FETCH_PREFS, Context.MODE_PRIVATE).edit().putString(KEY_STATE, state.name).putString(KEY_DETAIL, detail).putLong(KEY_AT, record.atMillis).apply()
+        val record = WidgetFetchRecord(state, detail, context.appClock().millis())
+        context.getSharedPreferences(FETCH_PREFS, Context.MODE_PRIVATE).edit {
+            putString(KEY_STATE, state.name)
+            putString(KEY_DETAIL, detail)
+            putLong(KEY_AT, record.atMillis)
+        }
         return record }
     suspend fun fetchForRender( context: Context, paintingId: Int, url: String,
     ): WidgetFetchRecord {
@@ -79,7 +89,7 @@ internal object WidgetImageStore {
             pruneOthers(context, paintingId)
             return record(context, WidgetFetchState.READY) }
         val last = lastFetch(context)
-        val now = System.currentTimeMillis()
+        val now = context.appClock().millis()
         val since = now - (last?.atMillis ?: 0L)
         if (last != null && last.state != WidgetFetchState.READY && since > 0L && since < RETRY_GAP_MS) {
             return last }
@@ -106,10 +116,10 @@ internal object WidgetImageStore {
                     if (stored !== software) stored.recycle()
                     if (software !== source) software.recycle() }
                 if (!written || tmp.length() <= 0L) {
-                    runCatching { tmp.delete() }
+                    tmp.delete()
                     return@withContext record(context, WidgetFetchState.ERROR, "compress") }
                 if (!promote(tmp, target)) {
-                    runCatching { tmp.delete() }
+                    tmp.delete()
                     return@withContext record(context, WidgetFetchState.ERROR, "rename") }
                 pruneOthers(context, paintingId)
                 record(context, WidgetFetchState.READY)
@@ -120,8 +130,7 @@ internal object WidgetImageStore {
         val longest = max(source.width, source.height)
         if (longest <= MAX_PX) return source
         val scale = MAX_PX.toFloat() / longest
-        return Bitmap.createScaledBitmap( source, (source.width * scale).roundToInt().coerceAtLeast(1), (source.height * scale).roundToInt().coerceAtLeast(1), true
-        ) }
+        return source.scale( (source.width * scale).roundToInt().coerceAtLeast(1), (source.height * scale).roundToInt().coerceAtLeast(1) ) }
     suspend fun ensure( context: Context, paintingId: Int, url: String, budgetMs: Long = WORKER_FETCH_BUDGET_MS, renderPath: Boolean = false,
     ): WidgetFetchRecord = withContext(Dispatchers.IO) {
         if (hasSource(context, paintingId)) return@withContext record(context, WidgetFetchState.READY)
@@ -141,7 +150,7 @@ internal object WidgetImageStore {
             if (warmed.isFile && warmed.length() > 0L && warmed.renameTo(target)) {
                 pruneOthers(context, paintingId)
                 return@withContext record(context, WidgetFetchState.READY) }
-            if (warmed.isFile) runCatching { warmed.delete() }
+            if (warmed.isFile) warmed.delete()
             val candidates = CommonsImage.widgetCandidates(url, SOURCE_PX)
             val attempt = downloadCandidates(if (renderPath) renderClient else workerClient, candidates, target, budgetMs)
             when (attempt) {
@@ -188,7 +197,7 @@ internal object WidgetImageStore {
             .getOrNull()
         // A corrupt/truncated source with a non-zero length would otherwise
         // make hasSource() true forever and suppress every re-download.
-        if (decoded == null) runCatching { file.delete() }
+        if (decoded == null) file.delete()
         return decoded }
     fun sourceAspect(context: Context, paintingId: Int): Float? {
         val file = sourceFile(context, paintingId).takeIf { it.isFile && it.length() > 0L }
@@ -274,7 +283,7 @@ internal object WidgetImageStore {
             Log.w(TAG, "candidate failed: $url (${e.message})")
             return Attempt.Failure
         } finally {
-            if (!ok) runCatching { tmp.delete() } } }
+            if (!ok) tmp.delete() } }
     private fun isImage(file: File): Boolean {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.absolutePath, bounds)
@@ -284,11 +293,14 @@ internal object WidgetImageStore {
         val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) }
     private fun pruneOthers(context: Context, keepPaintingId: Int) {
-        val now = System.currentTimeMillis()
-        runCatching {
+        val now = context.appClock().millis()
+        try {
             dir(context).listFiles()?.forEach { file ->
                 if (!keepWidgetCacheFile(file.name, now - file.lastModified(), keepPaintingId)) {
-                    file.delete() } } } }
+                    file.delete() } }
+        } catch (_: Exception) {
+            // Stale crops only cost disk until the next prune.
+        } }
     private const val TAG = "WidgetImageStore"
     private const val FETCH_PREFS = "widget_fetch"
     private const val KEY_STATE = "state"

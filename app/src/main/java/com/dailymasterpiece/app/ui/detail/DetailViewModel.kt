@@ -9,6 +9,7 @@ import com.dailymasterpiece.app.data.repo.ArtworkRepository
 import com.dailymasterpiece.app.data.repo.FavoritesRepository
 import com.dailymasterpiece.app.data.repo.PaintingSource
 import com.dailymasterpiece.app.data.repo.PoemSource
+import com.dailymasterpiece.app.runCatchingCancellable
 import com.dailymasterpiece.app.ui.theme.ThemeColors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -34,8 +35,8 @@ class DetailViewModel( private val paintings: PaintingSource, private val poems:
             if (p == null) {
                 _state.value = DetailUiState(loaded = true)
                 return@launch }
-            val poem = runCatching { poems.byIndex(id) }.getOrNull()
-            val saved = runCatching { favorites.isSaved(id) }.getOrDefault(false)
+            val poem = runCatchingCancellable { poems.byIndex(id) }.getOrNull()
+            val saved = runCatchingCancellable { favorites.isSaved(id) }.getOrDefault(false)
             _state.value = DetailUiState(painting = p, poem = poem, saved = saved, loaded = true)
         } catch (e: CancellationException) {
             throw e

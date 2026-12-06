@@ -37,7 +37,8 @@ import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import com.dailymasterpiece.app.data.cache.ImageCacheStore
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-class AppContainer(app: Application, val appScope: CoroutineScope) {
+import java.time.Clock
+class AppContainer(app: Application, val appScope: CoroutineScope, val clock: Clock = Clock.systemDefaultZone()) {
     private val applicationContext: Context = app.applicationContext
     val db: AppDatabase by lazy { AppDatabase.get(applicationContext) }
     val settings: SettingsRepository by lazy { SettingsRepository(applicationContext) }
@@ -45,8 +46,8 @@ class AppContainer(app: Application, val appScope: CoroutineScope) {
     val poemSource by lazy { RoomPoemSource(db.poemDao()) }
     val historySource by lazy { RoomHistorySource(db.historyDao()) }
     val seedReady = CompletableDeferred<Unit>()
-    val dailyRepository: DailyRepository by lazy { DailyRepository(paintingSource, poemSource, historySource, seedReady) }
-    val favorites: FavoritesRepository by lazy { FavoritesRepository(paintingSource, db.favoriteDao()) }
+    val dailyRepository: DailyRepository by lazy { DailyRepository(paintingSource, poemSource, historySource, seedReady, clock = clock) }
+    val favorites: FavoritesRepository by lazy { FavoritesRepository(paintingSource, db.favoriteDao(), clock = clock) }
     private val mediaStoreSaver: MediaStoreSaver by lazy { MediaStoreSaver(applicationContext) }
     val artworkRepository: ArtworkRepository by lazy {
         ArtworkRepository(paintingSource, FlowQualitySource(settings), mediaStoreSaver) }
@@ -54,7 +55,7 @@ class AppContainer(app: Application, val appScope: CoroutineScope) {
         ExploreRepository( NetModule.clevelandApi, db.exploreDao(), MetModule.api, MetMirror.fromAssets(applicationContext), VaModule.api, RijksModule.api, GettyModule.api, SmkModule.api, DpmModule.api,
             NgaIndex.fromAssets(applicationContext), SmithsonianModule.api, MiaModule.api, TretyakovModule.api, LuxModule.api, NationalmuseumIndex.fromAssets(applicationContext), FamousIndex.fromAssets(applicationContext),
             collections = collections, paintings = paintingSource, seedReady = seedReady,
-            yaleIndex = YaleIndex.fromAssets(applicationContext)
+            yaleIndex = YaleIndex.fromAssets(applicationContext), clock = clock
         ) }
     val collections: CollectionIndex by lazy { CollectionIndex.fromAssets(applicationContext) }
     val dailyImages: DailyImageCache by lazy {
@@ -62,10 +63,12 @@ class AppContainer(app: Application, val appScope: CoroutineScope) {
         ) }
     val exhibitionImages: ExhibitionImageCache by lazy {
         ExhibitionImageCache(
-            directory = java.io.File(applicationContext.cacheDir, "exhibitions/v${ExhibitionImageCache.CACHE_VERSION}"), client = NetModule.shared, scope = appScope, covers = BundledCovers.fromAssets(applicationContext)
+            directory = java.io.File(applicationContext.cacheDir, "exhibitions/v${ExhibitionImageCache.CACHE_VERSION}"), client = NetModule.shared, scope = appScope, covers = BundledCovers.fromAssets(applicationContext),
+            clock = clock
         ) }
     val imageCacheStore: ImageCacheStore by lazy { ImageCacheStore(applicationContext, exhibitionImages) }
+    val siConfigured: Boolean get() = SmithsonianModule.isConfigured
     val mediaStoreDownloader: Downloader by lazy { mediaStoreSaver }
     val cardSaver: CardSaver by lazy { mediaStoreSaver }
     val shareComposer: com.dailymasterpiece.app.ui.detail.ShareComposer by lazy {
-        com.dailymasterpiece.app.ui.detail.ShareComposer(applicationContext) } }
+        com.dailymasterpiece.app.ui.detail.ShareComposer(applicationContext, NetModule.shared, clock) } }

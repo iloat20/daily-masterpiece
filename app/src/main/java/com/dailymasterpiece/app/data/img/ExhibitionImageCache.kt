@@ -8,6 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -17,10 +18,11 @@ import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
 import java.security.MessageDigest
+import java.time.Clock
 import java.util.concurrent.ConcurrentHashMap
 class ExhibitionImageCache( private val directory: File, private val client: OkHttpClient, private val scope: CoroutineScope, private val io: CoroutineDispatcher = Dispatchers.IO,
     private val covers: BundledCovers = BundledCovers.EMPTY, private val cacheWidth: Int = CACHE_WIDTH, private val maxTotalBytes: Long = MAX_TOTAL_BYTES, private val maxFiles: Int = MAX_FILES,
-    private val cacheRoot: String = "exhibitions"
+    private val cacheRoot: String = "exhibitions", private val clock: Clock = Clock.systemDefaultZone()
 ) {
     data class Status( val metered: Boolean = true, val cached: Int = 0, val total: Int = 0
     ) {
@@ -45,6 +47,9 @@ class ExhibitionImageCache( private val directory: File, private val client: OkH
     private val gate = Semaphore(PARALLEL)
     @Volatile
     private var notifyScheduled = false
+    @Volatile
+    private var statusScheduled = false
+    private var statusGeneration = 0
     init {
         scope.launch(io) {
             indexExisting()
@@ -120,11 +125,21 @@ class ExhibitionImageCache( private val directory: File, private val client: OkH
             scheduled.clear()
             inFlight.clear() }
         indexed = true
-        runCatching {
+        try {
             directory.deleteRecursively()
-            directory.mkdirs() }
+            directory.mkdirs()
+        } catch (_: Exception) {
+            // A cache directory we cannot delete is still a valid empty cache:
+            // `ready`/`absent` were cleared above, so nothing stale is served.
+        }
         _revision.value = _revision.value + 1
-        _status.value = Status(metered = metered) }
+        _status.value = Status(metered = metered)
+        // A coalesced pass may still be in flight with the pre-clear plan, so
+        // bump the generation: that pass sees the mismatch and drops its result.
+        // The pass itself is re-armed unconditionally — otherwise a still-running
+        // one would swallow this call and the cleared status would never refresh.
+        val generation = synchronized(this) { ++statusGeneration }
+        scope.launch(io) { runStatusPass(generation) } }
     fun setMetered(value: Boolean) {
         if (metered == value) return
         metered = value
@@ -146,11 +161,13 @@ class ExhibitionImageCache( private val directory: File, private val client: OkH
         coroutineScope {
             fresh.forEach { url ->
                 launch {
-                    gate.withPermit {
-                        try {
-                            fetch(url)
-                        } finally {
-                            scheduled.remove(key(url)) } } } } } }
+                    val id = key(url)
+                    // The permit is released by the job's completion handler, not by
+                    // a `finally` inside the body: a child cancelled before it ever
+                    // starts never runs its body, so a `finally` would leave the key
+                    // in `scheduled` forever and that image would never warm again.
+                    coroutineContext.job.invokeOnCompletion { scheduled.remove(id) }
+                    gate.withPermit { fetch(url) } } } } }
     private suspend fun fetch(originalUrl: String) {
         if (metered) return
         val generation = clearGeneration
@@ -199,7 +216,7 @@ class ExhibitionImageCache( private val directory: File, private val client: OkH
                 if (generation != clearGeneration) {
                     final.delete()
                     return false }
-                final.setLastModified(System.currentTimeMillis())
+                final.setLastModified(clock.millis())
                 ready[id] = final
                 absent.remove(id)
                 return true }
@@ -219,10 +236,24 @@ class ExhibitionImageCache( private val directory: File, private val client: OkH
             _revision.value = _revision.value + 1
             refreshStatus() } }
     private fun refreshStatus() {
-        scope.launch(io) {
+        // A status pass stats every desired URL, so coalesce bursts: warm() and
+        // setMetered() can both fire in the same frame (and the network callback
+        // can flip repeatedly while a link settles), and stacking passes on the
+        // IO dispatcher only makes the UI read a stale count later.
+        val generation = synchronized(this) {
+            if (statusScheduled) return
+            statusScheduled = true
+            statusGeneration }
+        scope.launch(io) { runStatusPass(generation) } }
+    private suspend fun runStatusPass(generation: Int) {
+        try {
             val snapshot = synchronized(lock) { desired.toList() }
             val done = snapshot.count { cached(it) != null }
-            _status.value = Status(metered = metered, cached = done, total = snapshot.size) } }
+            val current = synchronized(this) { statusGeneration }
+            if (current == generation) {
+                _status.value = Status(metered = metered, cached = done, total = snapshot.size) }
+        } finally {
+            synchronized(this) { statusScheduled = false } } }
     private fun trim() {
         val files = directory.listFiles()?.filter { f ->
             f.isFile && EXTENSIONS.any { f.name.endsWith(it) }
@@ -237,18 +268,24 @@ class ExhibitionImageCache( private val directory: File, private val client: OkH
                 total -= size
                 count-- } } }
     private fun cleanTmp() {
-        runCatching {
+        try {
             directory.listFiles()
                 ?.filter { it.isFile && it.name.endsWith(".tmp") }
-                ?.forEach { runCatching { it.delete() } } } }
+                ?.forEach { it.delete() }
+        } catch (_: Exception) {
+            // Leftover .tmp files are bounded by the next trim(); never fatal.
+        } }
     private fun pruneOldVersions() {
         val root = directory.parentFile ?: return
         if (root.name != cacheRoot) return
-        runCatching {
+        try {
             root.listFiles()
                 ?.filter { f ->
                     f.isDirectory && VERSION_FOLDER.matches(f.name) && f.name != directory.name }
-                ?.forEach { f -> runCatching { f.deleteRecursively() } } } }
+                ?.forEach { f -> f.deleteRecursively() }
+        } catch (_: Exception) {
+            // Old-version folders only cost disk; a later pass retries.
+        } }
     data class WarmPlan(val priority: List<String>, val rest: List<String>)
     companion object {
         const val CACHE_VERSION = 3

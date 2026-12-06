@@ -75,5 +75,5 @@ class DailyRepository( private val paintings: PaintingSource, private val poems:
     suspend fun allImageUrls(): List<String> = withContext(computeDispatcher) {
         seedReady.await()
         snapshot()?.paintings?.map { it.commonsUrl }?.distinct().orEmpty() }
-    suspend fun markViewed(epochDay: Long, paintingId: Int) = history.upsert(DailyHistory(epochDay, paintingId, System.currentTimeMillis()))
+    suspend fun markViewed(epochDay: Long, paintingId: Int) = history.upsert(DailyHistory(epochDay, paintingId, clock.millis()))
     suspend fun history(): List<DailyHistory> = history.all() }
