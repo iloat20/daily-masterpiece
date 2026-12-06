@@ -10,7 +10,7 @@
 ## 下载
 
 - 当前版本 APK：[DailyMasterpiece-v2.16.7-arm64.apk](releases/DailyMasterpiece-v2.16.7-arm64.apk)（arm64-v8a，Android 8.0+）
-- SHA-256：`ebde60c58765b60621338274a7805331f0e1185097c2cc6a048b716ad66a04ef`
+- SHA-256：`99af1cd350378c952e3648fd65c8dfecb9d690c7e639832f347b0d6272dbe412`
 - 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.16.7-arm64.apk`。
 
 ## 功能
@@ -45,14 +45,14 @@
 
 ## 数据来源
 
-每日推荐共 365 幅，来自九家机构（SMK 25 幅图片域此前曾超时，2026-12 已恢复），**按流派配额重新策展**（`scripts/seed_canon.mjs` + `scripts/build_curated_seed.mjs`，每年重跑一次）。策展规则不是「凑名画」：24 个流派块各有自己的名额，每位画家只取代表作且全年最多 4 件（莫奈、梵高各 4 件，其余至多 3 件），**佚名 0 件**——旧数据里同一画家十几幅、大量「佚名」的问题由此消失。名画与冷门佳作并置：库因吉的《第聂伯河上的月夜》、萨夫拉索夫的《白嘴鸦归来》这类在本国极重要、在中文世界少有人提的作品，与莫奈、梵高同样排进 365 天。2.10 起，13 个「同一画家在国家美术馆还有第二件」的冗余槽被等量替换为丹麦国立美术馆（SMK）的黄金时代真迹；2.12 再接五批：12 件 SMK（本茨两件学院写生、扎尔特曼三件、安切尔夫妇三件、达尔斯高、维尔梅伦、斯科夫高）并把「1870–1905 的丹麦」单独立为 `丹麦现实主义` 块，8 件 Getty 油画（伦勃朗《劫掠欧罗巴》、鲁本斯《卡吕冬的野猪狩猎》、马奈《春天》等），4 件 V&A 油画（罗塞蒂《白日梦》、兰西尔《老牧羊人的首席哀悼者》、博宁顿《莫拉尔广场》、康斯特布尔《水闸》油彩草图），6 件特列季亚科夫（列宾《不期而至》、克拉姆斯柯依《无名女郎》、苏里科夫《女贵族莫洛佐娃》、瓦斯涅佐夫《三勇士》、弗鲁贝尔《天鹅公主》、库斯托季耶夫《莫斯科的食肆》），10 件荷兰国立（伦勃朗《夜巡》《犹太新娘》、维米尔《倒牛奶的女仆》《代尔夫特小街》、哈尔斯《快乐的酒徒》、斯蒂恩《快乐的一家》、雷斯达尔《有瀑布的风景》、阿弗坎普《冬季滑冰》、特博尔赫《求爱对话》、范·德·维尔德《炮击》）。五批都只换不扩容，所以 365 与配诗句数的一比一契约原样保留，NGA 占比从 54% 降到 43.0%。365 段解读互不重复（108–322 字），每件的第二段讲创作与流传：其中 322 条据馆方公开文本改写（NGA 157、克利夫兰 89、Getty 26、SMK 25、荷兰国立 10、V&A 9、特列季亚科夫 6，均标明来源与权利，不是馆方官方译文），其余 43 条因缺少可核实文本，改用项目原创的题材与技法提示。年代统一中文化（`early 1640s` → `1640 年代初`、`winter 1905–6, printed 1913` → `1905–1906（1913 年印制）`）。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，Getty 作品说明为 CC BY 4.0，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
+每日推荐共 365 幅，来自九家机构（SMK 25 幅图片域此前曾超时，2026-12 已恢复），**按流派配额重新策展**（`scripts/seed_canon.mjs` + `scripts/build_curated_seed.mjs`，每年重跑一次）。策展规则不是「凑名画」：24 个展出流派块各有自己的名额，每位画家只取代表作且全年最多 4 件（莫奈、梵高各 4 件，其余至多 3 件），**佚名 0 件**——旧数据里同一画家十几幅、大量「佚名」的问题由此消失。名画与冷门佳作并置：库因吉的《第聂伯河上的月夜》、萨夫拉索夫的《白嘴鸦归来》这类在本国极重要、在中文世界少有人提的作品，与莫奈、梵高同样排进 365 天。2.10 起，13 个「同一画家在国家美术馆还有第二件」的冗余槽被等量替换为丹麦国立美术馆（SMK）的黄金时代真迹；2.12 再接五批：12 件 SMK（本茨两件学院写生、扎尔特曼三件、安切尔夫妇三件、达尔斯高、维尔梅伦、斯科夫高）并把「1870–1905 的丹麦」单独立为 `丹麦现实主义` 块，8 件 Getty 油画（伦勃朗《劫掠欧罗巴》、鲁本斯《卡吕冬的野猪狩猎》、马奈《春天》等），4 件 V&A 油画（罗塞蒂《白日梦》、兰西尔《老牧羊人的首席哀悼者》、博宁顿《莫拉尔广场》、康斯特布尔《水闸》油彩草图），6 件特列季亚科夫（列宾《不期而至》、克拉姆斯柯依《无名女郎》、苏里科夫《女贵族莫洛佐娃》、瓦斯涅佐夫《三勇士》、弗鲁贝尔《天鹅公主》、库斯托季耶夫《莫斯科的食肆》），10 件荷兰国立（伦勃朗《夜巡》《犹太新娘》、维米尔《倒牛奶的女仆》《代尔夫特小街》、哈尔斯《快乐的酒徒》、斯蒂恩《快乐的一家》、雷斯达尔《有瀑布的风景》、阿弗坎普《冬季滑冰》、特博尔赫《求爱对话》、范·德·维尔德《炮击》）。五批都只换不扩容，所以 365 与配诗句数的一比一契约原样保留，NGA 占比从 54% 降到 43.0%。365 段解读互不重复（108–322 字），每件的第二段讲创作与流传：其中 322 条据馆方公开文本改写（NGA 157、克利夫兰 89、Getty 26、SMK 25、荷兰国立 10、V&A 9、特列季亚科夫 6，均标明来源与权利，不是馆方官方译文），其余 43 条因缺少可核实文本，改用项目原创的题材与技法提示。年代统一中文化（`early 1640s` → `1640 年代初`、`winter 1905–6, printed 1913` → `1905–1906（1913 年印制）`）。图像权利状态**并不一致**：多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权，Getty 作品说明为 CC BY 4.0，逐馆说明与条款链接见 [NOTICE.md](NOTICE.md)。
 
 | 机构 | 数量 | 接口 |
 |---|---|---|
 | 华盛顿国家美术馆 | 157 | GitHub `NationalGalleryOfArt/opendata`（CC0）离线索引 |
 | 克利夫兰艺术博物馆 | 95 | `openaccess-api.clevelandart.org`（CC0） |
 | 盖蒂博物馆 | 26 | `www.getty.edu/art/collection/api/search`（未公开文档的 JSON 检索）+ IIIF manifest |
-| 丹麦国立美术馆（SMK） | 25 | `api.smk.dk/api/v1/art/search` + `iip.smk.dk` IIIF（2026-11-28 图片域 30s 超时；仅每日轮播残留，待轮换） |
+| 丹麦国立美术馆（SMK） | 25 | `api.smk.dk/api/v1/art/search` + `iip-thumb.smk.dk` IIIF（原 `iip.smk.dk` 30s 超时，2.16.2 起统一改写缩略图主机） |
 | 特列季亚科夫画廊 | 23 | `my.tretyakov.ru`（非正式接口；图片走 `cdn.tretyakov.ru` 的 `pictureBig`） |
 | 维多利亚与阿尔伯特博物馆 | 12 | `api.vam.ac.uk/v2`（1930 年前作品；图片走 `framemark.vam.ac.uk` IIIF） |
 | 大都会艺术博物馆 | 6 | `collectionapi.metmuseum.org`（对象 JSON + 同域图片端点） |
@@ -94,7 +94,7 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 |---|---|---|
 | SMK | 元数据 `api.smk.dk` 200；`iip.smk.dk` 仍慢，`iip-thumb.smk.dk` 同 id 可用且支持到 `!2400,2400` | 2.16.2 起 `CommonsImage.isSmkUrl` 统一改写缩略图主机；每日 25 件 + 探索展厅 |
 | 耶鲁（YCBA / YUAG） | `lux.collections.yale.edu/api/search/item` 返回 **202 + text/html + 空 body**，`x-amzn-waf-action: challenge`；备用 `lux.collections.yale.edu` 同样不可用 | 2.16.2 起以 24 件随包 `yale_24.json` IIIF 索引兜底；运行时仍先试 Lux，失败才回落 |
-| 史密森尼 | `api.si.edu` 带 Key 返回 200（4,904 幅有图绘画）；`ids.si.edu` 的 `max=800` 仍偏慢 | 仅在配置 `SI_API_KEY` 时进入 `Wings` / 门排 / 全馆检索；缺 Key 时自动隐藏 |
+| 史密森尼 | `api.si.edu` 带 Key 返回 200（4,904 幅有图绘画）；`ids.si.edu` 的 `max=800` 仍偏慢 | 配置 `SI_API_KEY` 时进入门排并启用实时检索；`Wings` 注册表与无 Key 缓存结果保留，只隐藏入口 |
 | 大都会 | v1.1 检索 200（2,079 件高亮，100 IDs/页）、对象 200、`…/iiif/436535/main-image` 200 / 231,728 bytes | 重新挂载，代码沿用既有 `refreshMet` / `searchMet` |
 | 瑞典国立 | 对象页 200（`__NEXT_DATA__` 可取标题/作者/IIIF）；`…/full/!800,800/0/default.jpg` 200，`full/full` 1000px；`!1200` 返回 501 | 新增随包索引 187 幅 PD 油画 |
 | 芝加哥艺术博物馆 | `api.artic.edu` / `www.artic.edu/iiif` 仍 403（换 UA、`AIC-User-Agent` 无效） | 仍不接入 |
@@ -285,7 +285,7 @@ python scripts/build_nationalmuseum_index.py # 由已保存的 nmpaint.html 重�
 
 `scripts/seed.mjs` 是这套管线的唯一入口，它只做转调，不复制逻辑：`build` → `build_curated_seed.mjs`、`verify` → `verify_seed.mjs` / `verify_all.mjs`、`rebalance` → `rebalance_seed.mjs`、`add` → `apply_swaps.mjs`。加**新来源**必须走 `add`，因为只有 `apply_swaps.mjs` 会在写盘前逐张校验图片魔数/字节数，并守「365 不扩容、画家不整位消失、流派块不留 1 件」这些不变量。
 
-重建日推一律走 `build_curated_seed.mjs`，它的输入是 `seed_canon.mjs` 里 22 个流派块的策展清单（每条 `[artistEn, 中文名, 标题提示, 来源, 年份?]`，来源取 `seed|nga|cle|va|tre`）。它把每条候选解析成真实馆藏条目、**在解析时就校验图片可达并量出 JPEG 宽高**；注意它量的是候选里那条 URL 的尺寸——对八个馆来说那就是 800px 展示图，所以量完还要跑 `measure_master_dims.py --write` 换成母版像素（2.5 起这条已成为固定两步，323 条 `imageWidth/imageHeight` 就是这一步纠正的）。`scripts/image_dims.json` 是全局尺寸缓存，`scripts/tretyakov_dims.json` 是那 18 张慢速量出来的俄国图尺寸，靠它们重建从 10 分钟降到约 1 分钟。
+重建日推一律走 `build_curated_seed.mjs`，它的输入是 `seed_canon.mjs` 里 22 个基础流派块的策展清单（每条 `[artistEn, 中文名, 标题提示, 来源, 年份?]`，来源取 `seed|nga|cle|va|tre`；丹麦两批补件由 `rebalance_seed.mjs` 追加，最终数据为 24 个展出流派）。它把每条候选解析成真实馆藏条目、**在解析时就校验图片可达并量出 JPEG 宽高**；注意它量的是候选里那条 URL 的尺寸——对八个馆来说那就是 800px 展示图，所以量完还要跑 `measure_master_dims.py --write` 换成母版像素（2.5 起这条已成为固定两步，323 条 `imageWidth/imageHeight` 就是这一步纠正的）。`scripts/image_dims.json` 是全局尺寸缓存，`scripts/tretyakov_dims.json` 是那 18 张慢速量出来的俄国图尺寸，靠它们重建从 10 分钟降到约 1 分钟。
 
 特展构建细节见上文「每月特展 · 数据管道」：`build_thematic_collections.mjs` 是唯一入口，输入两份随包数据、输出 12 个主题展的裸数组。
 
@@ -312,12 +312,12 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
   - 大都会：元数据 200，`images.metmuseum.org` 握手被重置（ECONNRESET），该域图片不可取；每日 6 幅与探索页展厅均改走 `collectionapi.metmuseum.org` 同域端点（实测 6/6 为 200），2026-11-28 已重新挂载；
   - 芝加哥艺术博物馆：`api.artic.edu` 与 `www.artic.edu/iiif` 均返回 Cloudflare 403（换 UA、Referer、HTTP/1.1 均无效），暂不可接入；
   - 第二轮候选（全部不可接入）：**惠特尼**接口匿名可用（27,438 件、图片域 `whitneymedia.org` 可达），但 API **没有任何版权字段**，抽样里明确在版权期的作品（利希滕斯坦等）连 © 都不写，无法机器筛出公版——其强项恰是 20 世纪美国现代艺术，为守住“公共领域绘画”的定位而不接入；**MoMA** 需申请 Key（无 Key 一律 404）；**SFMOMA** 的三个 API 域名 DNS 已全部失效（接口下线）；**普林斯顿** 藏品站重建后旧 API 路径全部 404/403，页面为 JS 壳无接口线索；**沃尔特斯** `api.thewalters.org` 对浏览器 UA 也返回 Cloudflare 403。第三轮候选同样全部出局：**巴黎博物馆联盟** GraphQL 端点 403（需申请 token）；**泰特** GitHub 元数据集（CC0）仍在，但**不含图片**（泰特图像本体受版权限制），对图片优先的应用无意义；**芬兰国家美术馆** `api.fng.fi` DNS 失效、v1 端点 403（需 GitHub 申请 Key）；**挪威国家博物馆** V1 已退役、V2 未上线，DigitaltMuseum 接口 404 且多为 CC BY-NC-ND；**阿尔贝蒂娜** 未发现公开 API（藏品页路径均 404）；**Europeana** 需免费 Key（`api2demo` 仅限测试），且作为聚合器图片分散在各机构服务器，接入前必须按 `edm:rights` 只留 CC0 并逐域验证图片可达。**哈佛艺术博物馆**（第四轮，待 Key）：元数据 API 401（需免费 Key，官网表单申请、邮件发放）；真正的图片域是 `images.harvardartmuseums.org`（IIIF，`ids.…` 那个域不存在），图片由 CloudFront 签名 Cookie 保护——从任意 `harvardartmuseums.org` 页面取 `CloudFront-Policy/Signature/Key-Pair-Id` 三枚 Cookie（`domain=.harvardartmuseums.org`、`Max-Age=3600`）后图片即 200，已实测。`imagepermissionlevel=0` 可筛公版；IIIF manifest 匿名可读但内嵌图片同样要签名。**结论：拿到 Key 即可接**，实现需带"Cookie 过期自动重取"的图片拦截器。另外：荷兰国立官方 Search API **需要 Key**（匿名不可用，匿名 Linked Art 端点的 `q/text/search/query` 参数全部 400，因此第 III 展厅维持"仅浏览"）。
-  - 史密森尼：2026-11-28 实测 `ids.si.edu` 的 800px 图要 30s、`_thumb` 仅 10KB，清晰度与耗时都不达门禁，已从探索页撤下。Key 与 `SmithsonianModule` 保留供将来恢复，但 `Wings` 不再挂载；没有 Key 的旧构建也无需再担心空房间。
+  - 史密森尼：2026-11-28 实测 `ids.si.edu` 的 800px 图要 30s、`_thumb` 仅 10KB，清晰度与耗时都不达门禁，已从探索页门排撤下。Key 与 `SmithsonianModule` 保留供将来恢复；`Wings` 注册表与全馆检索仍保留 `SOURCE_SI`，无 Key 时只使用缓存结果并隐藏入口，不会出现空房间。
 - 荷兰国立的 Linked Art 检索拒绝 `q` 参数，该展厅只可浏览，搜索时在已取回的浏览池内本地过滤；特列季亚科夫同理（其 `q`/`author` 参数会被存进 filter 但查询逻辑从不使用，靠响应 `debug` 字段回显确认），且 `my.tretyakov.ru` 属非正式接口，无官方稳定性保证。
 - **明尼阿波利斯（Mia）**：`search.artsmia.org/{query}` 匿名 Elasticsearch，查询词是路径段；响应不带图片链接，需用 `Cache_Location` + `Primary_RenditionNumber` 拼 `img.artsmia.org/web_objects_cache/...`（`_400.jpg` 网格 / `_full.jpg` 原图，实测可达）。每条查询客户端过滤 `public_access=1 + image=valid + rights_type="Public Domain"`（`painting` 检索前 200 条里仅约 138 条满足）。
 - **普希金博物馆（可选后续）**：官方 `pushkinmuseum.art/json/masterpieces.json` 可用（97 件杰作、55 幅绘画、双语字段、图片实测 200），量小，可按 NGA 模式做随包离线索引；文化部平台 opendata.mkrf.ru 直连超时，izi.Travel（导览）、PRO.Культура（活动，需 apiKey）、rusmuseumvrm（无 API）、冬宫（无公开 API）均不符合馆藏图片需求。
 - NGA 展厅是随包快照（2,916 幅），不是实时馆藏；新增作品需重跑脚本并重新打包。4,455 件绘画中仅 2,916 件有开放主图，标题与作者保留英文原文。
-- **耶鲁 Lux 的版权解析（历史问题，代码保留但已不挂载）**：旧的 10 月「英国水彩与透纳」月展曾因构建机静默丢弃全部候选，改用克利夫兰「纸上作品」替代展。根因不是 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement`，旧解析器只查顶层。当时的构建脚本改为全文查找（脚本已删除，并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。2026-11-28 起 Lux 返回 `202 + x-amzn-waf-action: challenge`，`Wings` 不再挂载耶鲁；解析代码与测试保留，供接口恢复时重新启用。
+- **耶鲁 Lux 的版权解析（历史问题，Lux 接口保留但不再挂载）**：旧的 10 月「英国水彩与透纳」月展曾因构建机静默丢弃全部候选，改用克利夫兰「纸上作品」替代展。根因不是 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement`，旧解析器只查顶层。当时的构建脚本改为全文查找（脚本已删除，并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。2026-11-28 起 Lux 返回 `202 + x-amzn-waf-action: challenge`，`Wings` 与门排改用随包 24 件索引；解析代码与测试保留，供接口恢复时重新启用。
 - **Wikimedia Commons 图源（现已退出数据链路）**：旧的 11 月「名作的源头」与早年的 Met 每日画作都依赖 Commons。`Special:FilePath` 只是到 `upload.wikimedia.org` 的 302，主站被阻断时连重定向都拿不到；`CommonsImage` 因此改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图，并给出「CDN 缩略图 → FilePath → 原图」回退链。主题特展与每日轮播现在都**不含任何 Commons URL**，`met_mirror.json` 与相关代码只为已撤下的大都会展厅保留，日常路径不再经过它。
 - **每日画作离线缓存**：`DailyImageCache` 把 365 幅每日画作预先下载到 `noBackupFilesDir/daily/v1/`，按 960px 存盘、单张上限 4MB，总量 140MB / 400 文件封顶；只在非计费网络预热，今日 / 昨日 / 明日优先，再排其余全年。`TodayScreen` 的挂画框先读本地文件，因此飞行模式也能打开已缓存的当天画作；首次安装、清除应用数据或从未连 Wi-Fi 时仍需要一次网络。首页小组件也优先复用这份 960px 文件，源图与裁切落在 `noBackupFilesDir/widget`，不再单独维护一份易被系统回收的 `cacheDir` 缓存。查看大图 / 下载原图不写入这份缓存。
 - **特展预缓存需要 Wi-Fi，只有封面随包**：`collections.json` 只有 URL，592 幅 640px 展墙图首次启动后在非计费网络下用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v3/`。首次冷启动、清过缓存、全程移动数据或完全离线时，本地文件尚未落盘，UI 会回退到网络候选链；**43 张随包封面在此刻接管**，特展条不再是空的，但看不清细节——那是 256px 占位图，不是正式展墙。只有克利夫兰的 5 格没有占位，仍靠网络。**博物馆入口的 13 张 360px 门图不在此列，它们始终由资源直接解码，不依赖 Wi-Fi 预热（门排显示其中 12 张）**。缓存总量 140MB / 700 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。查看详情 / 缩放 / 下载的高清大图始终走网络，不写入缓存。

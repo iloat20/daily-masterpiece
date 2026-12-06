@@ -7,7 +7,7 @@
 
 ## 一、仓库里的图像：43 张低清封面 + 13 张博物馆门图 + 其余全是 JSON
 
-`app/src/main/assets/` 下的数据文件都是 JSON；仓库里的位图是 **`covers/` 里的 43 张 256px 封面**（合计约 802 KB，`scripts/build_cover_thumbnails.mjs` 生成），用于让特展条在首次启动、未连 Wi-Fi 时也有画面；另有 **`res/drawable-nodpi/museum_*.webp` 13 张 360px 博物馆门图**（约 228 KB，`scripts/build_museum_doors.py` 生成），十三家馆各一张，用于让门排首帧就有画面。内容门槛只隐藏入口，不删除门图：门排当前显示 12 扇，Nationalmuseum 的图仍随包保留在注册表中，供未来复核与署名，不删除版权声明。它们都是低清入口/占位图，真正的 640px 展墙图仍在运行时下载。
+`app/src/main/assets/` 下的数据文件都是 JSON；仓库里的位图是 **`covers/` 里的 43 张 256px 封面**（合计约 316 KB，`scripts/build_cover_thumbnails.mjs` 生成），用于让特展条在首次启动、未连 Wi-Fi 时也有画面；另有 **`res/drawable-nodpi/museum_*.webp` 13 张 360px 博物馆门图**（约 228 KB，`scripts/build_museum_doors.py` 生成），十三家馆各一张，用于让门排首帧就有画面。内容门槛只隐藏入口，不删除门图：门排当前显示 12 扇，Nationalmuseum 的图仍随包保留在注册表中，供未来复核与署名，不删除版权声明。它们都是低清入口/占位图，真正的 640px 展墙图仍在运行时下载。
 
 | 文件 | 条数 | 内容 |
 |---|---|---|
@@ -19,7 +19,7 @@
 | `yale_24.json` | 24 | 耶鲁英国艺术中心（YCBA）24 件公有领域油画索引（id / 标题 / 作者 / 800px 与 2400px IIIF URL），LUX 被 WAF 拦截时兜底 |
 | `famous_24.json` | 191 | 探索页九馆首屏策展名作（Cleveland / V&A / Getty / NGA / DPM / Mia 各 24，特列季亚科夫 23，Rijks 18，Met 6；标题 / 作者 / 图片 URL），不足 24 的 Met/Rijks 由馆方高亮实时补足 |
 | `met_mirror.json` | 6 | 大都会名作指向 Wikimedia Commons 同名公版扫描件的兜底记录 |
-| `covers/*.jpg` | 43 | 12 个特展的封面低清版（256px），能取到 256px 档的馆都有 |
+| `covers/*.webp` | 43 | 12 个特展的封面低清版（256px），能取到 256px 档的馆都有 |
 | `res/drawable-nodpi/museum_*.webp` | 13 | 十三家馆门图（360px），门排显示 12 扇；按下表逐馆署名 |
 
 随包封面说明：本项目**不用于商业用途，仅供个人学习**，页面上仍逐馆标注来源，但未就随包低清封面向馆方单独取得授权。**故宫两张封面的版权归故宫博物院**，仅作个人研习使用；**特列季亚科夫与克利夫兰**没有进入随包封面。高清原图一律不随包，仍在查看详情 / 下载时按需联网。
@@ -101,7 +101,7 @@
 | `nationalmuseum_paintings.json` | 瑞典国立博物馆对象页的公开元数据 | 仅收 **PD**（Public Domain Mark）油画；不包含 CC BY-SA 摄影图，避免漏署名 |
 | `yale_24.json` | 耶鲁英国艺术中心（YCBA）IIIF manifest 的公开元数据 | 24 件**公有领域**油画；图像走 `images.collections.yale.edu` 的 800/2400px IIIF |
 | `met_mirror.json` | Wikimedia Commons 公版扫描件 | 公有领域；仅为图片域不可达时的兜底 |
-| `covers/*.jpg` | NGA / V&A / Getty / 故宫 等馆藏的 256px 缩略图 | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0）；**故宫两张为馆方版权**，仅个人非商业使用 |
+| `covers/*.webp` | NGA / V&A / Getty / 故宫 等馆藏的 256px 缩略图 | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0）；**故宫两张为馆方版权**，仅个人非商业使用 |
 | `res/drawable-nodpi/museum_*.webp` | 十三家馆各一件代表作，360px 缩略图（见第一节表；门排显示 12 扇） | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0）；**故宫与特列季亚科夫为馆方版权**，仅个人研习 / 非商业使用 |
 
 再分发时请保留本文件与各馆署名。故宫与特列季亚科夫两馆的条目**不在开放许可范围内**，若要公开发布或商业使用，请自行取得馆方授权或删除这两馆条目。

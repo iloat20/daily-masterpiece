@@ -14,4 +14,3 @@ keystore/
 *.apk
 releases/*.apk
 !releases/DailyMasterpiece-v2.16.7-arm64.apk
-t_p2.json
