@@ -37,6 +37,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Agent text policy
+        run: python3 scripts/agent/audit_agent_text.py
+
       - name: Unit tests and lint
         run: |
           chmod +x gradlew
