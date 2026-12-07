@@ -1,6 +1,7 @@
 package com.dailymasterpiece.app
 
 import com.dailymasterpiece.app.data.repo.CollectionIndex
+import com.dailymasterpiece.app.domain.Discovery
 import com.dailymasterpiece.app.domain.Museums
 import com.dailymasterpiece.app.ui.explore.exhibitionCredit
 import kotlinx.serialization.json.Json
@@ -88,6 +89,26 @@ class MuseumsTest {
         assertEquals("公有领域图像 · Nationalmuseum", Museums.rightsForId("nationalmuseum-15121"))
         assertEquals("NATIONALMUSEUM", Museums.shortName(Museums.NATIONALMUSEUM))
         assertTrue(Museums.isOpenAccess("nationalmuseum-15121"))
+    }
+
+    @Test
+    fun whitneyAndPinakothekPrefixesResolveMuseumRightsBadgeAndLink() {
+        // Whitney: museum copyright, personal study only, links back to the object page.
+        assertEquals(Museums.WHITNEY, Museums.forId("whitney-46345"))
+        assertEquals("惠特尼美国艺术博物馆", Museums.WHITNEY)
+        assertEquals("馆方版权 · 仅个人研习", Museums.rightsForId("whitney-46345"))
+        assertFalse(Museums.isOpenAccess("whitney-46345"))
+        assertEquals("WHITNEY", Museums.shortName(Museums.WHITNEY))
+        assertEquals("https://whitney.org/collection/works/46345", Museums.sourceUrlFor("whitney-46345"))
+        assertEquals("whitney", Discovery.wingOf(Museums.WHITNEY))
+        // Pinakothek: CC BY-SA 3.0 images, attribution to the Bavarian State Painting Collections.
+        assertEquals(Museums.PINAKOTHEK, Museums.forId("pinakothek-Qlx2QpQ4Xq"))
+        assertEquals("巴伐利亚州立绘画收藏馆", Museums.PINAKOTHEK)
+        assertEquals("CC BY-SA 3.0 · 需署名 Bayerische Staatsgemäldesammlungen", Museums.rightsForId("pinakothek-Qlx2QpQ4Xq"))
+        assertTrue(Museums.isOpenAccess("pinakothek-Qlx2QpQ4Xq"))
+        assertEquals("PINAKOTHEK", Museums.shortName(Museums.PINAKOTHEK))
+        assertEquals("https://www.sammlung.pinakothek.de/en/artwork/Qlx2QpQ4Xq", Museums.sourceUrlFor("pinakothek-Qlx2QpQ4Xq"))
+        assertEquals("pinakothek", Discovery.wingOf(Museums.PINAKOTHEK))
     }
 
     @Test

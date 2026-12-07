@@ -59,7 +59,8 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
     private val yaleIndex: YaleIndex? = null, private val clock: Clock = Clock.systemDefaultZone(), private val elapsed: Elapsed = Elapsed.Default,
     private val staedelIndex: StaedelIndex? = null, private val pushkinIndex: PushkinIndex? = null,
     private val louvreIndex: LouvreIndex? = null,
-    private val nationalGalleryIndex: NationalGalleryIndex? = null
+    private val nationalGalleryIndex: NationalGalleryIndex? = null,
+    private val whitneyIndex: WhitneyIndex? = null, private val pinakothekIndex: PinakothekIndex? = null
 ) {
     /** 单调值，不是壁钟：壁钟倒退会让节流永久停摆，见 [Elapsed]。 */
     @Volatile
@@ -106,6 +107,8 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         SOURCE_LOUVRE -> louvreIndex?.browse(limit) ?: emptyList()
         SOURCE_NGL -> nationalGalleryIndex?.browse(limit) ?: emptyList()
         SOURCE_PUSHKIN -> pushkinIndex?.browse(limit) ?: emptyList()
+        SOURCE_WHITNEY -> whitneyIndex?.browse(limit) ?: emptyList()
+        SOURCE_PINAKOTHEK -> pinakothekIndex?.browse(limit) ?: emptyList()
         else -> refresh(limit) }
     private fun mergeCurated( source: String, curated: List<ExploreItem>, live: List<ExploreItem>, limit: Int
     ): List<ExploreItem> {
@@ -173,6 +176,8 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
                 SOURCE_LOUVRE -> louvreIndex?.search(term, limit) ?: emptyList()
                 SOURCE_NGL -> nationalGalleryIndex?.search(term, limit) ?: emptyList()
                 SOURCE_PUSHKIN -> pushkinIndex?.search(term, limit) ?: emptyList()
+                SOURCE_WHITNEY -> whitneyIndex?.search(term, limit) ?: emptyList()
+                SOURCE_PINAKOTHEK -> pinakothekIndex?.search(term, limit) ?: emptyList()
                 else -> searchCleveland(term, limit) }
             if (items.isEmpty()) {
                 ExploreResult(emptyList())
@@ -570,8 +575,10 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         const val SOURCE_LOUVRE = "louvre"
         const val SOURCE_NGL = "ngl"
         const val SOURCE_PUSHKIN = "pushkin"
+        const val SOURCE_WHITNEY = "whitney"
+        const val SOURCE_PINAKOTHEK = "pinakothek"
         val SEARCH_ALL_SOURCES = listOf( SOURCE_CLEVELAND, SOURCE_VA, SOURCE_RIJKS, SOURCE_GETTY, SOURCE_MET, SOURCE_TRETYAKOV, SOURCE_DPM, SOURCE_NGA, SOURCE_NATIONALMUSEUM, SOURCE_MIA,
-            SOURCE_SMK, SOURCE_SI, SOURCE_YALE, SOURCE_STAEDEL, SOURCE_LOUVRE, SOURCE_NGL, SOURCE_PUSHKIN )
+            SOURCE_SMK, SOURCE_SI, SOURCE_YALE, SOURCE_STAEDEL, SOURCE_LOUVRE, SOURCE_NGL, SOURCE_PUSHKIN, SOURCE_WHITNEY, SOURCE_PINAKOTHEK )
         private const val SEARCH_ALL_TIMEOUT_MS = 15_000L
         val PICTORIAL_TYPES = listOf("Painting", "Print", "Drawing")
         private const val VA_MAX_PAGE = 60

@@ -7,21 +7,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The National Gallery (London) catalogue clears the 500-work hall floor and
- * gets a rail door; it is registered in the switcher and resolves through the
- * global search.
+ * The National Gallery (London) owns a rail door like every registered
+ * museum; it is registered in the switcher and resolves through the global
+ * search.
  */
 class NglDoorTest {
 
     @Test
-    fun nglHasADoorAboveTheContentFloor() {
+    fun nglHasADoorWithABundledCover() {
         val door = MuseumDoors.all.single { it.wing.key == ExploreRepository.SOURCE_NGL }
 
         assertEquals(2_606, door.works)
         assertTrue("ngl door needs a bundled cover", door.cover != 0)
         assertEquals("Vincent van Gogh", door.artist)
-        assertTrue("2,606 works clears the ${MuseumDoors.MIN_WORKS}-work floor",
-            door.works >= MuseumDoors.MIN_WORKS)
 
         val visible = MuseumDoors.visible(siConfigured = false)
         assertTrue(visible.any { it.wing.key == ExploreRepository.SOURCE_NGL })

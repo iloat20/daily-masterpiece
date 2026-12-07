@@ -13,4 +13,4 @@ keystore/
 *.jks
 *.apk
 releases/*.apk
-!releases/DailyMasterpiece-v2.17.0-arm64.apk
+!releases/DailyMasterpiece-v2.18.0-arm64.apk

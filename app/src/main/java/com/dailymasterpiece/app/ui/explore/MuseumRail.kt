@@ -44,30 +44,34 @@ import com.dailymasterpiece.app.ui.theme.GoogleSans
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
 internal data class MuseumDoor( val wing: Wing, val cover: Int, val artist: String, val works: Int )
 internal object MuseumDoors {
-    const val MIN_WORKS = 500
+    // 准入不再看馆藏规模：只要馆里有画、能设门图，就进挂画墙门排。
     private val inventories = mapOf( ExploreRepository.SOURCE_CLEVELAND to 3_964, ExploreRepository.SOURCE_VA to 113_691, ExploreRepository.SOURCE_RIJKS to 5_338, ExploreRepository.SOURCE_GETTY to 6_600,
         ExploreRepository.SOURCE_MET to 61_322, ExploreRepository.SOURCE_TRETYAKOV to 1_763, ExploreRepository.SOURCE_DPM to 13_844, ExploreRepository.SOURCE_NGA to 2_916, ExploreRepository.SOURCE_NATIONALMUSEUM to 187,
         ExploreRepository.SOURCE_MIA to 3_018, ExploreRepository.SOURCE_SMK to 54_478, ExploreRepository.SOURCE_SI to 4_904, ExploreRepository.SOURCE_YALE to 70_000,
-        ExploreRepository.SOURCE_STAEDEL to 697, ExploreRepository.SOURCE_NGL to 2_606 )
+        ExploreRepository.SOURCE_STAEDEL to 697, ExploreRepository.SOURCE_NGL to 2_606, ExploreRepository.SOURCE_LOUVRE to 560, ExploreRepository.SOURCE_PUSHKIN to 55,
+        ExploreRepository.SOURCE_WHITNEY to 2_626, ExploreRepository.SOURCE_PINAKOTHEK to 11_706 )
     private val covers = mapOf( ExploreRepository.SOURCE_CLEVELAND to R.drawable.museum_cleveland, ExploreRepository.SOURCE_VA to R.drawable.museum_va, ExploreRepository.SOURCE_RIJKS to R.drawable.museum_rijks,
         ExploreRepository.SOURCE_GETTY to R.drawable.museum_getty, ExploreRepository.SOURCE_MET to R.drawable.museum_met, ExploreRepository.SOURCE_TRETYAKOV to R.drawable.museum_tretyakov,
         ExploreRepository.SOURCE_DPM to R.drawable.museum_dpm, ExploreRepository.SOURCE_NGA to R.drawable.museum_nga, ExploreRepository.SOURCE_NATIONALMUSEUM to R.drawable.museum_nationalmuseum,
         ExploreRepository.SOURCE_MIA to R.drawable.museum_mia, ExploreRepository.SOURCE_SMK to R.drawable.museum_smk, ExploreRepository.SOURCE_SI to R.drawable.museum_si,
         ExploreRepository.SOURCE_YALE to R.drawable.museum_yale, ExploreRepository.SOURCE_STAEDEL to R.drawable.museum_staedel,
-        ExploreRepository.SOURCE_NGL to R.drawable.museum_ngl )
+        ExploreRepository.SOURCE_NGL to R.drawable.museum_ngl, ExploreRepository.SOURCE_LOUVRE to R.drawable.museum_louvre, ExploreRepository.SOURCE_PUSHKIN to R.drawable.museum_pushkin,
+        ExploreRepository.SOURCE_WHITNEY to R.drawable.museum_whitney, ExploreRepository.SOURCE_PINAKOTHEK to R.drawable.museum_pinakothek )
     private val artists = mapOf( ExploreRepository.SOURCE_CLEVELAND to "Lucas Cranach the Elder", ExploreRepository.SOURCE_VA to "Utagawa Hiroshige", ExploreRepository.SOURCE_RIJKS to "Johannes Vermeer",
         ExploreRepository.SOURCE_GETTY to "Vincent van Gogh", ExploreRepository.SOURCE_MET to "Katsushika Hokusai", ExploreRepository.SOURCE_TRETYAKOV to "Ivan Shishkin", ExploreRepository.SOURCE_DPM to "郎世宁",
         ExploreRepository.SOURCE_NGA to "Duccio di Buoninsegna", ExploreRepository.SOURCE_NATIONALMUSEUM to "Johan Christian Dahl", ExploreRepository.SOURCE_MIA to "Armand Guillaumin",
         ExploreRepository.SOURCE_SMK to "Vilhelm Hammershøi", ExploreRepository.SOURCE_SI to "Thomas Moran", ExploreRepository.SOURCE_YALE to "J. M. W. Turner",
-        ExploreRepository.SOURCE_STAEDEL to "Arnold Böcklin", ExploreRepository.SOURCE_NGL to "Vincent van Gogh" )
+        ExploreRepository.SOURCE_STAEDEL to "Arnold Böcklin", ExploreRepository.SOURCE_NGL to "Vincent van Gogh", ExploreRepository.SOURCE_LOUVRE to "Peter Paul Rubens",
+        ExploreRepository.SOURCE_PUSHKIN to "Claude Monet", ExploreRepository.SOURCE_WHITNEY to "Edward Hopper", ExploreRepository.SOURCE_PINAKOTHEK to "Albrecht Dürer" )
     val all: List<MuseumDoor> by lazy {
         Wings.all.mapNotNull { wing ->
             val cover = covers[wing.key] ?: return@mapNotNull null
             val artist = artists[wing.key] ?: return@mapNotNull null
             val works = inventories[wing.key] ?: return@mapNotNull null
             MuseumDoor(wing, cover, artist, works) } }
+    /** 只有未配置 Key 的史密森尼会藏门；其余注册的馆全部可见，与馆藏件数无关。 */
     fun visible(siConfigured: Boolean): List<MuseumDoor> =
-        all.filter { it.works >= MIN_WORKS && (it.wing.key != ExploreRepository.SOURCE_SI || siConfigured) } }
+        all.filter { it.wing.key != ExploreRepository.SOURCE_SI || siConfigured } }
 /**
  * 博物馆门：每家馆一扇「门洞」，画作装裱在上、馆名在下。
  * 选中态仍是墨色底（既有约定），但底栏从整块 surface 改成一条窄的墨色标签。

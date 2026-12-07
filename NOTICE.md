@@ -5,9 +5,9 @@
 
 ---
 
-## 一、仓库里的图像：43 张低清封面 + 15 张博物馆门图 + 其余全是 JSON
+## 一、仓库里的图像：43 张低清封面 + 19 张博物馆门图 + 其余全是 JSON
 
-`app/src/main/assets/` 下的数据文件都是 JSON；仓库里的位图是 **`covers/` 里的 43 张 256px 封面**（合计约 316 KB，`scripts/build_cover_thumbnails.mjs` 生成），用于让特展条在首次启动、未连 Wi-Fi 时也有画面；另有 **`res/drawable-nodpi/museum_*.webp` 15 张 360px 博物馆门图**（约 251 KB，`scripts/build_museum_doors.py` 生成），注册的十五家馆各一张（卢浮宫、普希金不设门故无门图），用于让门排首帧就有画面。内容门槛只隐藏入口，不删除门图：门排未配置 `SI_API_KEY` 时显示 13 扇，配置后 14 扇，Nationalmuseum 的图仍随包保留在注册表中，供未来复核与署名，不删除版权声明。它们都是低清入口/占位图，真正的 640px 展墙图仍在运行时下载。
+`app/src/main/assets/` 下的数据文件都是 JSON；仓库里的位图是 **`covers/` 里的 43 张 256px 封面**（合计约 316 KB，`scripts/build_cover_thumbnails.mjs` 生成），用于让特展条在首次启动、未连 Wi-Fi 时也有画面；另有 **`res/drawable-nodpi/museum_*.webp` 19 张 360px 博物馆门图**（约 307 KB，`scripts/build_museum_doors.py` 生成），注册的十九家馆各一张代表作，用于让门排首帧就有画面。博物馆准入不再看馆藏规模：只要馆里有画就设门，未配置 `SI_API_KEY` 时显示 18 扇，配置后 19 扇；版权声明逐馆保留，不随门图增删。它们都是低清入口/占位图，真正的 640px 展墙图仍在运行时下载。
 
 | 文件 | 条数 | 内容 |
 |---|---|---|
@@ -22,13 +22,15 @@
 | `nationalgallery_paintings.json` | 2,606 | 伦敦国家美术馆绘画索引（id / 标题 / 作者 / 年代 / 材质 / 尺寸 / 藏号 / `www.nationalgallery.org.uk` 图片 URL 与宽高），图像 CC BY-NC-ND 4.0 |
 | `pushkin_paintings.json` | 55 | 普希金造型艺术博物馆西欧绘画精选索引（同上字段，图片取自 `collection.pushkinmuseum.art`），馆方版权、仅非商业研习 |
 | `famous_24.json` | 191 | 探索页九馆首屏策展名作（Cleveland / V&A / Getty / NGA / DPM / Mia 各 24，特列季亚科夫 23，Rijks 18，Met 6；标题 / 作者 / 图片 URL），不足 24 的 Met/Rijks 由馆方高亮实时补足 |
+| `whitney_paintings.json` | 1,000 | 惠特尼美国艺术博物馆绘画索引（id / 标题 / 作者 / 年代 / 材质 / 藏号 / `whitneymedia.org` 图片 URL 与宽高），来自馆方匿名检索接口，馆方与艺术家版权、仅个人研习 |
+| `pinakothek_paintings.json` | 1,000 | 巴伐利亚州立绘画收藏馆（老绘画陈列馆等）绘画索引（作品 hash / 标题 / 作者 / 年代 / 材质 / 藏号 / 部门 / `cdn.thenetexperts.info` 全尺寸图片 URL 与宽高），只收文件名带 CC 标记的图像，CC BY-SA 3.0 |
 | `met_mirror.json` | 6 | 大都会名作指向 Wikimedia Commons 同名公版扫描件的兜底记录 |
 | `covers/*.webp` | 43 | 12 个特展的封面低清版（256px），能取到 256px 档的馆都有 |
-| `res/drawable-nodpi/museum_*.webp` | 15 | 十五家注册馆门图（360px），门排默认显示 13 扇（配置 `SI_API_KEY` 后 14 扇）；普希金与卢浮宫不设门、故无门图；按下表逐馆署名 |
+| `res/drawable-nodpi/museum_*.webp` | 19 | 十九家注册馆门图（360px），门排默认显示 18 扇（配置 `SI_API_KEY` 后 19 扇）；按下表逐馆署名 |
 
 随包封面说明：本项目**不用于商业用途，仅供个人学习**，页面上仍逐馆标注来源，但未就随包低清封面向馆方单独取得授权。**故宫两张封面的版权归故宫博物院**，仅作个人研习使用；**特列季亚科夫与克利夫兰**没有进入随包封面。高清原图一律不随包，仍在查看详情 / 下载时按需联网。
 
-**十五张博物馆门图**同样是低清入口，门排默认显示其中十三扇（配置 Smithsonian Key 后十四扇；Nationalmuseum 因 187 件低于内容门槛不设门，图仍随包保留署名；普希金 55 件与卢浮宫 560 件均为检索专用源、不设门故无门图），按馆署名如下（详细条款见第二节逐馆归因）：
+**十九张博物馆门图**同样是低清入口，门排默认显示其中十八扇（配置 Smithsonian Key 后十九扇；馆藏规模不再影响准入，瑞典国立 187 件、普希金 55 件、卢浮宫 560 件同样设门），按馆署名如下（详细条款见第二节逐馆归因）：
 
 特列季亚科夫展厅另有一张运行时加载的 **《第聂伯河上的月夜》1882 年复作**（104 × 143 cm，馆方 API id 10935，`cdn.tretyakov.ru`），用于固定馆首；其权利沿用特列季亚科夫「馆方版权 · 仅个人研习」。1880 年原作藏俄罗斯国家博物馆，本项目未把复作标成原作，也未新增该馆源。
 
@@ -50,18 +52,21 @@
 | 史密森尼 | *Excelsior Geyser, Yellowstone Park* | Thomas Moran | CC0 |
 | 耶鲁大学美术馆 / 英国艺术中心 | *Staffa, Fingal's Cave* | J. M. W. Turner | 公有领域 |
 | 施泰德美术馆 | *Villa by the Sea* | Arnold Böcklin | 公有领域图像；元数据 CC0；署名 Städel Museum, Frankfurt am Main |
-| 卢浮宫博物馆 | —（不设门，无随包门图） | — | cgu 仅允许严格私人语境与博物馆学/教学/科研等穷举用途，公网分发须 Rmn-GP 书面授权，故降级为**仅检索可达**；图像不随包、详情页回链条目永久链接，须带照片署名（如 © GrandPalaisRmn (musée du Louvre) / 摄影师） |
+| 卢浮宫博物馆 | *Flore, Pomone et Cérès* | Peter Paul Rubens | **馆方版权**；cgu 仅允许严格私人语境与博物馆学/教学/科研等穷举用途，公网分发须 Rmn-GP 书面授权；图像不随包、详情页回链条目永久链接，须带照片署名（如 © GrandPalaisRmn (musée du Louvre) / 摄影师） |
 | 伦敦国家美术馆 | *Two Crabs* | Vincent van Gogh | CC BY-NC-ND 4.0；署名 Photo © The National Gallery, London |
+| 普希金造型艺术博物馆 | *Luncheon on the grass* | Claude Monet | **馆方版权**；非商业、图片长边 ≤800px、须标明馆方资源并附对象页链接 |
+| 惠特尼美国艺术博物馆 | *Early Sunday Morning* | Edward Hopper | **馆方与艺术家版权**；仅个人研习，不随仓库分发高清图，详情页回链对象页 |
+| 巴伐利亚州立绘画收藏馆 | *Selbstbildnis im Pelzrock* | Albrecht Dürer | 图像 **CC BY-SA 3.0**；署名 Bayerische Staatsgemäldesammlungen |
 
-> 普希金造型艺术博物馆不设门（55 件，低于 500 件门槛），其图像仅在探索页检索结果与每日轮播中出现。馆方条款：仅限非商业用途，图像长边不超过 800px，须标明属馆方官方资源并附对象页完整链接；本项目非商业、逐件注明馆名与来源页。
+> 普希金造型艺术博物馆的 55 件与卢浮宫的 560 件过去因馆藏规模或条款被拦在门排之外；自 2.18.0 起准入只看馆里有没有画，两馆都设门。馆方条款：普希金仅限非商业用途，图像长边不超过 800px，须标明属馆方官方资源并附对象页完整链接；卢浮宫的商业用途须另获 Rmn-GP 书面授权。本项目非商业、逐件注明馆名与来源页。
 
-未进包的封面只剩**克利夫兰**一家，原因是技术性的：其 CDN 没有 256px 档（`_web` 单张 653 KB）。SMK 的封面不在随包封面集内。博物馆门图覆盖注册十五家中的十四家（克利夫兰、故宫与其余老馆，加施泰德、伦敦国家美术馆），卢浮宫无门图；其中 Nationalmuseum 的门图只保留在注册表与署名中，不在门排显示。其余图片全部在运行时**直接向各馆服务器请求**（多为 IIIF 的 640px / 800px 缩略图，详情页按需取高清）。
+未进包的封面只剩**克利夫兰**一家，原因是技术性的：其 CDN 没有 256px 档（`_web` 单张 653 KB）。SMK 的封面不在随包封面集内。博物馆门图覆盖注册的十九家馆（克利夫兰、故宫与其余老馆，加施泰德、伦敦国家美术馆、卢浮宫、普希金、惠特尼与巴伐利亚州立绘画收藏馆）。其余图片全部在运行时**直接向各馆服务器请求**（多为 IIIF 的 640px / 800px 缩略图，详情页按需取高清）。
 
 ---
 
 ## 二、逐馆归因
 
-以下按各馆公开页面整理（2026-11 核对，2026-12 增补施泰德、卢浮宫、伦敦国家美术馆与普希金四馆），**具体以馆方最新条款为准**。
+以下按各馆公开页面整理（2026-11 核对，2026-12 增补施泰德、卢浮宫、伦敦国家美术馆、普希金、惠特尼与巴伐利亚州立绘画收藏馆），**具体以馆方最新条款为准**。
 
 | 机构 | 接入方式 | 图像与数据权利状态 | 条款 |
 |---|---|---|---|
@@ -80,6 +85,8 @@
 | 卢浮宫博物馆<br>Musée du Louvre | `collections.louvre.fr` 条目 JSON + 同域图片 | **馆方版权**；cgu 仅允许严格私人语境与博物馆学/教学/科研用途，公网分发须 Rmn-GP 书面授权；须带照片署名与条目永久链接 | [collections.louvre.fr · cgu](https://collections.louvre.fr/en/page/cgu) |
 | 伦敦国家美术馆<br>The National Gallery | 对象页 + 图片端点 | 图像 **CC BY-NC-ND 4.0**（非商业、禁止改编，包括裁切）；元数据 **CC0**；署名 Photo © The National Gallery, London | [nationalgallery.org.uk · terms](https://www.nationalgallery.org.uk/terms-of-use) |
 | 普希金造型艺术博物馆<br>Pushkin State Museum of Fine Arts | `collection.pushkinmuseum.art` 对象 API + 同域图片 | **馆方版权**；非商业、图片长边 ≤800px、须标明馆方资源并附对象页链接 | [pushkinmuseum.art · usage](https://pushkinmuseum.art/usage_policy/index.php?lang=en) |
+| 惠特尼美国艺术博物馆<br>Whitney Museum of American Art | `whitney.org/api/artworks` 匿名检索接口（`classification=Paintings`，2,626 件）+ `whitneymedia.org` 图片 | 接口无版权字段；**馆方与艺术家版权**，未提供开放许可。本项目仅作个人研习引用，详情页回链 `whitney.org/collection/works/<id>` | [whitney.org · image use](https://whitney.org/visit/image-use) |
+| 巴伐利亚州立绘画收藏馆<br>Bayerische Staatsgemäldesammlungen（Pinakothek） | `sammlung.pinakothek.de/api/search` 匿名检索接口（`Malerei` + 有图，11,706 件）+ `cdn.thenetexperts.info` 全尺寸图 | 图像文件名带馆方许可标记，索引只收 **CC BY-SA 3.0 / CC0**；须署名 Bayerische Staatsgemäldesammlungen，详情页回链对象页 | [sammlung.pinakothek.de](https://www.sammlung.pinakothek.de/en/terms-of-use) |
 
 各条目在数据集中的分布（`seed / 特展`）：
 
@@ -93,6 +100,8 @@
 | 丹麦 SMK | 25 | 0（探索页另行接入） |
 | 施泰德 | 6 | 0（探索页另行接入） |
 | 普希金 | 6 | 0（探索页另行接入） |
+| 惠特尼 | — | —（探索页另行接入） |
+| 巴伐利亚州立绘画收藏馆 | — | —（探索页另行接入） |
 | 瑞典国立 | — | — |
 | 明尼阿波利斯 | — | 5 |
 | 特列季亚科夫 | 23 | 9 |
@@ -117,7 +126,7 @@
 | `yale_24.json` | 耶鲁英国艺术中心（YCBA）IIIF manifest 的公开元数据 | 24 件**公有领域**油画；图像走 `images.collections.yale.edu` 的 800/2400px IIIF |
 | `met_mirror.json` | Wikimedia Commons 公版扫描件 | 公有领域；仅为图片域不可达时的兜底 |
 | `covers/*.webp` | NGA / V&A / Getty / 故宫 等馆藏的 256px 缩略图 | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0）；**故宫两张为馆方版权**，仅个人非商业使用 |
-| `res/drawable-nodpi/museum_*.webp` | 十五家设门馆各一件代表作，360px 缩略图（见第一节表；门排默认显示 13 扇，配置后 14 扇） | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0）；**故宫与特列季亚科夫为馆方版权**，仅个人研习 / 非商业使用 |
+| `res/drawable-nodpi/museum_*.webp` | 十九家设门馆各一件代表作，360px 缩略图（见第一节表；门排默认显示 18 扇，配置后 19 扇） | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0，巴伐利亚为 CC BY-SA 3.0）；**故宫、特列季亚科夫、卢浮宫、普希金与惠特尼为馆方版权**，仅个人研习 / 非商业使用 |
 
 再分发时请保留本文件与各馆署名。故宫、特列季亚科夫、普希金与卢浮宫四馆的条目**不在开放许可范围内**，若要公开发布或商业使用，请自行取得馆方授权或删除这四馆条目。
 

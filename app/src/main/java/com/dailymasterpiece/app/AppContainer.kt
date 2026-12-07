@@ -28,6 +28,8 @@ import com.dailymasterpiece.app.data.repo.NationalmuseumIndex
 import com.dailymasterpiece.app.data.repo.LouvreIndex
 import com.dailymasterpiece.app.data.repo.NationalGalleryIndex
 import com.dailymasterpiece.app.data.repo.PushkinIndex
+import com.dailymasterpiece.app.data.repo.WhitneyIndex
+import com.dailymasterpiece.app.data.repo.PinakothekIndex
 import com.dailymasterpiece.app.data.repo.RoomHistorySource
 import com.dailymasterpiece.app.data.repo.RoomPaintingSource
 import com.dailymasterpiece.app.data.repo.RoomPoemSource
@@ -82,6 +84,8 @@ class AppContainer(app: Application, val appScope: CoroutineScope, val clock: Cl
             pushkinIndex = PushkinIndex.fromAssets(applicationContext),
             louvreIndex = LouvreIndex.fromAssets(applicationContext),
             nationalGalleryIndex = NationalGalleryIndex.fromAssets(applicationContext),
+            whitneyIndex = WhitneyIndex.fromAssets(applicationContext),
+            pinakothekIndex = PinakothekIndex.fromAssets(applicationContext),
             clock = clock
         ) }
     val collections: CollectionIndex by lazy { CollectionIndex.fromAssets(applicationContext) }

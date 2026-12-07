@@ -1,6 +1,6 @@
 # 每日一画 · Daily Masterpiece
 
-一款 Android 应用：每天一幅画，配一句古典诗词——**不限于名家名作**，冷门佳作同样上榜。覆盖 365 天不重复的每日推荐、可回溯的时间线、十七家博物馆的全馆检索与十三道入口门（配置 Smithsonian Key 后十四道）、一枚 4×2 桌面小组件，以及详情页的「分享成图」：画作、元数据、完整简介与诗句排成一张 1080 宽、至少 1920 高的竖版卡片（简介多时自动加高），经系统分享面板发到社交平台。
+一款 Android 应用：每天一幅画，配一句古典诗词——**不限于名家名作**，冷门佳作同样上榜。覆盖 365 天不重复的每日推荐、可回溯的时间线、十九家博物馆的全馆检索与十八道入口门（配置 Smithsonian Key 后十九道）、一枚 4×2 桌面小组件，以及详情页的「分享成图」：画作、元数据、完整简介与诗句排成一张 1080 宽、至少 1920 高的竖版卡片（简介多时自动加高），经系统分享面板发到社交平台。
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
@@ -20,7 +20,7 @@
 | 今日 | **今日 Tab 的根就是作品详情页**：画作、展签、诗句、下载与动作轨同页，不再有独立首页，也没有「今日 → 详情」的二跳；**画框按原画画布比例自适应**（横画不再被竖向画框裁掉两侧，竖画也不会压扁），**卡纸内容窗口正好等于原画比例，画面不会在画框里再套一层 letterbox**；宽高比 ≥5:1 的长卷不装框，走可左右拖动的 `HandscrollStrip`；画框 / 卡纸由 Compose 1.14 光照照亮，画布本身不加高光；回溯任意一天走时间线 |
 | 详情 | 与今日同一套实体装裱画框，**画框按原画画布比例自适应，卡纸内容窗口正好等于原画比例，不再用固定 440dp 的灰色底板，也不在画框里二次留白**；可缩放高清大图（双指缩放至 4×、双击切换、松手不越界）、元数据（作者 / 年代 / 材质 / 尺寸 / 馆藏号）、两段式解读（墙签 + 创作与流传小史）；**作者 / 馆藏 / 分类可直接跳进对应展厅**，可下载馆方母版原图到相册——按钮上标的尺寸就是实际落盘那份文件的像素（见下文「下载原图」）；诗句排在解读之后、下载之前，不铺底色、不做卡片；下载按钮下是四格动作轨——**沉浸 / 分享 / 保存 / 收藏**（收藏状态从 Room 读，不做乐观翻转）；从探索卡片以共享元素放大进入，画作背后有画廊光池。**沉浸时底栏 / NavRail、暗角与系统栏一起隐藏，画作按位图原始像素 1:1 起始而不是 fit 到屏幕，超出部分单指拖动，双指缩放仍可用，轻点退出** |
 | 时间线 | **顶部是「收藏 · N」横条**（有收藏才出现，78dp 装裱小样 + 标题 + 画家，点开进详情；取消收藏后立刻消失，不需要刷新）；下面是近 30 天历史列表，按月分组，今天用 `accent` 标记，点任意一行跳回该日；顶部日历 chip 已删除 |
-| 探索 | 十七家馆藏的全馆检索与挂画墙：**页首是 12 个每月主题特展**（各展 23–88 幅、全年 592 幅不重复、多图画廊墙、图片预先缓存）；检索框下方的**博物馆入口默认十三扇可见门图**（配置 `SI_API_KEY` 后十四扇；Nationalmuseum 低于件数门槛、普希金与卢浮宫为检索专用源，均不设门；360px WebP、馆名 + 代表作署名、选中的馆换成墨色展签 + 朱红小印），首帧/飞行模式就有画面，不需要先点进馆再等图；检索框是**全馆检索**——一次并发查十七家博物馆并在结果返回时逐馆上墙，不受当前选中的博物馆限制；分类筛选只作用于浏览；**聚焦空搜索框会显示最近 8 条查询，点一条即可重搜，可一键清除**；查询级缓存与离线降级；检索会把常见中文画家名（莫奈、梵高、伦勃朗……）换成馆方英文索引再查；支持下拉刷新 |
+| 探索 | 十九家馆藏的全馆检索与挂画墙：**页首是 12 个每月主题特展**（各展 23–88 幅、全年 592 幅不重复、多图画廊墙、图片预先缓存）；检索框下方的**博物馆入口默认十八扇可见门图**（配置 `SI_API_KEY` 后十九扇；只要馆里有画就设门，不再按馆藏规模或条款隐藏入口，版权状态逐馆标注在详情与声明页；360px WebP、馆名 + 代表作署名、选中的馆换成墨色展签 + 朱红小印），首帧/飞行模式就有画面，不需要先点进馆再等图；检索框是**全馆检索**——一次并发查十九家博物馆并在结果返回时逐馆上墙，不受当前选中的博物馆限制；分类筛选只作用于浏览；**聚焦空搜索框会显示最近 8 条查询，点一条即可重搜，可一键清除**；查询级缓存与离线降级；检索会把常见中文画家名（莫奈、梵高、伦勃朗……）换成馆方英文索引再查；支持下拉刷新 |
 | 桌面小组件 | 4×2：左侧当日画作（**列宽按画布比例自适应、最多占七成；画面缩放到顶到底铺满左栏，不留黑边**，也不压任何文字），右侧砖墙展签自上而下为标题 / 「画家 · 年代」/ 馆名，**日期与星期钉在底边**：左端 `11/14`、右端 `星期六`；标题按剩余高度取 2–4 行，并用与渲染一致的 sans-serif、按系统字号实测排版，长标题不再被省略号截断；点按进入今日页。当日画作优先复用今日页 Coil 已解码的那张（`storeFromApp` 直接落盘），没有才由共享 OkHttp 按 `CommonsImage` 的候选链逐条回退；源图与裁切都缓存在 `noBackupFilesDir/widget/`，并优先复用 `DailyImageCache` 的 960px 文件。**换日由 `AlarmManager` 在 00:05 触发**，而画作源图在前一天就已预下载，零点只做解码与裁切；**推送发出时再刷新一次**，零点那次失败也能在通知到达时补上；Android 15+ 在小组件选择器显示生成的实时预览 |
 | 通知 | 每日定时推送当日画名与诗句（时间可改，默认 08:00；`AlarmManager` 触发，Android 13+ 首次启动申请权限） |
 | 设置 | 推送开关与时间、下载画质；**存储与缓存**区块把可清理的特展墙图 / 通用图片与保留的每日离线画作 / 小组件分开显示，清理前二次确认。（主题切换已移除，全应用只有一套「暗厅」配色） |
@@ -77,7 +77,7 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 
 每日期号锚定 **2026-01-01**：当天为第 1 期，此后每天 +1，365 天后回到第 1 期开始新一年——数据集每年由脚本重建一次，`DailySelector.ANCHOR_EPOCH_DAY` 是唯一的时间锚点。
 
-探索页共十七个展厅（门排默认显示十三扇，配置 Smithsonian Key 后十四扇；瑞典国立、普希金与卢浮宫仅检索）：克利夫兰 / V&A / 荷兰国立 / 盖蒂 / 大都会 / 故宫 / 华盛顿国家美术馆 / 瑞典国立 / 明尼阿波利斯 / 特列季亚科夫 / 丹麦国立 / 史密森尼 / 耶鲁 / 施泰德 / 普希金 / 卢浮宫 / 伦敦国家美术馆。
+探索页共十九个展厅（门排默认显示十八扇，配置 Smithsonian Key 后十九扇）：克利夫兰 / V&A / 荷兰国立 / 盖蒂 / 大都会 / 故宫 / 华盛顿国家美术馆 / 瑞典国立 / 明尼阿波利斯 / 特列季亚科夫 / 丹麦国立 / 史密森尼 / 耶鲁 / 施泰德 / 普希金 / 卢浮宫 / 伦敦国家美术馆 / 惠特尼 / 巴伐利亚州立绘画收藏馆。
 
 | 展厅（节选） | 接口 / 数据 | 说明 |
 |---|---|---|
@@ -173,13 +173,13 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 
 ### 展示与预缓存
 
-探索页自上而下是**特展 → 检索框 → 博物馆入口**，三块前置内容同处一个滚动网格，特展不会被检索框压到屏外。检索框下面不是一排文字 chip，而是**默认十三扇随包图像门（配置 Smithsonian Key 后十四扇）**：每扇门一张 360px 代表作 WebP、馆名与作者署名，选中的馆换成墨色展签 + 朱红小印；图片由资源直接解码，冷启动与飞行模式第一帧就能看见，点门只切换馆别和挂画墙，不需要先进馆再等图。瑞典国立博物馆的本地索引只有 187 件，低于 500 件的内容门槛，不设门；它仍保留在全馆检索与深链里，不为凑数把一扇空门放回入口。卢浮宫 560 件本已过门槛，但馆方 cgu 只允许私人语境与博物馆学/科研教学用途、公网分发须 Rmn-GP 书面授权，故同样降级为仅检索可达：没有门、没有随包门图，检索结果仍逐件上墙，详情页回链条目永久链接。耶鲁馆藏走随包 24 件精选索引（LUX 端点被 WAF 拦时仍可浏览），丹麦国立与史密森尼走各自 API；史密森尼未配置 Key 时只隐藏入口、不阻塞其余馆。**进入页时不铺「全部作品」墙**：门下方只有一句「点一扇门，进入馆藏」，分类与挂画墙都等到选门后才出现；搜索或详情页深链仍直接展开结果。特展不再是一张裁切封面：本月大卡是 **4 幅作品错落挂置的画廊墙**（画框 + 卡纸边 + 月份朱红印章 + 展签），其余 11 个小卡各挂 2 幅；点进专题页顶部是一整排 4 幅挂画，下面才是按年代排列的整展作品网格（23–88 幅）。三种挂画构图按月轮换，每展另有自己的策展短句、跨馆借展署名与年代跨度，因此 12 个展各有辨识度。
+探索页自上而下是**特展 → 检索框 → 博物馆入口**，三块前置内容同处一个滚动网格，特展不会被检索框压到屏外。检索框下面不是一排文字 chip，而是**默认十八扇随包图像门（配置 Smithsonian Key 后十九扇）**：每扇门一张 360px 代表作 WebP、馆名与作者署名，选中的馆换成墨色展签 + 朱红小印；图片由资源直接解码，冷启动与飞行模式第一帧就能看见，点门只切换馆别和挂画墙，不需要先进馆再等图。博物馆准入只看一件事——馆里有画且图能取到：瑞典国立的 187 件、普希金的 55 件、卢浮宫的 560 件同样设门，不再有 500 件门槛，也不再把条款严格的馆降级为仅检索；每扇门的权利状态逐馆写在 `NOTICE.md`，卢浮宫与普希金的详情页回链条目永久链接，惠特尼回链对象页。耶鲁馆藏走随包 24 件精选索引（LUX 端点被 WAF 拦时仍可浏览），丹麦国立与史密森尼走各自 API；史密森尼未配置 Key 时只隐藏入口、不阻塞其余馆。**进入页时不铺「全部作品」墙**：门下方只有一句「点一扇门，进入馆藏」，分类与挂画墙都等到选门后才出现；搜索或详情页深链仍直接展开结果。特展不再是一张裁切封面：本月大卡是 **4 幅作品错落挂置的画廊墙**（画框 + 卡纸边 + 月份朱红印章 + 展签），其余 11 个小卡各挂 2 幅；点进专题页顶部是一整排 4 幅挂画，下面才是按年代排列的整展作品网格（23–88 幅）。三种挂画构图按月轮换，每展另有自己的策展短句、跨馆借展署名与年代跨度，因此 12 个展各有辨识度。
 
 图片**先缓存再看，但只在 Wi-Fi 下**：`ExhibitionImageCache` 在应用启动后用共享 OkHttp 客户端把图片下载到 `cacheDir/exhibitions/v3/`。`DailyApp` 注册 `ConnectivityManager.NetworkCallback` 实时推送计费状态——移动数据（或网络状态未知）时**完全不预下载**，缓存计划只是被记住；切回非计费网络自动续传，无需用户操作。下载中失去 Wi-Fi 会在下一个 16KB 数据块停下，最多多花一个块的流量。探索页特展条与设置页会显示「已暂停 · 等待 Wi-Fi / 正在缓存 N 张」及剩余体积估算，全部就绪后提示自动消失。用户主动浏览时仍按需联网加载单张，只是不批量预缓存。
 
 **43 张封面随包兜底**：首次冷启动、清过缓存，或从不连 Wi-Fi 的设备上，上面的预热还没发生，特展条原本只能显示空卡。`app/src/main/assets/covers/` 随包 43 张 256px 封面（约 316 KB，`scripts/build_cover_thumbnails.mjs` 生成、`scripts/optimize_bundled_images.py` 转 WebP，与 `coverUrls()` 取到的 4 张完全一致），`CachedArtworkImage` 把它们画在真实图**下面**作底图：第一帧就有画面；640px 缓存或网络图**成功解码后即移除底图**，避免每个网格项长期多持一张 256px 位图；若真实图始终失败，底图继续兜底。有本地缓存文件时跳过底图，不做多余解码。只剩克利夫兰 5 格因 CDN 无小尺寸档（`_web` 单张 653 KB）不进包；故宫两张已包含（馆方版权，个人非商业使用）。
 
-**15 张博物馆门图，默认 13 扇可见（配置 Smithsonian Key 后 14 扇）**：`res/drawable-nodpi/museum_*.webp` 是 15 张 360px 代表作，约 251 KB，由 `scripts/build_museum_doors.py` 从馆方 URL 生成、`scripts/optimize_bundled_images.py` 转 WebP；`MuseumRail` 用 `painterResource` 直接解码，不经过 Coil、磁盘缓存或网络。门上的馆名与作者署名来自 `MuseumDoors` 的同一张注册表，顺序由 `Wings.all` 决定；`MuseumDoors.visible` 只放出达到 500 件内容门槛的馆（史密森尼另要求已配置 API Key），Nationalmuseum 的 187 件索引被拦在门外，注册的其余十四家都远高于门槛；卢浮宫因条款降级为仅检索、不设门。单测会检查十五家注册表一家不缺、可见门不越门槛、可见顺序不漂移。图片用 `ContentScale.Fit` 放在卡纸里，竖幅作品不会被裁成横幅；伦敦国家美术馆的 CC BY-NC-ND 图全链路只等比缩放、不裁切。
+**19 张博物馆门图，默认 18 扇可见（配置 Smithsonian Key 后 19 扇）**：`res/drawable-nodpi/museum_*.webp` 是 19 张 360px 代表作，约 307 KB，由 `scripts/build_museum_doors.py` 从馆方 URL 生成、`scripts/optimize_bundled_images.py` 转 WebP；`MuseumRail` 用 `painterResource` 直接解码，不经过 Coil、磁盘缓存或网络。门上的馆名与作者署名来自 `MuseumDoors` 的同一张注册表，顺序由 `Wings.all` 决定；`MuseumDoors.visible` 只按「已注册门图 + 史密森尼是否配置 API Key」过滤，不再有件数门槛或条款降级——十九家注册馆全部设门。单测会检查十九家注册表一家不缺、可见门恰好缺史密森尼（未配 Key 时）、可见顺序不漂移。图片用 `ContentScale.Fit` 放在卡纸里，竖幅作品不会被裁成横幅；伦敦国家美术馆的 CC BY-NC-ND 图全链路只等比缩放、不裁切。
 
 **清晰度与空间的平衡**：缓存只保留 640px「展墙图」，不存最高清主图。画廊墙、双图小卡与网格 tile 的实际显示尺寸都在这个范围内；详情页、缩放查看器与下载仍按需联网取 800px 回退图或 `viewerUrl` / `highResUrl` 高清图，不占缓存。按 592 幅各图片域实测采样：
 
@@ -231,13 +231,13 @@ app/src/main/java/com/dailymasterpiece/app/
   domain/           每日选片与期号
   ui/today|timeline|explore|detail|settings|nav|theme|common
   ui/detail/        DetailScreen、ShareCard（Canvas 分享卡排版）、ShareComposer（取图 / 落盘 / Intent）
-  ui/explore/       ExploreScreen、CollectionScreen、ExhibitionArt（多图画廊墙 / 印章 / 展签）、MuseumRail（默认 13 扇可见、配 Smithsonian Key 后 14 扇；15 张随包图的博物馆入口）
+  ui/explore/       ExploreScreen、CollectionScreen、ExhibitionArt（多图画廊墙 / 印章 / 展签）、MuseumRail（默认 18 扇可见、配 Smithsonian Key 后 19 扇；19 张随包图的博物馆入口）
   ui/common/        CachedArtworkImage（本地缓存优先的 Coil 图片组件）等共享组件
   ui/settings/      SettingsScreen、LegalScreen（代码许可 / 逐馆归因 / 隐私）
   notify/           每日推送与调度
   widget/           4×2 桌面小组件（Provider / 位图绘制 / 排版 / 调度）
 app/src/main/assets/  seed_paintings.json、seed_poems.json、met_mirror.json、nga_paintings.json、nationalmuseum_paintings.json、staedel_paintings.json、pushkin_paintings.json、louvre_paintings.json、nationalgallery_paintings.json、collections.json、famous_24.json（191 件探索页九馆首屏策展名作）、yale_24.json（24 件耶鲁英国艺术中心公有领域油画 IIIF 索引，LUX 被 WAF 拦截时兜底）、covers/（43 张 256px WebP 封面）、covers/index.json（封面 URL 与缩略图索引）、licenses/google_sans_flex-OFL.txt（Google Sans Flex 字体 SIL OFL 1.1 许可文本）
-app/src/main/res/drawable-nodpi/  museum_*.webp（15 张 360px 博物馆入口，约 251 KB）
+app/src/main/res/drawable-nodpi/  museum_*.webp（19 张 360px 博物馆入口，约 307 KB）
 scripts/             数据集构建与校验（build_thematic_collections.mjs 生成 12 个主题展）
 LICENSE              MIT（仅覆盖代码与原创文字）
 NOTICE.md            逐馆归因、数据再分发、第三方组件
@@ -280,7 +280,9 @@ node scripts/build_thematic_collections.mjs --dry-run  # 试算 12 个主题展�
 node scripts/build_thematic_collections.mjs            # 重建 collections.json（纯离线、幂等）
 node scripts/build_cover_thumbnails.mjs                # 重新生成随包 43 张 256px 封面（约 316 KB，随后转 WebP）
 python scripts/optimize_bundled_images.py              # 将封面与博物馆门图转 WebP 并刷新 index 的 bytes
-python scripts/build_museum_doors.py                 # 重新生成 15 张 360px 博物馆入口（WebP 约 251 KB）
+python scripts/build_museum_doors.py                 # 重新生成 19 张 360px 博物馆入口（WebP 约 307 KB）；可跟门图 key 只建指定门，如 `python scripts/build_museum_doors.py whitney pinakothek`
+python scripts/build_whitney_index.py                  # 由惠特尼馆方检索接口重建 whitney_paintings.json（1,000 条，逐张核验图片）
+python scripts/build_pinakothek_index.py               # 由巴伐利亚州立绘画收藏馆检索接口重建 pinakothek_paintings.json（1,000 条，仅收 CC 标记图像）
 python scripts/build_nga_index.py nga.zip # 由 NGA 开放数据生成随包索引
 python scripts/build_nationalmuseum_index.py # 由已保存的 nmpaint.html 重建 Nationalmuseum 187 幅 PD 油画索引
 ```
@@ -303,8 +305,8 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 
 | 版本 | 主要变化 |
 |---|---|
+| 2.18.0 | 取消博物馆准入门槛：不再要求 500 件馆藏、不再把条款严格的馆降级为仅检索，瑞典国立、普希金、卢浮宫全部设门；新增惠特尼美国艺术博物馆 1,000 件与巴伐利亚州立绘画收藏馆 1,000 件两个馆源（注册馆增至十九家）；门排增至十九道（未配置 Smithsonian Key 时十八道），门图 19 张约 307 KB；随包 JSON 增至 14 个。 |
 | 2.17.0 | 新增施泰德 697 件、卢浮宫 560 件、伦敦国家美术馆 2,606 件、普希金 55 件四个静态馆源；门排增至十四道（未配置 Smithsonian Key 时十三道）；12 件 NGA 冗余条目等量换成施泰德 6 件、普希金 6 件；卢浮宫因条款降级为仅检索，伦敦国家美术馆强制等比不裁切。 |
-| 2.16.7 | 沉浸看画隐藏底栏/侧栏与墙面暗角，画作按原始尺寸呈现；`targetSdk` 升到 37；时钟与裁剪节流改为可注入单调时间，取消不再被 best-effort 包装吞掉；仓库文档契约收敛为根入口 + 两份规范索引。 |
 | 2.16.6 | 种子导入先清空旧数据集，退役作品不再残留；预热返回真实执行结果，计费网络不误标已预热；小组件取图修复旧 READY、损坏源图与过期 `.part`。 |
 
 ## 已知限制
@@ -313,7 +315,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
   - 克利夫兰 `openaccess-api` / `openaccess-cdn`：可用；
   - 大都会：元数据 200，`images.metmuseum.org` 握手被重置（ECONNRESET），该域图片不可取；每日 6 幅与探索页展厅均改走 `collectionapi.metmuseum.org` 同域端点（实测 6/6 为 200），2026-11-28 已重新挂载；
   - 芝加哥艺术博物馆：`api.artic.edu` 与 `www.artic.edu/iiif` 均返回 Cloudflare 403（换 UA、Referer、HTTP/1.1 均无效），暂不可接入；
-  - 第二轮候选（全部不可接入）：**惠特尼**接口匿名可用（27,438 件、图片域 `whitneymedia.org` 可达），但 API **没有任何版权字段**，抽样里明确在版权期的作品（利希滕斯坦等）连 © 都不写，无法机器筛出公版——其强项恰是 20 世纪美国现代艺术，为守住“公共领域绘画”的定位而不接入；**MoMA** 需申请 Key（无 Key 一律 404）；**SFMOMA** 的三个 API 域名 DNS 已全部失效（接口下线）；**普林斯顿** 藏品站重建后旧 API 路径全部 404/403，页面为 JS 壳无接口线索；**沃尔特斯** `api.thewalters.org` 对浏览器 UA 也返回 Cloudflare 403。第三轮候选同样全部出局：**巴黎博物馆联盟** GraphQL 端点 403（需申请 token）；**泰特** GitHub 元数据集（CC0）仍在，但**不含图片**（泰特图像本体受版权限制），对图片优先的应用无意义；**芬兰国家美术馆** `api.fng.fi` DNS 失效、v1 端点 403（需 GitHub 申请 Key）；**挪威国家博物馆** V1 已退役、V2 未上线，DigitaltMuseum 接口 404 且多为 CC BY-NC-ND；**阿尔贝蒂娜** 未发现公开 API（藏品页路径均 404）；**Europeana** 需免费 Key（`api2demo` 仅限测试），且作为聚合器图片分散在各机构服务器，接入前必须按 `edm:rights` 只留 CC0 并逐域验证图片可达。**哈佛艺术博物馆**（第四轮，待 Key）：元数据 API 401（需免费 Key，官网表单申请、邮件发放）；真正的图片域是 `images.harvardartmuseums.org`（IIIF，`ids.…` 那个域不存在），图片由 CloudFront 签名 Cookie 保护——从任意 `harvardartmuseums.org` 页面取 `CloudFront-Policy/Signature/Key-Pair-Id` 三枚 Cookie（`domain=.harvardartmuseums.org`、`Max-Age=3600`）后图片即 200，已实测。`imagepermissionlevel=0` 可筛公版；IIIF manifest 匿名可读但内嵌图片同样要签名。**结论：拿到 Key 即可接**，实现需带"Cookie 过期自动重取"的图片拦截器。另外：荷兰国立官方 Search API **需要 Key**（匿名不可用，匿名 Linked Art 端点的 `q/text/search/query` 参数全部 400，因此第 III 展厅维持"仅浏览"）。
+  - 第二轮候选：**惠特尼**接口匿名可用（绘画类 2,626 件、图片域 `whitneymedia.org` 可达），API **没有任何版权字段**，抽样里明确在版权期的作品连 © 都不写；2.18.0 起按「有画即收」接入，随包 1,000 条逐件标为「馆方版权 · 仅个人研习」，详情页回链对象页，不再尝试机器筛公版；**MoMA** 需申请 Key（无 Key 一律 404）；**SFMOMA** 的三个 API 域名 DNS 已全部失效（接口下线）；**普林斯顿** 藏品站重建后旧 API 路径全部 404/403，页面为 JS 壳无接口线索；**沃尔特斯** `api.thewalters.org` 对浏览器 UA 也返回 Cloudflare 403。第三轮候选同样全部出局：**巴黎博物馆联盟** GraphQL 端点 403（需申请 token）；**泰特** GitHub 元数据集（CC0）仍在，但**不含图片**（泰特图像本体受版权限制），对图片优先的应用无意义；**芬兰国家美术馆** `api.fng.fi` DNS 失效、v1 端点 403（需 GitHub 申请 Key）；**挪威国家博物馆** V1 已退役、V2 未上线，DigitaltMuseum 接口 404 且多为 CC BY-NC-ND；**阿尔贝蒂娜** 未发现公开 API（藏品页路径均 404）；**Europeana** 需免费 Key（`api2demo` 仅限测试），且作为聚合器图片分散在各机构服务器，接入前必须按 `edm:rights` 只留 CC0 并逐域验证图片可达。**哈佛艺术博物馆**（第四轮，待 Key）：元数据 API 401（需免费 Key，官网表单申请、邮件发放）；真正的图片域是 `images.harvardartmuseums.org`（IIIF，`ids.…` 那个域不存在），图片由 CloudFront 签名 Cookie 保护——从任意 `harvardartmuseums.org` 页面取 `CloudFront-Policy/Signature/Key-Pair-Id` 三枚 Cookie（`domain=.harvardartmuseums.org`、`Max-Age=3600`）后图片即 200，已实测。`imagepermissionlevel=0` 可筛公版；IIIF manifest 匿名可读但内嵌图片同样要签名。**结论：拿到 Key 即可接**，实现需带"Cookie 过期自动重取"的图片拦截器。另外：荷兰国立官方 Search API **需要 Key**（匿名不可用，匿名 Linked Art 端点的 `q/text/search/query` 参数全部 400，因此第 III 展厅维持"仅浏览"）。
   - 史密森尼：2026-11-28 实测 `ids.si.edu` 的 800px 图要 30s、`_thumb` 仅 10KB，清晰度与耗时都不达门禁，已从探索页门排撤下。Key 与 `SmithsonianModule` 保留供将来恢复；`Wings` 注册表与全馆检索仍保留 `SOURCE_SI`，无 Key 时只使用缓存结果并隐藏入口，不会出现空房间。
 - 荷兰国立的 Linked Art 检索拒绝 `q` 参数，该展厅只可浏览，搜索时在已取回的浏览池内本地过滤；特列季亚科夫同理（其 `q`/`author` 参数会被存进 filter 但查询逻辑从不使用，靠响应 `debug` 字段回显确认），且 `my.tretyakov.ru` 属非正式接口，无官方稳定性保证。
 - **明尼阿波利斯（Mia）**：`search.artsmia.org/{query}` 匿名 Elasticsearch，查询词是路径段；响应不带图片链接，需用 `Cache_Location` + `Primary_RenditionNumber` 拼 `img.artsmia.org/web_objects_cache/...`（`_400.jpg` 网格 / `_full.jpg` 原图，实测可达）。每条查询客户端过滤 `public_access=1 + image=valid + rights_type="Public Domain"`（`painting` 检索前 200 条里仅约 138 条满足）。
@@ -322,7 +324,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - **耶鲁 Lux 的版权解析（历史问题，Lux 接口保留但不再挂载）**：旧的 10 月「英国水彩与透纳」月展曾因构建机静默丢弃全部候选，改用克利夫兰「纸上作品」替代展。根因不是 node fetch：Yale 的 IIIF manifest 把 `Image Use Rights` 放在画布图片层 `items[].images[].metadata`，顶层 `metadata` 只有 `Copyright Statement`，旧解析器只查顶层。当时的构建脚本改为全文查找（脚本已删除，并接受顶层 CC0 URI），应用内 `ExploreRepository.yaleRights` 同步修复并补了回归测试。2026-11-28 起 Lux 返回 `202 + x-amzn-waf-action: challenge`，`Wings` 与门排改用随包 24 件索引；解析代码与测试保留，供接口恢复时重新启用。
 - **Wikimedia Commons 图源（现已退出数据链路）**：旧的 11 月「名作的源头」与早年的 Met 每日画作都依赖 Commons。`Special:FilePath` 只是到 `upload.wikimedia.org` 的 302，主站被阻断时连重定向都拿不到；`CommonsImage` 因此改为直接构造 `upload.wikimedia.org/wikipedia/commons/thumb/<h1>/<h2>/<name>/<width>px-<name>` 静态缩略图，并给出「CDN 缩略图 → FilePath → 原图」回退链。主题特展与每日轮播现在都**不含任何 Commons URL**，`met_mirror.json` 与相关代码只为已撤下的大都会展厅保留，日常路径不再经过它。
 - **每日画作离线缓存**：`DailyImageCache` 把 365 幅每日画作预先下载到 `noBackupFilesDir/daily/v1/`，按 960px 存盘、单张上限 4MB，总量 140MB / 400 文件封顶；只在非计费网络预热，今日 / 昨日 / 明日优先，再排其余全年。`TodayScreen` 的挂画框先读本地文件，因此飞行模式也能打开已缓存的当天画作；首次安装、清除应用数据或从未连 Wi-Fi 时仍需要一次网络。首页小组件也优先复用这份 960px 文件，源图与裁切落在 `noBackupFilesDir/widget`，不再单独维护一份易被系统回收的 `cacheDir` 缓存。查看大图 / 下载原图不写入这份缓存。
-- **特展预缓存需要 Wi-Fi，只有封面随包**：`collections.json` 只有 URL，592 幅 640px 展墙图首次启动后在非计费网络下用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v3/`。首次冷启动、清过缓存、全程移动数据或完全离线时，本地文件尚未落盘，UI 会回退到网络候选链；**43 张随包封面在此刻接管**，特展条不再是空的，但看不清细节——那是 256px 占位图，不是正式展墙。只有克利夫兰的 5 格没有占位，仍靠网络。**博物馆入口的 15 张 360px 门图不在此列，它们始终由资源直接解码，不依赖 Wi-Fi 预热（门排默认显示其中 13 张，配置 Smithsonian Key 后 14 张）**。缓存总量 140MB / 700 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。查看详情 / 缩放 / 下载的高清大图始终走网络，不写入缓存。
+- **特展预缓存需要 Wi-Fi，只有封面随包**：`collections.json` 只有 URL，592 幅 640px 展墙图首次启动后在非计费网络下用共享 OkHttp 客户端下载到 `cacheDir/exhibitions/v3/`。首次冷启动、清过缓存、全程移动数据或完全离线时，本地文件尚未落盘，UI 会回退到网络候选链；**43 张随包封面在此刻接管**，特展条不再是空的，但看不清细节——那是 256px 占位图，不是正式展墙。只有克利夫兰的 5 格没有占位，仍靠网络。**博物馆入口的 19 张 360px 门图不在此列，它们始终由资源直接解码，不依赖 Wi-Fi 预热（门排默认显示其中 18 张，配置 Smithsonian Key 后 19 张）**。缓存总量 140MB / 700 文件封顶，超出按最久未用淘汰，系统也可在存储紧张时回收 `cacheDir`。查看详情 / 缩放 / 下载的高清大图始终走网络，不写入缓存。
 - **主题特展是随包快照**：12 个主题展（23–88 幅）全部来自随包的 365 幅每日 seed 与 NGA 2,916 幅开放数据索引，不是实时馆藏；「知名」由脚本内的名家白名单与主题画家名单决定，未接入外部权威名作榜单。新增或替换作品需重跑 `build_thematic_collections.mjs` 并重新打包。
 - 推送与小组件换日改由 `AlarmManager.setAndAllowWhileIdle` 触发（推送默认 08:00，小组件 00:05）。它能在 Doze 中唤醒，但**不是精确闹钟**（未申请 `SCHEDULE_EXACT_ALARM`），系统仍可能做几分钟的整点对齐；部分厂商的省电策略会额外延后。若闹铃被强制停止 / 厂商清理掉，打开 App 会重排，且当天推送在时间点后 60 分钟内打开 App 会补发一次（跨天不会补）。
 - 小组件的画作源图会在前一天预下载（每日 20:00 的周期任务，以及每次前台刷新之后的空闲时机），零点只做本地改名、解码与裁切，所以正常情况下换日不再出现占位空白。预下载失败（夜间无网 / 周期任务被系统顺延）时，零点会回退到联网取图，仍可能出现 2–20 秒的占位图；下一次前台 `onResume` 或 20:00 的任务会继续补。
@@ -335,7 +337,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 | 源代码、策展文案、诗词选句与界面 | **MIT** | [`LICENSE`](LICENSE) |
 | 据馆方文本改写的作品小史（310 条） | NGA / 克利夫兰 / SMK / 荷兰国立为 CC0；Getty 为 **CC BY 4.0**（署名 The J. Paul Getty Museum）；V&A 限**非商业**；特列季亚科夫为馆方版权（仅个人研习）。不是馆方官方译文 | [`scripts/artwork_history.json`](scripts/artwork_history.json) |
 | 馆藏图像 | 版权归各馆；多数为 CC0 / 公有领域，故宫与特列季亚科夫为馆方版权 | 客户端运行时直连，仓库不再分发 |
-| 随包数据集（十二个 JSON + 43 张封面 + 15 张博物馆门图） | 元数据多为 CC0 / 公有领域；封面与门图中含故宫作品，版权归馆方，个人非商业使用 | [`NOTICE.md`](NOTICE.md) |
+| 随包数据集（十四个 JSON + 43 张封面 + 19 张博物馆门图） | 元数据多为 CC0 / 公有领域；封面与门图中含故宫、卢浮宫、普希金、惠特尼作品，版权归馆方，个人非商业使用；巴伐利亚门图为 CC BY-SA 3.0 | [`NOTICE.md`](NOTICE.md) |
 | 界面字体 Google Sans Flex | **SIL OFL 1.1**（版权 2015 The Google Sans Flex Authors） | [`assets/licenses/google_sans_flex-OFL.txt`](app/src/main/assets/licenses/google_sans_flex-OFL.txt) |
 | 你的数据 | 不收集 | [`PRIVACY.md`](PRIVACY.md) |
 
@@ -343,7 +345,7 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 - **MIT 的边界**：只覆盖代码与本项目原创文字。馆藏图像、馆方元数据、据馆方文本改写的作品小史、第三方组件（Compose / Coil / OkHttp / Retrofit / Room / Navigation 3 / Glance，均为 Apache-2.0）不在其中；界面字体 Google Sans Flex 以 SIL OFL 1.1 随包，也不在 MIT 范围内。
 - **字体**：Google Sans Flex（`app/src/main/res/font/google_sans_flex.ttf`）是拉丁 / 希腊 / 西里尔字体，**没有 CJK 字形**；中文按系统字体回退到设备自带黑体，这是有意的配对，不是缺字。随包的变量字体只保留 `wght` 与 `slnt` 两轴，约 340 KB。
 - **作品小史**：310 条的创作与流传信息依据馆方公开文本改写，逐件记录来源与链接于 `scripts/artwork_history.json`；Getty 的 26 条按 CC BY 4.0 署名，V&A 的 9 条仅限非商业使用，特列季亚科夫 6 条仅个人研习。馆方写「可能」「据称」处保留推测语气，不补写来源中没有的细节。
-- **数据再分发**：十二个 JSON 中可自由再分发的元数据，保留本文件与署名即可；故宫、特列季亚科夫、普希金与卢浮宫四馆条目**不在开放许可内**，公开发布前请取得馆方授权或删除对应条目；伦敦国家美术馆图像为 CC BY-NC-ND 4.0，再分发须署名且不得改编（包括裁切）。批量抓取馆方服务器仍需遵守各馆 API 条款。
+- **数据再分发**：十四个 JSON 中可自由再分发的元数据，保留本文件与署名即可；故宫、特列季亚科夫、普希金、卢浮宫与惠特尼五馆条目**不在开放许可内**，公开发布前请取得馆方授权或删除对应条目；伦敦国家美术馆图像为 CC BY-NC-ND 4.0，再分发须署名且不得改编（包括裁切）；巴伐利亚州立绘画收藏馆图像为 CC BY-SA 3.0，再分发须署名并以相同方式共享。批量抓取馆方服务器仍需遵守各馆 API 条款。
 - **隐私**：无账号、无广告、无统计/崩溃 SDK、无自建服务器；三个业务权限（`INTERNET` / `ACCESS_NETWORK_STATE` / `POST_NOTIFICATIONS`）逐条说明见 `PRIVACY.md`，保存相册仅在点「保存」时写入 `Pictures/每日一画/`。
 - 应用与上述任何机构**没有隶属或合作关系**，也未获其背书。**本项目不用于商业用途，仅供个人学习与研究**：作者本人不上架、不收费、不接广告。
 

@@ -29,6 +29,15 @@ class WingsTest {
     }
 
     @Test
+    fun whitneyAndPinakothekAreInTheSwitcher() {
+        val keys = Wings.all.map { it.key }.toSet()
+        assertTrue(ExploreRepository.SOURCE_WHITNEY in keys)
+        assertTrue(ExploreRepository.SOURCE_PINAKOTHEK in keys)
+        assertEquals("惠特尼", Wings.all.single { it.key == ExploreRepository.SOURCE_WHITNEY }.name)
+        assertEquals("巴伐利亚绘画馆", Wings.all.single { it.key == ExploreRepository.SOURCE_PINAKOTHEK }.name)
+    }
+
+    @Test
     fun everyWingHasAUniqueKeyAndLabel() {
         assertEquals(Wings.all.size, Wings.all.map { it.key }.distinct().size)
         assertEquals(Wings.all.size, Wings.all.map { it.name }.distinct().size)

@@ -24,4 +24,6 @@ object Discovery {
         museum.contains("施泰德") -> ExploreRepository.SOURCE_STAEDEL
         museum.contains("卢浮宫") -> ExploreRepository.SOURCE_LOUVRE
         museum.contains("普希金") -> ExploreRepository.SOURCE_PUSHKIN
+        museum.contains("惠特尼") -> ExploreRepository.SOURCE_WHITNEY
+        museum.contains("巴伐利亚") -> ExploreRepository.SOURCE_PINAKOTHEK
         else -> null } }

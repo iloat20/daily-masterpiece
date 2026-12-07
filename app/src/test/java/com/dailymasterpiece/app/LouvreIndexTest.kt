@@ -87,7 +87,9 @@ class LouvreIndexTest {
                 ExploreRepository.SOURCE_STAEDEL,
                 ExploreRepository.SOURCE_LOUVRE,
                 ExploreRepository.SOURCE_NGL,
-                ExploreRepository.SOURCE_PUSHKIN
+                ExploreRepository.SOURCE_PUSHKIN,
+                ExploreRepository.SOURCE_WHITNEY,
+                ExploreRepository.SOURCE_PINAKOTHEK
             ),
             sources.dropWhile { it != ExploreRepository.SOURCE_STAEDEL }
         )
