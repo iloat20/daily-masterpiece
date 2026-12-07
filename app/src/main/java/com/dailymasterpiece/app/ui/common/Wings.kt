@@ -16,6 +16,10 @@ object Wings {
         add(Wing(ExploreRepository.SOURCE_MIA, "明尼阿波利斯"))
         add(Wing(ExploreRepository.SOURCE_SMK, "丹麦国立"))
         add(Wing(ExploreRepository.SOURCE_SI, "史密森尼"))
-        add(Wing(ExploreRepository.SOURCE_YALE, "耶鲁")) }
+        add(Wing(ExploreRepository.SOURCE_YALE, "耶鲁"))
+        add(Wing(ExploreRepository.SOURCE_STAEDEL, "施泰德"))
+        add(Wing(ExploreRepository.SOURCE_LOUVRE, "卢浮宫"))
+        add(Wing(ExploreRepository.SOURCE_NGL, "伦敦国家美术馆"))
+        add(Wing(ExploreRepository.SOURCE_PUSHKIN, "普希金")) }
     fun of(museum: String): Wing? =
         Discovery.wingOf(museum)?.let { key -> all.firstOrNull { it.key == key } } }

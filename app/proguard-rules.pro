@@ -30,3 +30,25 @@
 # Coil 3 registers its OkHttp network fetcher through ServiceLoader; keep the
 # target so the network fallback chain behind a cache miss still works.
 -keep class coil3.network.okhttp.internal.OkHttpNetworkFetcherServiceLoaderTarget { *; }
+
+# --- Room 2.8.5 (KSP) ---------------------------------------------------------
+# Room.databaseBuilder() loads the KSP-generated database implementation by
+# class-name reflection (AppDatabase_Impl). If R8 strips that generated subclass,
+# the builder fails at runtime looking for the "_Impl" suffix class.
+-keep class **_Impl extends androidx.room.RoomDatabase { <init>(); }
+
+# Each @Dao interface gets a generated "*_Dao_Impl", instantiated from the
+# database impl; keep those generated implementations so the abstract dao()
+# accessors return a bound class instead of a stripped one.
+-keep class **_Dao_Impl { *; }
+
+# Room reconstructs entity rows via the entity constructor and binds columns off
+# the entity fields (generated accessor code, with reflective fallback depending
+# on the Room version); keep @Entity classes and their members. Scoped to the
+# @Entity annotation, not a blanket wildcard.
+-keep @androidx.room.Entity class * { *; }
+
+# The @Dao interfaces are the declared return types of the database accessors;
+# keep the interface declarations so generated overrides and query signatures
+# survive minification.
+-keep @androidx.room.Dao interface * { *; }

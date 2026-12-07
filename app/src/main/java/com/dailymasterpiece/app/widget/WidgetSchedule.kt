@@ -15,6 +15,7 @@ import androidx.core.content.edit
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
+import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -46,13 +47,22 @@ internal object WidgetSchedule {
     private const val FLIP_REQUEST = 11
     private const val PREFS = "widget_schedule"
     private const val KEY_PLACED = "placed"
+    /** WorkManager 入参键：本次刷新是否由用户在场/主动触发；缺省按后台路径处理。 */
+    internal const val KEY_USER_INITIATED = "widget.user_initiated"
     private val foregroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val inlineFetching = AtomicBoolean(false)
     private const val INLINE_FETCH_BUDGET_MS = 20_000L
     const val ACTION_WIDGET_FLIP = "com.dailymasterpiece.app.action.WIDGET_FLIP"
-    fun refreshNow(context: Context) {
+    /**
+     * 入队一次性刷新。[userInitiated] 为 true 时表示用户在场/主动触发，worker 放行移动数据；
+     * 后台定时、预热、广播等路径保持默认 false，仍走严格非计费门禁。
+     */
+    fun refreshNow(context: Context, userInitiated: Boolean = false) {
         if (!hasWidgets(context)) return
-        val request = OneTimeWorkRequestBuilder<WidgetUpdateWorker>().setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST).build()
+        val request = OneTimeWorkRequestBuilder<WidgetUpdateWorker>()
+            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            .setInputData(refreshWorkData(userInitiated))
+            .build()
         WorkManager.getInstance(context)
             .enqueueUniqueWork(REFRESH_ID, ExistingWorkPolicy.KEEP, request) }
     fun publishPreviews(context: Context) {
@@ -67,7 +77,7 @@ internal object WidgetSchedule {
                 GlanceAppWidgetManager(context).setWidgetPreviews( ArtworkWidgetReceiver::class, intSetOf(*ids) )
             }.onFailure { Log.w(TAG, "widget preview refresh skipped", it) } } }
     fun hasWidgets(context: Context): Boolean = AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, ArtworkWidgetReceiver::class.java)).isNotEmpty()
-    fun refreshIfStale(context: Context) {
+    fun refreshIfStale(context: Context, foreground: Boolean = false) {
         if (!hasWidgets(context)) return
         val snapshot = WidgetSnapshot.read(context)
         val today = LocalDate.now(context.appClock()).toEpochDay()
@@ -77,7 +87,7 @@ internal object WidgetSchedule {
         if (ready) {
             prewarmIfNeeded(context)
         } else {
-            refreshNow(context)
+            refreshNow(context, userInitiated = foreground)
             refreshInline(context) } }
     fun refreshInline(context: Context) {
         if (!hasWidgets(context)) return
@@ -173,14 +183,29 @@ internal suspend fun prewarmNext(context: Context): Boolean {
     if (!WidgetImageStore.prewarm(context, snapshot.paintingId, snapshot.imageUrl)) return false
     WidgetSnapshot.writePrewarm(context, snapshot)
     return true }
+
+/** 纯 JVM 可测契约：主动触发标志的键名与缺省值读写一致，不依赖 WorkManager 的 Bundle。 */
+internal fun encodeUserInitiated(userInitiated: Boolean): Map<String, Boolean> =
+    mapOf(WidgetSchedule.KEY_USER_INITIATED to userInitiated)
+
+internal fun decodeUserInitiated(values: Map<String, Boolean>): Boolean =
+    values[WidgetSchedule.KEY_USER_INITIATED] ?: false
+
+/** 把主动触发标志写进 WorkManager 入参；生产路径专用，单测走上面的 Map 契约。 */
+internal fun refreshWorkData(userInitiated: Boolean): Data =
+    Data.Builder().putBoolean(WidgetSchedule.KEY_USER_INITIATED, userInitiated).build()
+
+internal fun extractUserInitiated(input: Data): Boolean =
+    input.getBoolean(WidgetSchedule.KEY_USER_INITIATED, false)
 class WidgetUpdateWorker(context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = try {
         withContext(Dispatchers.IO) {
             if (!WidgetSchedule.hasWidgets(applicationContext)) return@withContext Result.success()
             val snapshot = resolveTodaySnapshot(applicationContext)
+            val userInitiated = extractUserInitiated(inputData)
             val ready = snapshot != null &&
-                WidgetImageStore.ensure( applicationContext, snapshot.paintingId, snapshot.imageUrl, WidgetImageStore.WORKER_FETCH_BUDGET_MS ).state == WidgetFetchState.READY
+                WidgetImageStore.ensure( applicationContext, snapshot.paintingId, snapshot.imageUrl, WidgetImageStore.WORKER_FETCH_BUDGET_MS, requireUnmetered = requireUnmeteredFor(userInitiated) ).state == WidgetFetchState.READY
             ArtworkWidget().updateAll(applicationContext)
             runCatchingCancellable { WidgetSchedule.publishPreviews(applicationContext) }
             runCatchingCancellable { prewarmNext(applicationContext) }

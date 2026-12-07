@@ -1,5 +1,6 @@
 package com.dailymasterpiece.app
 
+import com.dailymasterpiece.app.widget.DETAIL_METERED
 import com.dailymasterpiece.app.widget.WidgetCopy
 import com.dailymasterpiece.app.widget.WidgetFetchState
 import org.junit.Assert.assertEquals
@@ -67,13 +68,28 @@ class WidgetCopyTest {
     @Test
     fun theWaitingLineNamesTheFailureNotTheException() {
         assertEquals("取图中…", status(null))
-        assertEquals("无网络 · 待联网", status(WidgetFetchState.OFFLINE))
+        // 无 detail 的 OFFLINE 仍是真断网；计费暂缓走下面专门的用例。
+        assertEquals("无网络 · 待联网", status(WidgetFetchState.OFFLINE, ""))
         assertEquals("取图超时 · 22:05", status(WidgetFetchState.TIMEOUT, minutesAgo = 5))
         // The code is the one thing that tells a 403 from a 502.
         assertEquals("取图失败 403 · 22:05", status(WidgetFetchState.HTTP, "403", minutesAgo = 5))
         assertEquals("取图失败 HTTP · 22:05", status(WidgetFetchState.HTTP, "", minutesAgo = 5))
         assertEquals("图片无法解码 · 22:05", status(WidgetFetchState.NOT_IMAGE, minutesAgo = 5))
         assertEquals("取图失败 · 22:05", status(WidgetFetchState.ERROR, minutesAgo = 5))
+    }
+
+    @Test
+    fun meteredDeferShowsWaitForWifiNotOffline() {
+        // 计费网络只是暂缓后台取图，并非断网；文案必须与真断网分开，
+        // 不能让用户误以为 Wi-Fi 开关或连接出了问题。
+        assertEquals("等待 Wi-Fi", status(WidgetFetchState.OFFLINE, DETAIL_METERED))
+    }
+
+    @Test
+    fun plainOfflineShowsNoNetworkLine() {
+        // 空白原因与其它未知原因都按真断网处理；只有 DETAIL_METERED 分档。
+        assertEquals("无网络 · 待联网", status(WidgetFetchState.OFFLINE, ""))
+        assertEquals("无网络 · 待联网", status(WidgetFetchState.OFFLINE, "stale-code"))
     }
 
     @Test

@@ -47,16 +47,19 @@ internal object MuseumDoors {
     const val MIN_WORKS = 500
     private val inventories = mapOf( ExploreRepository.SOURCE_CLEVELAND to 3_964, ExploreRepository.SOURCE_VA to 113_691, ExploreRepository.SOURCE_RIJKS to 5_338, ExploreRepository.SOURCE_GETTY to 6_600,
         ExploreRepository.SOURCE_MET to 61_322, ExploreRepository.SOURCE_TRETYAKOV to 1_763, ExploreRepository.SOURCE_DPM to 13_844, ExploreRepository.SOURCE_NGA to 2_916, ExploreRepository.SOURCE_NATIONALMUSEUM to 187,
-        ExploreRepository.SOURCE_MIA to 3_018, ExploreRepository.SOURCE_SMK to 54_478, ExploreRepository.SOURCE_SI to 4_904, ExploreRepository.SOURCE_YALE to 70_000 )
+        ExploreRepository.SOURCE_MIA to 3_018, ExploreRepository.SOURCE_SMK to 54_478, ExploreRepository.SOURCE_SI to 4_904, ExploreRepository.SOURCE_YALE to 70_000,
+        ExploreRepository.SOURCE_STAEDEL to 697, ExploreRepository.SOURCE_NGL to 2_606 )
     private val covers = mapOf( ExploreRepository.SOURCE_CLEVELAND to R.drawable.museum_cleveland, ExploreRepository.SOURCE_VA to R.drawable.museum_va, ExploreRepository.SOURCE_RIJKS to R.drawable.museum_rijks,
         ExploreRepository.SOURCE_GETTY to R.drawable.museum_getty, ExploreRepository.SOURCE_MET to R.drawable.museum_met, ExploreRepository.SOURCE_TRETYAKOV to R.drawable.museum_tretyakov,
         ExploreRepository.SOURCE_DPM to R.drawable.museum_dpm, ExploreRepository.SOURCE_NGA to R.drawable.museum_nga, ExploreRepository.SOURCE_NATIONALMUSEUM to R.drawable.museum_nationalmuseum,
         ExploreRepository.SOURCE_MIA to R.drawable.museum_mia, ExploreRepository.SOURCE_SMK to R.drawable.museum_smk, ExploreRepository.SOURCE_SI to R.drawable.museum_si,
-        ExploreRepository.SOURCE_YALE to R.drawable.museum_yale )
+        ExploreRepository.SOURCE_YALE to R.drawable.museum_yale, ExploreRepository.SOURCE_STAEDEL to R.drawable.museum_staedel,
+        ExploreRepository.SOURCE_NGL to R.drawable.museum_ngl )
     private val artists = mapOf( ExploreRepository.SOURCE_CLEVELAND to "Lucas Cranach the Elder", ExploreRepository.SOURCE_VA to "Utagawa Hiroshige", ExploreRepository.SOURCE_RIJKS to "Johannes Vermeer",
         ExploreRepository.SOURCE_GETTY to "Vincent van Gogh", ExploreRepository.SOURCE_MET to "Katsushika Hokusai", ExploreRepository.SOURCE_TRETYAKOV to "Ivan Shishkin", ExploreRepository.SOURCE_DPM to "郎世宁",
         ExploreRepository.SOURCE_NGA to "Duccio di Buoninsegna", ExploreRepository.SOURCE_NATIONALMUSEUM to "Johan Christian Dahl", ExploreRepository.SOURCE_MIA to "Armand Guillaumin",
-        ExploreRepository.SOURCE_SMK to "Vilhelm Hammershøi", ExploreRepository.SOURCE_SI to "Thomas Moran", ExploreRepository.SOURCE_YALE to "J. M. W. Turner" )
+        ExploreRepository.SOURCE_SMK to "Vilhelm Hammershøi", ExploreRepository.SOURCE_SI to "Thomas Moran", ExploreRepository.SOURCE_YALE to "J. M. W. Turner",
+        ExploreRepository.SOURCE_STAEDEL to "Arnold Böcklin", ExploreRepository.SOURCE_NGL to "Vincent van Gogh" )
     val all: List<MuseumDoor> by lazy {
         Wings.all.mapNotNull { wing ->
             val cover = covers[wing.key] ?: return@mapNotNull null

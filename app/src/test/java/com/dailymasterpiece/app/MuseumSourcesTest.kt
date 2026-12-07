@@ -456,7 +456,7 @@ class MuseumSourcesTest {
 
     @Test
     fun siBrowseMapsArtistMediumAndCategory() = runBlocking {
-        val items = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao(), siApi = FakeSiApi(siBrowseRows))
+        val items = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao(), siApi = FakeSiApi(siBrowseRows), siEnabled = true)
             .browse(ExploreRepository.SOURCE_SI).items
 
         assertEquals(2, items.size)
@@ -483,7 +483,7 @@ class MuseumSourcesTest {
     fun siSearchRetriesOnTheLongestToken() = runBlocking {
         val hit = siBrowseRows.first().copy()
         val api = FakeSiApi(siBrowseRows, mapOf("whistler" to listOf(hit)))
-        val res = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao(), siApi = api)
+        val res = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao(), siApi = api, siEnabled = true)
             .search(ExploreRepository.SOURCE_SI, "john singer whistler")
 
         assertEquals(1, res.items.size)
@@ -495,7 +495,7 @@ class MuseumSourcesTest {
     @Test
     fun siMissDoesNotFallBackToBrowseCache() = runBlocking {
         val api = FakeSiApi(siBrowseRows, mapOf("whistler" to emptyList()))
-        val repo = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao(), siApi = api)
+        val repo = ExploreRepository(FakeClevelandApi(emptyMap()), FakeExploreDao(), siApi = api, siEnabled = true)
         repo.browse(ExploreRepository.SOURCE_SI)
         assertTrue(repo.search(ExploreRepository.SOURCE_SI, "whistler").items.isEmpty())
     }

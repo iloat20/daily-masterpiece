@@ -91,8 +91,6 @@ class ExploreViewModel(private val repo: ExploreRepository, private val history:
     fun setQuery(q: String) = onIntent(ExploreIntent.QueryChanged(q))
     fun clearQuery() = onIntent(ExploreIntent.ClearQuery)
     fun setSource(s: String) = onIntent(ExploreIntent.SourceSelected(s))
-    fun setCategory(c: String) = onIntent(ExploreIntent.CategorySelected(c))
-    fun applyRequest(sourceKey: String, queryText: String, categoryName: String) = onIntent(ExploreIntent.ApplyRequest(sourceKey, queryText, categoryName))
     fun refresh() {
         clearMemory()
         if (_state.value.query.isBlank()) loadBrowse() else updateQuery(_state.value.query, 0L) }

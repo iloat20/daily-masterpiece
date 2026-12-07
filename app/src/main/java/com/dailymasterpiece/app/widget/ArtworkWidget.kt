@@ -43,6 +43,7 @@ import androidx.glance.text.TextStyle
 import com.dailymasterpiece.app.MainActivity
 import com.dailymasterpiece.app.appClock
 import com.dailymasterpiece.app.notify.DailyNotifier
+import com.dailymasterpiece.app.domain.ImageFitPolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -129,6 +130,7 @@ class ArtworkWidget : GlanceAppWidget() {
         val creditDrawSp = minOf(creditSp, titleSp)
         val photoDp = (photoWidth / density).dp
         val wallDp = (wallWidth / density).dp
+        val artworkScale = if (ImageFitPolicy.allowsCropForMuseum(museum)) ContentScale.Crop else ContentScale.Fit
         provideContent {
             val openToday = Intent(context, MainActivity::class.java).apply {
                 action = Intent.ACTION_VIEW
@@ -138,7 +140,7 @@ class ArtworkWidget : GlanceAppWidget() {
             Row( GlanceModifier.fillMaxSize().clickable(actionStartActivity(openToday))
             ) {
                 Box(GlanceModifier.width(photoDp).fillMaxHeight()) {
-                    Image( provider = ImageProvider(photo), contentDescription = snapshot?.title, contentScale = ContentScale.Crop, modifier = GlanceModifier.fillMaxSize() )
+                    Image( provider = ImageProvider(photo), contentDescription = snapshot?.title, contentScale = artworkScale, modifier = GlanceModifier.fillMaxSize() )
                     if (status.isNotBlank()) {
                         Column( GlanceModifier.fillMaxSize().padding(PHOTO_STATUS_PADDING_DP.dp)
                         ) {
@@ -147,7 +149,7 @@ class ArtworkWidget : GlanceAppWidget() {
                             ) } } }
                 Box(GlanceModifier.width(wallDp).fillMaxHeight()) {
                     Box(GlanceModifier.fillMaxSize()) {
-                        Image( provider = ImageProvider(wall), contentDescription = null, contentScale = ContentScale.Crop, modifier = GlanceModifier.fillMaxSize() )
+                        Image( provider = ImageProvider(wall), contentDescription = null, contentScale = artworkScale, modifier = GlanceModifier.fillMaxSize() )
                         Column( GlanceModifier.fillMaxSize().padding( start = CAPTION_START_DP.dp, end = CAPTION_END_DP.dp, top = CAPTION_TOP_DP.dp, bottom = CAPTION_BOTTOM_DP.dp )
                         ) {
                             Text( title, maxLines = titleLines, style = TextStyle( color = ColorProvider(Color.White, Color.White), fontSize = titleSp.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.SansSerif )

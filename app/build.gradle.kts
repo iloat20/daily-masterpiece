@@ -60,8 +60,8 @@ android {
         //  - MediaStore: saving uses IS_PENDING + RELATIVE_PATH (API 29+); the
         //    pre-Q branch stays behind the WRITE_EXTERNAL_STORAGE cap.
         targetSdk = 37
-        versionCode = 46
-        versionName = "2.16.7"
+        versionCode = 47
+        versionName = "2.17.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Empty when no key is configured: the Smithsonian hall hides itself
         // instead of opening an empty room.
@@ -72,6 +72,13 @@ android {
         // only zh (plus the default values/) removes translations the UI can
         // never show and shrinks resources.arsc + res without touching content.
         localeFilters += listOf("zh")
+    }
+    sourceSets {
+        // Expose exported Room schemas to the androidTest assets so the
+        // MigrationTestHelper in MigrationTest.kt can resolve 1.json / 2.json.
+        getByName("androidTest") {
+            assets.srcDirs("$projectDir/schemas")
+        }
     }
     signingConfigs {
         if (hasReleaseSigning) {
@@ -174,6 +181,9 @@ dependencies {
     testImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    // Room MigrationTestHelper: loads exported schemas and runs the v1 -> v2
+    // migration on a device/emulator (see src/androidTest/.../MigrationTest.kt).
+    androidTestImplementation(libs.androidx.room.testing)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 

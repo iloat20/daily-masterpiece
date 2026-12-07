@@ -5,9 +5,9 @@
 
 ---
 
-## 一、仓库里的图像：43 张低清封面 + 13 张博物馆门图 + 其余全是 JSON
+## 一、仓库里的图像：43 张低清封面 + 15 张博物馆门图 + 其余全是 JSON
 
-`app/src/main/assets/` 下的数据文件都是 JSON；仓库里的位图是 **`covers/` 里的 43 张 256px 封面**（合计约 316 KB，`scripts/build_cover_thumbnails.mjs` 生成），用于让特展条在首次启动、未连 Wi-Fi 时也有画面；另有 **`res/drawable-nodpi/museum_*.webp` 13 张 360px 博物馆门图**（约 228 KB，`scripts/build_museum_doors.py` 生成），十三家馆各一张，用于让门排首帧就有画面。内容门槛只隐藏入口，不删除门图：门排当前显示 12 扇，Nationalmuseum 的图仍随包保留在注册表中，供未来复核与署名，不删除版权声明。它们都是低清入口/占位图，真正的 640px 展墙图仍在运行时下载。
+`app/src/main/assets/` 下的数据文件都是 JSON；仓库里的位图是 **`covers/` 里的 43 张 256px 封面**（合计约 316 KB，`scripts/build_cover_thumbnails.mjs` 生成），用于让特展条在首次启动、未连 Wi-Fi 时也有画面；另有 **`res/drawable-nodpi/museum_*.webp` 15 张 360px 博物馆门图**（约 251 KB，`scripts/build_museum_doors.py` 生成），注册的十五家馆各一张（卢浮宫、普希金不设门故无门图），用于让门排首帧就有画面。内容门槛只隐藏入口，不删除门图：门排未配置 `SI_API_KEY` 时显示 13 扇，配置后 14 扇，Nationalmuseum 的图仍随包保留在注册表中，供未来复核与署名，不删除版权声明。它们都是低清入口/占位图，真正的 640px 展墙图仍在运行时下载。
 
 | 文件 | 条数 | 内容 |
 |---|---|---|
@@ -17,14 +17,18 @@
 | `nga_paintings.json` | 2,916 | 华盛顿国家美术馆开放数据派生的检索索引（id / 标题 / 作者 / 年代 / IIIF UUID） |
 | `nationalmuseum_paintings.json` | 187 | 瑞典国立博物馆的公有领域油画索引（id / 标题 / 作者 / IIIF UUID），仅探索页使用 |
 | `yale_24.json` | 24 | 耶鲁英国艺术中心（YCBA）24 件公有领域油画索引（id / 标题 / 作者 / 800px 与 2400px IIIF URL），LUX 被 WAF 拦截时兜底 |
+| `staedel_paintings.json` | 697 | 施泰德美术馆公有领域绘画索引（id / 标题 / 作者 / 年代 / 材质 / 尺寸 / 藏号 / `cdn.staedelmuseum.de` 图片 URL 与宽高），元数据 CC0 |
+| `louvre_paintings.json` | 560 | 卢浮宫绘画部（Département des Peintures）索引（id / 标题 / 作者 / 年代 / 材质 / 尺寸 / 藏号 / `collections.louvre.fr` 图片 URL 与宽高），馆方版权、仅个人研习 |
+| `nationalgallery_paintings.json` | 2,606 | 伦敦国家美术馆绘画索引（id / 标题 / 作者 / 年代 / 材质 / 尺寸 / 藏号 / `www.nationalgallery.org.uk` 图片 URL 与宽高），图像 CC BY-NC-ND 4.0 |
+| `pushkin_paintings.json` | 55 | 普希金造型艺术博物馆西欧绘画精选索引（同上字段，图片取自 `collection.pushkinmuseum.art`），馆方版权、仅非商业研习 |
 | `famous_24.json` | 191 | 探索页九馆首屏策展名作（Cleveland / V&A / Getty / NGA / DPM / Mia 各 24，特列季亚科夫 23，Rijks 18，Met 6；标题 / 作者 / 图片 URL），不足 24 的 Met/Rijks 由馆方高亮实时补足 |
 | `met_mirror.json` | 6 | 大都会名作指向 Wikimedia Commons 同名公版扫描件的兜底记录 |
 | `covers/*.webp` | 43 | 12 个特展的封面低清版（256px），能取到 256px 档的馆都有 |
-| `res/drawable-nodpi/museum_*.webp` | 13 | 十三家馆门图（360px），门排显示 12 扇；按下表逐馆署名 |
+| `res/drawable-nodpi/museum_*.webp` | 15 | 十五家注册馆门图（360px），门排默认显示 13 扇（配置 `SI_API_KEY` 后 14 扇）；普希金与卢浮宫不设门、故无门图；按下表逐馆署名 |
 
 随包封面说明：本项目**不用于商业用途，仅供个人学习**，页面上仍逐馆标注来源，但未就随包低清封面向馆方单独取得授权。**故宫两张封面的版权归故宫博物院**，仅作个人研习使用；**特列季亚科夫与克利夫兰**没有进入随包封面。高清原图一律不随包，仍在查看详情 / 下载时按需联网。
 
-**十三张博物馆门图**同样是低清入口，门排显示其中十二扇（Nationalmuseum 因 187 件低于内容门槛不设门，图仍随包保留署名），按馆署名如下（详细条款见第二节逐馆归因）：
+**十五张博物馆门图**同样是低清入口，门排默认显示其中十三扇（配置 Smithsonian Key 后十四扇；Nationalmuseum 因 187 件低于内容门槛不设门，图仍随包保留署名；普希金 55 件与卢浮宫 560 件均为检索专用源、不设门故无门图），按馆署名如下（详细条款见第二节逐馆归因）：
 
 特列季亚科夫展厅另有一张运行时加载的 **《第聂伯河上的月夜》1882 年复作**（104 × 143 cm，馆方 API id 10935，`cdn.tretyakov.ru`），用于固定馆首；其权利沿用特列季亚科夫「馆方版权 · 仅个人研习」。1880 年原作藏俄罗斯国家博物馆，本项目未把复作标成原作，也未新增该馆源。
 
@@ -45,14 +49,19 @@
 | 丹麦国立（SMK） | *Evening in the Living Room* | Vilhelm Hammershøi | CC0 |
 | 史密森尼 | *Excelsior Geyser, Yellowstone Park* | Thomas Moran | CC0 |
 | 耶鲁大学美术馆 / 英国艺术中心 | *Staffa, Fingal's Cave* | J. M. W. Turner | 公有领域 |
+| 施泰德美术馆 | *Villa by the Sea* | Arnold Böcklin | 公有领域图像；元数据 CC0；署名 Städel Museum, Frankfurt am Main |
+| 卢浮宫博物馆 | —（不设门，无随包门图） | — | cgu 仅允许严格私人语境与博物馆学/教学/科研等穷举用途，公网分发须 Rmn-GP 书面授权，故降级为**仅检索可达**；图像不随包、详情页回链条目永久链接，须带照片署名（如 © GrandPalaisRmn (musée du Louvre) / 摄影师） |
+| 伦敦国家美术馆 | *Two Crabs* | Vincent van Gogh | CC BY-NC-ND 4.0；署名 Photo © The National Gallery, London |
 
-未进包的封面只剩**克利夫兰**一家，原因是技术性的：其 CDN 没有 256px 档（`_web` 单张 653 KB）。SMK 的封面不在随包封面集内。博物馆门图则覆盖全部十三家，包括克利夫兰与故宫；其中 Nationalmuseum 的门图只保留在注册表与署名中，不在门排显示。其余图片全部在运行时**直接向各馆服务器请求**（多为 IIIF 的 640px / 800px 缩略图，详情页按需取高清）。
+> 普希金造型艺术博物馆不设门（55 件，低于 500 件门槛），其图像仅在探索页检索结果与每日轮播中出现。馆方条款：仅限非商业用途，图像长边不超过 800px，须标明属馆方官方资源并附对象页完整链接；本项目非商业、逐件注明馆名与来源页。
+
+未进包的封面只剩**克利夫兰**一家，原因是技术性的：其 CDN 没有 256px 档（`_web` 单张 653 KB）。SMK 的封面不在随包封面集内。博物馆门图覆盖注册十五家中的十四家（克利夫兰、故宫与其余老馆，加施泰德、伦敦国家美术馆），卢浮宫无门图；其中 Nationalmuseum 的门图只保留在注册表与署名中，不在门排显示。其余图片全部在运行时**直接向各馆服务器请求**（多为 IIIF 的 640px / 800px 缩略图，详情页按需取高清）。
 
 ---
 
 ## 二、逐馆归因
 
-以下按各馆公开页面整理（2026-11 核对），**具体以馆方最新条款为准**。
+以下按各馆公开页面整理（2026-11 核对，2026-12 增补施泰德、卢浮宫、伦敦国家美术馆与普希金四馆），**具体以馆方最新条款为准**。
 
 | 机构 | 接入方式 | 图像与数据权利状态 | 条款 |
 |---|---|---|---|
@@ -61,12 +70,16 @@
 | 荷兰国立博物馆<br>Rijksmuseum | OAI-PMH 数据接口 + IIIF | 公有领域作品 **Public Domain Mark / CC0** | [rijksmuseum.nl · data](https://www.rijksmuseum.nl/en/research/conduct-research/data) |
 | 华盛顿国家美术馆<br>National Gallery of Art | 随包开放数据索引 + `api.nga.gov` IIIF | 开放数据与公有领域图像 **CC0** | [nga.gov/open-access-images](https://www.nga.gov/open-access-images.html) |
 | 盖蒂博物馆<br>The J. Paul Getty Museum | `media.getty.edu` IIIF | Open Content Program，图像以 **CC BY 4.0** 提供（需署名） | [getty.edu · open content](https://www.getty.edu/projects/open-content-program/) |
-| 丹麦国立美术馆<br>Statens Museum for Kunst (SMK) | SMK Open API（匿名）+ `iip.smk.dk` IIIF | 公有领域作品 **CC0**；2026-11-28 图片域曾 30s 超时，2026-12-04 已恢复并重新接入探索页 | [smk.dk · SMK Open](https://www.smk.dk/en/article/smk-open/) |
+| 丹麦国立美术馆<br>Statens Museum for Kunst (SMK) | SMK Open API（匿名）+ IIIF；存储的原始 URL 仍为 `iip.smk.dk`，运行时由 `CommonsImage` 统一改写为 `iip-thumb.smk.dk` 缩略图主机 | 公有领域作品 **CC0**；2026-11-28 图片域曾 30s 超时，2026-12-04 已恢复并重新接入探索页 | [smk.dk · SMK Open](https://www.smk.dk/en/article/smk-open/) |
 | 明尼阿波利斯艺术学院<br>Minneapolis Institute of Art | `search.artsmia.org` + `img.artsmia.org` | 公有领域作品 **CC0** | [artsmia.org/open-access](https://new.artsmia.org/open-access/) |
 | 大都会艺术博物馆<br>The Metropolitan Museum of Art | 对象 JSON + 同域图片端点 `/api/collection/v1/iiif/{objectID}/main-image`；`met_mirror.json` 保留 6 条 Commons 镜像备用 | 公有领域作品 **CC0**（6 件在轮播）；莫奈《睡莲》等被馆方标为 restricted 的作品没有图片 | [metmuseum.org · open access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) |
 | 瑞典国立博物馆<br>Nationalmuseum | 对象页 + `nationalmuseumse.iiifhosting.com` IIIF | 仅收**公有领域**（PD）油画；CC BY-SA 作品不入库，避免展签漏署名 | [collection.nationalmuseum.se](https://collection.nationalmuseum.se/) |
 | 故宫博物院<br>The Palace Museum | 数字文物库检索接口 | **版权归故宫博物院**，未提供开放许可；本项目仅作个人研习引用，不随仓库分发图像 | [digicol.dpm.org.cn](https://digicol.dpm.org.cn/) |
 | 特列季亚科夫画廊<br>The State Tretyakov Gallery | 官网检索接口 | **版权归馆方**，未提供开放许可；同上，个人研习引用 | [tretyakovgallery.ru](https://www.tretyakovgallery.ru/) |
+| 施泰德美术馆<br>Städel Museum | `sammlung.staedelmuseum.de/api/search` + `cdn.staedelmuseum.de` | 公有领域作品图像；元数据 **CC0 1.0** | [sammlung.staedelmuseum.de](https://sammlung.staedelmuseum.de/en) |
+| 卢浮宫博物馆<br>Musée du Louvre | `collections.louvre.fr` 条目 JSON + 同域图片 | **馆方版权**；cgu 仅允许严格私人语境与博物馆学/教学/科研用途，公网分发须 Rmn-GP 书面授权；须带照片署名与条目永久链接 | [collections.louvre.fr · cgu](https://collections.louvre.fr/en/page/cgu) |
+| 伦敦国家美术馆<br>The National Gallery | 对象页 + 图片端点 | 图像 **CC BY-NC-ND 4.0**（非商业、禁止改编，包括裁切）；元数据 **CC0**；署名 Photo © The National Gallery, London | [nationalgallery.org.uk · terms](https://www.nationalgallery.org.uk/terms-of-use) |
+| 普希金造型艺术博物馆<br>Pushkin State Museum of Fine Arts | `collection.pushkinmuseum.art` 对象 API + 同域图片 | **馆方版权**；非商业、图片长边 ≤800px、须标明馆方资源并附对象页链接 | [pushkinmuseum.art · usage](https://pushkinmuseum.art/usage_policy/index.php?lang=en) |
 
 各条目在数据集中的分布（`seed / 特展`）：
 
@@ -75,9 +88,11 @@
 | 克利夫兰 | 95 | 56 |
 | V&A | 12 | 17 |
 | 荷兰国立 | 16 | 3 |
-| 华盛顿国家美术馆 | 157 | 472 |
+| 华盛顿国家美术馆 | 145 | 472 |
 | 盖蒂 | 26 | 16 |
 | 丹麦 SMK | 25 | 0（探索页另行接入） |
+| 施泰德 | 6 | 0（探索页另行接入） |
+| 普希金 | 6 | 0（探索页另行接入） |
 | 瑞典国立 | — | — |
 | 明尼阿波利斯 | — | 5 |
 | 特列季亚科夫 | 23 | 9 |
@@ -94,7 +109,7 @@
 
 | 数据集 | 元数据来源 | 权利状态 |
 |---|---|---|
-| `seed_paintings.json` | 上述各馆开放数据 | 元数据多为 CC0 / 公有领域。365 条 `description` 中，322 条的第二段据馆方公开文本改写（逐馆件数与来源见下节），**不是馆方官方译文**；其余 43 条为本项目原创的观看提示。改写段落的权利随原馆条款，见下节 |
+| `seed_paintings.json` | 上述各馆开放数据 | 元数据多为 CC0 / 公有领域。365 条 `description` 中，310 条的第二段据馆方公开文本改写（逐馆件数与来源见下节），**不是馆方官方译文**；其余 55 条为本项目原创的观看提示。改写段落的权利随原馆条款，见下节 |
 | `seed_poems.json` | 中国古典诗词 | 原作早已进入**公有领域**；选句、编号与配对为本项目原创，随 MIT |
 | `collections.json` | 由 `scripts/build_thematic_collections.mjs` 从上述两个数据集**纯离线**生成；2026-11-28 手工移除 6 件失效 SMK 后为 592 件 | 作品元数据同上；12 个展的标题、导语、短句为**本项目原创**，随 MIT |
 | `nga_paintings.json` | NGA 开放数据（CC0） | **CC0**，可自由再分发；本项目仅保留检索必需字段 |
@@ -102,17 +117,17 @@
 | `yale_24.json` | 耶鲁英国艺术中心（YCBA）IIIF manifest 的公开元数据 | 24 件**公有领域**油画；图像走 `images.collections.yale.edu` 的 800/2400px IIIF |
 | `met_mirror.json` | Wikimedia Commons 公版扫描件 | 公有领域；仅为图片域不可达时的兜底 |
 | `covers/*.webp` | NGA / V&A / Getty / 故宫 等馆藏的 256px 缩略图 | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0）；**故宫两张为馆方版权**，仅个人非商业使用 |
-| `res/drawable-nodpi/museum_*.webp` | 十三家馆各一件代表作，360px 缩略图（见第一节表；门排显示 12 扇） | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0）；**故宫与特列季亚科夫为馆方版权**，仅个人研习 / 非商业使用 |
+| `res/drawable-nodpi/museum_*.webp` | 十五家设门馆各一件代表作，360px 缩略图（见第一节表；门排默认显示 13 扇，配置后 14 扇） | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0）；**故宫与特列季亚科夫为馆方版权**，仅个人研习 / 非商业使用 |
 
-再分发时请保留本文件与各馆署名。故宫与特列季亚科夫两馆的条目**不在开放许可范围内**，若要公开发布或商业使用，请自行取得馆方授权或删除这两馆条目。
+再分发时请保留本文件与各馆署名。故宫、特列季亚科夫、普希金与卢浮宫四馆的条目**不在开放许可范围内**，若要公开发布或商业使用，请自行取得馆方授权或删除这四馆条目。
 
 ### 作品小史的文本来源
 
-每日 365 件中，322 件的第二段文字（创作背景、流传经过或展出记录）依据馆方公开文本改写，来源如下；这些段落**不是馆方译文**，也不在 MIT 范围内：
+每日 365 件中，310 件的第二段文字（创作背景、流传经过或展出记录）依据馆方公开文本改写，来源如下；这些段落**不是馆方译文**，也不在 MIT 范围内：
 
 | 来源 | 件数 | 原文本 | 权利状态 |
 |---|---:|---|---|
-| 华盛顿国家美术馆 | 157 | 开放数据 `objects.csv` 的 provenanceText、`objects_text_entries.csv` 的展览史 | CC0 |
+| 华盛顿国家美术馆 | 145 | 开放数据 `objects.csv` 的 provenanceText、`objects_text_entries.csv` 的展览史 | CC0 |
 | 克利夫兰艺术博物馆 | 89 | Open Access API 的 `description` 与 `provenance` | CC0 |
 | 盖蒂博物馆 | 26 | 藏品 IIIF manifest 的策展说明 | **CC BY 4.0**，需署名 The J. Paul Getty Museum |
 | 丹麦国立美术馆（SMK） | 25 | SMK Open API 的 object 文本 | CC0 |
@@ -120,7 +135,7 @@
 | 维多利亚与阿尔伯特博物馆 | 9 | API v2 的 `objectHistory`、`briefDescription` | API 限**非商业**用途 |
 | 特列季亚科夫画廊 | 6 | `my.tretyakov.ru` 的英文展品说明 | 馆方版权 · 仅个人研习 |
 
-其余 43 件因馆方未提供可核实的作品史文本（或文本与随包元数据不符），仍使用项目原创的题材与技法提示。改写原则是只保留馆方文本中能核实的创作、流传与展览信息；馆方写作“可能”“据称”的地方，中文同样保留推测语气，不补写来源中没有的细节。
+其余 55 件因馆方未提供可核实的作品史文本（或文本与随包元数据不符），仍使用项目原创的题材与技法提示。改写原则是只保留馆方文本中能核实的创作、流传与展览信息；馆方写作“可能”“据称”的地方，中文同样保留推测语气，不补写来源中没有的细节。
 
 **Getty 署名**：盖蒂的 26 条作品说明改写自 The J. Paul Getty Museum 的开放内容（CC BY 4.0）；如再分发这些段落，请保留馆名与 [Open Content Program](https://www.getty.edu/projects/open-content-program/) 链接。**V&A** 的 9 条仅限非商业使用；**特列季亚科夫**的 6 条为馆方文本，仅个人研习，不随 MIT 再分发。
 

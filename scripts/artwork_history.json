@@ -54,11 +54,6 @@
   "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
   "url": "https://www.nga.gov/collection/art-object-page.12.html"
  },
- "11": {
-  "text": "此画原属英国收藏家诺斯威克勋爵，1859 年在其庄园拍卖中售出；后经杜维恩兄弟之手，1936 年由梅隆慈善信托购入，1937 年捐赠入藏国家美术馆。1876 年曾在伦敦南肯辛顿博物馆展出。",
-  "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
-  "url": "https://www.nga.gov/collection/art-object-page.15.html"
- },
  "12": {
   "text": "此画可能原属阿什伯纳姆伯爵家族的收藏，1919 年售予杜维恩兄弟；1936 年由梅隆慈善信托购入，1937 年捐赠入藏国家美术馆。1932 年曾在哈特福德沃兹沃思学会展出。",
   "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
@@ -138,11 +133,6 @@
   "text": "此画可能先后属安特卫普藏家维尔斯与奈特，后归巴黎普尔塔莱斯家族，经埃德蒙伯爵夫妇递藏；20 世纪 40 年代末为俾斯麦伯爵所有，1969 年经纽约画商塞缪尔斯，1971 年由国家美术馆购入。",
   "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
   "url": "https://www.nga.gov/collection/art-object-page.52622.html"
- },
- "29": {
-  "text": "此画可能原属慕尼黑的施特雷贝尔，1900 年前后经佛罗伦萨哈斯卡德银行与画商默里售予伦敦阿格纽公司；1954 年由克雷斯基金会购入，1956 年起借展于国家美术馆，1961 年正式捐赠入藏。",
-  "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
-  "url": "https://www.nga.gov/collection/art-object-page.46188.html"
  },
  "30": {
   "text": "此画约 1511 年为斯特拉斯堡附近格吕嫩韦特的圣约翰骑士团教堂而作，17 世纪转入同会在圣马克修道院的教堂；19 世纪后期流入阿尔萨斯乡村教堂，1870 年后由科尔马藏家温普芬购得。1953 年经纽约罗森伯格与施蒂贝尔售予克雷斯基金会，1961 年捐赠入藏国家美术馆。",
@@ -419,11 +409,6 @@
   "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
   "url": "https://www.nga.gov/collection/art-object-page.72078.html"
  },
- "87": {
-  "text": "此画 2001 年在伦敦苏富比拍卖中现身，经伦敦画商巴罗尼售予纽约私人藏家，2023 年再次进入纽约苏富比拍卖，同年由国家美术馆购入。",
-  "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
-  "url": "https://www.nga.gov/collection/art-object-page.226639.html"
- },
  "88": {
   "text": "此画 1644 年见载于巴黎藏家博尔迪耶的遗嘱，约定赠予四个女儿中首先入修道院者；1840 年在热那亚由拉瓦尔公爵购入，后经德迈斯特家族递藏，2014 年售予迪迪埃·阿龙画廊，2016 年由国家美术馆购入。",
   "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
@@ -503,11 +488,6 @@
   "text": "此画原属巴黎莫尔尼公爵，1865 年在其遗产拍卖中售出；1922 年 7 月售予梅隆，1937 年捐赠入藏国家美术馆。1939 年曾在纽约世界博览会“艺术杰作”展展出。",
   "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
   "url": "https://www.nga.gov/collection/art-object-page.65.html"
- },
- "107": {
-  "text": "此画可能原属阿姆斯特丹藏家斯廷斯特拉，1822 年在其拍卖中售出；后归英国拉德斯特克勋爵，1894 年售予费城藏家威德纳，1942 年捐赠入藏国家美术馆。1909 年曾在纽约大都会展出。",
-  "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
-  "url": "https://www.nga.gov/collection/art-object-page.1172.html"
  },
  "108": {
   "text": "此画原属巴黎藏家马里沃，1806 年在其遗产拍卖中售出；1930 年代长期寄售于纽约诺德勒公司，1936 年 4 月由梅隆教育与慈善信托购入，1937 年捐赠入藏国家美术馆。",
@@ -809,11 +789,6 @@
   "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
   "url": "https://www.nga.gov/collection/art-object-page.61391.html"
  },
- "169": {
-  "text": "此画受汉堡艺术协会委托而作，后归挪威藏家奥尔，再经勒文舍尔德夫人与奥斯陆藏家布利克；1999 年 10 月经巴黎海姆画廊由国家美术馆购入。",
-  "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
-  "url": "https://www.nga.gov/collection/art-object-page.110104.html"
- },
  "170": {
   "text": "此画据传曾属画家友人科迈拉，后经法国私人收藏；1950 年在夏庞蒂埃画廊拍卖中流拍，同年经纽约画商魏茨纳售予切斯特·戴尔，1963 年遗赠国家美术馆。",
   "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
@@ -903,11 +878,6 @@
   "text": "此画 1900 年在画家遗产拍卖中由克利夫兰藏家约翰逊购得，后传其女登普西夫人，1978 年捐赠入藏克利夫兰艺术博物馆。",
   "source": "Cleveland Open Access API description + provenance",
   "url": "https://www.clevelandart.org/art/1978.73"
- },
- "188": {
-  "text": "此画原属巴黎藏家热拉尔，可能经洛桑的瓦洛通；后归伯恩海姆-热纳画廊，1926 年 6 月在乔治·珀蒂画廊拍卖中由切斯特·戴尔购入，1963 年遗赠国家美术馆。",
-  "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
-  "url": "https://www.nga.gov/collection/art-object-page.46591.html"
  },
  "189": {
   "text": "此画 1866 年由画家售予其同母异父兄弟，但仍留在画家手中；后经家族递藏，1897 年售予康涅狄格藏家惠特莫尔，1943 年捐赠入藏国家美术馆。1862 年曾在伦敦展出。",
@@ -1084,35 +1054,15 @@
   "source": "Cleveland Open Access API description + provenance",
   "url": "https://www.clevelandart.org/art/1916.1038"
  },
- "227": {
-  "text": "此画由肖像人物菲茨詹姆斯公爵夫人本人委托；1906 年前归巴黎藏家伯德利，后经安茹、勒阿弗尔与巴黎藏家递藏，1950 年 3 月售予切斯特·戴尔，1963 年遗赠国家美术馆。1906 年曾在巴黎方丹-拉图尔展展出。",
-  "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
-  "url": "https://www.nga.gov/collection/art-object-page.46498.html"
- },
  "228": {
   "text": "此画在巴齐耶去世后由其蒙彼利埃家族收藏，后归其兄马克；2017–2021 年经私人收藏，2021 年售予克利夫兰艺术博物馆。",
   "source": "Cleveland Open Access API description + provenance",
   "url": "https://www.clevelandart.org/art/2021.134"
  },
- "229": {
-  "text": "此画约 1887 年起属巴黎与比亚里茨藏家巴雷-德卡普；后经纽约杜朗-吕埃尔画廊，1927 年售予切斯特·戴尔，1963 年遗赠国家美术馆。1928 年曾在纽约展出。",
-  "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
-  "url": "https://www.nga.gov/collection/art-object-page.46630.html"
- },
  "230": {
   "text": "此画 1913 年前属克利夫兰藏家海斯夫人，后归拉尔夫·金，并曾两度借展馆中；后由梅里夫人收藏，1953 年捐赠入藏克利夫兰艺术博物馆。",
   "source": "Cleveland Open Access API description + provenance",
   "url": "https://www.clevelandart.org/art/1953.649"
- },
- "231": {
-  "text": "此画 1907 年在巴黎德鲁奥的赫尔茨收藏拍卖中售出，后归日内瓦的佩尔特里家族；1966 年前由保罗·梅隆购入，1999 年遗赠国家美术馆，其妻保留终身使用权。1966 年曾在馆内展出。",
-  "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
-  "url": "https://www.nga.gov/collection/art-object-page.136018.html"
- },
- "232": {
-  "text": "此画原属巴黎藏家勒普特，1929 年在其拍卖中售出，后经卡普费雷与埃米尔·伯恩海姆收藏；1930 年在德鲁奥拍卖中由切斯特·戴尔购入，1963 年遗赠国家美术馆。1931 年曾在纽约展出。",
-  "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
-  "url": "https://www.nga.gov/collection/art-object-page.46704.html"
  },
  "233": {
   "text": "此画原属巴黎画商卡芒特龙，1899 年起归杜朗-吕埃尔公司；1913 年由费城藏家威德纳购入，1942 年捐赠入藏国家美术馆。1886 年曾在纽约印象派画展展出。",
@@ -1179,20 +1129,10 @@
   "source": "Cleveland Open Access API description + provenance",
   "url": "https://www.clevelandart.org/art/2020.106"
  },
- "248": {
-  "text": "此画 1887 年由画家售予比利时诗人维尔哈伦；后经威斯巴登、巴黎与伦敦藏家递藏，1965 年经伦敦阿瑟·图思画廊售予保罗·梅隆，1983 年捐赠入藏国家美术馆。1892 年曾在安特卫普展出。",
-  "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
-  "url": "https://www.nga.gov/collection/art-object-page.61383.html"
- },
  "249": {
   "text": "此画 1895 年后归巴黎版画商萨戈，后经勒加雷克收藏；2008 年由克利夫兰藏家基思利夫妇捐赠入藏克利夫兰艺术博物馆。博纳尔曾把这件四联屏风送进 1896 年杜朗-吕埃尔画廊的首次个展。",
   "source": "Cleveland Open Access API description + provenance",
   "url": "https://www.clevelandart.org/art/2008.31"
- },
- "250": {
-  "text": "此画原属巴黎藏家布格莱，后经伯恩海姆-热纳与维尔登施泰因公司，1928 年 10 月售予切斯特·戴尔，1963 年遗赠国家美术馆。1898 年曾在伦敦国际艺术展展出。",
-  "source": "NGA objects.csv provenanceText + objects_text_entries exhibition_history",
-  "url": "https://www.nga.gov/collection/art-object-page.46696.html"
  },
  "251": {
   "text": "画中人是德尼的妻妹、钢琴家埃娃·默里耶，画面还是画在一块废弃画作的残片上，边缘仍能看出旧笔触。此画一直留在德尼家族，由其一子收藏至 2002 年；后入藏克利夫兰艺术博物馆。",

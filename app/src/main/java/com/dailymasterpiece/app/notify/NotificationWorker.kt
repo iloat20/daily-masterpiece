@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.dailymasterpiece.app.appClock
+import com.dailymasterpiece.app.runCatchingCancellable
 import com.dailymasterpiece.app.data.db.AppDatabase
 import com.dailymasterpiece.app.data.db.SeedImporter
 import com.dailymasterpiece.app.data.repo.DailyRepository
@@ -31,7 +32,7 @@ class NotificationWorker(context: Context, params: WorkerParameters) : Coroutine
             } else {
                 val pick = repo.pickFor(repo.todayEpochDay())
                 DailyNotifier.show(applicationContext, pick.painting.id, pick.painting.title, pick.poem.line) }
-            runCatching { WidgetSchedule.refreshNow(applicationContext) }
+            runCatchingCancellable { WidgetSchedule.refreshNow(applicationContext) }
                 .onFailure { Log.w(TAG, "widget reconcile after the push failed", it) } }
         Result.success()
     } catch (e: CancellationException) {

@@ -74,7 +74,7 @@ class MuseumsTest {
             File("src/main/assets/seed_paintings.json").readText()
         ).jsonArray
         val museums = seed.map { it.jsonObject.getValue("museum").jsonPrimitive.content }.toSet()
-        assertEquals("seed museum set changed", 9, museums.size)
+        assertEquals("seed museum set changed", 11, museums.size)
         for (museum in museums) {
             val badge = Museums.shortName(museum)
             assertNotEquals("$museum has no badge", "OPEN ACCESS", badge)

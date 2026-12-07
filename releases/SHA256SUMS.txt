@@ -1,1 +1,1 @@
-99af1cd350378c952e3648fd65c8dfecb9d690c7e639832f347b0d6272dbe412  DailyMasterpiece-v2.16.7-arm64.apk
+12c0c453d4c75699d05e84da950d611da3bb23e568ec9a8c5931ef2abd7f8865  DailyMasterpiece-v2.17.0-arm64.apk

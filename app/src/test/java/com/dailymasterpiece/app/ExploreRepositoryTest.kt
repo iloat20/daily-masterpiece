@@ -59,6 +59,11 @@ class FakeExploreDao : ExploreDao {
     override suspend fun insertIfAbsent(items: List<ExploreCache>) {
         items.forEach { if (!store.containsKey(it.sourceId)) store[it.sourceId] = it }
     }
+    // 内存镜像：真实事务边界由 Room 在 DAO 实现里包裹，纯 JUnit 不验证原子性。
+    override suspend fun replaceBySource(key: String, rows: List<ExploreCache>) {
+        deleteBySource(key)
+        insertAll(rows)
+    }
     override suspend fun recent(limit: Int) = store.values.sortedByDescending { it.fetchedAt }.take(limit)
     override suspend fun bySource(key: String, bareKey: String, limit: Int) =
         store.values.filter { it.source == key || it.source == bareKey }

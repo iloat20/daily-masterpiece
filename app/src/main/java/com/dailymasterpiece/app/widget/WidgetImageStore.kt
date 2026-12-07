@@ -131,14 +131,24 @@ internal object WidgetImageStore {
         if (longest <= MAX_PX) return source
         val scale = MAX_PX.toFloat() / longest
         return source.scale( (source.width * scale).roundToInt().coerceAtLeast(1), (source.height * scale).roundToInt().coerceAtLeast(1) ) }
-    suspend fun ensure( context: Context, paintingId: Int, url: String, budgetMs: Long = WORKER_FETCH_BUDGET_MS, renderPath: Boolean = false,
+    suspend fun ensure( context: Context, paintingId: Int, url: String, budgetMs: Long = WORKER_FETCH_BUDGET_MS, renderPath: Boolean = false, requireUnmetered: Boolean = false,
     ): WidgetFetchRecord = withContext(Dispatchers.IO) {
         if (hasSource(context, paintingId)) return@withContext record(context, WidgetFetchState.READY)
         val target = sourceFile(context, paintingId)
         if (adoptDaily(context, url, target)) {
             pruneOthers(context, paintingId)
             return@withContext record(context, WidgetFetchState.READY) }
-        if (!online(context)) return@withContext record(context, WidgetFetchState.OFFLINE)
+        // 后台 worker / 定时预取：计费网络下不下载，保留上一张已就绪图，
+        // 状态停在可重试的离线档，既不标 READY 也不判永久失败；主动路径放行移动数据。
+        when (decideFetchGate(
+            userInitiated = !requireUnmetered,
+            hasInternet = online(context),
+            notMetered = unmetered(context),
+        )) {
+            FetchGate.DEFER_METERED -> return@withContext deferBackground(context)
+            FetchGate.OFFLINE -> return@withContext record(context, WidgetFetchState.OFFLINE)
+            FetchGate.PROCEED -> {}
+        }
         if (!mutex.tryLock()) {
             // A prewarm or another render owns the mutex. The previous global
             // record may say READY for a different painting; never report that
@@ -179,6 +189,8 @@ internal object WidgetImageStore {
             try {
                 if (hasSource(context, paintingId) || hasPrewarm(context, paintingId)) {
                     return@withContext true }
+                // 预热明日画作纯属后台预取：移动数据下不消耗流量，等下一个非计费窗口。
+                if (!unmetered(context)) return@withContext false
                 val candidates = CommonsImage.widgetCandidates(url, SOURCE_PX)
                 if (downloadCandidates(workerClient, candidates, target, WORKER_FETCH_BUDGET_MS) is Attempt.Ok) {
                     dir(context).listFiles()
@@ -292,6 +304,19 @@ internal object WidgetImageStore {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return true
         val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) }
+    /** 后台路径专用：除有网外还必须是非计费网络，口径与 ExhibitionImageCache 一致。 */
+    private fun unmetered(context: Context): Boolean {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
+        val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        return backgroundFetchAllowed(
+            hasInternet = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET),
+            notMetered = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+        ) }
+    private fun deferBackground(context: Context): WidgetFetchRecord {
+        val previous = lastFetch(context)
+        val state = backgroundDeferState(previous?.state)
+        return if (state == WidgetFetchState.READY && previous != null) previous
+        else record(context, state, DETAIL_METERED) }
     private fun pruneOthers(context: Context, keepPaintingId: Int) {
         val now = context.appClock().millis()
         try {
@@ -306,6 +331,39 @@ internal object WidgetImageStore {
     private const val KEY_STATE = "state"
     private const val KEY_DETAIL = "detail"
     private const val KEY_AT = "at" }
+/** 后台预取门禁：有网且非计费网络才放行；纯布尔判断，便于在纯 JUnit 下覆盖。 */
+internal fun backgroundFetchAllowed(hasInternet: Boolean, notMetered: Boolean): Boolean =
+    hasInternet && notMetered
+
+/** OFFLINE 档的细分原因：后台取图被计费网络拦下（区别于完全无网络），随 detail 持久化。 */
+internal const val DETAIL_METERED = "metered"
+
+/** 本次取图是否必须走非计费网络：用户在场主动触发放行移动数据，后台路径严格非计费。 */
+internal fun requireUnmeteredFor(userInitiated: Boolean): Boolean = !userInitiated
+
+/** 取图门禁裁决结果（纯函数输出，便于在纯 JUnit 下覆盖）。 */
+internal enum class FetchGate { PROCEED, DEFER_METERED, OFFLINE }
+
+/**
+ * 门禁纯函数：主动路径只要有网就放行（移动数据也可补拉）；后台路径在计费网络下暂缓。
+ * 优先级：先判完全无网络（离线），再判计费暂缓——断网时不能把状态说成“等待 Wi-Fi”。
+ * [notMetered] 口径与 [unmetered] 一致：有网且非计费才算 true（离线时为 false）。
+ * 裁决口径与 [ensure] 里的网络检查保持一致。
+ */
+internal fun decideFetchGate(
+    userInitiated: Boolean,
+    hasInternet: Boolean,
+    notMetered: Boolean,
+): FetchGate = when {
+    !hasInternet -> FetchGate.OFFLINE
+    !userInitiated && !notMetered -> FetchGate.DEFER_METERED
+    else -> FetchGate.PROCEED
+}
+
+/** 计费网络下跳过后台取图时的状态裁决：已有就绪图就保留，否则落到可重试的离线档。 */
+internal fun backgroundDeferState(previous: WidgetFetchState?): WidgetFetchState =
+    if (previous == WidgetFetchState.READY) WidgetFetchState.READY else WidgetFetchState.OFFLINE
+
 internal fun keepWidgetCacheFile(name: String, ageMillis: Long, keepPaintingId: Int): Boolean {
     val part = name.contains(".part")
     val source = "src_${keepPaintingId}_v$WIDGET_RENDER_VERSION"

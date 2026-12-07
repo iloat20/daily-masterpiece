@@ -43,7 +43,8 @@ class ExhibitionImageCache( private val directory: File, private val client: OkH
     private val inFlight = ConcurrentHashMap.newKeySet<String>()
     private val scheduled = ConcurrentHashMap.newKeySet<String>()
     private val ready = ConcurrentHashMap<String, File>()
-    private val absent = ConcurrentHashMap<String, Int>()
+    // 负缓存（未命中）。FIFO 有序、容量受 [ABSENT_CAP] 限制；所有访问走 [lock]。
+    private val absent = LinkedHashMap<String, Int>()
     private val gate = Semaphore(PARALLEL)
     @Volatile
     private var notifyScheduled = false
@@ -72,22 +73,26 @@ class ExhibitionImageCache( private val directory: File, private val client: OkH
     fun cached(originalUrl: String): File? {
         val id = key(originalUrl)
         ready[id]?.takeIf { it.isFile && it.length() >= MIN_IMAGE_BYTES }?.let {
-            absent.remove(id)
+            synchronized(lock) { absent.remove(id) }
             return it }
         ready.remove(id)
         val revision = _revision.value
-        if (absent[id] == revision) return null
+        if (synchronized(lock) { absent[id] == revision }) return null
         if (indexed) {
-            absent[id] = revision
+            markAbsent(id, revision)
             return null }
         val found = EXTENSIONS.firstNotNullOfOrNull { ext ->
             File(directory, "$id$ext").takeIf { it.isFile && it.length() >= MIN_IMAGE_BYTES } }
         if (found != null) {
             ready[id] = found
-            absent.remove(id)
+            synchronized(lock) { absent.remove(id) }
             return found }
-        absent[id] = revision
+        markAbsent(id, revision)
         return null }
+    /** 记录一次未命中；超出 [ABSENT_CAP] 时按插入顺序淘汰最旧的负缓存项。 */
+    private fun markAbsent(id: String, revision: Int) = synchronized(lock) {
+        putBoundedFIFO(absent, id, revision, ABSENT_CAP)
+    }
     fun warm(priority: List<String>, rest: List<String> = emptyList()) {
         val first = priority.distinct()
         val later = (rest - first.toSet()).distinct()
@@ -218,7 +223,7 @@ class ExhibitionImageCache( private val directory: File, private val client: OkH
                     return false }
                 final.setLastModified(clock.millis())
                 ready[id] = final
-                absent.remove(id)
+                synchronized(lock) { absent.remove(id) }
                 return true }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -288,6 +293,30 @@ class ExhibitionImageCache( private val directory: File, private val client: OkH
         } }
     data class WarmPlan(val priority: List<String>, val rest: List<String>)
     companion object {
+        /**
+         * 负缓存条目上限。未命中记录只在成功命中或 `clear()` 时删除，长会话会单调增长；
+         * 512 与 ready/scheduled 同量级（磁盘文件上限 [MAX_FILES] = 700），超限 FIFO 淘汰最旧。
+         */
+        internal const val ABSENT_CAP = 512
+
+        /**
+         * 纯函数：向 FIFO 有序映射写入一条。容量已满且键为新键时淘汰最旧项。
+         * @return 被淘汰的键；本次未淘汰返回 null。
+         */
+        internal fun <V> putBoundedFIFO(map: LinkedHashMap<String, V>, key: String, value: V, max: Int): String? {
+            val fresh = !map.containsKey(key)
+            var evicted: String? = null
+            if (fresh) {
+                while (map.size >= max) {
+                    val oldest = map.keys.iterator().next()
+                    map.remove(oldest)
+                    evicted = oldest
+                }
+            }
+            map[key] = value
+            return evicted
+        }
+
         const val CACHE_VERSION = 3
         const val CACHE_WIDTH = 640
         const val FALLBACK_WIDTH = 800

@@ -18,6 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -143,6 +145,13 @@ fun ExploreDetailScreen( sourceId: String, sharedTransitionScope: SharedTransiti
                     Spacer(Modifier.height(8.dp))
                     SectionHeader("馆藏信息", subtitle = Museums.rightsForId(item.id))
                     DetailRow("来源", museum)
+                    Museums.sourceUrlFor(item.id)?.let { sourceUrl ->
+                        val uriHandler = LocalUriHandler.current
+                        Row( Modifier.fillMaxWidth().padding(vertical = 9.dp).clip(RoundedCornerShape(2.dp))
+                                .clickable { uriHandler.openUri(sourceUrl) }, verticalAlignment = Alignment.Top
+                        ) {
+                            Text("条目", color = c.muted, style = GalleryType.label, modifier = Modifier.width(72.dp))
+                            Text("馆方条目永久链接 ↗", color = c.accent, style = GalleryType.fact, modifier = Modifier.weight(1f)) } }
                     DetailRow("分类", item.category)
                     DetailRow("编号", item.id.substringAfter('-'))
                     Spacer(Modifier.height(6.dp))

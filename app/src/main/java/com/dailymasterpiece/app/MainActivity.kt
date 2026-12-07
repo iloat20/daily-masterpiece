@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch(Dispatchers.IO) {
-            runCatching { WidgetSchedule.refreshIfStale(this@MainActivity) }
+            runCatching { WidgetSchedule.refreshIfStale(this@MainActivity, foreground = true) }
                 .onFailure { android.util.Log.w("MainActivity", "widget day check failed", it) } } }
     private fun requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return

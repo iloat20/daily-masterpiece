@@ -27,11 +27,11 @@ class SeedProvenanceTest {
 
     @Test
     fun adaptedHistoriesExistInTheSeedAndLeaveFortyThreeOriginal() {
-        assertEquals("history file size changed", 322, history.size)
+        assertEquals("history file size changed", 310, history.size)
         val seedIds = seed.map { it.jsonObject.getValue("id").jsonPrimitive.content }.toSet()
         val orphans = history.keys.filter { it !in seedIds }
         assertTrue("history ids missing from the seed: $orphans", orphans.isEmpty())
-        assertEquals("original viewing notes changed", 43, seed.size - history.size)
+        assertEquals("original viewing notes changed", 55, seed.size - history.size)
     }
 
     @Test
@@ -44,13 +44,13 @@ class SeedProvenanceTest {
             .mapNotNull { museumById[it] }
             .groupingBy { it }
             .eachCount()
-        assertEquals(157, counts["华盛顿国家美术馆"])
+        assertEquals(145, counts["华盛顿国家美术馆"])
         assertEquals(89, counts["克利夫兰艺术博物馆"])
         assertEquals(26, counts["盖蒂博物馆"])
         assertEquals(25, counts["丹麦国立美术馆"])
         assertEquals(10, counts["荷兰国立博物馆"])
         assertEquals(9, counts["维多利亚与阿尔伯特博物馆"])
         assertEquals(6, counts["特列季亚科夫画廊"])
-        assertEquals("adapted total changed", 322, counts.values.sum())
+        assertEquals("adapted total changed", 310, counts.values.sum())
     }
 }

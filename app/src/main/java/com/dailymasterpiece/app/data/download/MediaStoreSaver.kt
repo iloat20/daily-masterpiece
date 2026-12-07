@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 class MediaStoreSaver(private val context: Context) : Downloader, CardSaver {
     private val client by lazy {
@@ -39,6 +40,9 @@ class MediaStoreSaver(private val context: Context) : Downloader, CardSaver {
             val body = response.body
             val contentLength = response.headers["Content-Length"]?.toLongOrNull()
             val total = if (contentLength != null && contentLength > 0) contentLength else body.contentLength().takeIf { it > 0 } ?: -1L
+            val declared = total.takeIf { it > 0 }
+            if (exceedsDownloadCap(0L, declared, MAX_DOWNLOAD_BYTES)) {
+                throw DownloadTooLargeException(MAX_DOWNLOAD_BYTES) }
             val input = body.byteStream()
             val head = ByteArray(ImageHeader.SNIFF_BYTES)
             var filled = 0
@@ -50,7 +54,7 @@ class MediaStoreSaver(private val context: Context) : Downloader, CardSaver {
             val name = withExtension(fileName, mime)
             toGallery(name, mime) { out ->
                 out.write(head, 0, filled)
-                write(input, out, total, filled.toLong(), onProgress) }
+                write(input, out, total, filled.toLong(), onProgress, MAX_DOWNLOAD_BYTES) }
             onProgress(1f) } }
     private fun toGallery(fileName: String, mime: String, write: (java.io.OutputStream) -> Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -84,13 +88,17 @@ class MediaStoreSaver(private val context: Context) : Downloader, CardSaver {
                 // 老系统没有 IS_PENDING，失败时自己把半截文件收走。
                 file.delete()
                 throw e } } }
-    private fun write( input: java.io.InputStream, out: java.io.OutputStream, total: Long, already: Long, onProgress: (Float) -> Unit
+    private fun write( input: java.io.InputStream, out: java.io.OutputStream, total: Long, already: Long, onProgress: (Float) -> Unit, cap: Long
     ) {
         input.use { stream ->
             val buffer = ByteArray(64 * 1024)
             var written = already
             var read = stream.read(buffer)
             while (read >= 0) {
+                // Bail before this chunk hits storage: a truncated half-written
+                // file is worse than a refused download.
+                if (exceedsDownloadCap(written + read.toLong(), declared = null, cap)) {
+                    throw DownloadTooLargeException(cap) }
                 out.write(buffer, 0, read)
                 written += read
                 if (total > 0) onProgress((written.toFloat() / total).coerceIn(0f, 1f))
@@ -101,4 +109,18 @@ class MediaStoreSaver(private val context: Context) : Downloader, CardSaver {
         val base = fileName.substringBeforeLast('.', fileName)
         return base + ext }
     private companion object {
-        const val JPEG = "image/jpeg" } }
+        const val JPEG = "image/jpeg"
+        /** 原图落盘上限：2400–4096px JPEG 通常 3–15 MiB，留足余量但不设无界。 */
+        const val MAX_DOWNLOAD_BYTES = 64L * 1024 * 1024 } }
+
+/** 下载超出大小上限：上层可用 `exceptionOrNull() is DownloadTooLargeException` 与网络/HTTP 失败区分。 */
+class DownloadTooLargeException(val capBytes: Long) : IOException(
+    "下载内容超过 ${capBytes / (1024 * 1024)} MiB 大小上限"
+)
+
+/**
+ * 纯判定：声明长度超限，或实际累计写入超限即视为超限；等于上限放行。
+ * [declared] 为 null（chunked / 无 Content-Length）时只看累计写入字节数。
+ */
+internal fun exceedsDownloadCap(written: Long, declared: Long?, cap: Long): Boolean =
+    (declared != null && declared > cap) || written > cap

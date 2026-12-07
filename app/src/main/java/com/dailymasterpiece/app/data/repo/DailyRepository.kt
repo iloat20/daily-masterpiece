@@ -19,7 +19,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 interface PaintingSource {
     suspend fun all(): List<Painting>
-    suspend fun byId(id: Int): Painting? }
+    suspend fun byId(id: Int): Painting?
+    /** Batch lookup. The default loops [byId]; Room-backed sources override to issue one query. */
+    suspend fun byIds(ids: List<Int>): List<Painting> =
+        ids.mapNotNull { byId(it) } }
 interface PoemSource {
     suspend fun byIndex(i: Int): Poem?
     suspend fun byIndexes(indices: List<Int>): Map<Int, Poem> =
@@ -29,7 +32,9 @@ interface HistorySource {
     suspend fun all(): List<DailyHistory> }
 class RoomPaintingSource(private val dao: PaintingDao) : PaintingSource {
     override suspend fun all(): List<Painting> = dao.getAll()
-    override suspend fun byId(id: Int): Painting? = dao.getById(id) }
+    override suspend fun byId(id: Int): Painting? = dao.getById(id)
+    override suspend fun byIds(ids: List<Int>): List<Painting> =
+        if (ids.isEmpty()) emptyList() else dao.byIds(ids) }
 class RoomPoemSource(private val dao: PoemDao) : PoemSource {
     override suspend fun byIndex(i: Int): Poem? = dao.getByIndex(i)
     override suspend fun byIndexes(indices: List<Int>): Map<Int, Poem> =

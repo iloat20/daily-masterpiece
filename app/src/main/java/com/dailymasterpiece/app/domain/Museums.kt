@@ -13,10 +13,15 @@ object Museums {
     const val TRETYAKOV = "特列季亚科夫画廊"
     const val NATIONALMUSEUM = "瑞典国立博物馆"
     const val YALE = "耶鲁大学美术馆 / 英国艺术中心"
+    const val STAEDEL = "施泰德美术馆"
+    const val PUSHKIN = "普希金造型艺术博物馆"
+    const val LOUVRE = "卢浮宫博物馆"
+    const val NGL = "伦敦国家美术馆"
     const val OPEN_ACCESS = "开放馆藏"
     const val DAILY = "每日一画"
     private val byIdPrefix = mapOf( "cleveland" to CLEVELAND, "met" to MET, "va" to VA, "rijks" to RIJKS, "getty" to GETTY, "smk" to SMK, "dpm" to DPM, "nga" to NGA, "ngaidx" to NGA, "si" to SI, "mia" to MIA,
-        "tretyakov" to TRETYAKOV, "yale" to YALE, "nationalmuseum" to NATIONALMUSEUM, "daily" to DAILY )
+        "tretyakov" to TRETYAKOV, "yale" to YALE, "nationalmuseum" to NATIONALMUSEUM, "daily" to DAILY,
+        "staedel" to STAEDEL, "pushkin" to PUSHKIN, "louvre" to LOUVRE, "ngl" to NGL )
     fun forId(id: String): String {
         if (!id.contains('-')) return CLEVELAND
         val prefix = id.substringBefore('-')
@@ -26,13 +31,19 @@ object Museums {
         GETTY -> "CC BY 4.0 · 需署名"
         VA -> "公有领域图像 · API 限非商业"
         YALE -> "公有领域 · 逐件 Rights"
-        DPM, TRETYAKOV -> "馆方版权 · 仅个人研习"
+        DPM, TRETYAKOV, PUSHKIN, LOUVRE -> "馆方版权 · 仅个人研习"
+        NGL -> "CC BY-NC-ND 4.0 · 需署名 The National Gallery, London"
         NATIONALMUSEUM -> "公有领域图像 · Nationalmuseum"
+        STAEDEL -> "CC0 元数据 · 公有领域图像"
         CLEVELAND, MET, RIJKS, NGA, SMK, SI, MIA -> "开放数据 · CC0"
         else -> "开放数据 · 权利见馆方" }
     fun isOpenAccess(id: String): Boolean = when (forId(id)) {
-        DPM, TRETYAKOV, OPEN_ACCESS -> false
+        DPM, TRETYAKOV, PUSHKIN, LOUVRE, OPEN_ACCESS -> false
         else -> true }
+    /** 条款要求回链条目永久链接的来源（卢浮宫/Rmn-GP）；其余无此要求返回 null。 */
+    fun sourceUrlFor(id: String): String? = when {
+        id.startsWith("louvre-") -> "https://collections.louvre.fr/ark:/53355/" + id.removePrefix("louvre-")
+        else -> null }
     fun shortName(museum: String): String = when {
         museum.contains("大都会") -> "THE MET"
         museum.contains("克利夫兰") -> "CLEVELAND"
@@ -43,9 +54,13 @@ object Museums {
         museum.contains("特列季亚科夫") -> "TRETYAKOV"
         museum.contains("耶鲁") -> "YALE"
         museum.contains("故宫") -> "PALACE MUSEUM"
+        museum.contains("伦敦国家美术馆") -> "NATIONAL GALLERY"
         museum.contains("国家美术馆") -> "NATIONAL GALLERY"
         museum.contains("丹麦") -> "SMK"
         museum.contains("史密森尼") -> "SMITHSONIAN"
         museum.contains("瑞典国立") -> "NATIONALMUSEUM"
+        museum.contains("施泰德") -> "STÄDEL"
+        museum.contains("普希金") -> "PUSHKIN"
+        museum.contains("卢浮宫") -> "LOUVRE"
         museum.contains("每日") -> "DAILY"
         else -> "OPEN ACCESS" } }

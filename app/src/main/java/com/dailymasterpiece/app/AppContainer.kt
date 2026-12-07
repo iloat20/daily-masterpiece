@@ -25,10 +25,14 @@ import com.dailymasterpiece.app.data.repo.CollectionIndex
 import com.dailymasterpiece.app.data.repo.MetMirror
 import com.dailymasterpiece.app.data.repo.NgaIndex
 import com.dailymasterpiece.app.data.repo.NationalmuseumIndex
+import com.dailymasterpiece.app.data.repo.LouvreIndex
+import com.dailymasterpiece.app.data.repo.NationalGalleryIndex
+import com.dailymasterpiece.app.data.repo.PushkinIndex
 import com.dailymasterpiece.app.data.repo.RoomHistorySource
 import com.dailymasterpiece.app.data.repo.RoomPaintingSource
 import com.dailymasterpiece.app.data.repo.RoomPoemSource
 import com.dailymasterpiece.app.data.repo.SettingsRepository
+import com.dailymasterpiece.app.data.repo.StaedelIndex
 import com.dailymasterpiece.app.data.repo.YaleIndex
 import android.app.Application
 import com.dailymasterpiece.app.data.img.BundledCovers
@@ -52,10 +56,33 @@ class AppContainer(app: Application, val appScope: CoroutineScope, val clock: Cl
     val artworkRepository: ArtworkRepository by lazy {
         ArtworkRepository(paintingSource, FlowQualitySource(settings), mediaStoreSaver) }
     val exploreRepository: ExploreRepository by lazy {
-        ExploreRepository( NetModule.clevelandApi, db.exploreDao(), MetModule.api, MetMirror.fromAssets(applicationContext), VaModule.api, RijksModule.api, GettyModule.api, SmkModule.api, DpmModule.api,
-            NgaIndex.fromAssets(applicationContext), SmithsonianModule.api, MiaModule.api, TretyakovModule.api, LuxModule.api, NationalmuseumIndex.fromAssets(applicationContext), FamousIndex.fromAssets(applicationContext),
-            collections = collections, paintings = paintingSource, seedReady = seedReady,
-            yaleIndex = YaleIndex.fromAssets(applicationContext), clock = clock
+        ExploreRepository(
+            api = NetModule.clevelandApi,
+            dao = db.exploreDao(),
+            metApi = MetModule.api,
+            metMirror = MetMirror.fromAssets(applicationContext),
+            vaApi = VaModule.api,
+            rijksApi = RijksModule.api,
+            gettyApi = GettyModule.api,
+            smkApi = SmkModule.api,
+            dpmApi = DpmModule.api,
+            ngaIndex = NgaIndex.fromAssets(applicationContext),
+            siApi = SmithsonianModule.api,
+            siEnabled = SmithsonianModule.isConfigured,
+            miaApi = MiaModule.api,
+            tretyakovApi = TretyakovModule.api,
+            luxApi = LuxModule.api,
+            nationalmuseumIndex = NationalmuseumIndex.fromAssets(applicationContext),
+            famousIndex = FamousIndex.fromAssets(applicationContext),
+            collections = collections,
+            paintings = paintingSource,
+            seedReady = seedReady,
+            yaleIndex = YaleIndex.fromAssets(applicationContext),
+            staedelIndex = StaedelIndex.fromAssets(applicationContext),
+            pushkinIndex = PushkinIndex.fromAssets(applicationContext),
+            louvreIndex = LouvreIndex.fromAssets(applicationContext),
+            nationalGalleryIndex = NationalGalleryIndex.fromAssets(applicationContext),
+            clock = clock
         ) }
     val collections: CollectionIndex by lazy { CollectionIndex.fromAssets(applicationContext) }
     val dailyImages: DailyImageCache by lazy {

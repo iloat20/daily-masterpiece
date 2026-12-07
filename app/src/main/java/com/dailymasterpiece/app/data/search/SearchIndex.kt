@@ -9,6 +9,7 @@ import com.dailymasterpiece.app.data.repo.ExploreItem
 import com.dailymasterpiece.app.data.repo.FamousIndex
 import com.dailymasterpiece.app.data.repo.PaintingSource
 import com.dailymasterpiece.app.domain.Museums
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -92,12 +93,16 @@ class SearchIndex(
         famous?.all()?.forEach(::add)
         val dailySource = paintings
         if (dailySource != null && (seedReady == null || seedReady.isCompleted)) {
-            // Cancellation-tolerant on purpose: an abandoned query should leave
-            // the index unbuilt rather than propagate out of load().
+            // 普通加载失败回退为空文档（跳过每日种子这一路）；但协程取消必须向上传播，
+            // 不能被这里的 Exception 吞成空索引。
             try {
                 dailySource.all().forEach { painting -> add(painting.toItem()) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Log.w(TAG, "daily index skipped", e)
+                // 日志是最佳努力项：纯 JVM 单测里 android.util.Log 未被 mock，
+                // 不能让打日志本身破坏「回退空文档」的降级路径。
+                try { Log.w(TAG, "daily index skipped", e) } catch (_: Exception) {}
             }
         }
         return byId.values.map { item ->

@@ -39,7 +39,11 @@ private val MUSEUMS = listOf( MuseumCredit("克利夫兰艺术博物馆", "Cleve
     MuseumCredit("史密森尼美国艺术博物馆", "Smithsonian American Art Museum", "Open Access · CC0（需配置 API Key）"),
     MuseumCredit("瑞典国立博物馆", "Nationalmuseum", "公有领域图像 · 仅收 PD 油画"), MuseumCredit("耶鲁大学美术馆 / 英国艺术中心", "Yale University Art Gallery / Yale Center for British Art", "公有领域图像 · 逐件 Rights"),
     MuseumCredit("故宫博物院", "The Palace Museum", "版权归故宫博物院 · 个人研习引用", open = false),
-    MuseumCredit("特列季亚科夫画廊", "The State Tretyakov Gallery", "版权归馆方 · 个人研习引用", open = false) )
+    MuseumCredit("特列季亚科夫画廊", "The State Tretyakov Gallery", "版权归馆方 · 个人研习引用", open = false),
+    MuseumCredit("施泰德美术馆", "Städel Museum", "公有领域图像 · 元数据 CC0"),
+    MuseumCredit("伦敦国家美术馆", "The National Gallery", "CC BY-NC-ND 4.0 · 非商业、禁止裁切", open = false),
+    MuseumCredit("普希金造型艺术博物馆", "Pushkin State Museum of Fine Arts", "馆方版权 · 非商业、≤800px、须回链", open = false),
+    MuseumCredit("卢浮宫博物馆", "Musée du Louvre", "馆方版权 · 仅私人研习 · 公网分发须 Rmn-GP 授权", open = false) )
 @Composable
 fun LegalScreen(onBack: () -> Unit) {
     val c = LocalThemeColors.current
@@ -70,13 +74,13 @@ fun LegalScreen(onBack: () -> Unit) {
                     Text(museum.rights, color = if (museum.open) c.muted else c.sealInk, style = GalleryType.footnote) }
                 if (index != MUSEUMS.lastIndex) {
                     Box(Modifier.fillMaxWidth().height(1.dp).background(c.hairline)) } } }
-        SectionHeader("数据集", subtitle = "随包 JSON + 43 张封面 + 13 张博物馆门图")
+        SectionHeader("数据集", subtitle = "随包 JSON + 43 张封面 + 15 张博物馆门图")
         Panel {
-            Body("八个 JSON 只存公开元数据（标题、作者、年代、馆名）与指向馆方服务器的 URL，图像在运行时直接向各馆 CDN 请求。")
-            Body("365 条作品小史中，322 条据馆方公开文本改写：华盛顿国家美术馆 157 条（流传与展览记录，CC0）、克利夫兰 89 条（说明与流传记录，CC0）、盖蒂 26 条（策展说明，CC BY 4.0，需署名 The J. Paul Getty Museum）、丹麦国立美术馆 25 条（SMK Open，CC0）、荷兰国立博物馆 10 条（馆方说明，CC0）、V&A 9 条（object history，限非商业）、特列季亚科夫画廊 6 条（馆方文本，仅个人研习）。它们不是馆方官方译文；其余 43 条为项目原创的观看提示。")
+            Body("十二个 JSON 只存公开元数据（标题、作者、年代、馆名）与指向馆方服务器的 URL，图像在运行时直接向各馆 CDN 请求。")
+            Body("365 条作品小史中，310 条据馆方公开文本改写：华盛顿国家美术馆 145 条（流传与展览记录，CC0）、克利夫兰 89 条（说明与流传记录，CC0）、盖蒂 26 条（策展说明，CC BY 4.0，需署名 The J. Paul Getty Museum）、丹麦国立美术馆 25 条（SMK Open，CC0）、荷兰国立博物馆 10 条（馆方说明，CC0）、V&A 9 条（object history，限非商业）、特列季亚科夫画廊 6 条（馆方文本，仅个人研习）。它们不是馆方官方译文；其余 55 条为项目原创的观看提示。")
             Body("另有 43 张 256px 封面随包（约 316 KB），让特展条在首次启动或离线时也有画面；它们只作占位，正式展墙图仍走网络。其中故宫两件版权归馆方，仅作个人非商业使用。")
-            Body("探索页搜索框下另有 13 张 360px 博物馆入口图（WebP 约 228 KB），十三家馆各一张代表作，冷启动与离线首帧可见；其中瑞典国立博物馆的本地索引仅 187 件，低于 500 件的内容门槛，不设入口，但仍保留在全馆检索中。史密森尼在未配置 API Key 时也只隐藏入口；耶鲁在 LUX 被 WAF 拦截时改用 24 件随包精选索引。故宫与特列季亚科夫两张版权归馆方，仅作个人研习。")
-            Body("探索页九家策展馆首屏共 191 条名作（Cleveland / V&A / Getty / NGA / 故宫 / Mia 各 24，特列季亚科夫 23 加馆藏 1882 复作，Rijks 18、Met 6）；瑞典国立、史密森尼与耶鲁由随包索引或馆方 API 提供首屏。Rijks 与 Met 不足 24 的部分由馆方高亮实时补足。V&A 的 9 件 API 补项沿用公有领域图像、API 非商业；Getty 条目为 CC BY 4.0；故宫与特列季亚科夫为馆方版权，仅个人研习。")
+            Body("探索页搜索框下另有 15 张 360px 博物馆入口图（WebP 约 251 KB），注册的十五家馆各一张代表作，冷启动与离线首帧可见；其中瑞典国立博物馆的本地索引仅 187 件，低于 500 件的内容门槛，普希金 55 件与卢浮宫 560 件为检索专用源，均不设入口，但保留在全馆检索中。史密森尼在未配置 API Key 时也只隐藏入口；耶鲁在 LUX 被 WAF 拦截时改用 24 件随包精选索引。故宫、特列季亚科夫、普希金与卢浮宫版权归馆方，仅作个人研习；施泰德为公有领域图像、元数据 CC0；伦敦国家美术馆图像按 CC BY-NC-ND 4.0 供非商业展示，须署名 Photo © The National Gallery, London。卢浮宫因 cgu 只允许私人语境与科研教学用途、公网分发须 Rmn-GP 书面授权，已降级为仅检索：不设入口、无随包门图，检索结果仍展示馆方图像并回链条目永久链接；商业用途须另获 Rmn-GP 书面授权。")
+            Body("探索页九家策展馆首屏共 191 条名作（施泰德、普希金走随包索引，另计）（Cleveland / V&A / Getty / NGA / 故宫 / Mia 各 24，特列季亚科夫 23 加馆藏 1882 复作，Rijks 18、Met 6）；瑞典国立、史密森尼与耶鲁由随包索引或馆方 API 提供首屏。Rijks 与 Met 不足 24 的部分由馆方高亮实时补足。V&A 的 9 件 API 补项沿用公有领域图像、API 非商业；Getty 条目为 CC BY 4.0；故宫与特列季亚科夫为馆方版权，仅个人研习。")
             Body("每日 365 条与特展 12 展（各展 23–88 件、共 592 件）由脚本纯离线生成；华盛顿国家美术馆的 2,916 条索引来自其开放数据（CC0），瑞典国立 187 条来自馆方对象页，只保留 PD 油画。")
             Body("古典诗词早已进入公有领域，选句与配对为本项目原创。", accent = true) }
         SectionHeader("隐私", subtitle = "不收集任何个人信息")

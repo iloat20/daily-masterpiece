@@ -53,10 +53,13 @@ object ExploreFilter {
                 (q.isEmpty() || (it.title + " " + it.artist + " " + it.category).lowercase().contains(q)) } } }
 class ExploreRepository( private val api: ClevelandApi, private val dao: ExploreDao, private val metApi: MetApi? = null, private val metMirror: MetMirror = MetMirror.empty(), private val vaApi: VaApi? = null,
     private val rijksApi: RijksApi? = null, private val gettyApi: GettyApi? = null, private val smkApi: SmkApi? = null, private val dpmApi: DpmApi? = null, private val ngaIndex: NgaIndex? = null,
-    private val siApi: SmithsonianApi? = null, private val miaApi: MiaApi? = null, private val tretyakovApi: TretyakovApi? = null, private val luxApi: LuxApi? = null,
+    private val siApi: SmithsonianApi? = null, private val siEnabled: Boolean = false, private val miaApi: MiaApi? = null, private val tretyakovApi: TretyakovApi? = null, private val luxApi: LuxApi? = null,
     private val nationalmuseumIndex: NationalmuseumIndex? = null, private val famousIndex: FamousIndex? = null,
     private val collections: CollectionIndex? = null, private val paintings: PaintingSource? = null, private val seedReady: Deferred<Unit>? = null,
-    private val yaleIndex: YaleIndex? = null, private val clock: Clock = Clock.systemDefaultZone(), private val elapsed: Elapsed = Elapsed.Default
+    private val yaleIndex: YaleIndex? = null, private val clock: Clock = Clock.systemDefaultZone(), private val elapsed: Elapsed = Elapsed.Default,
+    private val staedelIndex: StaedelIndex? = null, private val pushkinIndex: PushkinIndex? = null,
+    private val louvreIndex: LouvreIndex? = null,
+    private val nationalGalleryIndex: NationalGalleryIndex? = null
 ) {
     /** 单调值，不是壁钟：壁钟倒退会让节流永久停摆，见 [Elapsed]。 */
     @Volatile
@@ -99,6 +102,10 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         SOURCE_TRETYAKOV -> refreshTretyakov(limit)
         SOURCE_YALE -> refreshYale(limit)
         SOURCE_NATIONALMUSEUM -> nationalmuseumIndex?.browse(limit) ?: emptyList()
+        SOURCE_STAEDEL -> staedelIndex?.browse(limit) ?: emptyList()
+        SOURCE_LOUVRE -> louvreIndex?.browse(limit) ?: emptyList()
+        SOURCE_NGL -> nationalGalleryIndex?.browse(limit) ?: emptyList()
+        SOURCE_PUSHKIN -> pushkinIndex?.browse(limit) ?: emptyList()
         else -> refresh(limit) }
     private fun mergeCurated( source: String, curated: List<ExploreItem>, live: List<ExploreItem>, limit: Int
     ): List<ExploreItem> {
@@ -119,6 +126,9 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         } else {
             out.take(limit) } }
     fun searchAllKey(query: String): String = "all:${query.trim().lowercase()}"
+    /** 注册表保留全部门店；未配置 Key 时 SI 只是不参与网络扇出（入口隐藏语义不变）。 */
+    private fun activeSearchSources(): List<String> =
+        SEARCH_ALL_SOURCES.filter { it != SOURCE_SI || siEnabled }
     fun searchAll(query: String): Flow<ExploreResult> = channelFlow {
         val q = query.trim()
         if (q.isBlank()) {
@@ -128,7 +138,7 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         val bySource = LinkedHashMap<String, List<ExploreItem>>()
         val failed = mutableSetOf<String>()
         supervisorScope {
-            SEARCH_ALL_SOURCES.forEach { source ->
+            activeSearchSources().forEach { source ->
                 launch {
                     val outcome = withTimeoutOrNull(SEARCH_ALL_TIMEOUT_MS) {
                         search(source, q, browseFallback = false, limit = SEARCH_ALL_LIMIT)
@@ -159,6 +169,10 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
                 SOURCE_TRETYAKOV -> searchTretyakov(term, limit)
                 SOURCE_YALE -> searchYale(term, limit)
                 SOURCE_NATIONALMUSEUM -> nationalmuseumIndex?.search(term, limit) ?: emptyList()
+                SOURCE_STAEDEL -> staedelIndex?.search(term, limit) ?: emptyList()
+                SOURCE_LOUVRE -> louvreIndex?.search(term, limit) ?: emptyList()
+                SOURCE_NGL -> nationalGalleryIndex?.search(term, limit) ?: emptyList()
+                SOURCE_PUSHKIN -> pushkinIndex?.search(term, limit) ?: emptyList()
                 else -> searchCleveland(term, limit) }
             if (items.isEmpty()) {
                 ExploreResult(emptyList())
@@ -180,7 +194,12 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         val key = sourceKey(source)
         return try {
             val items = block()
-            if (items.isEmpty()) cached(key) else {
+            if (items.isEmpty()) {
+                // 空成功结果 = 该馆当前确实没有内容：清掉陈旧缓存并返回空，
+                // 而不是回退上一轮已下架的数据；只有网络异常才走缓存回退。
+                dao.deleteBySource(key)
+                emptyList()
+            } else {
                 store(items, key)
                 items }
         } catch (e: CancellationException) {
@@ -188,20 +207,24 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         } catch (e: Exception) {
             cached(key) } }
     suspend fun refresh(limit: Int = 24): List<ExploreItem> = refresh(SOURCE_CLEVELAND) {
-        val batches: List<List<ClevelandArtwork>> = supervisorScope {
+        val outcomes = supervisorScope {
             PICTORIAL_TYPES.map { type ->
                 async {
                     try {
-                        fetchType(type)
+                        Result.success(fetchType(type))
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        emptyList() } }
+                        Result.failure(e) } }
             }.awaitAll() }
         val merged = LinkedHashMap<Int, ClevelandArtwork>()
-        for (batch in batches) {
+        for (batch in outcomes.map { it.getOrDefault(emptyList()) }) {
             for (a in batch) {
                 if (hasWebImage(a)) merged.putIfAbsent(a.id, a) } }
+        // 全部类型都失败时，空结果是网络失败而不是「该馆没有作品」：抛出由上层走缓存回退；
+        // 部分失败仍只保留成功批次的作品。
+        val failures = outcomes.mapNotNull { it.exceptionOrNull() }
+        if (merged.isEmpty() && failures.isNotEmpty()) throw failures.first()
         merged.values.map { it.toItem() }.shuffled().take(limit) }
     suspend fun refreshMet(limit: Int = 24): List<ExploreItem> {
         val met = metApi ?: return cached(sourceKey(SOURCE_MET))
@@ -281,6 +304,7 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         val resp = dpm.query( DpmQuery(page = 1, keyWord = query, categoryList = listOf(DPM_PAINTING_CATEGORY)) )
         return resp.rows.mapNotNull { it.toItem() }.distinctBy { it.id }.take(limit) }
     suspend fun refreshSi(limit: Int = 24): List<ExploreItem> {
+        if (!siEnabled) return cached(sourceKey(SOURCE_SI))
         val si = siApi ?: return cached(sourceKey(SOURCE_SI))
         return refresh(SOURCE_SI) {
             val probe = si.search(q = SI_PAINTING_QUERY, rows = 1, start = 0)
@@ -295,6 +319,7 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
                     .distinctBy { it.id }.shuffled()
                     .take(limit) } } }
     private suspend fun searchSi(query: String, limit: Int): List<ExploreItem> {
+        if (!siEnabled) return emptyList()
         val si = siApi ?: return emptyList()
         val first = si.search(q = siQuery(query), rows = limit, start = 0).response?.rows.orEmpty()
             .mapNotNull { it.toItem() }
@@ -478,13 +503,13 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         return out.distinctBy { it.id } }
     private fun allHallResult( bySource: Map<String, List<ExploreItem>>, failed: Set<String>
     ): ExploreResult {
-        val items = interleave(SEARCH_ALL_SOURCES.mapNotNull { bySource[it] })
-        return ExploreResult( items = items, degraded = failed.size == SEARCH_ALL_SOURCES.size || (failed.isNotEmpty() && items.isEmpty())
+        val sources = activeSearchSources()
+        val items = interleave(sources.mapNotNull { bySource[it] })
+        return ExploreResult( items = items, degraded = failed.size == sources.size || (failed.isNotEmpty() && items.isEmpty())
         ) }
     private suspend fun store(items: List<ExploreItem>, key: String, keepExisting: Boolean = false) {
         purgeLegacyOnce()
         val nowWall = clock.millis()
-        if (!keepExisting) dao.deleteBySource(key)
         // 两个 now 语义不同：节流用秒表，TTL 截止点用壁钟（库里的 fetchedAt 是壁钟写的）。
         val nowElapsed = elapsed.millis()
         if (pruneIsDue(nowElapsed, lastPruneAt, PRUNE_INTERVAL_MS)) {
@@ -492,7 +517,7 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
             dao.pruneOlderThan(nowWall - CACHE_TTL_MS) }
         val rows = items.map {
             ExploreCache(it.id, key, it.title, it.artist, it.imageUrl, it.printUrl, it.category, nowWall) }
-        if (keepExisting) dao.insertIfAbsent(rows) else dao.insertAll(rows) }
+        if (keepExisting) dao.insertIfAbsent(rows) else dao.replaceBySource(key, rows) }
     private suspend fun fetchType(type: String): List<ClevelandArtwork> {
         val collected = LinkedHashMap<Int, ClevelandArtwork>()
         val probe = api.list(limit = 1, skip = 0, type = type)
@@ -541,8 +566,12 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         const val SOURCE_TRETYAKOV = "tretyakov"
         const val SOURCE_YALE = "yale"
         const val SOURCE_NATIONALMUSEUM = "nationalmuseum"
+        const val SOURCE_STAEDEL = "staedel"
+        const val SOURCE_LOUVRE = "louvre"
+        const val SOURCE_NGL = "ngl"
+        const val SOURCE_PUSHKIN = "pushkin"
         val SEARCH_ALL_SOURCES = listOf( SOURCE_CLEVELAND, SOURCE_VA, SOURCE_RIJKS, SOURCE_GETTY, SOURCE_MET, SOURCE_TRETYAKOV, SOURCE_DPM, SOURCE_NGA, SOURCE_NATIONALMUSEUM, SOURCE_MIA,
-            SOURCE_SMK, SOURCE_SI, SOURCE_YALE )
+            SOURCE_SMK, SOURCE_SI, SOURCE_YALE, SOURCE_STAEDEL, SOURCE_LOUVRE, SOURCE_NGL, SOURCE_PUSHKIN )
         private const val SEARCH_ALL_TIMEOUT_MS = 15_000L
         val PICTORIAL_TYPES = listOf("Painting", "Print", "Drawing")
         private const val VA_MAX_PAGE = 60

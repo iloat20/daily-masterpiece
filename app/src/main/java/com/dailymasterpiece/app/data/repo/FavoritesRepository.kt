@@ -9,8 +9,12 @@ data class FavoriteItem(val painting: Painting, val savedAt: Long)
 class FavoritesRepository( private val paintings: PaintingSource, private val dao: FavoriteDao, private val clock: Clock = Clock.systemDefaultZone()
 ) {
     fun observe(): Flow<List<FavoriteItem>> = dao.observe().map { rows ->
+        if (rows.isEmpty()) return@map emptyList()
+        // One batch query instead of one SELECT per row; output still follows the
+        // DAO row order (savedAt DESC), and ids absent from the dataset stay dropped.
+        val byId = paintings.byIds(rows.map { it.paintingId }).associateBy { it.id }
         rows.mapNotNull { row ->
-            paintings.byId(row.paintingId)?.let { FavoriteItem(it, row.savedAt) } } }
+            byId[row.paintingId]?.let { FavoriteItem(it, row.savedAt) } } }
     suspend fun isSaved(id: Int): Boolean = dao.exists(id)
     suspend fun toggle(id: Int, now: Long = clock.millis()): Boolean =
         if (dao.exists(id)) {

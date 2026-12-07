@@ -150,6 +150,11 @@ async function fetchOnce(url, timeout = 45000) {
 const ngaIndex = JSON.parse(fs.readFileSync(path.join(ASSETS, 'nga_paintings.json'), 'utf8'));
 const oldSeed = JSON.parse(fs.readFileSync(path.join(ASSETS, 'seed_paintings.json'), 'utf8'));
 const treIndex = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/tretyakov_index.json'), 'utf8'));
+// Hand-picked replacements (Städel / Pushkin) listed in scripts/new_museum_seed.json.
+// A row with src === 'manual' resolves against this list instead of a live API;
+// every required field is carried on the record, and the wall-label copy still
+// goes through describe() / artwork_history like every other source.
+const manualSeed = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/new_museum_seed.json'), 'utf8'));
 
 const cleCache = new Map();
 const vaCache = new Map();
@@ -200,6 +205,26 @@ async function vaLookup(artist) {
   return rows;
 }
 
+/** Locate a hand-picked record for a canon row. The `key` array mirrors the
+ * replaced canon row's [artistEn, zhArtist, titleHint] (the new work's painter
+ * usually differs, so the row's own artist cannot be matched against the new
+ * metadata); a record without a key falls back to matching its own fields. */
+function findManual(row) {
+  const [artist, zh, hint = ''] = row;
+  return manualSeed.find((m) => {
+    const key = m.key || [];
+    const [kA, kZh, kHint] = key;
+    if (kA) {
+      if (!artistHits(kA, artist) && fold(kA) !== fold(artist)) return false;
+    } else if (!artistHits(m.artistEn, artist)) {
+      return false;
+    }
+    if (kZh && fold(kZh) !== fold(zh)) return false;
+    if (kHint && hint && !fold(hint).includes(fold(kHint)) && !fold(kHint).includes(fold(hint))) return false;
+    return true;
+  });
+}
+
 /** Prefer a hinted record, then the strongest non-study one. Deterministic. */
 function choose(rows, hint, titleOf) {
   const scored = rows.map((row) => {
@@ -244,6 +269,28 @@ async function resolveRow(row, used) {
           kind: 'seed', entry: hit, zh, url: hit.commonsUrl,
           title: hit.titleEn || hit.title, year: hit.year,
           museum: hit.museum, department: hit.department,
+        };
+      }
+      continue;
+    }
+
+    if (source === 'manual') {
+      const rec = findManual(row);
+      if (rec) {
+        return {
+          kind: 'manual',
+          title: rec.titleEn || rec.title,
+          artist: rec.artistEn || rec.artist,
+          zh: rec.artist,
+          year: rec.year,
+          url: rec.commonsUrl,
+          size: rec.size || '',
+          museum: rec.museum,
+          department: rec.department,
+          accession: String(rec.accession ?? ''),
+          medium: rec.medium,
+          category: rec.category,
+          manual: rec,
         };
       }
       continue;
@@ -503,6 +550,10 @@ function toPainting(resolved, id, movement) {
       imageBytes: e.imageBytes,
     });
   }
+  if (resolved.kind === 'manual') {
+    base.imageWidth = resolved.manual.imageWidth;
+    base.imageHeight = resolved.manual.imageHeight;
+  }
   return base;
 }
 
@@ -512,6 +563,14 @@ async function accept(resolved) {
     resolved.imageWidth = resolved.entry.imageWidth;
     resolved.imageHeight = resolved.entry.imageHeight;
     resolved.imageBytes = resolved.entry.imageBytes;
+    return true;
+  }
+  if (resolved.kind === 'manual') {
+    const probe = await probeImage(resolved.url);
+    if (!probe) return false;
+    resolved.imageWidth = resolved.manual.imageWidth;
+    resolved.imageHeight = resolved.manual.imageHeight;
+    resolved.imageBytes = probe.bytes;
     return true;
   }
   const probe = await probeImage(resolved.url);

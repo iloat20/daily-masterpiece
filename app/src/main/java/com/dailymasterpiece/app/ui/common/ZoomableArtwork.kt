@@ -107,8 +107,14 @@ private fun ZoomableArtwork(
             .crossfade(120)
             .apply { if (nativeSize) size(NATIVE_WIDTH) }
             .build() }
+    // 2048px 详图：磁盘缓存开启——同一 URL 不再每次放大都重下；内存缓存仍关闭，
+    // 避免一张 2048 位图长期占着堆内存。viewerUrl/sizedUrl 对各馆都由入库的原始
+    // URL 确定性派生（Commons 缩略路径、Smithsonian max 参数、IIIF region 替换等），
+    // 不带随机/时间戳，磁盘缓存键稳定；若个别馆原始 URL 自带签名参数，只会按 URL miss，
+    // 属数据层策略，这里不改。
     val sharpRequest = remember(url) {
-        ImageRequest.Builder(context).data(CommonsImage.viewerUrl(url, 2048)).size(2048).diskCachePolicy(CachePolicy.DISABLED).memoryCachePolicy(CachePolicy.DISABLED).crossfade(220)
+        ImageRequest.Builder(context).data(CommonsImage.viewerUrl(url, 2048)).size(2048)
+            .memoryCachePolicy(CachePolicy.DISABLED).crossfade(220)
             .build() }
     val sharpAlpha by animateFloatAsState( targetValue = if (sharpLoaded) 1f else 0f, animationSpec = tween(220), label = "sharp" )
     val minScale = if (nativeSize) nativeScale else ZoomMath.MIN_SCALE

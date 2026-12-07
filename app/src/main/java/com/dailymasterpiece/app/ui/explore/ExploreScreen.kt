@@ -53,7 +53,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
@@ -70,6 +69,7 @@ import com.dailymasterpiece.app.data.img.ExhibitionImageCache
 import com.dailymasterpiece.app.data.repo.ExploreItem
 import com.dailymasterpiece.app.data.repo.ExploreRepository
 import com.dailymasterpiece.app.ui.common.CachedArtworkImage
+import com.dailymasterpiece.app.ui.common.artworkContentScale
 import com.dailymasterpiece.app.ui.common.LocalGalleryWidth
 import com.dailymasterpiece.app.ui.common.Wings
 import com.dailymasterpiece.app.ui.common.galleryBrush
@@ -285,7 +285,7 @@ internal fun ArtworkTile( item: ExploreItem, cache: ExhibitionImageCache, animat
         // 迷你装裱：卡纸窗口 + 极淡的框线，是全 app 允许保留的「边框」之一。
         Box( Modifier.fillMaxWidth().aspectRatio(0.78f).then(sharedImage).background(c.matBoard).border(1.dp, c.frame.copy(alpha = 0.55f))
         ) {
-            CachedArtworkImage( url = item.imageUrl, contentDescription = item.title, contentScale = ContentScale.Crop, width = 600, cache = cache, modifier = Modifier.matchParentSize().padding(4.dp)
+            CachedArtworkImage( url = item.imageUrl, contentDescription = item.title, contentScale = artworkContentScale(item.imageUrl), width = 600, cache = cache, modifier = Modifier.matchParentSize().padding(4.dp)
             ) }
         Spacer(Modifier.height(10.dp))
         Text( item.title, color = c.ink, fontSize = 12.sp, fontFamily = GoogleSans, fontWeight = FontWeight.Medium, letterSpacing = 0.2.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp )

@@ -1,4 +1,5 @@
 package com.dailymasterpiece.app.ui.detail
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
@@ -119,8 +120,14 @@ fun DetailScreen(
             val send = container.shareComposer.shareIntent(file, p, s.poem)
             val chooser = Intent.createChooser(send, "分享今日画作").apply {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            context.startActivity(chooser)
-            vm.onShareLaunched() } }
+            val outcome = dispatchShare {
+                try { context.startActivity(chooser) }
+                catch (e: ActivityNotFoundException) { throw NoShareTargetException() }
+            }
+            when (outcome) {
+                ShareOutcome.LAUNCHED -> vm.onShareLaunched()
+                ShareOutcome.NO_TARGET -> vm.onShareLaunchFailed(noTarget = true)
+                ShareOutcome.FAILED -> vm.onShareLaunchFailed(noTarget = false) } } }
     var immersive by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = immersive) { immersive = false }
     // AppNav owns the tab bar, so the detail screen reports immersion instead
@@ -268,6 +275,8 @@ fun DetailScreen(
                 val hint = when {
                     s.downloadFailed -> "下载失败，检查网络或相册权限后重试"
                     s.shareFailed -> "制卡失败，稍后再试"
+                    s.shareNoTarget -> "没有可分享的应用"
+                    s.shareLaunchFailed -> "分享失败，稍后再试"
                     s.saveCardFailed -> "保存失败，检查相册权限后重试"
                     else -> null }
                 if (hint != null) {

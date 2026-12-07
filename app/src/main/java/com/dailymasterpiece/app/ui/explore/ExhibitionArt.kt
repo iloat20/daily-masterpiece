@@ -24,7 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import com.dailymasterpiece.app.ui.common.artworkContentScale
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -97,7 +97,7 @@ private fun RowScope.FramedWork( url: String, cache: ExhibitionImageCache, weigh
     Box( Modifier.weight(weight).fillMaxHeight(heightFraction).shadow(5.dp, RoundedCornerShape(2.dp), ambientColor = Color.Black, spotColor = Color.Black).clip(RoundedCornerShape(2.dp)).background(c.matBoard)
             .border(1.dp, c.frame, RoundedCornerShape(2.dp)).padding(4.dp)
     ) {
-        CachedArtworkImage( url = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(), cache = cache
+        CachedArtworkImage( url = url, contentDescription = null, contentScale = artworkContentScale(url), modifier = Modifier.fillMaxSize(), cache = cache
         ) } }
 @Composable
 fun ExhibitionDuo( collection: ArtCollection, cache: ExhibitionImageCache, modifier: Modifier = Modifier
@@ -110,7 +110,7 @@ fun ExhibitionDuo( collection: ArtCollection, cache: ExhibitionImageCache, modif
             val c = LocalThemeColors.current
             Box( Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(c.matBoard).border(1.dp, c.frame.copy(alpha = 0.8f), RoundedCornerShape(2.dp)).padding(2.dp)
             ) {
-                CachedArtworkImage( url = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(), cache = cache
+                CachedArtworkImage( url = url, contentDescription = null, contentScale = artworkContentScale(url), modifier = Modifier.fillMaxSize(), cache = cache
                 ) } } } }
 @Composable
 fun ExhibitionLabel( collection: ArtCollection, modifier: Modifier = Modifier, titleSize: Int = 19, showNote: Boolean = true

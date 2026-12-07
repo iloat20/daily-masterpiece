@@ -15,10 +15,18 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
+        /**
+         * v1 -> v2 DDL, extracted verbatim from the migration body so the JVM
+         * `MigrationSqlTest` can diff it against the exported v2 schema. The
+         * migration behavior itself is unchanged.
+         */
+        internal const val MIGRATION_1_2_SQL =
+            "CREATE TABLE IF NOT EXISTS `favorites` (`paintingId` INTEGER NOT NULL, `savedAt` INTEGER NOT NULL, PRIMARY KEY(`paintingId`))"
+        internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL( "CREATE TABLE IF NOT EXISTS `favorites` (" + "`paintingId` INTEGER NOT NULL, " + "`savedAt` INTEGER NOT NULL, " + "PRIMARY KEY(`paintingId`))"
-                ) } }
+                db.execSQL(MIGRATION_1_2_SQL)
+            }
+        }
         fun get(context: Context): AppDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder( context.applicationContext, AppDatabase::class.java, "daily.db" ).addMigrations(MIGRATION_1_2).build()

@@ -55,10 +55,23 @@ for (const p of paintings) {
 check(Object.keys(museums).length >= 5, `dataset should span at least 5 institutions, got ${Object.keys(museums).length}`);
 
 async function headOk(url) {
-  try {
-    const r = await fetch(url, { method: 'HEAD', headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15000) });
-    return r.ok;
-  } catch { return false; }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch(url, { method: 'HEAD', headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
+      return r.ok;
+    } catch {
+      // Getty's IIIF box drops most parallel TLS handshakes; retry once.
+    }
+  }
+  return false;
+}
+
+// Getty answers a single HEAD reliably but resets concurrent ones, so its
+// sample is checked one URL at a time.
+async function headOkSeq(urls) {
+  const out = [];
+  for (const url of urls) out.push(await headOk(url));
+  return out;
 }
 
 function sampleOf(list, n) {
@@ -86,10 +99,10 @@ const [cleWeb, clePrint, vaWeb, vaHigh, rijksWeb, rijksHigh, gettyWeb, gettyHigh
   Promise.all(vaSample.map((p) => headOk(p.commonsUrl.replace('/full/!800,800/', '/full/!2400,2400/')))),
   Promise.all(rijksSample.map((p) => headOk(p.commonsUrl))),
   Promise.all(rijksSample.map((p) => headOk(p.commonsUrl.replace('/full/!800,800/', '/full/!2400,2400/')))),
-  Promise.all(gettySample.map((p) => headOk(p.commonsUrl))),
+  headOkSeq(gettySample.map((p) => p.commonsUrl)),
   // Getty refuses boxes larger than the source, so the app (and this check)
   // asks for `max` — the native scan — instead of an upscale.
-  Promise.all(gettySample.map((p) => headOk(p.commonsUrl.replace('/full/!800,800/', '/full/max/')))),
+  headOkSeq(gettySample.map((p) => p.commonsUrl.replace('/full/!800,800/', '/full/max/'))),
 ]);
 const ok = (r) => r.filter(Boolean).length;
 check(ok(cleWeb) === cleSample.length, `Cleveland web: ${ok(cleWeb)}/${cleSample.length} reachable`);

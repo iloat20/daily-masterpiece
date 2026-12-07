@@ -167,15 +167,15 @@ fun AppNav(jumpToToday: Int = 0) {
                                         key = key,
                                         sharedTransitionScope = sharedScope,
                                         animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                                        onOpenDetail = { exploreStack.add(ExploreDetailKey(it)) },
-                                        onOpenCollection = { exploreStack.add(CollectionKey(it)) }
+                                        onOpenDetail = { exploreStack.pushDistinct(ExploreDetailKey(it)) },
+                                        onOpenCollection = { exploreStack.pushDistinct(CollectionKey(it)) }
                                     ) }
                                 entry<CollectionKey> { key ->
                                     CollectionScreen(
                                         id = key.id,
                                         sharedTransitionScope = sharedScope,
                                         animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                                        onOpenDetail = { exploreStack.add(ExploreDetailKey(it)) }
+                                        onOpenDetail = { exploreStack.pushDistinct(ExploreDetailKey(it)) }
                                     ) }
                                 entry<ExploreDetailKey> { key ->
                                     ExploreDetailScreen(
@@ -184,7 +184,7 @@ fun AppNav(jumpToToday: Int = 0) {
                                         animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                                         onBack = { pop(exploreStack) }
                                     ) }
-                                entry<SettingsKey> { SettingsScreen(onOpenLegal = { settingsStack.add(LegalKey) }) }
+                                entry<SettingsKey> { SettingsScreen(onOpenLegal = { settingsStack.pushDistinct(LegalKey) }) }
                                 entry<LegalKey> { LegalScreen(onBack = { pop(settingsStack) }) } }
                         ) } } }
                 // 暗角盖在整棵树上：四角压暗，视线收拢到画作。不拦截触摸。
@@ -192,6 +192,54 @@ fun AppNav(jumpToToday: Int = 0) {
             } } } }
 private fun popToRoot(stack: NavBackStack<NavKey>) {
     while (stack.size > 1) stack.removeAt(stack.lastIndex) }
+
+/**
+ * 入栈前的幂等判断：栈顶与目标是「同一目的地」时跳过这次 push。
+ *
+ * 判据是 route + 全部参数：同一 route 但参数不同（例如从画作 A 详情跳到画作 B 详情）
+ * 属于不同目的地，不能跳过。纯函数，不触碰 NavController / NavBackStack，可在纯 JVM 单测里验证。
+ */
+internal fun shouldSkipNavigation(
+    currentRoute: String?,
+    targetRoute: String,
+    currentArgs: Map<String, String?> = emptyMap(),
+    targetArgs: Map<String, String?> = emptyMap(),
+): Boolean {
+    if (currentRoute == null) return false
+    if (currentRoute != targetRoute) return false
+    return currentArgs == targetArgs
+}
+
+internal fun AppDestination.navRoute(): String = when (this) {
+    is TodayKey -> "today"
+    is TimelineKey -> "timeline"
+    is SettingsKey -> "settings"
+    is ExploreKey -> "explore"
+    is ArtworkDetailKey -> "artwork_detail"
+    is ExploreDetailKey -> "explore_detail"
+    is CollectionKey -> "collection"
+    is LegalKey -> "legal"
+}
+
+internal fun AppDestination.navArgs(): Map<String, String?> = when (this) {
+    is ExploreKey -> mapOf("source" to source, "query" to query, "category" to category)
+    is ArtworkDetailKey -> mapOf("id" to id.toString())
+    is ExploreDetailKey -> mapOf("sourceId" to sourceId)
+    is CollectionKey -> mapOf("id" to id)
+    else -> emptyMap()
+}
+
+/** 与 [shouldSkipNavigation] 配套的入栈守卫：栈顶已是同一目的地时不再压入。 */
+private fun NavBackStack<NavKey>.pushDistinct(key: AppDestination) {
+    val current = lastOrNull() as? AppDestination
+    val skip = shouldSkipNavigation(
+        currentRoute = current?.navRoute(),
+        targetRoute = key.navRoute(),
+        currentArgs = current?.navArgs().orEmpty(),
+        targetArgs = key.navArgs(),
+    )
+    if (!skip) add(key)
+}
 private fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
