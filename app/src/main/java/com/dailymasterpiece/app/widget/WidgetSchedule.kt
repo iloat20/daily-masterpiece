@@ -65,6 +65,30 @@ internal object WidgetSchedule {
             .build()
         WorkManager.getInstance(context)
             .enqueueUniqueWork(REFRESH_ID, ExistingWorkPolicy.KEEP, request) }
+    private const val REFRESH_LATER_ID = "artwork_widget_refresh_later"
+    private const val RETRY_PREFS = "widget_retry"
+    private const val HEALING_LIMIT = 6
+
+    /**
+     * 取图失败后隔一会儿自己再试一次，而不是等下一次系统广播或用户点开应用。
+     * 每天每幅画最多 [HEALING_LIMIT] 次：断网时宁可停在「无网络 · 待联网」，
+     * 也不要每 20 秒空转一次。
+     */
+    fun refreshSoon(context: Context, paintingId: Int, delaySeconds: Long = 20L) {
+        if (!hasWidgets(context) || paintingId < 0) return
+        val today = LocalDate.now(context.appClock()).toEpochDay()
+        val prefs = context.getSharedPreferences(RETRY_PREFS, Context.MODE_PRIVATE)
+        val key = "retry_${today}_$paintingId"
+        val used = prefs.getInt(key, 0)
+        if (used >= HEALING_LIMIT) return
+        prefs.edit { putInt(key, used + 1) }
+        val request = OneTimeWorkRequestBuilder<WidgetUpdateWorker>()
+            .setInitialDelay(delaySeconds, TimeUnit.SECONDS)
+            .setInputData(refreshWorkData(userInitiated = true))
+            .build()
+        WorkManager.getInstance(context)
+            .enqueueUniqueWork(REFRESH_LATER_ID, ExistingWorkPolicy.REPLACE, request) }
+
     fun publishPreviews(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
         publishPreviewsApi35(context) }
@@ -209,6 +233,8 @@ class WidgetUpdateWorker(context: Context, params: WorkerParameters) :
             ArtworkWidget().updateAll(applicationContext)
             runCatchingCancellable { WidgetSchedule.publishPreviews(applicationContext) }
             runCatchingCancellable { prewarmNext(applicationContext) }
+            if (snapshot != null && !ready) {
+                WidgetSchedule.refreshSoon(applicationContext, snapshot.paintingId, delaySeconds = 90L) }
             when {
                 snapshot != null && ready -> Result.success()
                 runAttemptCount >= RETRY_LIMIT -> Result.failure()

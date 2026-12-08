@@ -102,6 +102,8 @@ class ArtworkWidget : GlanceAppWidget() {
             try {
                 if (painting == null) {
                     WidgetSchedule.refreshNow(context)
+                    // 一次渲染失败不该让面板永远停在「取图中…」：隔一会儿自己再试。
+                    WidgetSchedule.refreshSoon(context, snapshot?.paintingId ?: -1)
                 } else {
                     WidgetSchedule.prewarmIfNeeded(context) }
             } catch (_: Exception) {

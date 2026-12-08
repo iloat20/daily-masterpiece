@@ -14,7 +14,9 @@ import com.dailymasterpiece.app.data.img.DailyImageCache
 import com.dailymasterpiece.app.data.net.NetModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -34,7 +36,10 @@ internal object WidgetImageStore {
     const val WORKER_FETCH_BUDGET_MS = 90_000L
     private const val RETRY_GAP_MS = 60_000L
     private const val STORE_QUALITY = 90
-    private val mutex = Mutex()
+    // 今日与预热各一把锁：预热明天的画要跑满 90 秒预算，
+    // 与今日共用一把锁会把今日的取图一直挤成 FETCHING。
+    private val todayMutex = Mutex()
+    private val warmMutex = Mutex()
     private fun client(timeout: Long, unit: TimeUnit): OkHttpClient = NetModule.shared.newBuilder().connectTimeout(timeout, unit).readTimeout(timeout, unit).callTimeout(timeout, unit).build()
     private val renderClient by lazy { client(3, TimeUnit.SECONDS) }
     private val workerClient by lazy { client(10, TimeUnit.SECONDS) }
@@ -91,7 +96,10 @@ internal object WidgetImageStore {
         val last = lastFetch(context)
         val now = context.appClock().millis()
         val since = now - (last?.atMillis ?: 0L)
-        if (last != null && last.state != WidgetFetchState.READY && since > 0L && since < RETRY_GAP_MS) {
+        // FETCHING 不是失败，不该被重试间隔挡住：上一轮取图可能已经结束。
+        val throttled = last != null && last.state != WidgetFetchState.READY &&
+            last.state != WidgetFetchState.FETCHING && since > 0L && since < RETRY_GAP_MS
+        if (throttled && last != null) {
             return last }
         if (!online(context)) return record(context, WidgetFetchState.OFFLINE)
         return ensure(context, paintingId, url, RENDER_FETCH_BUDGET_MS, renderPath = true) }
@@ -132,12 +140,23 @@ internal object WidgetImageStore {
         val scale = MAX_PX.toFloat() / longest
         return source.scale( (source.width * scale).roundToInt().coerceAtLeast(1), (source.height * scale).roundToInt().coerceAtLeast(1) ) }
     suspend fun ensure( context: Context, paintingId: Int, url: String, budgetMs: Long = WORKER_FETCH_BUDGET_MS, renderPath: Boolean = false, requireUnmetered: Boolean = false,
-    ): WidgetFetchRecord = withContext(Dispatchers.IO) {
-        if (hasSource(context, paintingId)) return@withContext record(context, WidgetFetchState.READY)
+    ): WidgetFetchRecord {
+        if (hasSource(context, paintingId)) return record(context, WidgetFetchState.READY)
+        // 等锁要在预算内等，不能试一下就退回 FETCHING：那会把「正在取」记成终态，
+        // 之后每一帧都显示「取图中…」，而 worker 重试耗尽后也没人再来。
+        val done = withTimeoutOrNull(budgetMs.coerceAtLeast(MIN_CALL_MS)) {
+            todayMutex.withLock { downloadToday(context, paintingId, url, renderPath, requireUnmetered) }
+        }
+        return done ?: record(context, WidgetFetchState.TIMEOUT)
+    }
+
+    private suspend fun downloadToday( context: Context, paintingId: Int, url: String, renderPath: Boolean, requireUnmetered: Boolean,
+    ): WidgetFetchRecord {
+        if (hasSource(context, paintingId)) return record(context, WidgetFetchState.READY)
         val target = sourceFile(context, paintingId)
         if (adoptDaily(context, url, target)) {
             pruneOthers(context, paintingId)
-            return@withContext record(context, WidgetFetchState.READY) }
+            return record(context, WidgetFetchState.READY) }
         // 后台 worker / 定时预取：计费网络下不下载，保留上一张已就绪图，
         // 状态停在可重试的离线档，既不标 READY 也不判永久失败；主动路径放行移动数据。
         when (decideFetchGate(
@@ -145,36 +164,36 @@ internal object WidgetImageStore {
             hasInternet = online(context),
             notMetered = unmetered(context),
         )) {
-            FetchGate.DEFER_METERED -> return@withContext deferBackground(context)
-            FetchGate.OFFLINE -> return@withContext record(context, WidgetFetchState.OFFLINE)
+            FetchGate.DEFER_METERED -> return deferBackground(context)
+            FetchGate.OFFLINE -> return record(context, WidgetFetchState.OFFLINE)
             FetchGate.PROCEED -> {}
         }
-        if (!mutex.tryLock()) {
-            // A prewarm or another render owns the mutex. The previous global
-            // record may say READY for a different painting; never report that
-            // as readiness for this id or WidgetUpdateWorker stops retrying.
-            return@withContext record(context, WidgetFetchState.FETCHING) }
-        try {
-            if (hasSource(context, paintingId)) return@withContext record(context, WidgetFetchState.READY)
-            val warmed = prewarmFile(context, paintingId)
-            if (warmed.isFile && warmed.length() > 0L && warmed.renameTo(target)) {
+        if (hasSource(context, paintingId)) return record(context, WidgetFetchState.READY)
+        val warmed = prewarmFile(context, paintingId)
+        if (warmed.isFile && warmed.length() > 0L && warmed.renameTo(target)) {
+            pruneOthers(context, paintingId)
+            return record(context, WidgetFetchState.READY) }
+        if (warmed.isFile) warmed.delete()
+        val candidates = CommonsImage.widgetCandidates(url, SOURCE_PX)
+        val attempt = downloadCandidates(
+            if (renderPath) renderClient else workerClient,
+            candidates,
+            target,
+            if (renderPath) RENDER_FETCH_BUDGET_MS else WORKER_FETCH_BUDGET_MS
+        )
+        val record = when (attempt) {
+            is Attempt.Ok -> {
                 pruneOthers(context, paintingId)
-                return@withContext record(context, WidgetFetchState.READY) }
-            if (warmed.isFile) warmed.delete()
-            val candidates = CommonsImage.widgetCandidates(url, SOURCE_PX)
-            val attempt = downloadCandidates(if (renderPath) renderClient else workerClient, candidates, target, budgetMs)
-            when (attempt) {
-                is Attempt.Ok -> {
-                    pruneOthers(context, paintingId)
-                    return@withContext record(context, WidgetFetchState.READY) }
-                is Attempt.Http -> record(context, WidgetFetchState.HTTP, attempt.code.toString())
-                Attempt.NotImage -> record(context, WidgetFetchState.NOT_IMAGE)
-                Attempt.Timeout -> record(context, WidgetFetchState.TIMEOUT)
-                Attempt.Failure -> record(context, WidgetFetchState.ERROR)
-            }.also {
-                Log.w(TAG, "no candidate answered for painting $paintingId (${it.state} ${it.detail})") }
-        } finally {
-            mutex.unlock() } }
+                record(context, WidgetFetchState.READY) }
+            is Attempt.Http -> record(context, WidgetFetchState.HTTP, attempt.code.toString())
+            Attempt.NotImage -> record(context, WidgetFetchState.NOT_IMAGE)
+            Attempt.Timeout -> record(context, WidgetFetchState.TIMEOUT)
+            Attempt.Failure -> record(context, WidgetFetchState.ERROR)
+        }
+        Log.w(TAG, "no candidate answered for painting $paintingId (${record.state} ${record.detail})")
+        return record
+    }
+
     suspend fun prewarm(context: Context, paintingId: Int, url: String): Boolean =
         withContext(Dispatchers.IO) {
             if (hasSource(context, paintingId) || hasPrewarm(context, paintingId)) {
@@ -185,7 +204,8 @@ internal object WidgetImageStore {
                     ?.filter { it.name.startsWith("next_") && it != target }
                     ?.forEach { it.delete() }
                 return@withContext true }
-            if (!mutex.tryLock()) return@withContext hasPrewarm(context, paintingId)
+            // 预热是明天的事，今天的事优先；拿不到预热锁就直接放弃，不插队。
+            if (!warmMutex.tryLock()) return@withContext hasPrewarm(context, paintingId)
             try {
                 if (hasSource(context, paintingId) || hasPrewarm(context, paintingId)) {
                     return@withContext true }
@@ -200,7 +220,8 @@ internal object WidgetImageStore {
                 Log.w(TAG, "could not pre-warm painting $paintingId")
                 false
             } finally {
-                mutex.unlock() } }
+                warmMutex.unlock() } }
+
     fun decodeSource(context: Context, paintingId: Int): Bitmap? {
         val file = sourceFile(context, paintingId).takeIf { it.isFile }
             ?: prewarmFile(context, paintingId).takeIf { it.isFile } ?: return null

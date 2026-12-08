@@ -4,13 +4,13 @@
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.21.0 (versionCode 51)
+- 包名 `com.dailymasterpiece.app` · 版本 2.22.0 (versionCode 52)
 - minSdk 26 / targetSdk 37 / compileSdk 37.2 · Kotlin 2.5.0-RC2（AGP 9.6 alpha07 内建 Kotlin）+ Jetpack Compose
 
 ## 下载
 
-- 当前版本 APK：[DailyMasterpiece-v2.21.0-arm64.apk](releases/DailyMasterpiece-v2.21.0-arm64.apk)（arm64-v8a，Android 8.0+）
-- SHA-256：`59bdf6c4cb8c6a777e21bd126e029ba516090289cb3f0a3b7aef8d464365f0af`
+- 当前版本 APK：[DailyMasterpiece-v2.22.0-arm64.apk](releases/DailyMasterpiece-v2.22.0-arm64.apk)（arm64-v8a，Android 8.0+）
+- SHA-256：`131dc29f8a90a8537fd2f00f55c0bd03867aa40c8f0fc01a2ae399b1260f045f`
 - 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.20.0-arm64.apk`。
 
 ## 功能
