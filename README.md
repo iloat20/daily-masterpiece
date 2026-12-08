@@ -1,17 +1,17 @@
 # 每日一画 · Daily Masterpiece
 
-一款 Android 应用：每天一幅画，配一句古典诗词——**不限于名家名作**，冷门佳作同样上榜。覆盖 365 天不重复的每日推荐、可回溯的时间线、十九家博物馆的全馆检索与十八道入口门（配置 Smithsonian Key 后十九道）、一枚 4×2 桌面小组件，以及详情页的「分享成图」：画作、元数据、完整简介与诗句排成一张 1080 宽、至少 1920 高的竖版卡片（简介多时自动加高），经系统分享面板发到社交平台。
+一款 Android 应用：每天一幅画，配一句古典诗词——**不限于名家名作**，冷门佳作同样上榜。每年一册 365 天不重复的每日推荐（年份写进作品 id，新年换新池、旧年整册保留），可回溯的时间线、十九家博物馆的全馆检索与十八道入口门（配置 Smithsonian Key 后十九道）、一枚 4×2 桌面小组件，以及详情页的「分享成图」：画作、元数据、完整简介与诗句排成一张 1080 宽、至少 1920 高的竖版卡片（简介多时自动加高），经系统分享面板发到社交平台。
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.25.0 (versionCode 55)
+- 包名 `com.dailymasterpiece.app` · 版本 2.26.0 (versionCode 56)
 - minSdk 26 / targetSdk 37 / compileSdk 37.2 · Kotlin 2.5.0-RC2（AGP 9.6 alpha07 内建 Kotlin）+ Jetpack Compose
 
 ## 下载
 
-- 当前版本 APK：[DailyMasterpiece-v2.25.0-arm64.apk](releases/DailyMasterpiece-v2.25.0-arm64.apk)（arm64-v8a，4.3 MB，Android 8.0+）
-- SHA-256：`6a56b155e57a3a65cd987d0e131c6eb148351c3233660c78e88452a36008aefa`
-- 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.25.0-arm64.apk`。
+- 当前版本 APK：[DailyMasterpiece-v2.26.0-arm64.apk](releases/DailyMasterpiece-v2.26.0-arm64.apk)（arm64-v8a，4.4 MB，Android 8.0+）
+- SHA-256：`686ae1075aa2a8df1ed3065283f84abd941f8b907c9d188e62a63a573513d274`
+- 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.26.0-arm64.apk`。
 
 ## 功能
 
@@ -317,9 +317,9 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 
 | 版本 | 主要变化 |
 |---|---|
+| 2.26.0 | 每日画作改为**年度策展池**：年份编进作品 id（`year*1000+slot`），Room 升 v3 把画、诗、收藏、历史整体平移，旧收藏仍指原画；内容清单新增 `editions`，`content/editions/<year>/` 分年下发、增量导入、缺版回退；`publish_edition.mjs` 带 2026 自检（诗画对齐、相邻两年零重合），2027 起读 `curated/pool-<year>.json`。顺带修掉重挂诊断跨测试残留。 |
 | 2.25.0 | 把「agent 能自己判断对错」落成可执行的门禁：`scripts/agent/checks.mjs` 查禁用写法 / 死代码 / public API 基线，属性测试覆盖照片栏几何与取图判定，`WidgetFetchPolicy` 抽成纯函数做穷举模型检查，重挂加运行时后置条件（结构破损退回底版）并把 2027 的顺序钉成快照指纹；小组件失败事件落 `trace.jsonl` 可回放，远端 `flags` 提供 `widget.auto_heal` 灰度开关；顺手修掉 2027 起季末同画家连排（维米尔）——向后搜索补位。 |
 | 2.24.0 | 详情页的诗只说自己的话：删掉诗句下方那段「配对说明 / 赏析」灰字，诗句区只剩正文与出处，往下 26dp 直接接下载按钮；分享卡与诗句透传不变。 |
-| 2.23.0 | 小组件画作栏改为在面板 52%–70% 之间按画布比例取值：可裁切的作品居中裁切、至少占一半宽；不可裁切的作品（伦敦国家美术馆 CC BY-NC-ND）严格等比缩放，宁可窄一点也不切构图（`ImageFitPolicy`）。 |
 
 ## 已知限制
 
