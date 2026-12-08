@@ -50,7 +50,8 @@ const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex')
 const write = (name, text) => {
   const file = path.join(outDir, name);
   fs.writeFileSync(file, text, 'utf8');
-  return { url: `${base}/${name}`, sha256: sha256(text), bytes: Buffer.byteLength(text) };
+  // `path` is what a mirror actually serves; `url` is the canonical host.
+  return { url: `${base}/${name}`, path: name, sha256: sha256(text), bytes: Buffer.byteLength(text) };
 };
 
 fs.mkdirSync(outDir, { recursive: true });

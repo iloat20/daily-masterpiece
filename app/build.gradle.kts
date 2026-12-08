@@ -66,11 +66,15 @@ android {
         // Empty when no key is configured: the Smithsonian hall hides itself
         // instead of opening an empty room.
         buildConfigField("String", "SI_API_KEY", "\"$siApiKey\"")
-        // Where a newer year is published; override in local.properties for a fork.
-        val contentUrl = (localProps.getProperty("CONTENT_MANIFEST_URL")
+        // Where a newer year is published. Several mirrors of the same branch,
+        // comma separated: whichever is reachable from the user's network wins.
+        // Override in local.properties for a fork.
+        val contentUrls = (localProps.getProperty("CONTENT_MANIFEST_URL")
             ?: System.getenv("CONTENT_MANIFEST_URL")
-            ?: "https://raw.githubusercontent.com/iloat20/daily-masterpiece/content/manifest.json").trim()
-        buildConfigField("String", "CONTENT_MANIFEST_URL", "\"$contentUrl\"")
+            ?: "https://fastly.jsdelivr.net/gh/iloat20/daily-masterpiece-content@content/manifest.json," +
+            "https://gcore.jsdelivr.net/gh/iloat20/daily-masterpiece-content@content/manifest.json," +
+            "https://raw.githubusercontent.com/iloat20/daily-masterpiece-content/content/manifest.json").trim()
+        buildConfigField("String", "CONTENT_MANIFEST_URLS", "\"$contentUrls\"")
     }
     androidResources {
         // The app is Chinese-only. AndroidX/Material ship ~80 locales; keeping

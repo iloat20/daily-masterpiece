@@ -12,10 +12,15 @@ import java.io.IOException
  * Pulls the next year of content. The whole operation is idempotent and
  * fail-safe: a bad manifest, a checksum mismatch, a truncated download or a
  * payload that fails the shape check all leave the installed bundle untouched.
+ *
+ * Several mirrors are tried, in order, because the same branch is reachable
+ * from different networks through different hosts: whichever answers first
+ * also serves the three payloads (the manifest only names the files), so a
+ * CDN that is fast in one country and blocked in another never strands the app.
  */
 class ContentUpdater(
     private val store: ContentStore,
-    private val manifestUrl: String,
+    private val manifestUrls: List<String>,
     private val client: OkHttpClient = NetModule.shared,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val now: () -> Long = { System.currentTimeMillis() }
@@ -26,12 +31,11 @@ class ContentUpdater(
         if (!force && since in 0..CHECK_INTERVAL_MS) return@withContext false
         store.markChecked(now())
         runCatching {
-            val manifestText = fetch(manifestUrl, MAX_MANIFEST).decodeToString()
-            val manifest = ContentRules.parseManifest(manifestText) ?: error("manifest rejected")
-            if (manifest.version <= store.installedVersion()) return@runCatching false
-            val paintings = fetch(manifest.paintings.url, MAX_PAYLOAD)
-            val poems = fetch(manifest.poems.url, MAX_PAYLOAD)
-            val exhibitions = fetch(manifest.exhibitions.url, MAX_PAYLOAD)
+            val mirror = newestMirror() ?: return@runCatching false
+            val manifest = mirror.manifest
+            val paintings = fetch(mirror.payload(manifest.paintings), MAX_PAYLOAD)
+            val poems = fetch(mirror.payload(manifest.poems), MAX_PAYLOAD)
+            val exhibitions = fetch(mirror.payload(manifest.exhibitions), MAX_PAYLOAD)
             verify(manifest.paintings, paintings)
             verify(manifest.poems, poems)
             verify(manifest.exhibitions, exhibitions)
@@ -40,14 +44,35 @@ class ContentUpdater(
             check(ContentRules.checkPoems(poems.decodeToString())) { "poems payload rejected" }
             check(ContentRules.checkExhibitions(exhibitions.decodeToString())) { "exhibitions payload rejected" }
             store.install(manifest, paintings, poems, exhibitions)
-            Log.i(TAG, "content ${manifest.version} installed (${manifest.generated})")
+            Log.i(TAG, "content ${manifest.version} installed from ${mirror.base}")
             true
         }.onFailure { Log.w(TAG, "content check failed: ${it.message}") }.getOrDefault(false)
     }
+    private class Mirror(val base: String, val manifest: ContentManifest) {
+        fun payload(part: ContentPart): String = base + part.fileName
+    }
+    /** Highest version across every reachable mirror; `null` when none is newer. */
+    private fun newestMirror(): Mirror? {
+        var best: Mirror? = null
+        manifestUrls.forEach { url ->
+            val manifest = runCatching {
+                val text = fetch(url, MAX_MANIFEST).decodeToString()
+                ContentRules.parseManifest(text) ?: error("manifest rejected at $url")
+            }.onFailure { Log.i(TAG, "mirror ${hostOf(url)} unavailable: ${it.message}") }.getOrNull()
+                ?: return@forEach
+            if (manifest.version <= store.installedVersion()) return@forEach
+            val current = best
+            if (current == null || manifest.version > current.manifest.version) {
+                best = Mirror(url.substringBefore("manifest.json"), manifest)
+            }
+        }
+        return best
+    }
+    private fun hostOf(url: String): String = url.substringAfter("://").substringBefore('/')
     private fun verify(part: ContentPart, bytes: ByteArray) {
-        check(bytes.isNotEmpty()) { "empty payload ${part.url}" }
-        check(part.bytes <= 0 || bytes.size.toLong() == part.bytes) { "size mismatch ${part.url}" }
-        check(ContentRules.sha256(bytes) == part.sha256) { "checksum mismatch ${part.url}" }
+        check(bytes.isNotEmpty()) { "empty payload ${part.fileName}" }
+        check(part.bytes <= 0 || bytes.size.toLong() == part.bytes) { "size mismatch ${part.fileName}" }
+        check(ContentRules.sha256(bytes) == part.sha256) { "checksum mismatch ${part.fileName}" }
     }
     private fun fetch(url: String, limit: Long): ByteArray {
         require(url.startsWith("https://")) { "content must be https: $url" }

@@ -1,7 +1,7 @@
 name: publish-content
 # One job a month, no laptop involved: rebuild the year's JSON and push it to the
-# `content` branch the app polls (BuildConfig.CONTENT_MANIFEST_URL). January's
-# run rolls the calendar to the new year by itself.
+# `content` branch, then mirrors it to the public content-only repo the app
+# actually polls through jsDelivr (a private repo is invisible to that CDN).
 on:
   schedule:
     - cron: '23 2 1 * *' # 1st, 10:23 Beijing time
@@ -36,3 +36,13 @@ jobs:
           git add -A
           git commit -m "content $(date -u +%Y-%m-%d)"
           git push --force origin content
+      # The public mirror is what phones read; it needs a token with write access
+      # to that repo. Without the secret the step is skipped and the internal
+      # branch above still records the published year.
+      - name: Mirror to the public content repo
+        env:
+          MIRROR_TOKEN: ${{ secrets.CONTENT_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -z "${MIRROR_TOKEN:-}" ] && { echo "no CONTENT_REPO_TOKEN, mirror skipped"; exit 0; }
+          git push --force "https://x-access-token:${MIRROR_TOKEN}@github.com/iloat20/daily-masterpiece-content.git" content

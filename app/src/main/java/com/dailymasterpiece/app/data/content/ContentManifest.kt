@@ -16,7 +16,17 @@ import java.security.MessageDigest
  * is served as plain JSON over HTTPS, so the phone only needs a GET.
  */
 @Serializable
-data class ContentPart(val url: String, val sha256: String, val bytes: Long = 0)
+data class ContentPart(
+    val url: String = "",
+    val sha256: String,
+    val bytes: Long = 0,
+    /**
+     * Name of the payload inside the published folder. Kept separate from [url]
+     * so a mirror can serve the same year: whichever host answered the manifest
+     * also serves the three files, which matters where one CDN is unreachable.
+     */
+    val path: String = ""
+) { val fileName: String get() = path.ifBlank { url.substringAfterLast('/') } }
 @Serializable
 data class ContentManifest(
     val version: Long,
@@ -39,9 +49,10 @@ object ContentRules {
     }.getOrNull()
     private fun ContentManifest.isSane(): Boolean =
         version in VERSION_FLOOR..99_999_999_999_999L &&
-            listOf(paintings, poems, exhibitions).all { it.isHttps() && it.sha256.length == 64 }
-    private fun ContentPart.isHttps(): Boolean =
-        url.startsWith("https://") && sha256.all { it.isDigit() || it in 'a'..'f' }
+            listOf(paintings, poems, exhibitions).all { it.isSane() }
+    private fun ContentPart.isSane(): Boolean =
+        sha256.length == 64 && sha256.all { it.isDigit() || it in 'a'..'f' } &&
+            (url.startsWith("https://") || path.isNotBlank())
     /** 365 rows plus leap-day slack; each row must carry what the screens read. */
     fun checkPaintings(text: String, expected: Int? = null): Boolean = runCatching {
         val rows = json.parseToJsonElement(text).jsonArray

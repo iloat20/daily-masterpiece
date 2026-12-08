@@ -93,7 +93,12 @@ class AppContainer(app: Application, val appScope: CoroutineScope, val clock: Cl
             clock = clock
         ) }
     val contentStore by lazy { ContentStore(applicationContext) }
-    val contentUpdater by lazy { ContentUpdater(contentStore, BuildConfig.CONTENT_MANIFEST_URL) }
+    val contentUpdater by lazy {
+        ContentUpdater(
+            contentStore,
+            BuildConfig.CONTENT_MANIFEST_URLS.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        )
+    }
     private val collectionsRef = AtomicReference<CollectionIndex?>(null)
     val collections: CollectionIndex
         get() = collectionsRef.get() ?: CollectionIndex.load(applicationContext, contentStore).also { collectionsRef.set(it) }

@@ -10,7 +10,7 @@
 ## 下载
 
 - 当前版本 APK：[DailyMasterpiece-v2.20.0-arm64.apk](releases/DailyMasterpiece-v2.20.0-arm64.apk)（arm64-v8a，Android 8.0+）
-- SHA-256：`8b538b268a60f6ef273d51eb21f654ca036bb355ca44c4250299df1b861fd63c`
+- SHA-256：`e50efe4ff41992b3e9cf257708d2fe49248789a5f01d942c7085b7796ff9f440`
 - 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.20.0-arm64.apk`。
 
 ## 功能
@@ -175,9 +175,10 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 
 - `scripts/publish_content.mjs` 把随包的每日数据与十二个展厅打成三份 JSON（`paintings.json` / `poems.json` / `exhibitions.json`）外加一份 `manifest.json`：版本号是发布时间戳，每份都带 SHA-256 与字节数。默认发布当年，`--year=2027` 可提前一年；策展数据一改，下个月的推送就带新内容。
 - 日期与画作的对应关系不随机重排：每一幅画与那句诗、那段赏析是配套策展的（赏析里会点出画名），平移会拆散它们，也会让「冬至的库因吉」落到夏天。所以一个策展年份会逐年复用，自动更新负责把它送到设备；真正换一批新画要重跑策展脚本，不是排班能替代的。展厅同理：顺序与月份固定，`forCalendarMonth` 按当月取展。
-- `.github/workflows/content.yml` 每月 1 日 10:23（北京时间）自动跑一次，结果强推到 `content` 分支；`raw.githubusercontent.com` 直接可读，不需要自建服务器。1 月那次会自动滚到新年。
+- 分发走两个仓库：策展仓库（私有，包含源码与脚本）里的 `content` 分支留档，公开的 `daily-masterpiece-content` 只放这四份 JSON。App 默认按顺序试 `fastly.jsdelivr.net` → `gcore.jsdelivr.net` → `raw.githubusercontent.com` 三个镜像，谁来应答就由谁来发那三份文件（manifest 里只写文件名，不写死主机）——国内直连 raw.githubusercontent 会被重置，jsDelivr 可读，所以镜像顺序是有讲究的。
+- `.github/workflows/content.yml` 每月 1 日 10:23（北京时间）跑一次，重建这一年并强推到策展仓库的 `content` 分支；仓库设置里加上 `CONTENT_REPO_TOKEN`（对公开内容仓库有写权限的 token）就会同时镜像过去，没加则跳过镜像、不影响本地数据。换内容后想立刻刷新 CDN，请求一次 `https://purge.jsdelivr.net/gh/iloat20/daily-masterpiece-content@content/manifest.json` 即可。
 - App 端 `ContentUpdater` 在启动时与每周（WorkManager，需联网）检查 manifest：只有版本更高才下载，逐份校验 SHA-256、字节数与结构（365 天、12 展、每展 ≥8 件、标题含主题），任何一步失败都保持旧内容；写入用临时文件改名，装好后重导 Room、清空搜索与展厅缓存，界面下一次读取就是新一年。
-- 想关掉自动更新：把 `CONTENT_MANIFEST_URL` 指向不可达地址即可，应用会一直使用随包数据。
+- 想关掉自动更新：把 `CONTENT_MANIFEST_URL` 指向不可达地址即可（可填多个，逗号分隔），应用会一直使用随包数据。
 
 ### 展示与预缓存
 

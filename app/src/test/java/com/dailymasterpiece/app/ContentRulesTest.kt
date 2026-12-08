@@ -22,6 +22,11 @@ class ContentRulesTest {
         assertNull("an old version number is refused", ContentRules.parseManifest(manifest(version = 20L)))
     }
     @Test
+    fun aMirroredManifestMayNameFilesInsteadOfAbsoluteUrls() {
+        val relative = manifest().replace("\"url\":\"https://example.test/", "\"path\":\"")
+        assertNotNull("relative parts are allowed so any mirror can serve them", ContentRules.parseManifest(relative))
+    }
+    @Test
     fun paintingsNeedIdsTitlesAndHttpsImages() {
         val ok = (0 until 330).joinToString(",", "[", "]") { painting(it) }
         assertTrue(ContentRules.checkPaintings(ok))
