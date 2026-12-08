@@ -1,0 +1,22 @@
+{
+  "version": 1796692805041,
+  "generated": "2026-12-08",
+  "paintings": {
+    "url": "https://raw.githubusercontent.com/iloat20/daily-masterpiece/content/paintings.json",
+    "path": "paintings.json",
+    "sha256": "84ee5029af0f6d306ed4ef215a1669e653f1e41a851b2ec007b4e52cf8de6000",
+    "bytes": 345173
+  },
+  "poems": {
+    "url": "https://raw.githubusercontent.com/iloat20/daily-masterpiece/content/poems.json",
+    "path": "poems.json",
+    "sha256": "2e522d522efe4953cb80d6095a6f3202feac6ea48fdbc5632fd5ed3661e0869d",
+    "bytes": 106524
+  },
+  "exhibitions": {
+    "url": "https://raw.githubusercontent.com/iloat20/daily-masterpiece/content/exhibitions.json",
+    "path": "exhibitions.json",
+    "sha256": "13ad23d36ee2df569ec2ae6e7ba8a81a49379b022da3b015a0492b1f580094fe",
+    "bytes": 108235
+  }
+}
