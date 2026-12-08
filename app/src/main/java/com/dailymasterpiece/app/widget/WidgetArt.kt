@@ -16,12 +16,17 @@ internal object WidgetArt {
     private val wallCache = object : LinkedHashMap<String, Bitmap>(WALL_CACHE_LIMIT, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>?): Boolean =
             size > WALL_CACHE_LIMIT }
-    fun photo(source: Bitmap, width: Int, height: Int): Bitmap {
+    fun photo(source: Bitmap, width: Int, height: Int, fit: Boolean = false): Bitmap {
         val out = createBitmap(width, height)
         val canvas = Canvas(out)
         canvas.drawColor(0xFF0B0B0D.toInt())
         val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
-        val scale = max(width / source.width.toFloat(), height / source.height.toFloat())
+        // fit = 不裁切：整幅画落在面板里，四周留墙色；否则按比例铺满并居中裁切。
+        val scale = if (fit) {
+            min(width / source.width.toFloat(), height / source.height.toFloat())
+        } else {
+            max(width / source.width.toFloat(), height / source.height.toFloat())
+        }
         val drawnW = source.width * scale
         val drawnH = source.height * scale
         val left = (width - drawnW) / 2f

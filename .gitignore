@@ -13,7 +13,7 @@ keystore/
 *.jks
 *.apk
 releases/*.apk
-!releases/DailyMasterpiece-v2.22.0-arm64.apk
+!releases/DailyMasterpiece-v2.23.0-arm64.apk
 # Build caches of the dataset scripts (probe results, fetched indexes, sheets).
 scripts/_probe_cache.json
 scripts/_catalog.json

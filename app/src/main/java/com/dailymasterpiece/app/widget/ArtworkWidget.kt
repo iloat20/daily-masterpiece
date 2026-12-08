@@ -63,6 +63,8 @@ class ArtworkWidget : GlanceAppWidget() {
         render(context, frameOf(context, options), preview = true) }
     private suspend fun render(context: Context, frame: Frame, preview: Boolean = false) {
         val snapshot = resolveTodaySnapshot(context)
+        // NGL 的图是 CC BY-NC-ND：可以放大，但不能裁掉构图。
+        val cropAllowed = ImageFitPolicy.allowsCropForUrl(snapshot?.imageUrl)
         // 日期跟着画走：不再单独读一次时钟。否则午夜前后会出现"今天的日期 + 昨天的画"，
         // 那是一个每天一毫秒宽的窗口，平时撞不上，用假时钟一推就中。
         val today = snapshot?.let { LocalDate.ofEpochDay(it.dayEpoch) } ?: LocalDate.now(context.appClock())
@@ -73,17 +75,17 @@ class ArtworkWidget : GlanceAppWidget() {
         if (snapshot != null) {
             val aspect = withContext(Dispatchers.IO) {
                 runCatching { WidgetImageStore.sourceAspect(context, snapshot.paintingId) }.getOrNull() }
-            photoWidth = photoWidthFor(frame, aspect, maxPhotoWidth)
+            photoWidth = photoWidthFor(frame, aspect, maxPhotoWidth, cropAllowed)
             painting = withContext(Dispatchers.Default) {
-                runCatching { photoFor(context, snapshot, photoWidth, frame.height) }.getOrNull() }
+                runCatching { photoFor(context, snapshot, photoWidth, frame.height, fit = !cropAllowed) }.getOrNull() }
             if (painting == null && !preview) {
                 fetch = withContext(Dispatchers.IO) {
                     WidgetImageStore.fetchForRender(context, snapshot.paintingId, snapshot.imageUrl) }
                 val fetchedAspect = withContext(Dispatchers.IO) {
                     runCatching { WidgetImageStore.sourceAspect(context, snapshot.paintingId) }.getOrNull() }
-                photoWidth = photoWidthFor(frame, fetchedAspect, maxPhotoWidth)
+                photoWidth = photoWidthFor(frame, fetchedAspect, maxPhotoWidth, cropAllowed)
                 painting = withContext(Dispatchers.Default) {
-                    runCatching { photoFor(context, snapshot, photoWidth, frame.height) }.getOrNull() } } }
+                    runCatching { photoFor(context, snapshot, photoWidth, frame.height, fit = !cropAllowed) }.getOrNull() } } }
         val wallWidth = max(1, frame.width - photoWidth)
         val captionWidth = max(1, wallWidth - (CAPTION_PADDING_DP * frame.density).toInt())
         val photo = painting ?: withContext(Dispatchers.Default) {
@@ -171,11 +173,10 @@ class ArtworkWidget : GlanceAppWidget() {
                                 Text( weekdayText, maxLines = 1, style = TextStyle( color = ColorProvider(Color.White, Color.White), fontSize = FOOTER_SP.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.SansSerif
                                     )
                                 ) } } } } } } }
-    private fun photoWidthFor(frame: Frame, aspect: Float?, maxPhotoWidth: Int): Int {
-        if (aspect == null || !aspect.isFinite() || aspect <= 0f) return maxPhotoWidth
-        return (frame.height * aspect).roundToInt().coerceIn(1, maxPhotoWidth) }
-    private fun photoFor(context: Context, snapshot: WidgetSnapshot, width: Int, height: Int): Bitmap? {
-        val target = cacheFile(context, snapshot.paintingId, width, height)
+    private fun photoWidthFor(frame: Frame, aspect: Float?, maxPhotoWidth: Int, cropAllowed: Boolean): Int =
+        photoBoxWidth(frame.width, frame.height, aspect, cropAllowed)
+    private fun photoFor(context: Context, snapshot: WidgetSnapshot, width: Int, height: Int, fit: Boolean): Bitmap? {
+        val target = cacheFile(context, snapshot.paintingId, width, height, fit)
         if (target.isFile) {
             BitmapFactory.decodeFile(target.absolutePath)?.let { return it }
             target.delete() }
@@ -184,7 +185,7 @@ class ArtworkWidget : GlanceAppWidget() {
             WidgetImageStore.dropSource(context, snapshot.paintingId)
         } else {
             val composed = try {
-                WidgetArt.photo(source, width, height)
+                WidgetArt.photo(source, width, height, fit = fit)
             } finally {
                 if (!source.isRecycled) source.recycle() }
             writeCrop(target, composed)
@@ -227,11 +228,25 @@ class ArtworkWidgetReceiver : GlanceAppWidgetReceiver() {
         WidgetSchedule.cancelDaily(context) } }
 private fun widgetDir(context: Context): File =
     File(context.noBackupFilesDir, "widget").apply { mkdirs() }
-private fun cacheFile(context: Context, paintingId: Int, width: Int, height: Int): File =
-    File(widgetDir(context), "${paintingId}_${width}x${height}_v$WIDGET_RENDER_VERSION.jpg")
+private fun cacheFile(context: Context, paintingId: Int, width: Int, height: Int, fit: Boolean = false): File =
+    File(widgetDir(context), "${paintingId}_${width}x${height}${if (fit) "_fit" else ""}_v$WIDGET_RENDER_VERSION.jpg")
+/**
+ * 照片栏宽度（像素）。可裁切的作品在 [52%, 70%] 之间按画布比例取值并居中裁切；
+ * 不可裁切（NGL 的 CC BY-NC-ND）的作品严格按比例，宁可窄一点也不切构图。
+ */
+internal fun photoBoxWidth(frameWidth: Int, frameHeight: Int, aspect: Float?, cropAllowed: Boolean): Int {
+    val maxWidth = max(1, frameWidth * PHOTO_WEIGHT_NUM / PHOTO_WEIGHT_DEN)
+    val minWidth = max(1, frameWidth * PHOTO_MIN_WEIGHT_NUM / PHOTO_MIN_WEIGHT_DEN).coerceAtMost(maxWidth)
+    if (aspect == null || !aspect.isFinite() || aspect <= 0f) return maxWidth
+    val wanted = (frameHeight * aspect).roundToInt().coerceIn(1, maxWidth)
+    return if (cropAllowed) wanted.coerceIn(minWidth, maxWidth) else wanted }
+
 private data class Frame(val width: Int, val height: Int, val density: Float, val textDensity: Float)
 private const val PHOTO_WEIGHT_NUM = 7
 private const val PHOTO_WEIGHT_DEN = 10
+/** 可裁切的画作至少占一半面板宽：小组件的主角是画，不是砖墙。 */
+private const val PHOTO_MIN_WEIGHT_NUM = 52
+private const val PHOTO_MIN_WEIGHT_DEN = 100
 private const val PHOTO_STATUS_SP = 8.5f
 private const val PHOTO_STATUS_PADDING_DP = 14f
 private const val MEASURE_SLACK = 0.97f
