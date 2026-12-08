@@ -83,6 +83,17 @@ class RehangModelCheckTest {
     }
 
     @Test
+    fun aLaterSuccessfulOrderClearsTheEarlierViolation() {
+        // 全是同一位画家的池必然被守卫拒绝；下一年正常重挂成功后，
+        // 诊断字段不能还留着上一次的失败原因。
+        val allSamePainter = real.map { it.copy(artist = "同一位画家") }
+        DailySchedule.order(allSamePainter, 2027)
+        assertNotNull(Rehang.lastViolation)
+        DailySchedule.order(real, 2028)
+        assertNull("a successful rehang clears the diagnostic", Rehang.lastViolation)
+    }
+
+    @Test
     fun theGuardRejectsAnOrderOfTheWrongLength() {
         assertNotNull(RehangGuards.violation(emptyList(), artists))
         assertEquals(real.size, artists.size)

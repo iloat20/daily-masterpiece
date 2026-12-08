@@ -42,6 +42,9 @@ object Rehang {
         val n = paintings.size
         val identity = paintings.indices.toList()
         if (n == 0 || year <= BASE_YEAR) return identity
+        // 诊断字段只说「最近这一次」：上一次别的池留下的原因必须清掉，
+        // 否则一次失败会永远挂在那儿，看起来像新的一年也坏了。
+        lastViolation = null
         val mutable = identity.toMutableList()
         (0 until n).groupBy { seasonOf(monthAt(it)) }.forEach { (_, slots) ->
             // Slots and the works standing in them move together; anchors stay put.
