@@ -30,6 +30,8 @@
 | 年度挂法指纹 | `ScheduleSnapshotTest` | 2027 的顺序指纹变化必须显式承认 |
 | 取图判定 | `WidgetFetchPolicy` / `WidgetFetchStateMachineTest` | FETCHING 不被节流、失败可重试、自愈上限 |
 | 远端灰度开关 | `ContentFlagsTest` / `ContentFlags` | 开关解析默认、未知键、坏清单整份拒收 |
+| 年度身份 | `EditionIdsTest` / `EditionMigrationSqlTest` | id = `year*1000+slot`；v2→v3 四条平移逐字一致 |
+| 年度取池与不重合 | `EditionPicksTest` / `publish_edition.mjs --self-check` | 日期取所属年份的池、缺版回退；相邻年作品不重合 |
 | 发布溯源 | `scripts/agent/skills/release.mjs` | 版本、提交、APK 指纹写入 `releases/build-info/` |
 | 改动到门禁的映射 | `scripts/agent/review.mjs` | 按改动路径算出必跑命令 |
 
