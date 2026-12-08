@@ -21,18 +21,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Self-check the bundled edition
+        run: node scripts/publish_edition.mjs --year=2026 --self-check
       - name: Build the content bundle
-        run: node scripts/publish_content.mjs --year=${{ github.event.inputs.year || '' }}
+        # 2026 是随包的一册；2027 起的手动发布会传入年份并读取 curated/pool-<year>.json。
+        run: node scripts/publish_edition.mjs --year=${{ github.event.inputs.year || '2026' }}
       - name: Push to the content branch
         run: |
           set -euo pipefail
           git config user.name  "content-bot"
           git config user.email "content-bot@users.noreply.github.com"
           rm -rf /tmp/content && mkdir -p /tmp/content
-          cp dist/content/* /tmp/content/
+          cp -r dist/content/. /tmp/content/
           git checkout -B content
           find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
-          cp /tmp/content/* .
+          cp -r /tmp/content/. .
           git add -A
           git commit -m "content $(date -u +%Y-%m-%d)"
           git push --force origin content
