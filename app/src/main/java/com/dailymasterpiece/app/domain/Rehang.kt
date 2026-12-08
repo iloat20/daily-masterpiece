@@ -60,8 +60,20 @@ object Rehang {
         }
         val repaired = repairAdjacentPainters(paintings, mutable).toMutableList()
         eliminateSameDates(repaired)
+        // 运行时后置条件：置换、季节、固定日期、同画家不连排。算法已经被穷举测试
+        // 证明满足；这里防的是以后某次“顺手优化”悄悄破坏其中一条。损坏时退回手排
+        // 底版，日历照常走，只是这一年不重挂——比把冬天画挂进七月好。
+        val violation = RehangGuards.violation(repaired, paintings.map { it.artist })
+        if (violation != null) {
+            lastViolation = violation
+            return identity
+        }
         return repaired
     }
+
+    /** 最近一次被守卫拦下的原因，供诊断与测试读取；正常年份保持为 null。 */
+    internal var lastViolation: String? = null
+        private set
     /**
      * Swapping a fixed slot with any other slot of the same season always fixes
      * it without fixing the partner, because the partner receives a work whose
@@ -102,6 +114,7 @@ object Rehang {
                 if (isAnchor(slot) || isAnchor(slot + 1)) continue
                 val season = seasonOf(monthAt(slot))
                 val moved = order[slot + 1]
+                val movedArtist = paintings[moved].artist
                 var candidate = -1
                 for (other in slot + 2 until order.size) {
                     if (isAnchor(other) || seasonOf(monthAt(other)) != season) continue
@@ -111,6 +124,21 @@ object Rehang {
                     if (incoming != artist(slot) && incoming != artist(other - 1) &&
                         incoming != artist(minOf(other + 1, order.lastIndex))
                     ) { candidate = other; break }
+                }
+                if (candidate < 0) {
+                    // 向前找不到位置时再向后找：只靠前向搜索会让一对同画家
+                    // 卡在季末（2027 的维米尔就是这样）而整年放弃修排。
+                    for (other in slot - 1 downTo 0) {
+                        if (isAnchor(other) || seasonOf(monthAt(other)) != season) continue
+                        val incoming = paintings[order[other]].artist
+                        if (moved == other || order[other] == slot + 1) continue
+                        if (incoming == artist(slot)) continue
+                        val right = if (slot + 2 <= order.lastIndex) artist(slot + 2) else null
+                        if (incoming == right) continue
+                        if (movedArtist == artist(other + 1)) continue
+                        if (other > 0 && movedArtist == artist(other - 1)) continue
+                        candidate = other; break
+                    }
                 }
                 if (candidate < 0) continue
                 order[slot + 1] = order[candidate]

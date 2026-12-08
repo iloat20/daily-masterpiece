@@ -1,0 +1,16 @@
+{
+  "versionName": "2.25.0",
+  "versionCode": 55,
+  "commit": "87008f553ffce4086d455192d87f220a2c528ce4",
+  "dirty": false,
+  "apk": {
+    "name": "app-arm64-v8a-release.apk",
+    "bytes": 4498927,
+    "sha256": "6a56b155e57a3a65cd987d0e131c6eb148351c3233660c78e88452a36008aefa"
+  },
+  "toolchain": {
+    "gradle": "9.9.3",
+    "jdk": "JAVA_HOME set",
+    "node": "v22.23.2"
+  }
+}

@@ -4,9 +4,11 @@
 
 ## 交付前必须执行
 
-1. `.\gradlew.bat :app:testDebugUnitTest :app:lintDebug`
-2. 改动发布物时：`.\gradlew.bat :app:assembleRelease`
-3. 改动任何面向前代理的 Markdown 时：`python scripts/agent/audit_agent_text.py`
+1. `node scripts/agent/checks.mjs`（禁用写法、死代码、公共 API 基线）
+2. `.\gradlew.bat :app:testDebugUnitTest :app:lintDebug`
+3. 改动发布物时：`.\gradlew.bat :app:assembleRelease`，随后 `node scripts/agent/skills/release.mjs`
+4. 改动任何面向前代理的 Markdown 时：`python scripts/agent/audit_agent_text.py`
+5. 不确定该跑哪些：`node scripts/agent/review.mjs`（按改动路径列出必跑门禁，`--run` 逐个执行）
 
 ## 规则落点
 

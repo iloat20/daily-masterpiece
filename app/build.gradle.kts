@@ -60,8 +60,8 @@ android {
         //  - MediaStore: saving uses IS_PENDING + RELATIVE_PATH (API 29+); the
         //    pre-Q branch stays behind the WRITE_EXTERNAL_STORAGE cap.
         targetSdk = 37
-        versionCode = 54
-        versionName = "2.24.0"
+        versionCode = 55
+        versionName = "2.25.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Empty when no key is configured: the Smithsonian hall hides itself
         // instead of opening an empty room.
@@ -209,6 +209,15 @@ tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     inputs.file(rootProject.file("AGENTS.md"))
     inputs.file(rootProject.file("docs/agent/INVARIANTS.md"))
     inputs.file(rootProject.file("docs/agent/ENFORCEMENT.md"))
+    // 测试彼此不共享进程状态（Fake DAO、临时目录都自己造），按核数并行。
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+}
+
+// 代码层面能自动判断的部分走这一个入口；静态门禁与文档审计在 CI 里排它前面。
+tasks.register("verify") {
+    group = "verification"
+    description = "Unit tests plus Android lint"
+    dependsOn("testDebugUnitTest", "lintDebug")
 }
 
 

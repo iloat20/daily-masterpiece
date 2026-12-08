@@ -24,6 +24,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.dailymasterpiece.app.appClock
+import com.dailymasterpiece.app.data.content.ContentFlags
+import com.dailymasterpiece.app.data.content.ContentStore
 import com.dailymasterpiece.app.runCatchingCancellable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -67,7 +69,7 @@ internal object WidgetSchedule {
             .enqueueUniqueWork(REFRESH_ID, ExistingWorkPolicy.KEEP, request) }
     private const val REFRESH_LATER_ID = "artwork_widget_refresh_later"
     private const val RETRY_PREFS = "widget_retry"
-    private const val HEALING_LIMIT = 6
+    internal const val HEALING_LIMIT = 6
 
     /**
      * 取图失败后隔一会儿自己再试一次，而不是等下一次系统广播或用户点开应用。
@@ -76,12 +78,16 @@ internal object WidgetSchedule {
      */
     fun refreshSoon(context: Context, paintingId: Int, delaySeconds: Long = 20L) {
         if (!hasWidgets(context) || paintingId < 0) return
+        // 远端灰度：内容清单里把 widget.auto_heal 关掉，就退回“只在整点刷新”，
+        // 不必为停掉一条自愈路径发一次版。
+        if (!ContentFlags.on(ContentStore(context).flags(), ContentFlags.WIDGET_AUTO_HEAL)) return
         val today = LocalDate.now(context.appClock()).toEpochDay()
         val prefs = context.getSharedPreferences(RETRY_PREFS, Context.MODE_PRIVATE)
         val key = "retry_${today}_$paintingId"
         val used = prefs.getInt(key, 0)
         if (used >= HEALING_LIMIT) return
         prefs.edit { putInt(key, used + 1) }
+        WidgetTrace.event("HEAL", "painting=$paintingId attempt=${used + 1} delay=${delaySeconds}s")
         val request = OneTimeWorkRequestBuilder<WidgetUpdateWorker>()
             .setInitialDelay(delaySeconds, TimeUnit.SECONDS)
             .setInputData(refreshWorkData(userInitiated = true))

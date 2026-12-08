@@ -33,7 +33,12 @@ data class ContentManifest(
     val generated: String = "",
     val paintings: ContentPart,
     val poems: ContentPart,
-    val exhibitions: ContentPart
+    val exhibitions: ContentPart,
+    /**
+     * 远端灰度开关：发布方改一个键就能关掉某条行为，不必等发版。
+     * 只认文档里列过的键（见 [ContentFlags]），未知键忽略。
+     */
+    val flags: Map<String, String> = emptyMap()
 )
 /**
  * Pure validation so it can be tested without Android. A payload either matches

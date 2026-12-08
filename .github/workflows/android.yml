@@ -40,6 +40,16 @@ jobs:
       - name: Agent text policy
         run: python3 scripts/agent/audit_agent_text.py
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Agent static gates
+        run: |
+          node scripts/agent/checks.mjs
+          node scripts/agent/codemod.mjs
+
       - name: Unit tests and lint
         run: |
           chmod +x gradlew

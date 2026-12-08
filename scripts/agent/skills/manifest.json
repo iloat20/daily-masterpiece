@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "name": "checks",
+      "when": "before any commit",
+      "entry": "checks.mjs",
+      "summary": "静态门禁：禁用写法、源码卫生、死代码、公共 API 基线"
+    },
+    {
+      "name": "review",
+      "when": "before claiming work is done",
+      "entry": "review.mjs",
+      "summary": "按改动路径算出必跑门禁，--run 逐个执行"
+    },
+    {
+      "name": "release",
+      "when": "cutting a release",
+      "entry": "skills/release.mjs",
+      "summary": "把版本、提交、APK 指纹与工具链写进 releases/build-info"
+    },
+    {
+      "name": "content",
+      "when": "republishing the yearly content",
+      "entry": "../publish_content.mjs",
+      "summary": "打包年度内容并输出带 sha256 的 manifest"
+    }
+  ]
+}

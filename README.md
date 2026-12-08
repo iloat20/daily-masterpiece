@@ -4,14 +4,14 @@
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.24.0 (versionCode 54)
+- 包名 `com.dailymasterpiece.app` · 版本 2.25.0 (versionCode 55)
 - minSdk 26 / targetSdk 37 / compileSdk 37.2 · Kotlin 2.5.0-RC2（AGP 9.6 alpha07 内建 Kotlin）+ Jetpack Compose
 
 ## 下载
 
-- 当前版本 APK：[DailyMasterpiece-v2.24.0-arm64.apk](releases/DailyMasterpiece-v2.24.0-arm64.apk)（arm64-v8a，4.3 MB，Android 8.0+）
-- SHA-256：`71c4c006af5c031d78a83dd9973b671f26490bedfcd57a8fe29e04d2c94bda9e`
-- 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.24.0-arm64.apk`。
+- 当前版本 APK：[DailyMasterpiece-v2.25.0-arm64.apk](releases/DailyMasterpiece-v2.25.0-arm64.apk)（arm64-v8a，4.3 MB，Android 8.0+）
+- SHA-256：`6a56b155e57a3a65cd987d0e131c6eb148351c3233660c78e88452a36008aefa`
+- 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.25.0-arm64.apk`。
 
 ## 功能
 
@@ -317,9 +317,9 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 
 | 版本 | 主要变化 |
 |---|---|
+| 2.25.0 | 把「agent 能自己判断对错」落成可执行的门禁：`scripts/agent/checks.mjs` 查禁用写法 / 死代码 / public API 基线，属性测试覆盖照片栏几何与取图判定，`WidgetFetchPolicy` 抽成纯函数做穷举模型检查，重挂加运行时后置条件（结构破损退回底版）并把 2027 的顺序钉成快照指纹；小组件失败事件落 `trace.jsonl` 可回放，远端 `flags` 提供 `widget.auto_heal` 灰度开关；顺手修掉 2027 起季末同画家连排（维米尔）——向后搜索补位。 |
 | 2.24.0 | 详情页的诗只说自己的话：删掉诗句下方那段「配对说明 / 赏析」灰字，诗句区只剩正文与出处，往下 26dp 直接接下载按钮；分享卡与诗句透传不变。 |
 | 2.23.0 | 小组件画作栏改为在面板 52%–70% 之间按画布比例取值：可裁切的作品居中裁切、至少占一半宽；不可裁切的作品（伦敦国家美术馆 CC BY-NC-ND）严格等比缩放，宁可窄一点也不切构图（`ImageFitPolicy`）。 |
-| 2.22.0 | 小组件取图失败会自己补一次：渲染时仍缺图就 90 秒后再排一个 worker，每天每幅最多 6 次；断网时停在「无网络 · 待联网」，不再空转到下一次系统广播。 |
 
 ## 已知限制
 

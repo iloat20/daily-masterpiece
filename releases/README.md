@@ -4,6 +4,6 @@
 
 | 文件 | 版本 | 说明 |
 |---|---|---|
-| `DailyMasterpiece-v2.24.0-arm64.apk` | 2.24.0 / 54 | 当前发布构建，arm64-v8a，targetSdk 37，V2 签名 |
+| `DailyMasterpiece-v2.25.0-arm64.apk` | 2.25.0 / 55 | 当前发布构建，arm64-v8a，targetSdk 37，V2 签名 |
 
 APK 默认不纳入 Git；`releases/*.apk` 已忽略，仅当前文件被放行。归档新构建时只 `git add -f` 单个文件，并在提交说明里写原因。

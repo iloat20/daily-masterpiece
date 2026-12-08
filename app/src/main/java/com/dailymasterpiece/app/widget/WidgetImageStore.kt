@@ -34,7 +34,6 @@ internal object WidgetImageStore {
     private const val MIN_CALL_MS = 800L
     const val RENDER_FETCH_BUDGET_MS = 5_000L
     const val WORKER_FETCH_BUDGET_MS = 90_000L
-    private const val RETRY_GAP_MS = 60_000L
     private const val STORE_QUALITY = 90
     // 今日与预热各一把锁：预热明天的画要跑满 90 秒预算，
     // 与今日共用一把锁会把今日的取图一直挤成 FETCHING。
@@ -86,6 +85,13 @@ internal object WidgetImageStore {
             putString(KEY_DETAIL, detail)
             putLong(KEY_AT, record.atMillis)
         }
+        // 只留非就绪状态：就绪每帧都会重记，会把真正的失败挤出环形缓冲。
+        if (state != WidgetFetchState.READY) {
+            WidgetTrace.event(state.name, detail, record.atMillis)
+            if (state == WidgetFetchState.TIMEOUT || state == WidgetFetchState.ERROR) {
+                WidgetTrace.flush(context)
+            }
+        }
         return record }
     suspend fun fetchForRender( context: Context, paintingId: Int, url: String,
     ): WidgetFetchRecord {
@@ -96,12 +102,17 @@ internal object WidgetImageStore {
         val last = lastFetch(context)
         val now = context.appClock().millis()
         val since = now - (last?.atMillis ?: 0L)
-        // FETCHING 不是失败，不该被重试间隔挡住：上一轮取图可能已经结束。
-        val throttled = last != null && last.state != WidgetFetchState.READY &&
-            last.state != WidgetFetchState.FETCHING && since > 0L && since < RETRY_GAP_MS
-        if (throttled && last != null) {
-            return last }
-        if (!online(context)) return record(context, WidgetFetchState.OFFLINE)
+        // 判定交给纯函数，模型检查穷举它；这里只负责执行结论。
+        when (WidgetFetchPolicy.decide(
+            hasSource = hasSource(context, paintingId),
+            last = last?.state,
+            sinceMs = since,
+            online = online(context),
+        )) {
+            WidgetFetchPolicy.Decision.THROTTLED -> if (last != null) return last
+            WidgetFetchPolicy.Decision.OFFLINE -> return record(context, WidgetFetchState.OFFLINE)
+            else -> Unit
+        }
         return ensure(context, paintingId, url, RENDER_FETCH_BUDGET_MS, renderPath = true) }
     suspend fun storeFromApp(context: Context, paintingId: Int, source: Bitmap): WidgetFetchRecord =
         withContext(Dispatchers.IO) {

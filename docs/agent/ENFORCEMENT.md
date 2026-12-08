@@ -23,10 +23,22 @@
 | 推送去重 | `AnnounceOnceTest` | 同一天只通知一次 |
 | 缩放 | `ZoomMathTest` | 1:1 起始、边界与缩放中心 |
 | 构建 | `lintDebug` / `assembleRelease` | Android lint、资源、签名与打包 |
+| 禁用写法与源码卫生 | `scripts/agent/checks.mjs` | GlobalScope/runBlocking/println/TODO、tab、行尾空白、package 与目录不符 |
+| 死代码 | `scripts/agent/checks.mjs` | 全仓只有一处引用的 public 顶层声明（白名单之外） |
+| 公共 API 膨胀 | `scripts/agent/checks.mjs` + `docs/agent/api-baseline.txt` | public 声明增删未走 `--update` |
+| 重挂运行时后置条件 | `RehangGuards` / `RehangModelCheckTest` | 置换、季节、固定日期被破坏时退回底版；四条承诺逐条穷举 |
+| 年度挂法指纹 | `ScheduleSnapshotTest` | 2027 的顺序指纹变化必须显式承认 |
+| 取图判定 | `WidgetFetchPolicy` / `WidgetFetchStateMachineTest` | FETCHING 不被节流、失败可重试、自愈上限 |
+| 远端灰度开关 | `ContentFlagsTest` / `ContentFlags` | 开关解析默认、未知键、坏清单整份拒收 |
+| 发布溯源 | `scripts/agent/skills/release.mjs` | 版本、提交、APK 指纹写入 `releases/build-info/` |
+| 改动到门禁的映射 | `scripts/agent/review.mjs` | 按改动路径算出必跑命令 |
 
 ## 命令
 
 ```powershell
+node scripts/agent/checks.mjs
+node scripts/agent/codemod.mjs
+node scripts/agent/review.mjs
 .\gradlew.bat :app:testDebugUnitTest :app:lintDebug
 .\gradlew.bat :app:assembleRelease
 python scripts/agent/audit_agent_text.py
