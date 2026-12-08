@@ -2,6 +2,7 @@ package com.dailymasterpiece.app.data.content
 import android.content.Context
 import android.util.Log
 import com.dailymasterpiece.app.data.net.NetModule
+import com.dailymasterpiece.app.domain.EditionIds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -9,14 +10,13 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
 /**
- * Pulls the next year of content. The whole operation is idempotent and
+ * Pulls the editions the manifest names. The whole operation is idempotent and
  * fail-safe: a bad manifest, a checksum mismatch, a truncated download or a
- * payload that fails the shape check all leave the installed bundle untouched.
+ * payload that fails the shape check all leave the installed years untouched.
  *
  * Several mirrors are tried, in order, because the same branch is reachable
  * from different networks through different hosts: whichever answers first
- * also serves the three payloads (the manifest only names the files), so a
- * CDN that is fast in one country and blocked in another never strands the app.
+ * also serves the payloads (the manifest only names the files).
  */
 class ContentUpdater(
     private val store: ContentStore,
@@ -25,7 +25,7 @@ class ContentUpdater(
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val now: () -> Long = { System.currentTimeMillis() }
 ) {
-    /** `false` means the installed year is already current (or could not be improved). */
+    /** `false` means there was nothing newer to install (or it could not be installed). */
     suspend fun check(force: Boolean = false): Boolean = withContext(dispatcher) {
         val since = now() - store.lastCheck()
         if (!force && since in 0..CHECK_INTERVAL_MS) return@withContext false
@@ -33,19 +33,31 @@ class ContentUpdater(
         runCatching {
             val mirror = newestMirror() ?: return@runCatching false
             val manifest = mirror.manifest
-            val paintings = fetch(mirror.payload(manifest.paintings), MAX_PAYLOAD)
-            val poems = fetch(mirror.payload(manifest.poems), MAX_PAYLOAD)
             val exhibitions = fetch(mirror.payload(manifest.exhibitions), MAX_PAYLOAD)
-            verify(manifest.paintings, paintings)
-            verify(manifest.poems, poems)
             verify(manifest.exhibitions, exhibitions)
-            val expected = ContentRules.checkPaintings(paintings.decodeToString())
-            check(expected) { "paintings payload rejected" }
-            check(ContentRules.checkPoems(poems.decodeToString())) { "poems payload rejected" }
             check(ContentRules.checkExhibitions(exhibitions.decodeToString())) { "exhibitions payload rejected" }
-            store.install(manifest, paintings, poems, exhibitions)
-            Log.i(TAG, "content ${manifest.version} installed from ${mirror.base}")
-            true
+            store.installExhibitions(manifest, exhibitions)
+            // 老内容仓库没有 editions：把根三件套当作 2026 那一版。
+            val editions = manifest.editions.ifEmpty {
+                listOf(ContentEdition(EditionIds.BASE_YEAR, manifest.version, manifest.paintings, manifest.poems))
+            }
+            var installed = 0
+            EditionInstallPlan.plan(manifest.copy(editions = editions), store.installedVersions()).forEach { edition ->
+                val paintings = fetch(mirror.payload(edition.paintings), MAX_PAYLOAD)
+                val poems = fetch(mirror.payload(edition.poems), MAX_PAYLOAD)
+                verify(edition.paintings, paintings)
+                verify(edition.poems, poems)
+                check(ContentRules.checkPaintings(paintings.decodeToString(), EditionIds.SLOTS_PER_YEAR)) {
+                    "paintings payload rejected for ${edition.year}"
+                }
+                check(ContentRules.checkPoems(poems.decodeToString(), EditionIds.SLOTS_PER_YEAR)) {
+                    "poems payload rejected for ${edition.year}"
+                }
+                store.installEdition(edition, paintings, poems)
+                installed++
+            }
+            Log.i(TAG, "content ${manifest.version}: $installed edition(s) installed")
+            installed > 0
         }.onFailure { Log.w(TAG, "content check failed: ${it.message}") }.getOrDefault(false)
     }
     private class Mirror(val base: String, val manifest: ContentManifest) {
