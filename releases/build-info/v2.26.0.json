@@ -1,0 +1,16 @@
+{
+  "versionName": "2.26.0",
+  "versionCode": 56,
+  "commit": "68dcb0dacfc0b5e101075d4ae022b49f50d80820",
+  "dirty": false,
+  "apk": {
+    "name": "app-arm64-v8a-release.apk",
+    "bytes": 4515587,
+    "sha256": "686ae1075aa2a8df1ed3065283f84abd941f8b907c9d188e62a63a573513d274"
+  },
+  "toolchain": {
+    "gradle": "9.9.3",
+    "jdk": "JAVA_HOME set",
+    "node": "v22.23.2"
+  }
+}
