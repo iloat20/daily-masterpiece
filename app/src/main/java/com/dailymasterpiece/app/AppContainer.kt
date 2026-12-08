@@ -21,6 +21,10 @@ import com.dailymasterpiece.app.data.repo.ExploreRepository
 import com.dailymasterpiece.app.data.repo.FamousIndex
 import com.dailymasterpiece.app.data.repo.FavoritesRepository
 import com.dailymasterpiece.app.data.repo.FlowQualitySource
+import com.dailymasterpiece.app.data.content.ContentStore
+import com.dailymasterpiece.app.data.content.ContentUpdater
+import com.dailymasterpiece.app.data.db.SeedImporter
+import java.util.concurrent.atomic.AtomicReference
 import com.dailymasterpiece.app.data.repo.CollectionIndex
 import com.dailymasterpiece.app.data.repo.MetMirror
 import com.dailymasterpiece.app.data.repo.NgaIndex
@@ -88,7 +92,17 @@ class AppContainer(app: Application, val appScope: CoroutineScope, val clock: Cl
             pinakothekIndex = PinakothekIndex.fromAssets(applicationContext),
             clock = clock
         ) }
-    val collections: CollectionIndex by lazy { CollectionIndex.fromAssets(applicationContext) }
+    val contentStore by lazy { ContentStore(applicationContext) }
+    val contentUpdater by lazy { ContentUpdater(contentStore, BuildConfig.CONTENT_MANIFEST_URL) }
+    private val collectionsRef = AtomicReference<CollectionIndex?>(null)
+    val collections: CollectionIndex
+        get() = collectionsRef.get() ?: CollectionIndex.load(applicationContext, contentStore).also { collectionsRef.set(it) }
+    /** After a year is swapped in: drop the in-memory indexes so the next read re-imports. */
+    fun onContentUpdated() {
+        collectionsRef.set(null)
+        SeedImporter.invalidate()
+        dailyRepository.invalidateCache()
+    }
     val dailyImages: DailyImageCache by lazy {
         DailyImageCache( directory = DailyImageCache.directory(applicationContext), client = NetModule.shared, scope = appScope
         ) }

@@ -5,15 +5,15 @@
 
 ---
 
-## 一、仓库里的图像：43 张低清封面 + 19 张博物馆门图 + 其余全是 JSON
+## 一、仓库里的图像：44 张低清封面 + 19 张博物馆门图 + 其余全是 JSON
 
-`app/src/main/assets/` 下的数据文件都是 JSON；仓库里的位图是 **`covers/` 里的 43 张 256px 封面**（合计约 316 KB，`scripts/build_cover_thumbnails.mjs` 生成），用于让特展条在首次启动、未连 Wi-Fi 时也有画面；另有 **`res/drawable-nodpi/museum_*.webp` 19 张 360px 博物馆门图**（约 307 KB，`scripts/build_museum_doors.py` 生成），注册的十九家馆各一张代表作，用于让门排首帧就有画面。博物馆准入不再看馆藏规模：只要馆里有画就设门，未配置 `SI_API_KEY` 时显示 18 扇，配置后 19 扇；版权声明逐馆保留，不随门图增删。它们都是低清入口/占位图，真正的 640px 展墙图仍在运行时下载。
+`app/src/main/assets/` 下的数据文件都是 JSON；仓库里的位图是 **`covers/` 里的 44 张 256px 封面**（合计约 347 KB，`scripts/build_cover_thumbnails.mjs` 下载、`scripts/optimize_bundled_images.py` 缩放并转为 WebP），用于让特展条在首次启动、未连 Wi-Fi 时也有画面；另有 **`res/drawable-nodpi/museum_*.webp` 19 张 360px 博物馆门图**（约 307 KB，`scripts/build_museum_doors.py` 生成），注册的十九家馆各一张代表作，用于让门排首帧就有画面。博物馆准入不再看馆藏规模：只要馆里有画就设门，未配置 `SI_API_KEY` 时显示 18 扇，配置后 19 扇；版权声明逐馆保留，不随门图增删。它们都是低清入口/占位图，真正的 640px 展墙图仍在运行时下载。
 
 | 文件 | 条数 | 内容 |
 |---|---|---|
 | `seed_paintings.json` | 365 | 每日轮播的公开元数据（标题、作者、年代、馆名）+ 指向馆方服务器的图片 URL |
-| `seed_poems.json` | 365 | 中国古典诗词选句、作者、篇名 |
-| `collections.json` | 592 | 12 个主题特展，各展 23–88 件（不设名额），元数据 + 图片 URL |
+| `seed_poems.json` | 365 | 中国古典诗词选句、作者、篇名、与当日画作的配对说明和一句赏析 |
+| `collections.json` | 432 | 12 个流派特展，各展 36 件（全年不重复），元数据 + 图片 URL |
 | `nga_paintings.json` | 2,916 | 华盛顿国家美术馆开放数据派生的检索索引（id / 标题 / 作者 / 年代 / IIIF UUID） |
 | `nationalmuseum_paintings.json` | 187 | 瑞典国立博物馆的公有领域油画索引（id / 标题 / 作者 / IIIF UUID），仅探索页使用 |
 | `yale_24.json` | 24 | 耶鲁英国艺术中心（YCBA）24 件公有领域油画索引（id / 标题 / 作者 / 800px 与 2400px IIIF URL），LUX 被 WAF 拦截时兜底 |
@@ -25,7 +25,7 @@
 | `whitney_paintings.json` | 1,000 | 惠特尼美国艺术博物馆绘画索引（id / 标题 / 作者 / 年代 / 材质 / 藏号 / `whitneymedia.org` 图片 URL 与宽高），来自馆方匿名检索接口，馆方与艺术家版权、仅个人研习 |
 | `pinakothek_paintings.json` | 1,000 | 巴伐利亚州立绘画收藏馆（老绘画陈列馆等）绘画索引（作品 hash / 标题 / 作者 / 年代 / 材质 / 藏号 / 部门 / `cdn.thenetexperts.info` 全尺寸图片 URL 与宽高），只收文件名带 CC 标记的图像，CC BY-SA 3.0 |
 | `met_mirror.json` | 6 | 大都会名作指向 Wikimedia Commons 同名公版扫描件的兜底记录 |
-| `covers/*.webp` | 43 | 12 个特展的封面低清版（256px），能取到 256px 档的馆都有 |
+| `covers/*.webp` | 44 | 12 个流派特展的封面低清版（256px，各展约 7 张）。IIIF 馆取 256px 档，只提供固定尺寸的馆在本地等比缩至 256px |
 | `res/drawable-nodpi/museum_*.webp` | 19 | 十九家注册馆门图（360px），门排默认显示 18 扇（配置 `SI_API_KEY` 后 19 扇）；按下表逐馆署名 |
 
 随包封面说明：本项目**不用于商业用途，仅供个人学习**，页面上仍逐馆标注来源，但未就随包低清封面向馆方单独取得授权。**故宫两张封面的版权归故宫博物院**，仅作个人研习使用；**特列季亚科夫与克利夫兰**没有进入随包封面。高清原图一律不随包，仍在查看详情 / 下载时按需联网。
@@ -88,25 +88,28 @@
 | 惠特尼美国艺术博物馆<br>Whitney Museum of American Art | `whitney.org/api/artworks` 匿名检索接口（`classification=Paintings`，2,626 件）+ `whitneymedia.org` 图片 | 接口无版权字段；**馆方与艺术家版权**，未提供开放许可。本项目仅作个人研习引用，详情页回链 `whitney.org/collection/works/<id>` | [whitney.org · image use](https://whitney.org/visit/image-use) |
 | 巴伐利亚州立绘画收藏馆<br>Bayerische Staatsgemäldesammlungen（Pinakothek） | `sammlung.pinakothek.de/api/search` 匿名检索接口（`Malerei` + 有图，11,706 件）+ `cdn.thenetexperts.info` 全尺寸图 | 图像文件名带馆方许可标记，索引只收 **CC BY-SA 3.0 / CC0**；须署名 Bayerische Staatsgemäldesammlungen，详情页回链对象页 | [sammlung.pinakothek.de](https://www.sammlung.pinakothek.de/en/terms-of-use) |
 
-各条目在数据集中的分布（`seed / 特展`）：
+各条目在数据集中的分布（`seed / 特展`，2.19.0 起）：
 
-| 机构 | 每日轮播 | 主题特展 |
+| 机构 | 每日轮播 | 流派特展 |
 |---|---:|---:|
-| 克利夫兰 | 95 | 56 |
-| V&A | 12 | 17 |
-| 荷兰国立 | 16 | 3 |
-| 华盛顿国家美术馆 | 145 | 472 |
-| 盖蒂 | 26 | 16 |
-| 丹麦 SMK | 25 | 0（探索页另行接入） |
-| 施泰德 | 6 | 0（探索页另行接入） |
-| 普希金 | 6 | 0（探索页另行接入） |
-| 惠特尼 | — | —（探索页另行接入） |
-| 巴伐利亚州立绘画收藏馆 | — | —（探索页另行接入） |
-| 瑞典国立 | — | — |
-| 明尼阿波利斯 | — | 5 |
-| 特列季亚科夫 | 23 | 9 |
-| 故宫 | 5 | 10 |
-| 大都会 | **6** | 4 |
+| 华盛顿国家美术馆 | 91 | 138 |
+| 伦敦国家美术馆 | 92 | 187 |
+| 施泰德 | 22 | 60 |
+| 惠特尼 | 10 | 0（不进展厅） |
+| 克利夫兰 | 28 | 8 |
+| 特列季亚科夫 | 19 | 0（不进展厅） |
+| 盖蒂 | 14 | 2 |
+| 耶鲁 | 12 | 1 |
+| 瑞典国立 | 13 | 0 |
+| 普希金 | 31 | 9 |
+| 大都会 | 4 | 0 |
+| V&A | 2 | 2 |
+| 丹麦 SMK | 12 | 1 |
+| 荷兰国立 | 9 | 2 |
+| 故宫 | 5 | 0（探索页另行接入） |
+| 卢浮宫 | 1 | 0（探索页另行接入） |
+| 巴伐利亚州立绘画收藏馆 | — | 22 |
+| 明尼阿波利斯 | — | 0（探索页另行接入） |
 
 2026-12-04 起，耶鲁与史密森尼重新进入探索页：耶鲁的 LUX 仍会返回 WAF challenge，因此以 24 件随包 IIIF 精选索引兜底；史密森尼改用 `max=800` 的 IDS 缩略图并在配置 `SI_API_KEY` 时开启。大都会的展厅图片继续走同域 API 端点。
 
@@ -118,35 +121,23 @@
 
 | 数据集 | 元数据来源 | 权利状态 |
 |---|---|---|
-| `seed_paintings.json` | 上述各馆开放数据 | 元数据多为 CC0 / 公有领域。365 条 `description` 中，310 条的第二段据馆方公开文本改写（逐馆件数与来源见下节），**不是馆方官方译文**；其余 55 条为本项目原创的观看提示。改写段落的权利随原馆条款，见下节 |
-| `seed_poems.json` | 中国古典诗词 | 原作早已进入**公有领域**；选句、编号与配对为本项目原创，随 MIT |
-| `collections.json` | 由 `scripts/build_thematic_collections.mjs` 从上述两个数据集**纯离线**生成；2026-11-28 手工移除 6 件失效 SMK 后为 592 件 | 作品元数据同上；12 个展的标题、导语、短句为**本项目原创**，随 MIT |
+| `seed_paintings.json` | 上述各馆开放数据 | 元数据多为 CC0 / 公有领域。365 条 `description` 全部为**本项目原创**（「展签 + 观看小记」两段，60–260 字），不再包含馆方文本的改写段落；图像权利随各馆条款，见下节 |
+| `seed_poems.json` | 中国古典诗词 | 原作早已进入**公有领域**；选句、编号、配对说明与赏析为本项目原创，随 MIT |
+| `collections.json` | 由 `scripts/build_seasonal_collections.mjs` 从随包的各馆索引与每日 seed **纯离线**生成，共 432 件 | 作品元数据同上；12 个展的标题、导语、短句为**本项目原创**，随 MIT |
 | `nga_paintings.json` | NGA 开放数据（CC0） | **CC0**，可自由再分发；本项目仅保留检索必需字段 |
 | `nationalmuseum_paintings.json` | 瑞典国立博物馆对象页的公开元数据 | 仅收 **PD**（Public Domain Mark）油画；不包含 CC BY-SA 摄影图，避免漏署名 |
 | `yale_24.json` | 耶鲁英国艺术中心（YCBA）IIIF manifest 的公开元数据 | 24 件**公有领域**油画；图像走 `images.collections.yale.edu` 的 800/2400px IIIF |
 | `met_mirror.json` | Wikimedia Commons 公版扫描件 | 公有领域；仅为图片域不可达时的兜底 |
-| `covers/*.webp` | NGA / V&A / Getty / 故宫 等馆藏的 256px 缩略图 | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0）；**故宫两张为馆方版权**，仅个人非商业使用 |
+| `covers/*.webp` | 特展的 256px 封面缩略图，共 44 张（约 347 KB），来自华盛顿国家美术馆、伦敦国家美术馆、施泰德、普希金、克利夫兰与巴伐利亚 | 多数 CC0 / 公有领域；伦敦国家美术馆为 **CC BY-NC-ND 4.0**（仅等比缩小、未裁切，非商业展示，署名 Photo © The National Gallery, London）；惠特尼为馆方版权，仅个人研习 |
 | `res/drawable-nodpi/museum_*.webp` | 十九家设门馆各一件代表作，360px 缩略图（见第一节表；门排默认显示 18 扇，配置后 19 扇） | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0，巴伐利亚为 CC BY-SA 3.0）；**故宫、特列季亚科夫、卢浮宫、普希金与惠特尼为馆方版权**，仅个人研习 / 非商业使用 |
 
 再分发时请保留本文件与各馆署名。故宫、特列季亚科夫、普希金与卢浮宫四馆的条目**不在开放许可范围内**，若要公开发布或商业使用，请自行取得馆方授权或删除这四馆条目。
 
-### 作品小史的文本来源
+### 作品简介的文本来源
 
-每日 365 件中，310 件的第二段文字（创作背景、流传经过或展出记录）依据馆方公开文本改写，来源如下；这些段落**不是馆方译文**，也不在 MIT 范围内：
+2.19.0 起，每日 365 条简介（展签与观看小记）与 12 个特展的导语、短句**全部为本项目原创**，随 MIT 再分发；作品元数据（题名、作者、年代、材质）来自各馆开放数据，图像权利逐馆见上表。
 
-| 来源 | 件数 | 原文本 | 权利状态 |
-|---|---:|---|---|
-| 华盛顿国家美术馆 | 145 | 开放数据 `objects.csv` 的 provenanceText、`objects_text_entries.csv` 的展览史 | CC0 |
-| 克利夫兰艺术博物馆 | 89 | Open Access API 的 `description` 与 `provenance` | CC0 |
-| 盖蒂博物馆 | 26 | 藏品 IIIF manifest 的策展说明 | **CC BY 4.0**，需署名 The J. Paul Getty Museum |
-| 丹麦国立美术馆（SMK） | 25 | SMK Open API 的 object 文本 | CC0 |
-| 荷兰国立博物馆 | 10 | Linked Art / OAI-PMH 的馆方说明 | CC0 |
-| 维多利亚与阿尔伯特博物馆 | 9 | API v2 的 `objectHistory`、`briefDescription` | API 限**非商业**用途 |
-| 特列季亚科夫画廊 | 6 | `my.tretyakov.ru` 的英文展品说明 | 馆方版权 · 仅个人研习 |
-
-其余 55 件因馆方未提供可核实的作品史文本（或文本与随包元数据不符），仍使用项目原创的题材与技法提示。改写原则是只保留馆方文本中能核实的创作、流传与展览信息；馆方写作“可能”“据称”的地方，中文同样保留推测语气，不补写来源中没有的细节。
-
-**Getty 署名**：盖蒂的 26 条作品说明改写自 The J. Paul Getty Museum 的开放内容（CC BY 4.0）；如再分发这些段落，请保留馆名与 [Open Content Program](https://www.getty.edu/projects/open-content-program/) 链接。**V&A** 的 9 条仅限非商业使用；**特列季亚科夫**的 6 条为馆方文本，仅个人研习，不随 MIT 再分发。
+2.18 及更早版本曾随包 310 条据馆方公开文本改写的作品小史（华盛顿国家美术馆 145、克利夫兰 89、盖蒂 26、丹麦国立 25、荷兰国立 10、V&A 9、特列季亚科夫 6），这些段落已不再进入数据集；其来源与逐件链接保留在 [`scripts/artwork_history.json`](scripts/artwork_history.json) 作为历史记录，不再被任何构建脚本读取。若从旧版本再分发那些段落，仍须遵守原馆条款：盖蒂段落为 CC BY 4.0（署名 The J. Paul Getty Museum），V&A 限非商业使用，特列季亚科夫仅限个人研习。
 
 ---
 

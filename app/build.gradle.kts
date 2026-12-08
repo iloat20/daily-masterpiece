@@ -60,12 +60,17 @@ android {
         //  - MediaStore: saving uses IS_PENDING + RELATIVE_PATH (API 29+); the
         //    pre-Q branch stays behind the WRITE_EXTERNAL_STORAGE cap.
         targetSdk = 37
-        versionCode = 48
-        versionName = "2.18.0"
+        versionCode = 50
+        versionName = "2.20.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Empty when no key is configured: the Smithsonian hall hides itself
         // instead of opening an empty room.
         buildConfigField("String", "SI_API_KEY", "\"$siApiKey\"")
+        // Where a newer year is published; override in local.properties for a fork.
+        val contentUrl = (localProps.getProperty("CONTENT_MANIFEST_URL")
+            ?: System.getenv("CONTENT_MANIFEST_URL")
+            ?: "https://raw.githubusercontent.com/iloat20/daily-masterpiece/content/manifest.json").trim()
+        buildConfigField("String", "CONTENT_MANIFEST_URL", "\"$contentUrl\"")
     }
     androidResources {
         // The app is Chinese-only. AndroidX/Material ship ~80 locales; keeping

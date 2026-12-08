@@ -1,0 +1,3287 @@
+[
+  {
+    "id": 0,
+    "line": "竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "定风波",
+    "appreciation": "黄州贬谪途中遇雨，同行皆狼狈而东坡独不觉，旷达超脱的人生态度尽在其中。",
+    "pairIndex": 0
+  },
+  {
+    "id": 1,
+    "line": "长风破浪会有时，直挂云帆济沧海。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "行路难",
+    "appreciation": "写于赐金放还、离开长安之际，仕途受阻却仍信前路可通，豪情与倔强并存。",
+    "pairIndex": 1
+  },
+  {
+    "id": 2,
+    "line": "接天莲叶无穷碧，映日荷花别样红。",
+    "dynasty": "宋",
+    "author": "杨万里",
+    "title": "晓出净慈寺送林子方",
+    "appreciation": "清晨送别友人，西湖六月风光扑面而来，以壮丽之景写惜别之情。",
+    "pairIndex": 2
+  },
+  {
+    "id": 3,
+    "line": "会当凌绝顶，一览众山小。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "望岳",
+    "appreciation": "青年杜甫遥望泰山而生登临之志，盛唐气象与个人抱负浑然一体。",
+    "pairIndex": 3
+  },
+  {
+    "id": 4,
+    "line": "转轴拨弦三两声，未成曲调先有情。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "琵琶行",
+    "appreciation": "浔阳江头夜送客，琵琶女未成曲调而情已先至，写尽音乐的感染力。",
+    "pairIndex": 4
+  },
+  {
+    "id": 5,
+    "line": "天生我材必有用，千金散尽还复来。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "将进酒",
+    "appreciation": "宴饮放歌之中是对自我价值的笃定，失意而不失自信，千古传诵。",
+    "pairIndex": 5
+  },
+  {
+    "id": 6,
+    "line": "大漠沙如雪，燕山月似钩。何当金络脑，快走踏清秋。",
+    "dynasty": "唐",
+    "author": "李贺",
+    "title": "马诗 · 其五",
+    "appreciation": "以骏马自喻，渴望建功立业而不得，短短二十字写尽英才的抱负与苦闷。",
+    "pairIndex": 6
+  },
+  {
+    "id": 7,
+    "line": "床前明月光，疑是地上霜。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "静夜思",
+    "appreciation": "以月光写乡愁，语浅情深，千年传诵。",
+    "pairIndex": 7
+  },
+  {
+    "id": 8,
+    "line": "举头望明月，低头思故乡。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "静夜思",
+    "appreciation": "以月光写乡愁，语浅情深，千年传诵。",
+    "pairIndex": 8
+  },
+  {
+    "id": 9,
+    "line": "日照香炉生紫烟，遥看瀑布挂前川。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "望庐山瀑布",
+    "appreciation": "夸张与想象把瀑布写成自天而降的银河。",
+    "pairIndex": 9
+  },
+  {
+    "id": 10,
+    "line": "飞流直下三千尺，疑是银河落九天。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "望庐山瀑布",
+    "appreciation": "夸张与想象把瀑布写成自天而降的银河。",
+    "pairIndex": 10
+  },
+  {
+    "id": 11,
+    "line": "朝辞白帝彩云间，千里江陵一日还。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "早发白帝城",
+    "appreciation": "遇赦东归的畅快，全化在舟行如飞的速度里。",
+    "pairIndex": 11
+  },
+  {
+    "id": 12,
+    "line": "两岸猿声啼不住，轻舟已过万重山。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "早发白帝城",
+    "appreciation": "遇赦东归的畅快，全化在舟行如飞的速度里。",
+    "pairIndex": 12
+  },
+  {
+    "id": 13,
+    "line": "李白乘舟将欲行，忽闻岸上踏歌声。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "赠汪伦",
+    "appreciation": "以潭水之深比友情之厚，直白而有余味。",
+    "pairIndex": 13
+  },
+  {
+    "id": 14,
+    "line": "桃花潭水深千尺，不及汪伦送我情。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "赠汪伦",
+    "appreciation": "以潭水之深比友情之厚，直白而有余味。",
+    "pairIndex": 14
+  },
+  {
+    "id": 15,
+    "line": "众鸟高飞尽，孤云独去闲。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "独坐敬亭山",
+    "appreciation": "物我两忘，孤寂之中自有相契。",
+    "pairIndex": 15
+  },
+  {
+    "id": 16,
+    "line": "相看两不厌，只有敬亭山。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "独坐敬亭山",
+    "appreciation": "物我两忘，孤寂之中自有相契。",
+    "pairIndex": 16
+  },
+  {
+    "id": 17,
+    "line": "君不见黄河之水天上来，奔流到海不复回。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "将进酒",
+    "appreciation": "以黄河起兴，悲感与豪兴一气贯注。",
+    "pairIndex": 17
+  },
+  {
+    "id": 18,
+    "line": "人生得意须尽欢，莫使金樽空对月。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "将进酒",
+    "appreciation": "以黄河起兴，悲感与豪兴一气贯注。",
+    "pairIndex": 18
+  },
+  {
+    "id": 19,
+    "line": "古来圣贤皆寂寞，惟有饮者留其名。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "将进酒",
+    "appreciation": "以黄河起兴，悲感与豪兴一气贯注。",
+    "pairIndex": 19
+  },
+  {
+    "id": 20,
+    "line": "金樽清酒斗十千，玉盘珍羞直万钱。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "行路难",
+    "appreciation": "写仕途困顿，却不失破浪之志。",
+    "pairIndex": 20
+  },
+  {
+    "id": 21,
+    "line": "停杯投箸不能食，拔剑四顾心茫然。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "行路难",
+    "appreciation": "写仕途困顿，却不失破浪之志。",
+    "pairIndex": 21
+  },
+  {
+    "id": 22,
+    "line": "欲渡黄河冰塞川，将登太行雪满山。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "行路难",
+    "appreciation": "写仕途困顿，却不失破浪之志。",
+    "pairIndex": 22
+  },
+  {
+    "id": 23,
+    "line": "蜀道之难，难于上青天！",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "蜀道难",
+    "appreciation": "以奇崛想象写山川之险，气象雄肆。",
+    "pairIndex": 23
+  },
+  {
+    "id": 24,
+    "line": "连峰去天不盈尺，枯松倒挂倚绝壁。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "蜀道难",
+    "appreciation": "以奇崛想象写山川之险，气象雄肆。",
+    "pairIndex": 24
+  },
+  {
+    "id": 25,
+    "line": "一夫当关，万夫莫开。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "蜀道难",
+    "appreciation": "以奇崛想象写山川之险，气象雄肆。",
+    "pairIndex": 25
+  },
+  {
+    "id": 26,
+    "line": "花间一壶酒，独酌无相亲。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "月下独酌",
+    "appreciation": "把孤独写成一场与月影的欢聚。",
+    "pairIndex": 26
+  },
+  {
+    "id": 27,
+    "line": "举杯邀明月，对影成三人。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "月下独酌",
+    "appreciation": "把孤独写成一场与月影的欢聚。",
+    "pairIndex": 27
+  },
+  {
+    "id": 28,
+    "line": "天门中断楚江开，碧水东流至此回。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "望天门山",
+    "appreciation": "山水对峙，一叶孤帆自日边驶入画面。",
+    "pairIndex": 28
+  },
+  {
+    "id": 29,
+    "line": "两岸青山相对出，孤帆一片日边来。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "望天门山",
+    "appreciation": "山水对峙，一叶孤帆自日边驶入画面。",
+    "pairIndex": 29
+  },
+  {
+    "id": 30,
+    "line": "谁家玉笛暗飞声，散入春风满洛城。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "春夜洛城闻笛",
+    "appreciation": "一曲笛声牵动满城客子的乡愁。",
+    "pairIndex": 30
+  },
+  {
+    "id": 31,
+    "line": "此夜曲中闻折柳，何人不起故园情。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "春夜洛城闻笛",
+    "appreciation": "一曲笛声牵动满城客子的乡愁。",
+    "pairIndex": 31
+  },
+  {
+    "id": 32,
+    "line": "安能摧眉折腰事权贵，使我不得开心颜。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "梦游天姥吟留别",
+    "appreciation": "傲岸不屈的收束之句，全诗精神所系。",
+    "pairIndex": 32
+  },
+  {
+    "id": 33,
+    "line": "明月出天山，苍茫云海间。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "关山月",
+    "appreciation": "边塞的辽阔与苍凉尽在月起风来之间。",
+    "pairIndex": 33
+  },
+  {
+    "id": 34,
+    "line": "长风几万里，吹度玉门关。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "关山月",
+    "appreciation": "边塞的辽阔与苍凉尽在月起风来之间。",
+    "pairIndex": 34
+  },
+  {
+    "id": 35,
+    "line": "国破山河在，城春草木深。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "春望",
+    "appreciation": "乱离中的家国之痛，字字沉着。",
+    "pairIndex": 35
+  },
+  {
+    "id": 36,
+    "line": "感时花溅泪，恨别鸟惊心。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "春望",
+    "appreciation": "乱离中的家国之痛，字字沉着。",
+    "pairIndex": 36
+  },
+  {
+    "id": 37,
+    "line": "烽火连三月，家书抵万金。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "春望",
+    "appreciation": "乱离中的家国之痛，字字沉着。",
+    "pairIndex": 37
+  },
+  {
+    "id": 38,
+    "line": "好雨知时节，当春乃发生。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "春夜喜雨",
+    "appreciation": "写春雨的体贴入微，也是写造化的温厚。",
+    "pairIndex": 38
+  },
+  {
+    "id": 39,
+    "line": "随风潜入夜，润物细无声。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "春夜喜雨",
+    "appreciation": "写春雨的体贴入微，也是写造化的温厚。",
+    "pairIndex": 39
+  },
+  {
+    "id": 40,
+    "line": "两个黄鹂鸣翠柳，一行白鹭上青天。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "绝句",
+    "appreciation": "四句四景，窗框里装下千秋万里。",
+    "pairIndex": 40
+  },
+  {
+    "id": 41,
+    "line": "窗含西岭千秋雪，门泊东吴万里船。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "绝句",
+    "appreciation": "四句四景，窗框里装下千秋万里。",
+    "pairIndex": 41
+  },
+  {
+    "id": 42,
+    "line": "无边落木萧萧下，不尽长江滚滚来。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "登高",
+    "appreciation": "秋气与身世交织，被誉为古今七律第一。",
+    "pairIndex": 42
+  },
+  {
+    "id": 43,
+    "line": "万里悲秋常作客，百年多病独登台。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "登高",
+    "appreciation": "秋气与身世交织，被誉为古今七律第一。",
+    "pairIndex": 43
+  },
+  {
+    "id": 44,
+    "line": "安得广厦千万间，大庇天下寒士俱欢颜。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "茅屋为秋风所破歌",
+    "appreciation": "由一己之苦推及天下寒士，仁者之心。",
+    "pairIndex": 44
+  },
+  {
+    "id": 45,
+    "line": "岱宗夫如何？齐鲁青未了。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "望岳",
+    "appreciation": "青年杜甫笔下的泰山，雄浑而明丽。",
+    "pairIndex": 45
+  },
+  {
+    "id": 46,
+    "line": "造化钟神秀，阴阳割昏晓。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "望岳",
+    "appreciation": "青年杜甫笔下的泰山，雄浑而明丽。",
+    "pairIndex": 46
+  },
+  {
+    "id": 47,
+    "line": "黄四娘家花满蹊，千朵万朵压枝低。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "江畔独步寻花",
+    "appreciation": "繁花、戏蝶、娇莺，春日的生机扑面而来。",
+    "pairIndex": 47
+  },
+  {
+    "id": 48,
+    "line": "留连戏蝶时时舞，自在娇莺恰恰啼。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "江畔独步寻花",
+    "appreciation": "繁花、戏蝶、娇莺，春日的生机扑面而来。",
+    "pairIndex": 48
+  },
+  {
+    "id": 49,
+    "line": "星垂平野阔，月涌大江流。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "旅夜书怀",
+    "appreciation": "以阔大之景反衬一身之孤微。",
+    "pairIndex": 49
+  },
+  {
+    "id": 50,
+    "line": "飘飘何所似，天地一沙鸥。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "旅夜书怀",
+    "appreciation": "以阔大之景反衬一身之孤微。",
+    "pairIndex": 50
+  },
+  {
+    "id": 51,
+    "line": "露从今夜白，月是故乡明。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "月夜忆舍弟",
+    "appreciation": "战乱离散之中，故乡月色格外明亮。",
+    "pairIndex": 51
+  },
+  {
+    "id": 52,
+    "line": "戍鼓断人行，边秋一雁声。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "月夜忆舍弟",
+    "appreciation": "战乱离散之中，故乡月色格外明亮。",
+    "pairIndex": 52
+  },
+  {
+    "id": 53,
+    "line": "此曲只应天上有，人间能得几回闻。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "赠花卿",
+    "appreciation": "赞乐声之妙，语带风流。",
+    "pairIndex": 53
+  },
+  {
+    "id": 54,
+    "line": "离离原上草，一岁一枯荣。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "赋得古原草送别",
+    "appreciation": "以野草写生命之顽强，少年成名之作。",
+    "pairIndex": 54
+  },
+  {
+    "id": 55,
+    "line": "野火烧不尽，春风吹又生。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "赋得古原草送别",
+    "appreciation": "以野草写生命之顽强，少年成名之作。",
+    "pairIndex": 55
+  },
+  {
+    "id": 56,
+    "line": "千呼万唤始出来，犹抱琵琶半遮面。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "琵琶行",
+    "appreciation": "音乐与身世互为映照，长篇叙事诗的绝唱。",
+    "pairIndex": 56
+  },
+  {
+    "id": 57,
+    "line": "大弦嘈嘈如急雨，小弦切切如私语。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "琵琶行",
+    "appreciation": "音乐与身世互为映照，长篇叙事诗的绝唱。",
+    "pairIndex": 57
+  },
+  {
+    "id": 58,
+    "line": "同是天涯沦落人，相逢何必曾相识。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "琵琶行",
+    "appreciation": "音乐与身世互为映照，长篇叙事诗的绝唱。",
+    "pairIndex": 58
+  },
+  {
+    "id": 59,
+    "line": "回眸一笑百媚生，六宫粉黛无颜色。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "长恨歌",
+    "appreciation": "写极盛之宠与极长之恨。",
+    "pairIndex": 59
+  },
+  {
+    "id": 60,
+    "line": "在天愿作比翼鸟，在地愿为连理枝。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "长恨歌",
+    "appreciation": "写极盛之宠与极长之恨。",
+    "pairIndex": 60
+  },
+  {
+    "id": 61,
+    "line": "一道残阳铺水中，半江瑟瑟半江红。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "暮江吟",
+    "appreciation": "傍晚到入夜，两幅色泽分明的江景。",
+    "pairIndex": 61
+  },
+  {
+    "id": 62,
+    "line": "可怜九月初三夜，露似真珠月似弓。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "暮江吟",
+    "appreciation": "傍晚到入夜，两幅色泽分明的江景。",
+    "pairIndex": 62
+  },
+  {
+    "id": 63,
+    "line": "几处早莺争暖树，谁家新燕啄春泥。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "钱塘湖春行",
+    "appreciation": "早春西湖，处处是初生的动静。",
+    "pairIndex": 63
+  },
+  {
+    "id": 64,
+    "line": "乱花渐欲迷人眼，浅草才能没马蹄。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "钱塘湖春行",
+    "appreciation": "早春西湖，处处是初生的动静。",
+    "pairIndex": 64
+  },
+  {
+    "id": 65,
+    "line": "日出江花红胜火，春来江水绿如蓝。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "忆江南",
+    "appreciation": "色彩明丽，一句写尽江南春色。",
+    "pairIndex": 65
+  },
+  {
+    "id": 66,
+    "line": "能不忆江南？",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "忆江南",
+    "appreciation": "色彩明丽，一句写尽江南春色。",
+    "pairIndex": 66
+  },
+  {
+    "id": 67,
+    "line": "空山新雨后，天气晚来秋。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "山居秋暝",
+    "appreciation": "诗中有画，山居的清旷与人间的温软并存。",
+    "pairIndex": 67
+  },
+  {
+    "id": 68,
+    "line": "明月松间照，清泉石上流。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "山居秋暝",
+    "appreciation": "诗中有画，山居的清旷与人间的温软并存。",
+    "pairIndex": 68
+  },
+  {
+    "id": 69,
+    "line": "竹喧归浣女，莲动下渔舟。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "山居秋暝",
+    "appreciation": "诗中有画，山居的清旷与人间的温软并存。",
+    "pairIndex": 69
+  },
+  {
+    "id": 70,
+    "line": "大漠孤烟直，长河落日圆。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "使至塞上",
+    "appreciation": "十个字画出边塞的辽阔与静穆。",
+    "pairIndex": 70
+  },
+  {
+    "id": 71,
+    "line": "萧关逢候骑，都护在燕然。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "使至塞上",
+    "appreciation": "十个字画出边塞的辽阔与静穆。",
+    "pairIndex": 71
+  },
+  {
+    "id": 72,
+    "line": "红豆生南国，春来发几枝。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "相思",
+    "appreciation": "借一物写尽相思，含蓄而深。",
+    "pairIndex": 72
+  },
+  {
+    "id": 73,
+    "line": "愿君多采撷，此物最相思。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "相思",
+    "appreciation": "借一物写尽相思，含蓄而深。",
+    "pairIndex": 73
+  },
+  {
+    "id": 74,
+    "line": "渭城朝雨浥轻尘，客舍青青柳色新。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "送元二使安西",
+    "appreciation": "一杯酒里含着万里的别意。",
+    "pairIndex": 74
+  },
+  {
+    "id": 75,
+    "line": "劝君更尽一杯酒，西出阳关无故人。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "送元二使安西",
+    "appreciation": "一杯酒里含着万里的别意。",
+    "pairIndex": 75
+  },
+  {
+    "id": 76,
+    "line": "空山不见人，但闻人语响。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "鹿柴",
+    "appreciation": "以声与光写空山的幽寂。",
+    "pairIndex": 76
+  },
+  {
+    "id": 77,
+    "line": "返景入深林，复照青苔上。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "鹿柴",
+    "appreciation": "以声与光写空山的幽寂。",
+    "pairIndex": 77
+  },
+  {
+    "id": 78,
+    "line": "人闲桂花落，夜静春山空。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "鸟鸣涧",
+    "appreciation": "极静之中一点动静，愈见其静。",
+    "pairIndex": 78
+  },
+  {
+    "id": 79,
+    "line": "月出惊山鸟，时鸣春涧中。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "鸟鸣涧",
+    "appreciation": "极静之中一点动静，愈见其静。",
+    "pairIndex": 79
+  },
+  {
+    "id": 80,
+    "line": "独坐幽篁里，弹琴复长啸。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "竹里馆",
+    "appreciation": "幽独自适，唯明月相知。",
+    "pairIndex": 80
+  },
+  {
+    "id": 81,
+    "line": "深林人不知，明月来相照。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "竹里馆",
+    "appreciation": "幽独自适，唯明月相知。",
+    "pairIndex": 81
+  },
+  {
+    "id": 82,
+    "line": "春眠不觉晓，处处闻啼鸟。",
+    "dynasty": "唐",
+    "author": "孟浩然",
+    "title": "春晓",
+    "appreciation": "惜春之意藏在半梦半醒的一问里。",
+    "pairIndex": 82
+  },
+  {
+    "id": 83,
+    "line": "夜来风雨声，花落知多少。",
+    "dynasty": "唐",
+    "author": "孟浩然",
+    "title": "春晓",
+    "appreciation": "惜春之意藏在半梦半醒的一问里。",
+    "pairIndex": 83
+  },
+  {
+    "id": 84,
+    "line": "移舟泊烟渚，日暮客愁新。",
+    "dynasty": "唐",
+    "author": "孟浩然",
+    "title": "宿建德江",
+    "appreciation": "愁绪与江月相互贴近，境界清远。",
+    "pairIndex": 84
+  },
+  {
+    "id": 85,
+    "line": "野旷天低树，江清月近人。",
+    "dynasty": "唐",
+    "author": "孟浩然",
+    "title": "宿建德江",
+    "appreciation": "愁绪与江月相互贴近，境界清远。",
+    "pairIndex": 85
+  },
+  {
+    "id": 86,
+    "line": "白日依山尽，黄河入海流。",
+    "dynasty": "唐",
+    "author": "王之涣",
+    "title": "登鹳雀楼",
+    "appreciation": "景到极处，理亦自然生出。",
+    "pairIndex": 86
+  },
+  {
+    "id": 87,
+    "line": "欲穷千里目，更上一层楼。",
+    "dynasty": "唐",
+    "author": "王之涣",
+    "title": "登鹳雀楼",
+    "appreciation": "景到极处，理亦自然生出。",
+    "pairIndex": 87
+  },
+  {
+    "id": 88,
+    "line": "黄河远上白云间，一片孤城万仞山。",
+    "dynasty": "唐",
+    "author": "王之涣",
+    "title": "凉州词",
+    "appreciation": "边城的荒寒与怨思，不着一字而满纸。",
+    "pairIndex": 88
+  },
+  {
+    "id": 89,
+    "line": "羌笛何须怨杨柳，春风不度玉门关。",
+    "dynasty": "唐",
+    "author": "王之涣",
+    "title": "凉州词",
+    "appreciation": "边城的荒寒与怨思，不着一字而满纸。",
+    "pairIndex": 89
+  },
+  {
+    "id": 90,
+    "line": "秦时明月汉时关，万里长征人未还。",
+    "dynasty": "唐",
+    "author": "王昌龄",
+    "title": "出塞",
+    "appreciation": "跨越千年的边关之思，悲壮而昂扬。",
+    "pairIndex": 90
+  },
+  {
+    "id": 91,
+    "line": "但使龙城飞将在，不教胡马度阴山。",
+    "dynasty": "唐",
+    "author": "王昌龄",
+    "title": "出塞",
+    "appreciation": "跨越千年的边关之思，悲壮而昂扬。",
+    "pairIndex": 91
+  },
+  {
+    "id": 92,
+    "line": "寒雨连江夜入吴，平明送客楚山孤。",
+    "dynasty": "唐",
+    "author": "王昌龄",
+    "title": "芙蓉楼送辛渐",
+    "appreciation": "以冰心玉壶自明心迹。",
+    "pairIndex": 92
+  },
+  {
+    "id": 93,
+    "line": "洛阳亲友如相问，一片冰心在玉壶。",
+    "dynasty": "唐",
+    "author": "王昌龄",
+    "title": "芙蓉楼送辛渐",
+    "appreciation": "以冰心玉壶自明心迹。",
+    "pairIndex": 93
+  },
+  {
+    "id": 94,
+    "line": "忽如一夜春风来，千树万树梨花开。",
+    "dynasty": "唐",
+    "author": "岑参",
+    "title": "白雪歌送武判官归京",
+    "appreciation": "以春花喻冬雪，奇丽之至。",
+    "pairIndex": 94
+  },
+  {
+    "id": 95,
+    "line": "瀚海阑干百丈冰，愁云惨淡万里凝。",
+    "dynasty": "唐",
+    "author": "岑参",
+    "title": "白雪歌送武判官归京",
+    "appreciation": "以春花喻冬雪，奇丽之至。",
+    "pairIndex": 95
+  },
+  {
+    "id": 96,
+    "line": "千里黄云白日曛，北风吹雁雪纷纷。",
+    "dynasty": "唐",
+    "author": "高适",
+    "title": "别董大",
+    "appreciation": "苍凉景中翻出豪迈的宽慰。",
+    "pairIndex": 96
+  },
+  {
+    "id": 97,
+    "line": "莫愁前路无知己，天下谁人不识君。",
+    "dynasty": "唐",
+    "author": "高适",
+    "title": "别董大",
+    "appreciation": "苍凉景中翻出豪迈的宽慰。",
+    "pairIndex": 97
+  },
+  {
+    "id": 98,
+    "line": "向晚意不适，驱车登古原。",
+    "dynasty": "唐",
+    "author": "李商隐",
+    "title": "登乐游原",
+    "appreciation": "美好与迟暮并置，感慨深沉。",
+    "pairIndex": 98
+  },
+  {
+    "id": 99,
+    "line": "夕阳无限好，只是近黄昏。",
+    "dynasty": "唐",
+    "author": "李商隐",
+    "title": "登乐游原",
+    "appreciation": "美好与迟暮并置，感慨深沉。",
+    "pairIndex": 99
+  },
+  {
+    "id": 100,
+    "line": "君问归期未有期，巴山夜雨涨秋池。",
+    "dynasty": "唐",
+    "author": "李商隐",
+    "title": "夜雨寄北",
+    "appreciation": "把此刻的孤寂与来日的重逢叠在一起。",
+    "pairIndex": 100
+  },
+  {
+    "id": 101,
+    "line": "何当共剪西窗烛，却话巴山夜雨时。",
+    "dynasty": "唐",
+    "author": "李商隐",
+    "title": "夜雨寄北",
+    "appreciation": "把此刻的孤寂与来日的重逢叠在一起。",
+    "pairIndex": 101
+  },
+  {
+    "id": 102,
+    "line": "相见时难别亦难，东风无力百花残。",
+    "dynasty": "唐",
+    "author": "李商隐",
+    "title": "无题",
+    "appreciation": "至情至性，成为执守的象征。",
+    "pairIndex": 102
+  },
+  {
+    "id": 103,
+    "line": "春蚕到死丝方尽，蜡炬成灰泪始干。",
+    "dynasty": "唐",
+    "author": "李商隐",
+    "title": "无题",
+    "appreciation": "至情至性，成为执守的象征。",
+    "pairIndex": 103
+  },
+  {
+    "id": 104,
+    "line": "锦瑟无端五十弦，一弦一柱思华年。",
+    "dynasty": "唐",
+    "author": "李商隐",
+    "title": "锦瑟",
+    "appreciation": "意象迷离，写尽追忆之惘然。",
+    "pairIndex": 104
+  },
+  {
+    "id": 105,
+    "line": "庄生晓梦迷蝴蝶，望帝春心托杜鹃。",
+    "dynasty": "唐",
+    "author": "李商隐",
+    "title": "锦瑟",
+    "appreciation": "意象迷离，写尽追忆之惘然。",
+    "pairIndex": 105
+  },
+  {
+    "id": 106,
+    "line": "嫦娥应悔偷灵药，碧海青天夜夜心。",
+    "dynasty": "唐",
+    "author": "李商隐",
+    "title": "嫦娥",
+    "appreciation": "以神话写清寂自守的孤高。",
+    "pairIndex": 106
+  },
+  {
+    "id": 107,
+    "line": "远上寒山石径斜，白云生处有人家。",
+    "dynasty": "唐",
+    "author": "杜牧",
+    "title": "山行",
+    "appreciation": "秋色胜春，一笔翻转常情。",
+    "pairIndex": 107
+  },
+  {
+    "id": 108,
+    "line": "停车坐爱枫林晚，霜叶红于二月花。",
+    "dynasty": "唐",
+    "author": "杜牧",
+    "title": "山行",
+    "appreciation": "秋色胜春，一笔翻转常情。",
+    "pairIndex": 108
+  },
+  {
+    "id": 109,
+    "line": "清明时节雨纷纷，路上行人欲断魂。",
+    "dynasty": "唐",
+    "author": "杜牧",
+    "title": "清明",
+    "appreciation": "雨中行旅与一处遥指，画面顿开。",
+    "pairIndex": 109
+  },
+  {
+    "id": 110,
+    "line": "借问酒家何处有，牧童遥指杏花村。",
+    "dynasty": "唐",
+    "author": "杜牧",
+    "title": "清明",
+    "appreciation": "雨中行旅与一处遥指，画面顿开。",
+    "pairIndex": 110
+  },
+  {
+    "id": 111,
+    "line": "烟笼寒水月笼沙，夜泊秦淮近酒家。",
+    "dynasty": "唐",
+    "author": "杜牧",
+    "title": "泊秦淮",
+    "appreciation": "朦胧夜色里藏着尖锐的忧世之思。",
+    "pairIndex": 111
+  },
+  {
+    "id": 112,
+    "line": "商女不知亡国恨，隔江犹唱后庭花。",
+    "dynasty": "唐",
+    "author": "杜牧",
+    "title": "泊秦淮",
+    "appreciation": "朦胧夜色里藏着尖锐的忧世之思。",
+    "pairIndex": 112
+  },
+  {
+    "id": 113,
+    "line": "湖光秋月两相和，潭面无风镜未磨。",
+    "dynasty": "唐",
+    "author": "刘禹锡",
+    "title": "望洞庭",
+    "appreciation": "把浩渺湖山收进一只银盘。",
+    "pairIndex": 113
+  },
+  {
+    "id": 114,
+    "line": "遥望洞庭山水翠，白银盘里一青螺。",
+    "dynasty": "唐",
+    "author": "刘禹锡",
+    "title": "望洞庭",
+    "appreciation": "把浩渺湖山收进一只银盘。",
+    "pairIndex": 114
+  },
+  {
+    "id": 115,
+    "line": "旧时王谢堂前燕，飞入寻常百姓家。",
+    "dynasty": "唐",
+    "author": "刘禹锡",
+    "title": "乌衣巷",
+    "appreciation": "兴亡之感借燕子轻轻带过。",
+    "pairIndex": 115
+  },
+  {
+    "id": 116,
+    "line": "朱雀桥边野草花，乌衣巷口夕阳斜。",
+    "dynasty": "唐",
+    "author": "刘禹锡",
+    "title": "乌衣巷",
+    "appreciation": "兴亡之感借燕子轻轻带过。",
+    "pairIndex": 116
+  },
+  {
+    "id": 117,
+    "line": "沉舟侧畔千帆过，病树前头万木春。",
+    "dynasty": "唐",
+    "author": "刘禹锡",
+    "title": "酬乐天扬州初逢席上见赠",
+    "appreciation": "沉郁之后见豁达与新生的理趣。",
+    "pairIndex": 117
+  },
+  {
+    "id": 118,
+    "line": "巴山楚水凄凉地，二十三年弃置身。",
+    "dynasty": "唐",
+    "author": "刘禹锡",
+    "title": "酬乐天扬州初逢席上见赠",
+    "appreciation": "沉郁之后见豁达与新生的理趣。",
+    "pairIndex": 118
+  },
+  {
+    "id": 119,
+    "line": "千山鸟飞绝，万径人踪灭。",
+    "dynasty": "唐",
+    "author": "柳宗元",
+    "title": "江雪",
+    "appreciation": "天地皆白，唯余一点孤峭的身影。",
+    "pairIndex": 119
+  },
+  {
+    "id": 120,
+    "line": "孤舟蓑笠翁，独钓寒江雪。",
+    "dynasty": "唐",
+    "author": "柳宗元",
+    "title": "江雪",
+    "appreciation": "天地皆白，唯余一点孤峭的身影。",
+    "pairIndex": 120
+  },
+  {
+    "id": 121,
+    "line": "月落乌啼霜满天，江枫渔火对愁眠。",
+    "dynasty": "唐",
+    "author": "张继",
+    "title": "枫桥夜泊",
+    "appreciation": "愁眠与钟声，成就一幅千古夜泊图。",
+    "pairIndex": 121
+  },
+  {
+    "id": 122,
+    "line": "姑苏城外寒山寺，夜半钟声到客船。",
+    "dynasty": "唐",
+    "author": "张继",
+    "title": "枫桥夜泊",
+    "appreciation": "愁眠与钟声，成就一幅千古夜泊图。",
+    "pairIndex": 122
+  },
+  {
+    "id": 123,
+    "line": "昔人已乘黄鹤去，此地空余黄鹤楼。",
+    "dynasty": "唐",
+    "author": "崔颢",
+    "title": "黄鹤楼",
+    "appreciation": "吊古之思与江上晴景浑然一体。",
+    "pairIndex": 123
+  },
+  {
+    "id": 124,
+    "line": "黄鹤一去不复返，白云千载空悠悠。",
+    "dynasty": "唐",
+    "author": "崔颢",
+    "title": "黄鹤楼",
+    "appreciation": "吊古之思与江上晴景浑然一体。",
+    "pairIndex": 124
+  },
+  {
+    "id": 125,
+    "line": "晴川历历汉阳树，芳草萋萋鹦鹉洲。",
+    "dynasty": "唐",
+    "author": "崔颢",
+    "title": "黄鹤楼",
+    "appreciation": "吊古之思与江上晴景浑然一体。",
+    "pairIndex": 125
+  },
+  {
+    "id": 126,
+    "line": "天街小雨润如酥，草色遥看近却无。",
+    "dynasty": "唐",
+    "author": "韩愈",
+    "title": "早春呈水部张十八员外",
+    "appreciation": "把早春将绿未绿的微妙写到了极致。",
+    "pairIndex": 126
+  },
+  {
+    "id": 127,
+    "line": "最是一年春好处，绝胜烟柳满皇都。",
+    "dynasty": "唐",
+    "author": "韩愈",
+    "title": "早春呈水部张十八员外",
+    "appreciation": "把早春将绿未绿的微妙写到了极致。",
+    "pairIndex": 127
+  },
+  {
+    "id": 128,
+    "line": "慈母手中线，游子身上衣。",
+    "dynasty": "唐",
+    "author": "孟郊",
+    "title": "游子吟",
+    "appreciation": "以寸草春晖写母爱，质朴动人。",
+    "pairIndex": 128
+  },
+  {
+    "id": 129,
+    "line": "谁言寸草心，报得三春晖。",
+    "dynasty": "唐",
+    "author": "孟郊",
+    "title": "游子吟",
+    "appreciation": "以寸草春晖写母爱，质朴动人。",
+    "pairIndex": 129
+  },
+  {
+    "id": 130,
+    "line": "男儿何不带吴钩，收取关山五十州。",
+    "dynasty": "唐",
+    "author": "李贺",
+    "title": "南园",
+    "appreciation": "少年意气与报国之志喷薄而出。",
+    "pairIndex": 130
+  },
+  {
+    "id": 131,
+    "line": "请君暂上凌烟阁，若个书生万户侯？",
+    "dynasty": "唐",
+    "author": "李贺",
+    "title": "南园",
+    "appreciation": "少年意气与报国之志喷薄而出。",
+    "pairIndex": 131
+  },
+  {
+    "id": 132,
+    "line": "鸡声茅店月，人迹板桥霜。",
+    "dynasty": "唐",
+    "author": "温庭筠",
+    "title": "商山早行",
+    "appreciation": "纯用名词并列，写尽早行的清冷。",
+    "pairIndex": 132
+  },
+  {
+    "id": 133,
+    "line": "槲叶落山路，枳花明驿墙。",
+    "dynasty": "唐",
+    "author": "温庭筠",
+    "title": "商山早行",
+    "appreciation": "纯用名词并列，写尽早行的清冷。",
+    "pairIndex": 133
+  },
+  {
+    "id": 134,
+    "line": "独怜幽草涧边生，上有黄鹂深树鸣。",
+    "dynasty": "唐",
+    "author": "韦应物",
+    "title": "滁州西涧",
+    "appreciation": "闲淡之中自有自在之趣。",
+    "pairIndex": 134
+  },
+  {
+    "id": 135,
+    "line": "春潮带雨晚来急，野渡无人舟自横。",
+    "dynasty": "唐",
+    "author": "韦应物",
+    "title": "滁州西涧",
+    "appreciation": "闲淡之中自有自在之趣。",
+    "pairIndex": 135
+  },
+  {
+    "id": 136,
+    "line": "海内存知己，天涯若比邻。",
+    "dynasty": "唐",
+    "author": "王勃",
+    "title": "送杜少府之任蜀州",
+    "appreciation": "把离别的怅惘化作开阔的胸襟。",
+    "pairIndex": 136
+  },
+  {
+    "id": 137,
+    "line": "城阙辅三秦，风烟望五津。",
+    "dynasty": "唐",
+    "author": "王勃",
+    "title": "送杜少府之任蜀州",
+    "appreciation": "把离别的怅惘化作开阔的胸襟。",
+    "pairIndex": 137
+  },
+  {
+    "id": 138,
+    "line": "前不见古人，后不见来者。",
+    "dynasty": "唐",
+    "author": "陈子昂",
+    "title": "登幽州台歌",
+    "appreciation": "俯仰古今，孤怀与天地相照。",
+    "pairIndex": 138
+  },
+  {
+    "id": 139,
+    "line": "念天地之悠悠，独怆然而涕下。",
+    "dynasty": "唐",
+    "author": "陈子昂",
+    "title": "登幽州台歌",
+    "appreciation": "俯仰古今，孤怀与天地相照。",
+    "pairIndex": 139
+  },
+  {
+    "id": 140,
+    "line": "碧玉妆成一树高，万条垂下绿丝绦。",
+    "dynasty": "唐",
+    "author": "贺知章",
+    "title": "咏柳",
+    "appreciation": "把春风比作剪刀，新巧而妥帖。",
+    "pairIndex": 140
+  },
+  {
+    "id": 141,
+    "line": "不知细叶谁裁出，二月春风似剪刀。",
+    "dynasty": "唐",
+    "author": "贺知章",
+    "title": "咏柳",
+    "appreciation": "把春风比作剪刀，新巧而妥帖。",
+    "pairIndex": 141
+  },
+  {
+    "id": 142,
+    "line": "少小离家老大回，乡音无改鬓毛衰。",
+    "dynasty": "唐",
+    "author": "贺知章",
+    "title": "回乡偶书",
+    "appreciation": "一句笑问，写尽久客还乡的怅然。",
+    "pairIndex": 142
+  },
+  {
+    "id": 143,
+    "line": "儿童相见不相识，笑问客从何处来。",
+    "dynasty": "唐",
+    "author": "贺知章",
+    "title": "回乡偶书",
+    "appreciation": "一句笑问，写尽久客还乡的怅然。",
+    "pairIndex": 143
+  },
+  {
+    "id": 144,
+    "line": "春江潮水连海平，海上明月共潮生。",
+    "dynasty": "唐",
+    "author": "张若虚",
+    "title": "春江花月夜",
+    "appreciation": "月夜之问直指时间与存在。",
+    "pairIndex": 144
+  },
+  {
+    "id": 145,
+    "line": "江畔何人初见月？江月何年初照人？",
+    "dynasty": "唐",
+    "author": "张若虚",
+    "title": "春江花月夜",
+    "appreciation": "月夜之问直指时间与存在。",
+    "pairIndex": 145
+  },
+  {
+    "id": 146,
+    "line": "只在此山中，云深不知处。",
+    "dynasty": "唐",
+    "author": "贾岛",
+    "title": "寻隐者不遇",
+    "appreciation": "不遇而愈见隐者之高。",
+    "pairIndex": 146
+  },
+  {
+    "id": 147,
+    "line": "松下问童子，言师采药去。",
+    "dynasty": "唐",
+    "author": "贾岛",
+    "title": "寻隐者不遇",
+    "appreciation": "不遇而愈见隐者之高。",
+    "pairIndex": 147
+  },
+  {
+    "id": 148,
+    "line": "曲径通幽处，禅房花木深。",
+    "dynasty": "唐",
+    "author": "常建",
+    "title": "题破山寺后禅院",
+    "appreciation": "禅境在曲折幽深与潭影空明之间。",
+    "pairIndex": 148
+  },
+  {
+    "id": 149,
+    "line": "山光悦鸟性，潭影空人心。",
+    "dynasty": "唐",
+    "author": "常建",
+    "title": "题破山寺后禅院",
+    "appreciation": "禅境在曲折幽深与潭影空明之间。",
+    "pairIndex": 149
+  },
+  {
+    "id": 150,
+    "line": "锄禾日当午，汗滴禾下土。",
+    "dynasty": "唐",
+    "author": "李绅",
+    "title": "悯农",
+    "appreciation": "最朴素的句子里有最沉的分量。",
+    "pairIndex": 150
+  },
+  {
+    "id": 151,
+    "line": "谁知盘中餐，粒粒皆辛苦。",
+    "dynasty": "唐",
+    "author": "李绅",
+    "title": "悯农",
+    "appreciation": "最朴素的句子里有最沉的分量。",
+    "pairIndex": 151
+  },
+  {
+    "id": 152,
+    "line": "明月几时有？把酒问青天。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "水调歌头",
+    "appreciation": "中秋怀人，把缺憾化成祝愿。",
+    "pairIndex": 152
+  },
+  {
+    "id": 153,
+    "line": "人有悲欢离合，月有阴晴圆缺，此事古难全。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "水调歌头",
+    "appreciation": "中秋怀人，把缺憾化成祝愿。",
+    "pairIndex": 153
+  },
+  {
+    "id": 154,
+    "line": "但愿人长久，千里共婵娟。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "水调歌头",
+    "appreciation": "中秋怀人，把缺憾化成祝愿。",
+    "pairIndex": 154
+  },
+  {
+    "id": 155,
+    "line": "大江东去，浪淘尽，千古风流人物。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "念奴娇·赤壁怀古",
+    "appreciation": "豪放词的压卷，历史与江声同逝。",
+    "pairIndex": 155
+  },
+  {
+    "id": 156,
+    "line": "乱石穿空，惊涛拍岸，卷起千堆雪。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "念奴娇·赤壁怀古",
+    "appreciation": "豪放词的压卷，历史与江声同逝。",
+    "pairIndex": 156
+  },
+  {
+    "id": 157,
+    "line": "江山如画，一时多少豪杰。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "念奴娇·赤壁怀古",
+    "appreciation": "豪放词的压卷，历史与江声同逝。",
+    "pairIndex": 157
+  },
+  {
+    "id": 158,
+    "line": "横看成岭侧成峰，远近高低各不同。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "题西林壁",
+    "appreciation": "观山悟理，局中人之蔽一言道破。",
+    "pairIndex": 158
+  },
+  {
+    "id": 159,
+    "line": "不识庐山真面目，只缘身在此山中。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "题西林壁",
+    "appreciation": "观山悟理，局中人之蔽一言道破。",
+    "pairIndex": 159
+  },
+  {
+    "id": 160,
+    "line": "水光潋滟晴方好，山色空蒙雨亦奇。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "饮湖上初晴后雨",
+    "appreciation": "西湖晴雨皆宜，遂成千古定评。",
+    "pairIndex": 160
+  },
+  {
+    "id": 161,
+    "line": "欲把西湖比西子，淡妆浓抹总相宜。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "饮湖上初晴后雨",
+    "appreciation": "西湖晴雨皆宜，遂成千古定评。",
+    "pairIndex": 161
+  },
+  {
+    "id": 162,
+    "line": "竹外桃花三两枝，春江水暖鸭先知。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "惠崇春江晚景",
+    "appreciation": "由画中景物想及画外生机。",
+    "pairIndex": 162
+  },
+  {
+    "id": 163,
+    "line": "蒌蒿满地芦芽短，正是河豚欲上时。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "惠崇春江晚景",
+    "appreciation": "由画中景物想及画外生机。",
+    "pairIndex": 163
+  },
+  {
+    "id": 164,
+    "line": "十年生死两茫茫，不思量，自难忘。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "江城子·乙卯正月二十日夜记梦",
+    "appreciation": "悼亡之词，平白如话而痛彻。",
+    "pairIndex": 164
+  },
+  {
+    "id": 165,
+    "line": "千里孤坟，无处话凄凉。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "江城子·乙卯正月二十日夜记梦",
+    "appreciation": "悼亡之词，平白如话而痛彻。",
+    "pairIndex": 165
+  },
+  {
+    "id": 166,
+    "line": "莫听穿林打叶声，何妨吟啸且徐行。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "定风波",
+    "appreciation": "途中遇雨而悟出处世之旷达。",
+    "pairIndex": 166
+  },
+  {
+    "id": 167,
+    "line": "料峭春风吹酒醒，微冷，山头斜照却相迎。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "定风波",
+    "appreciation": "途中遇雨而悟出处世之旷达。",
+    "pairIndex": 167
+  },
+  {
+    "id": 168,
+    "line": "回首向来萧瑟处，归去，也无风雨也无晴。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "定风波",
+    "appreciation": "途中遇雨而悟出处世之旷达。",
+    "pairIndex": 168
+  },
+  {
+    "id": 169,
+    "line": "拣尽寒枝不肯栖，寂寞沙洲冷。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "卜算子·黄州定慧院寓居作",
+    "appreciation": "孤鸿自况，清峭不群。",
+    "pairIndex": 169
+  },
+  {
+    "id": 170,
+    "line": "缺月挂疏桐，漏断人初静。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "卜算子·黄州定慧院寓居作",
+    "appreciation": "孤鸿自况，清峭不群。",
+    "pairIndex": 170
+  },
+  {
+    "id": 171,
+    "line": "黑云翻墨未遮山，白雨跳珠乱入船。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "六月二十七日望湖楼醉书",
+    "appreciation": "一场骤雨来去，笔墨酣畅。",
+    "pairIndex": 171
+  },
+  {
+    "id": 172,
+    "line": "卷地风来忽吹散，望湖楼下水如天。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "六月二十七日望湖楼醉书",
+    "appreciation": "一场骤雨来去，笔墨酣畅。",
+    "pairIndex": 172
+  },
+  {
+    "id": 173,
+    "line": "寻寻觅觅，冷冷清清，凄凄惨惨戚戚。",
+    "dynasty": "宋",
+    "author": "李清照",
+    "title": "声声慢",
+    "appreciation": "叠字起调，愁绪层层浸透。",
+    "pairIndex": 173
+  },
+  {
+    "id": 174,
+    "line": "梧桐更兼细雨，到黄昏、点点滴滴。",
+    "dynasty": "宋",
+    "author": "李清照",
+    "title": "声声慢",
+    "appreciation": "叠字起调，愁绪层层浸透。",
+    "pairIndex": 174
+  },
+  {
+    "id": 175,
+    "line": "满地黄花堆积，憔悴损，如今有谁堪摘？",
+    "dynasty": "宋",
+    "author": "李清照",
+    "title": "声声慢",
+    "appreciation": "叠字起调，愁绪层层浸透。",
+    "pairIndex": 175
+  },
+  {
+    "id": 176,
+    "line": "昨夜雨疏风骤，浓睡不消残酒。",
+    "dynasty": "宋",
+    "author": "李清照",
+    "title": "如梦令",
+    "appreciation": "一问一答，惜花之情灵动如画。",
+    "pairIndex": 176
+  },
+  {
+    "id": 177,
+    "line": "知否，知否？应是绿肥红瘦。",
+    "dynasty": "宋",
+    "author": "李清照",
+    "title": "如梦令",
+    "appreciation": "一问一答，惜花之情灵动如画。",
+    "pairIndex": 177
+  },
+  {
+    "id": 178,
+    "line": "生当作人杰，死亦为鬼雄。",
+    "dynasty": "宋",
+    "author": "李清照",
+    "title": "夏日绝句",
+    "appreciation": "婉约词人笔下的金石之音。",
+    "pairIndex": 178
+  },
+  {
+    "id": 179,
+    "line": "至今思项羽，不肯过江东。",
+    "dynasty": "宋",
+    "author": "李清照",
+    "title": "夏日绝句",
+    "appreciation": "婉约词人笔下的金石之音。",
+    "pairIndex": 179
+  },
+  {
+    "id": 180,
+    "line": "花自飘零水自流。一种相思，两处闲愁。",
+    "dynasty": "宋",
+    "author": "李清照",
+    "title": "一剪梅",
+    "appreciation": "相思无处安放，眉间心上往返。",
+    "pairIndex": 180
+  },
+  {
+    "id": 181,
+    "line": "此情无计可消除，才下眉头，却上心头。",
+    "dynasty": "宋",
+    "author": "李清照",
+    "title": "一剪梅",
+    "appreciation": "相思无处安放，眉间心上往返。",
+    "pairIndex": 181
+  },
+  {
+    "id": 182,
+    "line": "醉里挑灯看剑，梦回吹角连营。",
+    "dynasty": "宋",
+    "author": "辛弃疾",
+    "title": "破阵子·为陈同甫赋壮词以寄之",
+    "appreciation": "壮怀与白发一句之间的落差最是沉痛。",
+    "pairIndex": 182
+  },
+  {
+    "id": 183,
+    "line": "了却君王天下事，赢得生前身后名。",
+    "dynasty": "宋",
+    "author": "辛弃疾",
+    "title": "破阵子·为陈同甫赋壮词以寄之",
+    "appreciation": "壮怀与白发一句之间的落差最是沉痛。",
+    "pairIndex": 183
+  },
+  {
+    "id": 184,
+    "line": "可怜白发生！",
+    "dynasty": "宋",
+    "author": "辛弃疾",
+    "title": "破阵子·为陈同甫赋壮词以寄之",
+    "appreciation": "壮怀与白发一句之间的落差最是沉痛。",
+    "pairIndex": 184
+  },
+  {
+    "id": 185,
+    "line": "东风夜放花千树，更吹落、星如雨。",
+    "dynasty": "宋",
+    "author": "辛弃疾",
+    "title": "青玉案·元夕",
+    "appreciation": "繁华尽头的一点清寂，境界自高。",
+    "pairIndex": 185
+  },
+  {
+    "id": 186,
+    "line": "众里寻他千百度，蓦然回首，那人却在，灯火阑珊处。",
+    "dynasty": "宋",
+    "author": "辛弃疾",
+    "title": "青玉案·元夕",
+    "appreciation": "繁华尽头的一点清寂，境界自高。",
+    "pairIndex": 186
+  },
+  {
+    "id": 187,
+    "line": "明月别枝惊鹊，清风半夜鸣蝉。",
+    "dynasty": "宋",
+    "author": "辛弃疾",
+    "title": "西江月·夜行黄沙道中",
+    "appreciation": "夜行所见皆丰年之声。",
+    "pairIndex": 187
+  },
+  {
+    "id": 188,
+    "line": "稻花香里说丰年，听取蛙声一片。",
+    "dynasty": "宋",
+    "author": "辛弃疾",
+    "title": "西江月·夜行黄沙道中",
+    "appreciation": "夜行所见皆丰年之声。",
+    "pairIndex": 188
+  },
+  {
+    "id": 189,
+    "line": "千古江山，英雄无觅孙仲谋处。",
+    "dynasty": "宋",
+    "author": "辛弃疾",
+    "title": "永遇乐·京口北固亭怀古",
+    "appreciation": "登高怀古，感慨沉雄。",
+    "pairIndex": 189
+  },
+  {
+    "id": 190,
+    "line": "舞榭歌台，风流总被雨打风吹去。",
+    "dynasty": "宋",
+    "author": "辛弃疾",
+    "title": "永遇乐·京口北固亭怀古",
+    "appreciation": "登高怀古，感慨沉雄。",
+    "pairIndex": 190
+  },
+  {
+    "id": 191,
+    "line": "死去元知万事空，但悲不见九州同。",
+    "dynasty": "宋",
+    "author": "陆游",
+    "title": "示儿",
+    "appreciation": "临终一念仍是家国，读之凛然。",
+    "pairIndex": 191
+  },
+  {
+    "id": 192,
+    "line": "王师北定中原日，家祭无忘告乃翁。",
+    "dynasty": "宋",
+    "author": "陆游",
+    "title": "示儿",
+    "appreciation": "临终一念仍是家国，读之凛然。",
+    "pairIndex": 192
+  },
+  {
+    "id": 193,
+    "line": "山重水复疑无路，柳暗花明又一村。",
+    "dynasty": "宋",
+    "author": "陆游",
+    "title": "游山西村",
+    "appreciation": "困顿处忽见转机，理趣与乡风并存。",
+    "pairIndex": 193
+  },
+  {
+    "id": 194,
+    "line": "箫鼓追随春社近，衣冠简朴古风存。",
+    "dynasty": "宋",
+    "author": "陆游",
+    "title": "游山西村",
+    "appreciation": "困顿处忽见转机，理趣与乡风并存。",
+    "pairIndex": 194
+  },
+  {
+    "id": 195,
+    "line": "出师一表真名世，千载谁堪伯仲间。",
+    "dynasty": "宋",
+    "author": "陆游",
+    "title": "书愤",
+    "appreciation": "壮志与白发相照，愤而不颓。",
+    "pairIndex": 195
+  },
+  {
+    "id": 196,
+    "line": "塞上长城空自许，镜中衰鬓已先斑。",
+    "dynasty": "宋",
+    "author": "陆游",
+    "title": "书愤",
+    "appreciation": "壮志与白发相照，愤而不颓。",
+    "pairIndex": 196
+  },
+  {
+    "id": 197,
+    "line": "零落成泥碾作尘，只有香如故。",
+    "dynasty": "宋",
+    "author": "陆游",
+    "title": "卜算子·咏梅",
+    "appreciation": "以梅自守，香不因摧折而改。",
+    "pairIndex": 197
+  },
+  {
+    "id": 198,
+    "line": "无意苦争春，一任群芳妒。",
+    "dynasty": "宋",
+    "author": "陆游",
+    "title": "卜算子·咏梅",
+    "appreciation": "以梅自守，香不因摧折而改。",
+    "pairIndex": 198
+  },
+  {
+    "id": 199,
+    "line": "春风又绿江南岸，明月何时照我还。",
+    "dynasty": "宋",
+    "author": "王安石",
+    "title": "泊船瓜洲",
+    "appreciation": "一个绿字，写活了整座江南。",
+    "pairIndex": 199
+  },
+  {
+    "id": 200,
+    "line": "京口瓜洲一水间，钟山只隔数重山。",
+    "dynasty": "宋",
+    "author": "王安石",
+    "title": "泊船瓜洲",
+    "appreciation": "一个绿字，写活了整座江南。",
+    "pairIndex": 200
+  },
+  {
+    "id": 201,
+    "line": "爆竹声中一岁除，春风送暖入屠苏。",
+    "dynasty": "宋",
+    "author": "王安石",
+    "title": "元日",
+    "appreciation": "新岁气象里含着除旧布新的气象。",
+    "pairIndex": 201
+  },
+  {
+    "id": 202,
+    "line": "千门万户曈曈日，总把新桃换旧符。",
+    "dynasty": "宋",
+    "author": "王安石",
+    "title": "元日",
+    "appreciation": "新岁气象里含着除旧布新的气象。",
+    "pairIndex": 202
+  },
+  {
+    "id": 203,
+    "line": "不畏浮云遮望眼，自缘身在最高层。",
+    "dynasty": "宋",
+    "author": "王安石",
+    "title": "登飞来峰",
+    "appreciation": "站位既高，浮云自不足畏。",
+    "pairIndex": 203
+  },
+  {
+    "id": 204,
+    "line": "飞来山上千寻塔，闻说鸡鸣见日升。",
+    "dynasty": "宋",
+    "author": "王安石",
+    "title": "登飞来峰",
+    "appreciation": "站位既高，浮云自不足畏。",
+    "pairIndex": 204
+  },
+  {
+    "id": 205,
+    "line": "月上柳梢头，人约黄昏后。",
+    "dynasty": "宋",
+    "author": "欧阳修",
+    "title": "生查子·元夕",
+    "appreciation": "同一节令，人事物换，含蓄怅惘。",
+    "pairIndex": 205
+  },
+  {
+    "id": 206,
+    "line": "去年元夜时，花市灯如昼。",
+    "dynasty": "宋",
+    "author": "欧阳修",
+    "title": "生查子·元夕",
+    "appreciation": "同一节令，人事物换，含蓄怅惘。",
+    "pairIndex": 206
+  },
+  {
+    "id": 207,
+    "line": "多情自古伤离别，更那堪，冷落清秋节！",
+    "dynasty": "宋",
+    "author": "柳永",
+    "title": "雨霖铃",
+    "appreciation": "别后之景，皆成离愁的延长。",
+    "pairIndex": 207
+  },
+  {
+    "id": 208,
+    "line": "今宵酒醒何处？杨柳岸，晓风残月。",
+    "dynasty": "宋",
+    "author": "柳永",
+    "title": "雨霖铃",
+    "appreciation": "别后之景，皆成离愁的延长。",
+    "pairIndex": 208
+  },
+  {
+    "id": 209,
+    "line": "执手相看泪眼，竟无语凝噎。",
+    "dynasty": "宋",
+    "author": "柳永",
+    "title": "雨霖铃",
+    "appreciation": "别后之景，皆成离愁的延长。",
+    "pairIndex": 209
+  },
+  {
+    "id": 210,
+    "line": "衣带渐宽终不悔，为伊消得人憔悴。",
+    "dynasty": "宋",
+    "author": "柳永",
+    "title": "蝶恋花",
+    "appreciation": "执守之志，被后人视为治学第二境。",
+    "pairIndex": 210
+  },
+  {
+    "id": 211,
+    "line": "拟把疏狂图一醉，对酒当歌，强乐还无味。",
+    "dynasty": "宋",
+    "author": "柳永",
+    "title": "蝶恋花",
+    "appreciation": "执守之志，被后人视为治学第二境。",
+    "pairIndex": 211
+  },
+  {
+    "id": 212,
+    "line": "无可奈何花落去，似曾相识燕归来。",
+    "dynasty": "宋",
+    "author": "晏殊",
+    "title": "浣溪沙",
+    "appreciation": "流逝与循环，在一联中悄然相认。",
+    "pairIndex": 212
+  },
+  {
+    "id": 213,
+    "line": "一曲新词酒一杯，去年天气旧亭台。",
+    "dynasty": "宋",
+    "author": "晏殊",
+    "title": "浣溪沙",
+    "appreciation": "流逝与循环，在一联中悄然相认。",
+    "pairIndex": 213
+  },
+  {
+    "id": 214,
+    "line": "昨夜西风凋碧树，独上高楼，望尽天涯路。",
+    "dynasty": "宋",
+    "author": "晏殊",
+    "title": "蝶恋花",
+    "appreciation": "登高望远，被后人视为治学第一境。",
+    "pairIndex": 214
+  },
+  {
+    "id": 215,
+    "line": "欲寄彩笺兼尺素，山长水阔知何处？",
+    "dynasty": "宋",
+    "author": "晏殊",
+    "title": "蝶恋花",
+    "appreciation": "登高望远，被后人视为治学第一境。",
+    "pairIndex": 215
+  },
+  {
+    "id": 216,
+    "line": "塞下秋来风景异，衡阳雁去无留意。",
+    "dynasty": "宋",
+    "author": "范仲淹",
+    "title": "渔家傲·秋思",
+    "appreciation": "边关秋思，家与国两难。",
+    "pairIndex": 216
+  },
+  {
+    "id": 217,
+    "line": "浊酒一杯家万里，燕然未勒归无计。",
+    "dynasty": "宋",
+    "author": "范仲淹",
+    "title": "渔家傲·秋思",
+    "appreciation": "边关秋思，家与国两难。",
+    "pairIndex": 217
+  },
+  {
+    "id": 218,
+    "line": "碧云天，黄叶地，秋色连波，波上寒烟翠。",
+    "dynasty": "宋",
+    "author": "范仲淹",
+    "title": "苏幕遮",
+    "appreciation": "秋色连波，乡愁亦连波。",
+    "pairIndex": 218
+  },
+  {
+    "id": 219,
+    "line": "明月楼高休独倚，酒入愁肠，化作相思泪。",
+    "dynasty": "宋",
+    "author": "范仲淹",
+    "title": "苏幕遮",
+    "appreciation": "秋色连波，乡愁亦连波。",
+    "pairIndex": 219
+  },
+  {
+    "id": 220,
+    "line": "泉眼无声惜细流，树阴照水爱晴柔。",
+    "dynasty": "宋",
+    "author": "杨万里",
+    "title": "小池",
+    "appreciation": "初夏小景，生机在一个尖角上。",
+    "pairIndex": 220
+  },
+  {
+    "id": 221,
+    "line": "小荷才露尖尖角，早有蜻蜓立上头。",
+    "dynasty": "宋",
+    "author": "杨万里",
+    "title": "小池",
+    "appreciation": "初夏小景，生机在一个尖角上。",
+    "pairIndex": 221
+  },
+  {
+    "id": 222,
+    "line": "毕竟西湖六月中，风光不与四时同。",
+    "dynasty": "宋",
+    "author": "杨万里",
+    "title": "晓出净慈寺送林子方",
+    "appreciation": "以无边碧红写六月西湖。",
+    "pairIndex": 222
+  },
+  {
+    "id": 223,
+    "line": "半亩方塘一鉴开，天光云影共徘徊。",
+    "dynasty": "宋",
+    "author": "朱熹",
+    "title": "观书有感",
+    "appreciation": "借水喻读书，理在景中。",
+    "pairIndex": 223
+  },
+  {
+    "id": 224,
+    "line": "问渠那得清如许？为有源头活水来。",
+    "dynasty": "宋",
+    "author": "朱熹",
+    "title": "观书有感",
+    "appreciation": "借水喻读书，理在景中。",
+    "pairIndex": 224
+  },
+  {
+    "id": 225,
+    "line": "等闲识得东风面，万紫千红总是春。",
+    "dynasty": "宋",
+    "author": "朱熹",
+    "title": "春日",
+    "appreciation": "万紫千红皆是春的注脚。",
+    "pairIndex": 225
+  },
+  {
+    "id": 226,
+    "line": "胜日寻芳泗水滨，无边光景一时新。",
+    "dynasty": "宋",
+    "author": "朱熹",
+    "title": "春日",
+    "appreciation": "万紫千红皆是春的注脚。",
+    "pairIndex": 226
+  },
+  {
+    "id": 227,
+    "line": "两情若是久长时，又岂在朝朝暮暮。",
+    "dynasty": "宋",
+    "author": "秦观",
+    "title": "鹊桥仙",
+    "appreciation": "把七夕的短暂翻成情意的久长。",
+    "pairIndex": 227
+  },
+  {
+    "id": 228,
+    "line": "纤云弄巧，飞星传恨，银汉迢迢暗度。",
+    "dynasty": "宋",
+    "author": "秦观",
+    "title": "鹊桥仙",
+    "appreciation": "把七夕的短暂翻成情意的久长。",
+    "pairIndex": 228
+  },
+  {
+    "id": 229,
+    "line": "叶上初阳干宿雨，水面清圆，一一风荷举。",
+    "dynasty": "宋",
+    "author": "周邦彦",
+    "title": "苏幕遮",
+    "appreciation": "写荷之神，全在一个举字。",
+    "pairIndex": 229
+  },
+  {
+    "id": 230,
+    "line": "燎沉香，消溽暑，鸟雀呼晴。",
+    "dynasty": "宋",
+    "author": "周邦彦",
+    "title": "苏幕遮",
+    "appreciation": "写荷之神，全在一个举字。",
+    "pairIndex": 230
+  },
+  {
+    "id": 231,
+    "line": "莫等闲，白了少年头，空悲切。",
+    "dynasty": "宋",
+    "author": "岳飞",
+    "title": "满江红",
+    "appreciation": "壮志激烈，字字铿锵。",
+    "pairIndex": 231
+  },
+  {
+    "id": 232,
+    "line": "三十功名尘与土，八千里路云和月。",
+    "dynasty": "宋",
+    "author": "岳飞",
+    "title": "满江红",
+    "appreciation": "壮志激烈，字字铿锵。",
+    "pairIndex": 232
+  },
+  {
+    "id": 233,
+    "line": "人生自古谁无死？留取丹心照汗青。",
+    "dynasty": "宋",
+    "author": "文天祥",
+    "title": "过零丁洋",
+    "appreciation": "身世与国运相叠，末句光照千古。",
+    "pairIndex": 233
+  },
+  {
+    "id": 234,
+    "line": "山河破碎风飘絮，身世浮沉雨打萍。",
+    "dynasty": "宋",
+    "author": "文天祥",
+    "title": "过零丁洋",
+    "appreciation": "身世与国运相叠，末句光照千古。",
+    "pairIndex": 234
+  },
+  {
+    "id": 235,
+    "line": "疏影横斜水清浅，暗香浮动月黄昏。",
+    "dynasty": "宋",
+    "author": "林逋",
+    "title": "山园小梅",
+    "appreciation": "写梅之魂，千古咏梅绝唱。",
+    "pairIndex": 235
+  },
+  {
+    "id": 236,
+    "line": "众芳摇落独暄妍，占尽风情向小园。",
+    "dynasty": "宋",
+    "author": "林逋",
+    "title": "山园小梅",
+    "appreciation": "写梅之魂，千古咏梅绝唱。",
+    "pairIndex": 236
+  },
+  {
+    "id": 237,
+    "line": "春色满园关不住，一枝红杏出墙来。",
+    "dynasty": "宋",
+    "author": "叶绍翁",
+    "title": "游园不值",
+    "appreciation": "一枝出墙，写尽关不住的生机。",
+    "pairIndex": 237
+  },
+  {
+    "id": 238,
+    "line": "应怜屐齿印苍苔，小扣柴扉久不开。",
+    "dynasty": "宋",
+    "author": "叶绍翁",
+    "title": "游园不值",
+    "appreciation": "一枝出墙，写尽关不住的生机。",
+    "pairIndex": 238
+  },
+  {
+    "id": 239,
+    "line": "沾衣欲湿杏花雨，吹面不寒杨柳风。",
+    "dynasty": "宋",
+    "author": "志南",
+    "title": "绝句",
+    "appreciation": "春风春雨的触感，细腻可亲。",
+    "pairIndex": 239
+  },
+  {
+    "id": 240,
+    "line": "古木阴中系短篷，杖藜扶我过桥东。",
+    "dynasty": "宋",
+    "author": "志南",
+    "title": "绝句",
+    "appreciation": "春风春雨的触感，细腻可亲。",
+    "pairIndex": 240
+  },
+  {
+    "id": 241,
+    "line": "落木千山天远大，澄江一道月分明。",
+    "dynasty": "宋",
+    "author": "黄庭坚",
+    "title": "登快阁",
+    "appreciation": "公事既了，天地一时开阔。",
+    "pairIndex": 241
+  },
+  {
+    "id": 242,
+    "line": "痴儿了却公家事，快阁东西倚晚晴。",
+    "dynasty": "宋",
+    "author": "黄庭坚",
+    "title": "登快阁",
+    "appreciation": "公事既了，天地一时开阔。",
+    "pairIndex": 242
+  },
+  {
+    "id": 243,
+    "line": "云破月来花弄影。",
+    "dynasty": "宋",
+    "author": "张先",
+    "title": "天仙子",
+    "appreciation": "一个弄字，写活月下花影。",
+    "pairIndex": 243
+  },
+  {
+    "id": 244,
+    "line": "沙上并禽池上暝，重重帘幕密遮灯。",
+    "dynasty": "宋",
+    "author": "张先",
+    "title": "天仙子",
+    "appreciation": "一个弄字，写活月下花影。",
+    "pairIndex": 244
+  },
+  {
+    "id": 245,
+    "line": "枯藤老树昏鸦，小桥流水人家，古道西风瘦马。",
+    "dynasty": "元",
+    "author": "马致远",
+    "title": "天净沙·秋思",
+    "appreciation": "名词并置成画，末句点断肠。",
+    "pairIndex": 245
+  },
+  {
+    "id": 246,
+    "line": "夕阳西下，断肠人在天涯。",
+    "dynasty": "元",
+    "author": "马致远",
+    "title": "天净沙·秋思",
+    "appreciation": "名词并置成画，末句点断肠。",
+    "pairIndex": 246
+  },
+  {
+    "id": 247,
+    "line": "兴，百姓苦；亡，百姓苦。",
+    "dynasty": "元",
+    "author": "张养浩",
+    "title": "山坡羊·潼关怀古",
+    "appreciation": "一语道破兴亡背后的民生。",
+    "pairIndex": 247
+  },
+  {
+    "id": 248,
+    "line": "峰峦如聚，波涛如怒，山河表里潼关路。",
+    "dynasty": "元",
+    "author": "张养浩",
+    "title": "山坡羊·潼关怀古",
+    "appreciation": "一语道破兴亡背后的民生。",
+    "pairIndex": 248
+  },
+  {
+    "id": 249,
+    "line": "不要人夸好颜色，只留清气满乾坤。",
+    "dynasty": "元",
+    "author": "王冕",
+    "title": "墨梅",
+    "appreciation": "画梅亦自写品格。",
+    "pairIndex": 249
+  },
+  {
+    "id": 250,
+    "line": "我家洗砚池头树，朵朵花开淡墨痕。",
+    "dynasty": "元",
+    "author": "王冕",
+    "title": "墨梅",
+    "appreciation": "画梅亦自写品格。",
+    "pairIndex": 250
+  },
+  {
+    "id": 251,
+    "line": "粉骨碎身浑不怕，要留清白在人间。",
+    "dynasty": "明",
+    "author": "于谦",
+    "title": "石灰吟",
+    "appreciation": "托物言志，清白之守。",
+    "pairIndex": 251
+  },
+  {
+    "id": 252,
+    "line": "千锤万凿出深山，烈火焚烧若等闲。",
+    "dynasty": "明",
+    "author": "于谦",
+    "title": "石灰吟",
+    "appreciation": "托物言志，清白之守。",
+    "pairIndex": 252
+  },
+  {
+    "id": 253,
+    "line": "咬定青山不放松，立根原在破岩中。",
+    "dynasty": "清",
+    "author": "郑燮",
+    "title": "竹石",
+    "appreciation": "竹之劲节即人之风骨。",
+    "pairIndex": 253
+  },
+  {
+    "id": 254,
+    "line": "千磨万击还坚劲，任尔东西南北风。",
+    "dynasty": "清",
+    "author": "郑燮",
+    "title": "竹石",
+    "appreciation": "竹之劲节即人之风骨。",
+    "pairIndex": 254
+  },
+  {
+    "id": 255,
+    "line": "落红不是无情物，化作春泥更护花。",
+    "dynasty": "清",
+    "author": "龚自珍",
+    "title": "己亥杂诗",
+    "appreciation": "落花护花与呼唤人才，皆见热肠。",
+    "pairIndex": 255
+  },
+  {
+    "id": 256,
+    "line": "我劝天公重抖擞，不拘一格降人才。",
+    "dynasty": "清",
+    "author": "龚自珍",
+    "title": "己亥杂诗",
+    "appreciation": "落花护花与呼唤人才，皆见热肠。",
+    "pairIndex": 256
+  },
+  {
+    "id": 257,
+    "line": "人生若只如初见，何事秋风悲画扇。",
+    "dynasty": "清",
+    "author": "纳兰性德",
+    "title": "木兰花令·拟古决绝词",
+    "appreciation": "初见之好与人心之变，一叹千年。",
+    "pairIndex": 257
+  },
+  {
+    "id": 258,
+    "line": "等闲变却故人心，却道故人心易变。",
+    "dynasty": "清",
+    "author": "纳兰性德",
+    "title": "木兰花令·拟古决绝词",
+    "appreciation": "初见之好与人心之变，一叹千年。",
+    "pairIndex": 258
+  },
+  {
+    "id": 259,
+    "line": "别人笑我太疯癫，我笑他人看不穿。",
+    "dynasty": "明",
+    "author": "唐寅",
+    "title": "桃花庵歌",
+    "appreciation": "狂放之下的清醒。",
+    "pairIndex": 259
+  },
+  {
+    "id": 260,
+    "line": "不见五陵豪杰墓，无花无酒锄作田。",
+    "dynasty": "明",
+    "author": "唐寅",
+    "title": "桃花庵歌",
+    "appreciation": "狂放之下的清醒。",
+    "pairIndex": 260
+  },
+  {
+    "id": 261,
+    "line": "雪满山中高士卧，月明林下美人来。",
+    "dynasty": "明",
+    "author": "高启",
+    "title": "梅花",
+    "appreciation": "以高士美人拟梅，清绝。",
+    "pairIndex": 261
+  },
+  {
+    "id": 262,
+    "line": "琼姿只合在瑶台，谁向江南处处栽。",
+    "dynasty": "明",
+    "author": "高启",
+    "title": "梅花",
+    "appreciation": "以高士美人拟梅，清绝。",
+    "pairIndex": 262
+  },
+  {
+    "id": 263,
+    "line": "问世间，情是何物，直教生死相许？",
+    "dynasty": "金",
+    "author": "元好问",
+    "title": "摸鱼儿·雁丘词",
+    "appreciation": "一问成千古，为情立碑。",
+    "pairIndex": 263
+  },
+  {
+    "id": 264,
+    "line": "天南地北双飞客，老翅几回寒暑。",
+    "dynasty": "金",
+    "author": "元好问",
+    "title": "摸鱼儿·雁丘词",
+    "appreciation": "一问成千古，为情立碑。",
+    "pairIndex": 264
+  },
+  {
+    "id": 265,
+    "line": "关关雎鸠，在河之洲。窈窕淑女，君子好逑。",
+    "dynasty": "先秦",
+    "author": "诗经",
+    "title": "关雎",
+    "appreciation": "温柔敦厚，中国诗歌的开篇。",
+    "pairIndex": 265
+  },
+  {
+    "id": 266,
+    "line": "参差荇菜，左右流之。",
+    "dynasty": "先秦",
+    "author": "诗经",
+    "title": "关雎",
+    "appreciation": "温柔敦厚，中国诗歌的开篇。",
+    "pairIndex": 266
+  },
+  {
+    "id": 267,
+    "line": "蒹葭苍苍，白露为霜。所谓伊人，在水一方。",
+    "dynasty": "先秦",
+    "author": "诗经",
+    "title": "蒹葭",
+    "appreciation": "可望不可即，秋水成为思念的距离。",
+    "pairIndex": 267
+  },
+  {
+    "id": 268,
+    "line": "溯洄从之，道阻且长。",
+    "dynasty": "先秦",
+    "author": "诗经",
+    "title": "蒹葭",
+    "appreciation": "可望不可即，秋水成为思念的距离。",
+    "pairIndex": 268
+  },
+  {
+    "id": 269,
+    "line": "路漫漫其修远兮，吾将上下而求索。",
+    "dynasty": "战国",
+    "author": "屈原",
+    "title": "离骚",
+    "appreciation": "求索与不悔，士人之志的源头。",
+    "pairIndex": 269
+  },
+  {
+    "id": 270,
+    "line": "亦余心之所善兮，虽九死其犹未悔。",
+    "dynasty": "战国",
+    "author": "屈原",
+    "title": "离骚",
+    "appreciation": "求索与不悔，士人之志的源头。",
+    "pairIndex": 270
+  },
+  {
+    "id": 271,
+    "line": "日月之行，若出其中；星汉灿烂，若出其里。",
+    "dynasty": "汉",
+    "author": "曹操",
+    "title": "观沧海",
+    "appreciation": "以海写胸襟，气象宏阔。",
+    "pairIndex": 271
+  },
+  {
+    "id": 272,
+    "line": "水何澹澹，山岛竦峙。",
+    "dynasty": "汉",
+    "author": "曹操",
+    "title": "观沧海",
+    "appreciation": "以海写胸襟，气象宏阔。",
+    "pairIndex": 272
+  },
+  {
+    "id": 273,
+    "line": "老骥伏枥，志在千里；烈士暮年，壮心不已。",
+    "dynasty": "汉",
+    "author": "曹操",
+    "title": "龟虽寿",
+    "appreciation": "暮年不改其志，慷慨沉雄。",
+    "pairIndex": 273
+  },
+  {
+    "id": 274,
+    "line": "神龟虽寿，犹有竟时。",
+    "dynasty": "汉",
+    "author": "曹操",
+    "title": "龟虽寿",
+    "appreciation": "暮年不改其志，慷慨沉雄。",
+    "pairIndex": 274
+  },
+  {
+    "id": 275,
+    "line": "采菊东篱下，悠然见南山。",
+    "dynasty": "晋",
+    "author": "陶渊明",
+    "title": "饮酒",
+    "appreciation": "无心偶得，中国田园诗的最高境界。",
+    "pairIndex": 275
+  },
+  {
+    "id": 276,
+    "line": "此中有真意，欲辨已忘言。",
+    "dynasty": "晋",
+    "author": "陶渊明",
+    "title": "饮酒",
+    "appreciation": "无心偶得，中国田园诗的最高境界。",
+    "pairIndex": 276
+  },
+  {
+    "id": 277,
+    "line": "羁鸟恋旧林，池鱼思故渊。",
+    "dynasty": "晋",
+    "author": "陶渊明",
+    "title": "归园田居",
+    "appreciation": "归田即归本心。",
+    "pairIndex": 277
+  },
+  {
+    "id": 278,
+    "line": "久在樊笼里，复得返自然。",
+    "dynasty": "晋",
+    "author": "陶渊明",
+    "title": "归园田居",
+    "appreciation": "归田即归本心。",
+    "pairIndex": 278
+  },
+  {
+    "id": 279,
+    "line": "少壮不努力，老大徒伤悲。",
+    "dynasty": "汉",
+    "author": "乐府",
+    "title": "长歌行",
+    "appreciation": "以流水警人惜时。",
+    "pairIndex": 279
+  },
+  {
+    "id": 280,
+    "line": "百川东到海，何时复西归？",
+    "dynasty": "汉",
+    "author": "乐府",
+    "title": "长歌行",
+    "appreciation": "以流水警人惜时。",
+    "pairIndex": 280
+  },
+  {
+    "id": 281,
+    "line": "天苍苍，野茫茫，风吹草低见牛羊。",
+    "dynasty": "南北朝",
+    "author": "民歌",
+    "title": "敕勒歌",
+    "appreciation": "草原天地，一句尽出。",
+    "pairIndex": 281
+  },
+  {
+    "id": 282,
+    "line": "敕勒川，阴山下，天似穹庐。",
+    "dynasty": "南北朝",
+    "author": "民歌",
+    "title": "敕勒歌",
+    "appreciation": "草原天地，一句尽出。",
+    "pairIndex": 282
+  },
+  {
+    "id": 283,
+    "line": "山无陵，江水为竭，冬雷震震，夏雨雪，天地合，乃敢与君绝！",
+    "dynasty": "汉",
+    "author": "乐府",
+    "title": "上邪",
+    "appreciation": "以不可能之事立誓，热烈决绝。",
+    "pairIndex": 283
+  },
+  {
+    "id": 284,
+    "line": "我欲与君相知，长命无绝衰。",
+    "dynasty": "汉",
+    "author": "乐府",
+    "title": "上邪",
+    "appreciation": "以不可能之事立誓，热烈决绝。",
+    "pairIndex": 284
+  },
+  {
+    "id": 285,
+    "line": "独在异乡为异客，每逢佳节倍思亲。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "九月九日忆山东兄弟",
+    "appreciation": "羁旅之思，一句道尽天下游子。",
+    "pairIndex": 285
+  },
+  {
+    "id": 286,
+    "line": "遥知兄弟登高处，遍插茱萸少一人。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "九月九日忆山东兄弟",
+    "appreciation": "羁旅之思，一句道尽天下游子。",
+    "pairIndex": 286
+  },
+  {
+    "id": 287,
+    "line": "白发三千丈，缘愁似个长。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "秋浦歌",
+    "appreciation": "夸张写愁，愁遂有了长度。",
+    "pairIndex": 287
+  },
+  {
+    "id": 288,
+    "line": "不知明镜里，何处得秋霜。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "秋浦歌",
+    "appreciation": "夸张写愁，愁遂有了长度。",
+    "pairIndex": 288
+  },
+  {
+    "id": 289,
+    "line": "正是江南好风景，落花时节又逢君。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "江南逢李龟年",
+    "appreciation": "乱后重逢，风光与身世一并苍凉。",
+    "pairIndex": 289
+  },
+  {
+    "id": 290,
+    "line": "岐王宅里寻常见，崔九堂前几度闻。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "江南逢李龟年",
+    "appreciation": "乱后重逢，风光与身世一并苍凉。",
+    "pairIndex": 290
+  },
+  {
+    "id": 291,
+    "line": "千里莺啼绿映红，水村山郭酒旗风。",
+    "dynasty": "唐",
+    "author": "杜牧",
+    "title": "江南春",
+    "appreciation": "江南春色里叠着历史的烟雨。",
+    "pairIndex": 291
+  },
+  {
+    "id": 292,
+    "line": "南朝四百八十寺，多少楼台烟雨中。",
+    "dynasty": "唐",
+    "author": "杜牧",
+    "title": "江南春",
+    "appreciation": "江南春色里叠着历史的烟雨。",
+    "pairIndex": 292
+  },
+  {
+    "id": 293,
+    "line": "葡萄美酒夜光杯，欲饮琵琶马上催。",
+    "dynasty": "唐",
+    "author": "王翰",
+    "title": "凉州词",
+    "appreciation": "豪饮与悲凉只隔一句。",
+    "pairIndex": 293
+  },
+  {
+    "id": 294,
+    "line": "醉卧沙场君莫笑，古来征战几人回？",
+    "dynasty": "唐",
+    "author": "王翰",
+    "title": "凉州词",
+    "appreciation": "豪饮与悲凉只隔一句。",
+    "pairIndex": 294
+  },
+  {
+    "id": 295,
+    "line": "不知何处吹芦管，一夜征人尽望乡。",
+    "dynasty": "唐",
+    "author": "李益",
+    "title": "夜上受降城闻笛",
+    "appreciation": "一声芦管，满城望乡。",
+    "pairIndex": 295
+  },
+  {
+    "id": 296,
+    "line": "回乐烽前沙似雪，受降城外月如霜。",
+    "dynasty": "唐",
+    "author": "李益",
+    "title": "夜上受降城闻笛",
+    "appreciation": "一声芦管，满城望乡。",
+    "pairIndex": 296
+  },
+  {
+    "id": 297,
+    "line": "海上生明月，天涯共此时。",
+    "dynasty": "唐",
+    "author": "张九龄",
+    "title": "望月怀远",
+    "appreciation": "共此一轮月，天涯遂不再远。",
+    "pairIndex": 297
+  },
+  {
+    "id": 298,
+    "line": "情人怨遥夜，竟夕起相思。",
+    "dynasty": "唐",
+    "author": "张九龄",
+    "title": "望月怀远",
+    "appreciation": "共此一轮月，天涯遂不再远。",
+    "pairIndex": 298
+  },
+  {
+    "id": 299,
+    "line": "海日生残夜，江春入旧年。",
+    "dynasty": "唐",
+    "author": "王湾",
+    "title": "次北固山下",
+    "appreciation": "新旧交替于残夜江春之际。",
+    "pairIndex": 299
+  },
+  {
+    "id": 300,
+    "line": "客路青山外，行舟绿水前。",
+    "dynasty": "唐",
+    "author": "王湾",
+    "title": "次北固山下",
+    "appreciation": "新旧交替于残夜江春之际。",
+    "pairIndex": 300
+  },
+  {
+    "id": 301,
+    "line": "人生到处知何似，应似飞鸿踏雪泥。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "和子由渑池怀旧",
+    "appreciation": "以雪泥鸿爪写人生的偶然与飘忽。",
+    "pairIndex": 301
+  },
+  {
+    "id": 302,
+    "line": "泥上偶然留指爪，鸿飞那复计东西。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "和子由渑池怀旧",
+    "appreciation": "以雪泥鸿爪写人生的偶然与飘忽。",
+    "pairIndex": 302
+  },
+  {
+    "id": 303,
+    "line": "桃李春风一杯酒，江湖夜雨十年灯。",
+    "dynasty": "宋",
+    "author": "黄庭坚",
+    "title": "寄黄几复",
+    "appreciation": "一聚一散，十年江湖尽在两句。",
+    "pairIndex": 303
+  },
+  {
+    "id": 304,
+    "line": "我居北海君南海，寄雁传书谢不能。",
+    "dynasty": "宋",
+    "author": "黄庭坚",
+    "title": "寄黄几复",
+    "appreciation": "一聚一散，十年江湖尽在两句。",
+    "pairIndex": 304
+  },
+  {
+    "id": 305,
+    "line": "杏花疏影里，吹笛到天明。",
+    "dynasty": "宋",
+    "author": "陈与义",
+    "title": "临江仙",
+    "appreciation": "前尘如梦，笛声犹明。",
+    "pairIndex": 305
+  },
+  {
+    "id": 306,
+    "line": "忆昔午桥桥上饮，坐中多是豪英。",
+    "dynasty": "宋",
+    "author": "陈与义",
+    "title": "临江仙",
+    "appreciation": "前尘如梦，笛声犹明。",
+    "pairIndex": 306
+  },
+  {
+    "id": 307,
+    "line": "流光容易把人抛，红了樱桃，绿了芭蕉。",
+    "dynasty": "宋",
+    "author": "蒋捷",
+    "title": "一剪梅·舟过吴江",
+    "appreciation": "时光以颜色的方式悄悄掠过。",
+    "pairIndex": 307
+  },
+  {
+    "id": 308,
+    "line": "一片春愁待酒浇，江上舟摇，楼上帘招。",
+    "dynasty": "宋",
+    "author": "蒋捷",
+    "title": "一剪梅·舟过吴江",
+    "appreciation": "时光以颜色的方式悄悄掠过。",
+    "pairIndex": 308
+  },
+  {
+    "id": 309,
+    "line": "二十四桥仍在，波心荡、冷月无声。",
+    "dynasty": "宋",
+    "author": "姜夔",
+    "title": "扬州慢",
+    "appreciation": "废池乔木之间，冷月自照。",
+    "pairIndex": 309
+  },
+  {
+    "id": 310,
+    "line": "念桥边红药，年年知为谁生。",
+    "dynasty": "宋",
+    "author": "姜夔",
+    "title": "扬州慢",
+    "appreciation": "废池乔木之间，冷月自照。",
+    "pairIndex": 310
+  },
+  {
+    "id": 311,
+    "line": "落花不语空辞树，流水无情自入池。",
+    "dynasty": "宋",
+    "author": "吴文英",
+    "title": "风入松",
+    "appreciation": "落花流水皆不解人间之愁。",
+    "pairIndex": 311
+  },
+  {
+    "id": 312,
+    "line": "听风听雨过清明，愁草瘗花铭。",
+    "dynasty": "宋",
+    "author": "吴文英",
+    "title": "风入松",
+    "appreciation": "落花流水皆不解人间之愁。",
+    "pairIndex": 312
+  },
+  {
+    "id": 313,
+    "line": "谁道人生无再少？门前流水尚能西！",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "浣溪沙",
+    "appreciation": "暮年偏要向流水借一份少年气。",
+    "pairIndex": 313
+  },
+  {
+    "id": 314,
+    "line": "山下兰芽短浸溪，松间沙路净无泥。",
+    "dynasty": "宋",
+    "author": "苏轼",
+    "title": "浣溪沙",
+    "appreciation": "暮年偏要向流水借一份少年气。",
+    "pairIndex": 314
+  },
+  {
+    "id": 315,
+    "line": "庭院深深深几许，杨柳堆烟，帘幕无重数。",
+    "dynasty": "宋",
+    "author": "欧阳修",
+    "title": "蝶恋花",
+    "appreciation": "深院与不语之花，写尽幽闭与怅惘。",
+    "pairIndex": 315
+  },
+  {
+    "id": 316,
+    "line": "泪眼问花花不语，乱红飞过秋千去。",
+    "dynasty": "宋",
+    "author": "欧阳修",
+    "title": "蝶恋花",
+    "appreciation": "深院与不语之花，写尽幽闭与怅惘。",
+    "pairIndex": 316
+  },
+  {
+    "id": 317,
+    "line": "更无柳絮因风起，惟有葵花向日倾。",
+    "dynasty": "宋",
+    "author": "司马光",
+    "title": "客中初夏",
+    "appreciation": "初夏晴光里自有一份持守。",
+    "pairIndex": 317
+  },
+  {
+    "id": 318,
+    "line": "四月清和雨乍晴，南山当户转分明。",
+    "dynasty": "宋",
+    "author": "司马光",
+    "title": "客中初夏",
+    "appreciation": "初夏晴光里自有一份持守。",
+    "pairIndex": 318
+  },
+  {
+    "id": 319,
+    "line": "绿阴不减来时路，添得黄鹂四五声。",
+    "dynasty": "宋",
+    "author": "曾几",
+    "title": "三衢道中",
+    "appreciation": "归途不减，反添几声鸟鸣。",
+    "pairIndex": 319
+  },
+  {
+    "id": 320,
+    "line": "梅子黄时日日晴，小溪泛尽却山行。",
+    "dynasty": "宋",
+    "author": "曾几",
+    "title": "三衢道中",
+    "appreciation": "归途不减，反添几声鸟鸣。",
+    "pairIndex": 320
+  },
+  {
+    "id": 321,
+    "line": "有约不来过夜半，闲敲棋子落灯花。",
+    "dynasty": "宋",
+    "author": "赵师秀",
+    "title": "约客",
+    "appreciation": "等待被写成一盏灯花与一枚棋子。",
+    "pairIndex": 321
+  },
+  {
+    "id": 322,
+    "line": "黄梅时节家家雨，青草池塘处处蛙。",
+    "dynasty": "宋",
+    "author": "赵师秀",
+    "title": "约客",
+    "appreciation": "等待被写成一盏灯花与一枚棋子。",
+    "pairIndex": 322
+  },
+  {
+    "id": 323,
+    "line": "牧童归去横牛背，短笛无腔信口吹。",
+    "dynasty": "宋",
+    "author": "雷震",
+    "title": "村晚",
+    "appreciation": "乡村傍晚的随意与自在。",
+    "pairIndex": 323
+  },
+  {
+    "id": 324,
+    "line": "草满池塘水满陂，山衔落日浸寒漪。",
+    "dynasty": "宋",
+    "author": "雷震",
+    "title": "村晚",
+    "appreciation": "乡村傍晚的随意与自在。",
+    "pairIndex": 324
+  },
+  {
+    "id": 325,
+    "line": "昼出耘田夜绩麻，村庄儿女各当家。",
+    "dynasty": "宋",
+    "author": "范成大",
+    "title": "四时田园杂兴",
+    "appreciation": "田园劳作里也有童趣的生长。",
+    "pairIndex": 325
+  },
+  {
+    "id": 326,
+    "line": "童孙未解供耕织，也傍桑阴学种瓜。",
+    "dynasty": "宋",
+    "author": "范成大",
+    "title": "四时田园杂兴",
+    "appreciation": "田园劳作里也有童趣的生长。",
+    "pairIndex": 326
+  },
+  {
+    "id": 327,
+    "line": "梅须逊雪三分白，雪却输梅一段香。",
+    "dynasty": "宋",
+    "author": "卢梅坡",
+    "title": "雪梅",
+    "appreciation": "各有所长，品评中见理趣。",
+    "pairIndex": 327
+  },
+  {
+    "id": 328,
+    "line": "梅雪争春未肯降，骚人阁笔费评章。",
+    "dynasty": "宋",
+    "author": "卢梅坡",
+    "title": "雪梅",
+    "appreciation": "各有所长，品评中见理趣。",
+    "pairIndex": 328
+  },
+  {
+    "id": 329,
+    "line": "遥知不是雪，为有暗香来。",
+    "dynasty": "宋",
+    "author": "王安石",
+    "title": "梅花",
+    "appreciation": "凌寒独开，暗香自证。",
+    "pairIndex": 329
+  },
+  {
+    "id": 330,
+    "line": "墙角数枝梅，凌寒独自开。",
+    "dynasty": "宋",
+    "author": "王安石",
+    "title": "梅花",
+    "appreciation": "凌寒独开，暗香自证。",
+    "pairIndex": 330
+  },
+  {
+    "id": 331,
+    "line": "牛羊散漫落日下，野草生香乳酪甜。",
+    "dynasty": "元",
+    "author": "萨都剌",
+    "title": "上京即事",
+    "appreciation": "塞上风物，粗粝中带甜香。",
+    "pairIndex": 331
+  },
+  {
+    "id": 332,
+    "line": "紫塞风高弓力强，王孙走马猎沙场。",
+    "dynasty": "元",
+    "author": "萨都剌",
+    "title": "上京即事",
+    "appreciation": "塞上风物，粗粝中带甜香。",
+    "pairIndex": 332
+  },
+  {
+    "id": 333,
+    "line": "滚滚长江东逝水，浪花淘尽英雄。",
+    "dynasty": "明",
+    "author": "杨慎",
+    "title": "临江仙",
+    "appreciation": "历史兴亡在江山夕阳前归于旷达。",
+    "pairIndex": 333
+  },
+  {
+    "id": 334,
+    "line": "青山依旧在，几度夕阳红。",
+    "dynasty": "明",
+    "author": "杨慎",
+    "title": "临江仙",
+    "appreciation": "历史兴亡在江山夕阳前归于旷达。",
+    "pairIndex": 334
+  },
+  {
+    "id": 335,
+    "line": "苔花如米小，也学牡丹开。",
+    "dynasty": "清",
+    "author": "袁枚",
+    "title": "苔",
+    "appreciation": "微末生命亦有盛放的尊严。",
+    "pairIndex": 335
+  },
+  {
+    "id": 336,
+    "line": "白日不到处，青春恰自来。",
+    "dynasty": "清",
+    "author": "袁枚",
+    "title": "苔",
+    "appreciation": "微末生命亦有盛放的尊严。",
+    "pairIndex": 336
+  },
+  {
+    "id": 337,
+    "line": "江山代有才人出，各领风骚数百年。",
+    "dynasty": "清",
+    "author": "赵翼",
+    "title": "论诗",
+    "appreciation": "以通达之眼看待文学的新陈。",
+    "pairIndex": 337
+  },
+  {
+    "id": 338,
+    "line": "李杜诗篇万口传，至今已觉不新鲜。",
+    "dynasty": "清",
+    "author": "赵翼",
+    "title": "论诗",
+    "appreciation": "以通达之眼看待文学的新陈。",
+    "pairIndex": 338
+  },
+  {
+    "id": 339,
+    "line": "一曲高歌一樽酒，一人独钓一江秋。",
+    "dynasty": "清",
+    "author": "王士祯",
+    "title": "题秋江独钓图",
+    "appreciation": "九个一字，写尽独钓之寂与自足。",
+    "pairIndex": 339
+  },
+  {
+    "id": 340,
+    "line": "一蓑一笠一扁舟，一丈丝纶一寸钩。",
+    "dynasty": "清",
+    "author": "王士祯",
+    "title": "题秋江独钓图",
+    "appreciation": "九个一字，写尽独钓之寂与自足。",
+    "pairIndex": 340
+  },
+  {
+    "id": 341,
+    "line": "微微风簇浪，散作满河星。",
+    "dynasty": "清",
+    "author": "查慎行",
+    "title": "舟夜书所见",
+    "appreciation": "一点渔灯被风散成满河星子。",
+    "pairIndex": 341
+  },
+  {
+    "id": 342,
+    "line": "月黑见渔灯，孤光一点萤。",
+    "dynasty": "清",
+    "author": "查慎行",
+    "title": "舟夜书所见",
+    "appreciation": "一点渔灯被风散成满河星子。",
+    "pairIndex": 342
+  },
+  {
+    "id": 343,
+    "line": "浮云游子意，落日故人情。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "送友人",
+    "appreciation": "以浮云落日写别意，余韵悠长。",
+    "pairIndex": 343
+  },
+  {
+    "id": 344,
+    "line": "挥手自兹去，萧萧班马鸣。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "送友人",
+    "appreciation": "以浮云落日写别意，余韵悠长。",
+    "pairIndex": 344
+  },
+  {
+    "id": 345,
+    "line": "青山横北郭，白水绕东城。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "送友人",
+    "appreciation": "以浮云落日写别意，余韵悠长。",
+    "pairIndex": 345
+  },
+  {
+    "id": 346,
+    "line": "长安一片月，万户捣衣声。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "子夜吴歌",
+    "appreciation": "一片月照见千家思念边关。",
+    "pairIndex": 346
+  },
+  {
+    "id": 347,
+    "line": "秋风吹不尽，总是玉关情。",
+    "dynasty": "唐",
+    "author": "李白",
+    "title": "子夜吴歌",
+    "appreciation": "一片月照见千家思念边关。",
+    "pairIndex": 347
+  },
+  {
+    "id": 348,
+    "line": "吴楚东南坼，乾坤日夜浮。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "登岳阳楼",
+    "appreciation": "登楼所见之阔，反衬一身之孤。",
+    "pairIndex": 348
+  },
+  {
+    "id": 349,
+    "line": "亲朋无一字，老病有孤舟。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "登岳阳楼",
+    "appreciation": "登楼所见之阔，反衬一身之孤。",
+    "pairIndex": 349
+  },
+  {
+    "id": 350,
+    "line": "迟日江山丽，春风花草香。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "绝句二首",
+    "appreciation": "春日迟迟，万物各得其所。",
+    "pairIndex": 350
+  },
+  {
+    "id": 351,
+    "line": "泥融飞燕子，沙暖睡鸳鸯。",
+    "dynasty": "唐",
+    "author": "杜甫",
+    "title": "绝句二首",
+    "appreciation": "春日迟迟，万物各得其所。",
+    "pairIndex": 351
+  },
+  {
+    "id": 352,
+    "line": "行到水穷处，坐看云起时。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "终南别业",
+    "appreciation": "随遇而安，绝处亦自有起处。",
+    "pairIndex": 352
+  },
+  {
+    "id": 353,
+    "line": "中岁颇好道，晚家南山陲。",
+    "dynasty": "唐",
+    "author": "王维",
+    "title": "终南别业",
+    "appreciation": "随遇而安，绝处亦自有起处。",
+    "pairIndex": 353
+  },
+  {
+    "id": 354,
+    "line": "气蒸云梦泽，波撼岳阳城。",
+    "dynasty": "唐",
+    "author": "孟浩然",
+    "title": "望洞庭湖赠张丞相",
+    "appreciation": "写湖之雄，亦写求仕之难言。",
+    "pairIndex": 354
+  },
+  {
+    "id": 355,
+    "line": "欲济无舟楫，端居耻圣明。",
+    "dynasty": "唐",
+    "author": "孟浩然",
+    "title": "望洞庭湖赠张丞相",
+    "appreciation": "写湖之雄，亦写求仕之难言。",
+    "pairIndex": 355
+  },
+  {
+    "id": 356,
+    "line": "黄沙百战穿金甲，不破楼兰终不还。",
+    "dynasty": "唐",
+    "author": "王昌龄",
+    "title": "从军行",
+    "appreciation": "百战之苦与不还之志并作一句。",
+    "pairIndex": 356
+  },
+  {
+    "id": 357,
+    "line": "青海长云暗雪山，孤城遥望玉门关。",
+    "dynasty": "唐",
+    "author": "王昌龄",
+    "title": "从军行",
+    "appreciation": "百战之苦与不还之志并作一句。",
+    "pairIndex": 357
+  },
+  {
+    "id": 358,
+    "line": "身无彩凤双飞翼，心有灵犀一点通。",
+    "dynasty": "唐",
+    "author": "李商隐",
+    "title": "无题·昨夜星辰",
+    "appreciation": "形迹难通而心意自通。",
+    "pairIndex": 358
+  },
+  {
+    "id": 359,
+    "line": "昨夜星辰昨夜风，画楼西畔桂堂东。",
+    "dynasty": "唐",
+    "author": "李商隐",
+    "title": "无题·昨夜星辰",
+    "appreciation": "形迹难通而心意自通。",
+    "pairIndex": 359
+  },
+  {
+    "id": 360,
+    "line": "天阶夜色凉如水，卧看牵牛织女星。",
+    "dynasty": "唐",
+    "author": "杜牧",
+    "title": "秋夕",
+    "appreciation": "宫中秋夜，凉意与孤寂一并铺开。",
+    "pairIndex": 360
+  },
+  {
+    "id": 361,
+    "line": "银烛秋光冷画屏，轻罗小扇扑流萤。",
+    "dynasty": "唐",
+    "author": "杜牧",
+    "title": "秋夕",
+    "appreciation": "宫中秋夜，凉意与孤寂一并铺开。",
+    "pairIndex": 361
+  },
+  {
+    "id": 362,
+    "line": "绿蚁新醅酒，红泥小火炉。",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "问刘十九",
+    "appreciation": "一问之间，暖意胜雪。",
+    "pairIndex": 362
+  },
+  {
+    "id": 363,
+    "line": "晚来天欲雪，能饮一杯无？",
+    "dynasty": "唐",
+    "author": "白居易",
+    "title": "问刘十九",
+    "appreciation": "一问之间，暖意胜雪。",
+    "pairIndex": 363
+  },
+  {
+    "id": 364,
+    "line": "自古逢秋悲寂寥，我言秋日胜春朝。",
+    "dynasty": "唐",
+    "author": "刘禹锡",
+    "title": "秋词",
+    "appreciation": "翻尽悲秋旧调，一鹤冲天。",
+    "pairIndex": 364
+  }
+]

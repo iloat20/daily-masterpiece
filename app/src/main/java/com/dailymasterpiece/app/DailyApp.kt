@@ -9,6 +9,7 @@ import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
 import coil3.memoryCacheMaxSizePercentWhileInBackground
 import coil3.size.Precision
+import com.dailymasterpiece.app.data.content.ContentRefresh
 import com.dailymasterpiece.app.data.db.SeedImporter
 import com.dailymasterpiece.app.notify.DailyNotifier
 import com.dailymasterpiece.app.widget.WidgetArt
@@ -55,13 +56,18 @@ class DailyApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this, appScope, clock)
+        runCatching { ContentRefresh.schedule(this) }
+            .onFailure { Log.w(TAG, "content refresh scheduling failed", it) }
+        appScope.launch {
+            runCatching { ContentRefresh.checkNow(this@DailyApp) }
+                .onFailure { Log.w(TAG, "content check failed", it) } }
         observeExhibitionNetwork()
         appScope.launch {
             runCatching { ImageWarm.schedule(this@DailyApp) }
                 .onFailure { Log.w(TAG, "failed to queue image warm-up", it) } }
         appScope.launch {
             try {
-                SeedImporter.importIfNeeded(this@DailyApp, container.db)
+                SeedImporter.importIfNeeded(this@DailyApp, container.db, container.contentStore)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

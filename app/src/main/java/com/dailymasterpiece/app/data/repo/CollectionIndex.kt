@@ -35,6 +35,17 @@ class CollectionIndex internal constructor(private val collections: List<ArtColl
         fun fromAssets(context: Context): CollectionIndex = runCatching {
             fromJson(context.assets.open(ASSET).bufferedReader().use { it.readText() })
         }.onFailure { Log.e("CollectionIndex", "asset load failed", it) }.getOrDefault(empty())
+        /** A downloaded year wins; otherwise the bundle that shipped with the APK. */
+        fun load(context: Context, store: com.dailymasterpiece.app.data.content.ContentStore): CollectionIndex {
+            val remote = store.exhibitionsText()
+            if (remote != null) {
+                val parsed = runCatching { fromJson(remote) }
+                    .onFailure { Log.e("CollectionIndex", "download load failed", it) }
+                    .getOrNull()
+                if (parsed != null && parsed.all.size == 12) return parsed
+            }
+            return fromAssets(context)
+        }
         private fun Work.toItem(): ExploreItem = ExploreItem( id = id, title = title, artist = artist, imageUrl = image, printUrl = CommonsImage.highResUrl(image), category = category
         ) }
     @Serializable

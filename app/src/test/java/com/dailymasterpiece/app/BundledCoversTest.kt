@@ -62,24 +62,40 @@ class BundledCoversTest {
     @Test
     fun onlyThe256RenditionIsBundled() {
         // A full-size url would add megabytes to the APK, so every entry has to
-        // name the small rendition it downloaded — IIIF box or 故宫's COS
-        // thumbnail parameter — while the index key stays the 800px url the UI
-        // actually asks for.
+        // name the small rendition it downloaded — IIIF box, 故宫's COS
+        // thumbnail parameter or 普希金's size query — while the index key stays
+        // the 800/1200px url the UI actually asks for.
         val width = index["width"]!!.jsonPrimitive.content
         assertEquals("256", width)
+        // These museums serve one fixed-size JPEG and no rendition; the source is
+        // fetched and shrunk to 256px by scripts/optimize_bundled_images.py, so
+        // the index names the source itself and the small size is what the
+        // bundled file is checked for above.
+        val fixedSizeHosts = listOf(
+            "openaccess-cdn.clevelandart.org", "cdn.staedelmuseum.de", "whitneymedia.org",
+            "cdn.tretyakov.ru", "collectionapi.metmuseum.org",
+        )
         for (cover in covers) {
             val thumb = cover["thumb"]!!.jsonPrimitive.content
+            val key = urlOf(cover)
+            val shrunkLocally = thumb == key && fixedSizeHosts.any { key.contains(it) }
             val small = thumb.contains("/full/!$width,$width/") ||
                 thumb.contains("imageMogr2/thumbnail/${width}x") ||
+                thumb.contains("?w=$width&h=$width") ||
+                thumb.contains("rmode=max&width=$width&height=$width") ||
                 // Mia takes no width parameter at all; its `_400` sibling is the
                 // one fixed small rendition the CDN offers.
-                thumb.endsWith("_400.jpg")
+                thumb.endsWith("_400.jpg") ||
+                shrunkLocally
             assertTrue("not a 256px rendition: $thumb", small)
-            val key = urlOf(cover)
             val standard = key.contains("/full/!800,800/") ||
+                key.contains("/full/!1200,1200/") ||
                 key.contains("imageMogr2/thumbnail/800x") ||
-                key.endsWith("_full.jpg")
-            assertTrue("index key should be the 800px url: $key", standard)
+                key.contains("?w=800&h=800") ||
+                key.contains("rmode=max&width=1200&height=1200") ||
+                key.endsWith("_full.jpg") ||
+                shrunkLocally
+            assertTrue("index key should be the display url: $key", standard)
         }
     }
 

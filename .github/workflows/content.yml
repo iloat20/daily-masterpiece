@@ -1,0 +1,38 @@
+name: publish-content
+# One job a month, no laptop involved: rebuild the year's JSON and push it to the
+# `content` branch the app polls (BuildConfig.CONTENT_MANIFEST_URL). January's
+# run rolls the calendar to the new year by itself.
+on:
+  schedule:
+    - cron: '23 2 1 * *' # 1st, 10:23 Beijing time
+  workflow_dispatch:
+    inputs:
+      year:
+        description: 'Calendar year to publish (blank = this year)'
+        required: false
+permissions:
+  contents: write
+concurrency: content-publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the content bundle
+        run: node scripts/publish_content.mjs --year=${{ github.event.inputs.year || '' }}
+      - name: Push to the content branch
+        run: |
+          set -euo pipefail
+          git config user.name  "content-bot"
+          git config user.email "content-bot@users.noreply.github.com"
+          rm -rf /tmp/content && mkdir -p /tmp/content
+          cp dist/content/* /tmp/content/
+          git checkout -B content
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp /tmp/content/* .
+          git add -A
+          git commit -m "content $(date -u +%Y-%m-%d)"
+          git push --force origin content

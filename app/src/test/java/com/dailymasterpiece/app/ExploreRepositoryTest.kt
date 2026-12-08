@@ -236,7 +236,7 @@ class ExploreRepositoryTest {
         )
         val dao = FakeExploreDao()
         val repo = ExploreRepository(FakeClevelandApi(emptyMap()), dao, collections = collections)
-        val item = repo.localSearch("Moonlight", 24).first { it.id == "ngaidx-42927" }
+        val item = repo.localSearch("Moonlight", 24).first { it.id == "ngaidx-214332" }
 
         assertFalse("local hits must not write per-keystroke cache rows", dao.store.containsKey(item.id))
         assertEquals(item.id, repo.byId(item.id)?.id)

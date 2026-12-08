@@ -256,7 +256,12 @@ fun DetailScreen(
                         poem.line, color = c.ink, fontSize = 16.sp, fontFamily = GoogleSans,
                         lineHeight = 27.sp, letterSpacing = 0.6.sp )
                     Spacer(Modifier.height(10.dp))
-                    Text(poemCredit(poem), color = c.muted, style = GalleryType.fact) }
+                    Text(poemCredit(poem), color = c.muted, style = GalleryType.fact)
+                    // 配对说明：一句为什么是这幅画配这句诗，灰字排在出处之下，不做卡片。
+                    if (poem.appreciation.isNotBlank()) {
+                        Spacer(Modifier.height(14.dp))
+                        Text(poem.appreciation, color = c.muted, style = GalleryType.body, lineHeight = 22.sp)
+                    } }
                 Spacer(Modifier.height(26.dp))
                 DownloadButton(
                     if (p.imageWidth > 0 && p.imageHeight > 0) "${p.imageWidth} × ${p.imageHeight}" else "",

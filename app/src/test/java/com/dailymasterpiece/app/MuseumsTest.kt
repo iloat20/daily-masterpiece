@@ -18,8 +18,8 @@ import java.io.File
 /**
  * Provenance is inferred from the artwork id prefix, so the prefix table must
  * cover every id the assets actually contain. The regression this pins: the
- * themed shows use `ngaidx-` for the bundled NGA index, which the old detail
- * screen did not know, and 466 of 592 works opened as "Cleveland".
+ * seasonal shows use `ngaidx-` for the bundled NGA index, which the old detail
+ * screen did not know, and hundreds of works opened as "Cleveland".
  */
 class MuseumsTest {
     private val collections = CollectionIndex.fromJson(
@@ -75,7 +75,7 @@ class MuseumsTest {
             File("src/main/assets/seed_paintings.json").readText()
         ).jsonArray
         val museums = seed.map { it.jsonObject.getValue("museum").jsonPrimitive.content }.toSet()
-        assertEquals("seed museum set changed", 11, museums.size)
+        assertEquals("seed museum set changed", 16, museums.size)
         for (museum in museums) {
             val badge = Museums.shortName(museum)
             assertNotEquals("$museum has no badge", "OPEN ACCESS", badge)
@@ -124,22 +124,28 @@ class MuseumsTest {
 
     @Test
     fun reconnectedMuseumWorksAreNotSilentlyHungInOldExhibitions() {
-        // collections.json was curated before SMK / Yale / Smithsonian returned.
         // A stale id must not put a frame back on a wall without fresh metadata
-        // and image checks, even though the three halls are searchable again.
+        // and image checks. The seasonal shows (2.19.0) may borrow from Yale, but
+        // only from the bundled 24-piece index that carries both; SMK and the
+        // Smithsonian still have no bundled index to borrow from.
         val ids = collections.all.flatMap { it.works }.map { it.id }
-        for (prefix in listOf("smk-", "yale-", "si-")) {
+        for (prefix in listOf("smk-", "si-")) {
             assertTrue(
                 "stale source $prefix still hangs in an exhibition",
                 ids.none { it.startsWith(prefix) }
             )
         }
+        val yaleBundled = Json.parseToJsonElement(File("src/main/assets/yale_24.json").readText())
+            .jsonArray.map { "yale-" + it.jsonObject["id"]!!.jsonPrimitive.content }.toSet()
+        for (id in ids.filter { it.startsWith("yale-") }) {
+            assertTrue("yale work $id is not in the bundled index", id in yaleBundled)
+        }
     }
 
     @Test
     fun aShowBorrowingCopyrightWorksDoesNotCallItselfOpenAccess() {
-        val eastAsian = collections.all.first { show -> show.works.any { it.id.startsWith("dpm-") } }
-        assertFalse(exhibitionCredit(eastAsian).contains("开放馆藏"))
+        val borrowed = collections.all.first { show -> show.works.any { it.id.startsWith("pushkin-") } }
+        assertFalse(exhibitionCredit(borrowed).contains("开放馆藏"))
 
         val openOnly = collections.all.first { show -> show.works.all { Museums.isOpenAccess(it.id) } }
         assertTrue(exhibitionCredit(openOnly).contains("开放馆藏"))

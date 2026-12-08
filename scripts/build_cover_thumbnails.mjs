@@ -38,13 +38,15 @@ const WIDTH = 256;
 const COVERS_PER_SHOW = 4;
 const MAX_BYTES = 64 * 1024;
 
-const SKIP = [
-  {
-    test: (url) => url.includes('openaccess-cdn.clevelandart.org'),
-    why: 'Cleveland has no small derivative (_web is 653 KB per cover)',
-  },
-
+// Hosts that serve one fixed-size JPEG and no thumbnail rendition. The original
+// is fetched anyway and `optimize_bundled_images.py` shrinks it to 256px before
+// it reaches the APK, so a show is never left without a cover for that reason.
+const FIXED_SIZE_HOSTS = [
+  'openaccess-cdn.clevelandart.org', 'cdn.staedelmuseum.de', 'whitneymedia.org',
+  'cdn.tretyakov.ru', 'collectionapi.metmuseum.org',
 ];
+const MAX_SOURCE_BYTES = 6 * 1024 * 1024;
+const SKIP = [];
 
 /** Mirrors ExhibitionImageCache.coverUrls: a spread, not the first four. */
 function coverUrls(urls, count = COVERS_PER_SHOW) {
@@ -53,16 +55,22 @@ function coverUrls(urls, count = COVERS_PER_SHOW) {
   return [...new Set(Array.from({ length: count }, (_, i) => urls[Math.floor((i * (urls.length - 1)) / (count - 1))]))];
 }
 
-/** The 800px rendition in the data, re-pointed at [WIDTH]: IIIF or COS. */
+/** The rendition in the data, re-pointed at [WIDTH]: IIIF box or a size query. */
 function thumbUrl(url) {
+  if (FIXED_SIZE_HOSTS.some((h) => url.includes(h))) return { thumb: url, resize: true };
   // SMK's main IIP host is silent here; the thumb gateway serves the same id.
   const hosted = url.includes('iip.smk.dk') ? url.replace('iip.smk.dk', 'iip-thumb.smk.dk') : url;
-  if (hosted.includes('/full/!800,800/')) return hosted.replace('/full/!800,800/', `/full/!${WIDTH},${WIDTH}/`);
+  // 伦敦国家美术馆 ships a 1200px box; every other IIIF host an 800px one.
+  const box = hosted.match(/\/full\/!(800|1200),(800|1200)\//);
+  if (box) return { thumb: hosted.replace(box[0], `/full/!${WIDTH},${WIDTH}/`), resize: false };
   // 故宫's Tencent COS bucket resizes through the query string.
-  if (hosted.includes('imageMogr2/thumbnail/800x')) return hosted.replace('imageMogr2/thumbnail/800x', `imageMogr2/thumbnail/${WIDTH}x`);
+  if (hosted.includes('imageMogr2/thumbnail/800x')) return { thumb: hosted.replace('imageMogr2/thumbnail/800x', `imageMogr2/thumbnail/${WIDTH}x`), resize: false };
+  // 普希金 takes a width/height pair; 伦敦国家美术馆's media server a max box.
+  if (hosted.includes('?w=800&h=800')) return { thumb: hosted.replace('?w=800&h=800', `?w=${WIDTH}&h=${WIDTH}`), resize: false };
+  if (hosted.includes('rmode=max&width=1200&height=1200')) return { thumb: hosted.replace('rmode=max&width=1200&height=1200', `rmode=max&width=${WIDTH}&height=${WIDTH}`), resize: false };
   // Mia's `_full` is 16 MB; the `_400` sibling is the same picture at a usable
   // size — the same swap CommonsImage.cacheUrl() makes at runtime.
-  if (hosted.includes('_full.jpg')) return hosted.replace('_full.jpg', '_400.jpg');
+  if (hosted.includes('_full.jpg')) return { thumb: hosted.replace('_full.jpg', '_400.jpg'), resize: false };
   return null;
 }
 
@@ -85,7 +93,7 @@ for (const show of collections) {
     if (hit) { skipped.push([url, hit.why]); continue; }
     const thumb = thumbUrl(url);
     if (!thumb) { skipped.push([url, 'no IIIF thumbnail for this host']); continue; }
-    wanted.push({ url, thumb });
+    wanted.push({ url, thumb: thumb.thumb, resize: thumb.resize, month: show.month });
   }
 }
 
@@ -95,9 +103,10 @@ for (const [url, why] of skipped) console.log(`  skip ${new URL(url).hostname.sl
 fs.mkdirSync(OUT_DIR, { recursive: true });
 const entries = [];
 let total = 0;
-let failed = 0;
+const failures = [];
 
-for (const { url, thumb } of wanted) {
+for (const { url, thumb, resize, month } of wanted) {
+  const cap = resize ? MAX_SOURCE_BYTES : MAX_BYTES;
   const name = crypto.createHash('sha1').update(url).digest('hex').slice(0, 16);
   let buf = null;
   let lastError = '';
@@ -106,7 +115,7 @@ for (const { url, thumb } of wanted) {
   const onDisk = path.join(OUT_DIR, `${name}.jpg`);
   if (fs.existsSync(onDisk)) {
     const cached = fs.readFileSync(onDisk);
-    if (extensionOf(cached) && cached.length <= MAX_BYTES) buf = cached;
+    if (extensionOf(cached) && cached.length <= cap) buf = cached;
   }
   // SMK's IIP server regularly needs more than 30s for a cold thumbnail, so
   // give each cover two chances before calling it a failure.
@@ -120,13 +129,13 @@ for (const { url, thumb } of wanted) {
     }
   }
   if (!buf) {
-    failed++;
+    failures.push([month, url, lastError]);
     console.log(`  FAIL ${url.slice(0, 90)} — ${lastError}`);
     continue;
   }
   const ext = extensionOf(buf);
-  if (!ext) { failed++; console.log(`  FAIL ${url.slice(0, 90)} — not an image`); continue; }
-  if (buf.length > MAX_BYTES) { failed++; console.log(`  FAIL ${url.slice(0, 90)} — ${(buf.length / 1024) | 0} KB over cap`); continue; }
+  if (!ext) { failures.push([month, url, 'not an image']); console.log(`  FAIL ${url.slice(0, 90)} — not an image`); continue; }
+  if (buf.length > cap) { failures.push([month, url, 'over cap']); console.log(`  FAIL ${url.slice(0, 90)} — ${(buf.length / 1024) | 0} KB over cap`); continue; }
   const file = `covers/${name}${ext}`;
   total += buf.length;
   entries.push({ url, thumb, asset: file, bytes: buf.length });
@@ -134,11 +143,16 @@ for (const { url, thumb } of wanted) {
   process.stdout.write(`  ${String((buf.length / 1024).toFixed(0)).padStart(3)}K ${file}\n`);
 }
 
-console.log(`\n${entries.length} covers, ${(total / 1024).toFixed(0)} KB total, ${failed} failed`);
-if (failed) {
-  console.error('refusing to write an incomplete index');
+console.log(`\n${entries.length} covers, ${(total / 1024).toFixed(0)} KB total, ${failures.length} failed`);
+// A museum's CDN being down must not leave a whole build unwritten: the index
+// ships with every cover that answered, as long as no show is left bare.
+const covered = new Set(entries.map((e) => wanted.find((w) => w.url === e.url)?.month));
+const bare = collections.map((s) => s.month).filter((m) => !covered.has(m));
+if (bare.length) {
+  console.error(`refusing to write an index that leaves month(s) ${bare.join(', ')} without any cover`);
   process.exit(1);
 }
+if (failures.length) console.error(`warning: ${failures.length} cover(s) could not be fetched this run`);
 
 if (dryRun) {
   console.log('dry run — assets untouched');

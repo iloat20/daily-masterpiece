@@ -54,6 +54,9 @@ class DailyRepository( private val paintings: PaintingSource, private val poems:
     private val snapshotMutex = Mutex()
     @Volatile
     private var snapshot: Snapshot? = null
+
+    /** The seeded year changed under us; the next pick rebuilds from the database. */
+    fun invalidateCache() { snapshot = null }
     fun todayEpochDay(): Long = LocalDate.now(clock).toEpochDay()
     suspend fun hasData(): Boolean {
         seedReady.await()

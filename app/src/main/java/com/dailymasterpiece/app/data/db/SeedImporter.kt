@@ -2,6 +2,7 @@ package com.dailymasterpiece.app.data.db
 import android.content.Context
 import androidx.core.content.edit
 import androidx.room.withTransaction
+import com.dailymasterpiece.app.data.content.ContentStore
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.builtins.ListSerializer
@@ -16,7 +17,8 @@ object SeedImporter {
     private val importMutex = Mutex()
     @Volatile
     private var verified = false
-    suspend fun importIfNeeded(context: Context, db: AppDatabase) = importMutex.withLock {
+    /** A downloaded year wins over the bundled one; the digest decides whether to re-import. */
+    suspend fun importIfNeeded(context: Context, db: AppDatabase, store: ContentStore? = null) = importMutex.withLock {
         if (verified) return@withLock
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val stamp = installStamp(context)
@@ -27,8 +29,10 @@ object SeedImporter {
         ) {
             verified = true
             return@withLock }
-        val paintingText = context.assets.open("seed_paintings.json").bufferedReader().use { it.readText() }
-        val poemText = context.assets.open("seed_poems.json").bufferedReader().use { it.readText() }
+        val paintingText = store?.paintingsText()
+            ?: context.assets.open("seed_paintings.json").bufferedReader().use { it.readText() }
+        val poemText = store?.poemsText()
+            ?: context.assets.open("seed_poems.json").bufferedReader().use { it.readText() }
         val digest = digestOf(paintingText, poemText)
         if (stored == digest && expected > 0 && db.paintingDao().count() == expected && db.poemDao().count() == expected
         ) {
@@ -55,6 +59,9 @@ object SeedImporter {
         // both JSON files here doubled the start-up reads.)
         context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString()
     }.getOrElse { java.util.UUID.randomUUID().toString() }
+    /** Called after a content swap so the next import re-reads the digests. */
+    fun invalidate() { verified = false }
+
     fun importedDigest(context: Context): String? =
         runCatching {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_DIGEST, null)

@@ -11,11 +11,12 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The shipped exhibitions (scripts/build_thematic_collections.mjs) promise a
- * clear art-historical subject per month and no painting hung twice anywhere in
- * the year. The size of a room is up to the theme — from a single work to
- * eighty-eight — so the asset has to earn the claims that are still hard:
- * every show has a subject, a note, a credit, and at least one picture.
+ * The shipped exhibitions (scripts/build_seasonal_collections.mjs) promise a
+ * seasonal subject per month — snow in January, harvest in August, nativities
+ * in December — and no painting hung twice anywhere in the year. Each room
+ * hangs a fixed number of works spread across the centuries, so the asset has
+ * to earn the claims that are still hard: every show has a subject, a note, a
+ * credit, and at least one picture.
  */
 class CollectionDatasetTest {
 

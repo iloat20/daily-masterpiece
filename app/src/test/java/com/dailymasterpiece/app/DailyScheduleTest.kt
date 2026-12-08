@@ -10,8 +10,9 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Content variety is a property of the whole running order, not of a single
- * pick, so it is checked on the real 365-day dataset rather than on a fixture.
+ * The running order is the curated calendar shipped in the dataset. These checks
+ * pin the pacing contract the year builder must keep: no painter twice in a row,
+ * no wall for more than two days, and nothing dropped or duplicated.
  */
 class DailyScheduleTest {
 
@@ -52,6 +53,11 @@ class DailyScheduleTest {
     }
 
     @Test
+    fun theOrderIsTheCalendarItself() {
+        assertEquals(real.indices.toList(), DailySchedule.order(real))
+    }
+
+    @Test
     fun museumsAlternateInsteadOfArrivingInBlocks() {
         val order = DailySchedule.order(real)
         val museums = order.map { real[it].museum }
@@ -63,16 +69,13 @@ class DailyScheduleTest {
             maxStreak = maxOf(maxStreak, streak)
         }
         val counts = museums.groupingBy { it }.eachCount()
-        // No hall may arrive in a block: two days at most, and only where the
-        // numbers force it (the National Gallery holds 157 of 365 works).
+        // No hall may arrive in a block: two days at most. The calendar is laid
+        // out by hand, so same-hall neighbours are rare (6 in the current year);
+        // a twentieth of the year is the ceiling that would mean blocks are back.
         assertNoBlock(museums, maxStreak, counts)
-        // Repeats cannot be zero: 157 works from one hall interleaved with 208
-        // others still force some same-hall neighbours. Per-hall pacing keeps
-        // them rare (9 in the current dataset); a quarter of the year is the
-        // ceiling that would mean blocks are creeping back.
         assertTrue(
-            "same museum on consecutive days $runs times (ceiling ${real.size / 4})",
-            runs <= real.size / 4
+            "same museum on consecutive days $runs times (ceiling ${real.size / 20})",
+            runs <= real.size / 20
         )
     }
 

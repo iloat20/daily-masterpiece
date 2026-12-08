@@ -2200,5 +2200,563 @@
   "bytes": 256137,
   "width": 900,
   "height": 681
+ },
+ "https://api.nga.gov/iiif/e9e472f9-3319-4b9b-804e-0ed4dcb454d6/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 658,
+  "bytes": 197605
+ },
+ "https://api.nga.gov/iiif/1fc7eee8-516f-4a14-955c-e2f7e9e2f15a/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 592,
+  "bytes": 175789
+ },
+ "https://api.nga.gov/iiif/391cb2aa-b6d1-4417-979c-9e29337ce027/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 599,
+  "bytes": 177949
+ },
+ "https://api.nga.gov/iiif/7c01057f-aa27-40ce-b58f-e2150e6f7500/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 638,
+  "height": 800,
+  "bytes": 134560
+ },
+ "https://api.nga.gov/iiif/f60130f2-2549-4593-ac6e-fb8809b47c28/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 647,
+  "height": 800,
+  "bytes": 173104
+ },
+ "https://api.nga.gov/iiif/98459286-8b99-42e6-8f42-551a4f9562a2/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 465,
+  "height": 800,
+  "bytes": 87827
+ },
+ "https://api.nga.gov/iiif/27f9e698-03e7-4502-87dc-dfe5f3cf7619/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 656,
+  "height": 800,
+  "bytes": 175791
+ },
+ "https://api.nga.gov/iiif/34e5e933-22a6-4c4a-8e69-98c5011f97a6/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 599,
+  "bytes": 129000
+ },
+ "https://api.nga.gov/iiif/8863a7bc-4cc4-4bc1-a5ee-0ac7b92dad76/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 597,
+  "height": 800,
+  "bytes": 130923
+ },
+ "https://api.nga.gov/iiif/aa38c9a4-d6b1-4a05-b7ae-a27e8e649227/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 684,
+  "height": 800,
+  "bytes": 123112
+ },
+ "https://api.nga.gov/iiif/372bf2ab-d124-49e7-ae47-137182979e52/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 605,
+  "height": 800,
+  "bytes": 111797
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/df7398b563a3130f8e3fa5ad44d25aa6d0f60df8ba7dcef915356846b9209239/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 672,
+  "bytes": 97977
+ },
+ "https://api.nga.gov/iiif/2400455c-9b59-4464-94b0-874e0be2686b/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 663,
+  "height": 800,
+  "bytes": 124778
+ },
+ "https://api.nga.gov/iiif/9fc88734-2f9a-4da8-8d46-2b570b201223/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 639,
+  "height": 800,
+  "bytes": 227002
+ },
+ "https://images.collections.yale.edu/iiif/2/ycba:81837eb0-c488-4020-bdf0-bdee2e506319/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 635,
+  "height": 800,
+  "bytes": 43365
+ },
+ "https://api.nga.gov/iiif/0acda9d3-8c2f-4698-8af4-52ff72d7ccfb/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 652,
+  "height": 800,
+  "bytes": 140043
+ },
+ "https://api.nga.gov/iiif/5bfb4c45-feb8-4dbb-8b77-519c0560dcaf/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 580,
+  "height": 800,
+  "bytes": 205653
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/1ce61a8c202cd9961a50b89926117b8fe06b2b39d2ec55a64573c8935db11e56/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 689,
+  "height": 800,
+  "bytes": 76021
+ },
+ "https://api.nga.gov/iiif/8175e345-711c-463c-9192-9814abaac5b6/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 395,
+  "bytes": 71378
+ },
+ "https://api.nga.gov/iiif/f6d58869-3d3a-480d-bf1b-0eeddee012a3/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 565,
+  "height": 800,
+  "bytes": 153629
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/35f13309a6a6fecdb8c943e5b2d3056792549c6433326bd02f4df3cef30c5ff6/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 598,
+  "bytes": 92199
+ },
+ "https://api.nga.gov/iiif/0191f5a7-69f5-4e95-a9cf-11fa232f6db2/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 667,
+  "bytes": 253125
+ },
+ "https://api.nga.gov/iiif/54c8956b-f5b8-404b-b28a-ddbeb2c0e7ec/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 636,
+  "bytes": 134104
+ },
+ "https://api.nga.gov/iiif/ee8117fb-89ef-433d-9f70-eabbe601722a/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 622,
+  "height": 800,
+  "bytes": 103524
+ },
+ "https://api.nga.gov/iiif/5f0f2f71-1428-4fc7-a951-0fab4fe39ffd/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 516,
+  "bytes": 91787
+ },
+ "https://api.nga.gov/iiif/c1c74893-90dd-4f36-8201-36db7f2cf241/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 597,
+  "height": 800,
+  "bytes": 119786
+ },
+ "https://api.nga.gov/iiif/d921d62d-1f0e-441d-9fce-0a8f1d7b76b1/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 644,
+  "bytes": 147786
+ },
+ "https://api.nga.gov/iiif/6d47c316-c131-460f-9b1e-77f501bf0633/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 637,
+  "bytes": 220042
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/4f16185e7d558388485923ab9e64069c609b38f3529661f0ed70a5a4711fb53e/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 725,
+  "height": 800,
+  "bytes": 82005
+ },
+ "https://api.nga.gov/iiif/4f117b4f-4efe-4b2e-88e7-a01975003d95/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 530,
+  "bytes": 140725
+ },
+ "https://api.nga.gov/iiif/4196f97b-1edb-4fae-aa9f-882afe35978b/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 599,
+  "bytes": 179920
+ },
+ "https://api.nga.gov/iiif/e33d5263-724a-4c8e-b803-c5275c9ad3b6/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 492,
+  "bytes": 104281
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/827c7b2ae1f921cd95290de632c8ef81745f00aaf08e3bef3e1a7c4ef5fa0b9a/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 658,
+  "height": 800,
+  "bytes": 65543
+ },
+ "https://images.collections.yale.edu/iiif/2/ycba:d196de75-d56b-4f8a-ad5c-caaf745e33d0/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 666,
+  "bytes": 50636
+ },
+ "https://images.collections.yale.edu/iiif/2/ycba:81be42a3-83db-471f-938b-686153a17389/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 546,
+  "bytes": 70751
+ },
+ "https://images.collections.yale.edu/iiif/2/ycba:31760410-7fbb-4243-8e13-7e5d8516fbe3/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 596,
+  "bytes": 58358
+ },
+ "https://api.nga.gov/iiif/7582d319-a8e3-461e-9386-9bbf0d1deb48/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 572,
+  "height": 800,
+  "bytes": 164474
+ },
+ "https://api.nga.gov/iiif/7372b15a-3830-43bf-8c41-4836619312b7/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 600,
+  "bytes": 168313
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/7856a3eeb7cb172e66460c15298844d20ffe1772e13dacd4bad1acd5a0fc6f9f/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 746,
+  "bytes": 124961
+ },
+ "https://images.collections.yale.edu/iiif/2/ycba:76324c8c-635d-430a-b3db-c5da6b510151/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 599,
+  "bytes": 47735
+ },
+ "https://api.nga.gov/iiif/5da94e60-29fc-493c-a3b9-21b2a7923cb4/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 732,
+  "height": 800,
+  "bytes": 133991
+ },
+ "https://api.nga.gov/iiif/15ed69f9-a0e8-4582-a7e2-2423baf66686/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 620,
+  "height": 800,
+  "bytes": 119264
+ },
+ "https://api.nga.gov/iiif/4c91e476-adc9-4dbd-be17-0d81069af41b/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 602,
+  "bytes": 109511
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/94aeb225ad64377cb816acc0980af7c97a5df8a59019235f289e36ffa8a1ae86/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 663,
+  "height": 800,
+  "bytes": 108141
+ },
+ "https://api.nga.gov/iiif/ab4c9497-a07d-4ea1-ae85-f0bd984ae36d/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 662,
+  "height": 800,
+  "bytes": 151928
+ },
+ "https://api.nga.gov/iiif/1d18373f-5ced-4d68-bbc5-c50097ca4644/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 663,
+  "bytes": 168363
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/7a805a663983d150aba83b0fc5dfed53e44b1406219a450f1526e6befe34baa4/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 510,
+  "bytes": 91639
+ },
+ "https://api.nga.gov/iiif/406b5d56-d196-4bb0-b2e0-5a2f6fd52d0a/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 504,
+  "bytes": 102964
+ },
+ "https://api.nga.gov/iiif/b9b6782a-cbf0-4e36-84da-98af87891775/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 524,
+  "height": 800,
+  "bytes": 174557
+ },
+ "https://api.nga.gov/iiif/73069488-cbc0-412b-a9fd-8094e24e2915/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 651,
+  "bytes": 170593
+ },
+ "https://api.nga.gov/iiif/132e789c-27da-4f54-a68d-3e2b691a9448/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 530,
+  "bytes": 96211
+ },
+ "https://api.nga.gov/iiif/5314b9a2-96a3-4ef8-bb58-7fbb27d71232/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 561,
+  "bytes": 112763
+ },
+ "https://api.nga.gov/iiif/b0aa3afc-ad2c-46e3-8cc4-fe4b2d6e644e/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 543,
+  "bytes": 120819
+ },
+ "https://api.nga.gov/iiif/e96bebf4-3700-4f94-9903-8cfc4f195719/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 661,
+  "height": 800,
+  "bytes": 184738
+ },
+ "https://api.nga.gov/iiif/1804fdc0-8b6a-44ab-8db5-ab29d8cfa1b0/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 572,
+  "bytes": 110369
+ },
+ "https://api.nga.gov/iiif/51d16240-71d8-4332-8d8e-b5f1b211a06a/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 633,
+  "height": 800,
+  "bytes": 163121
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/d73c13a8daae3717431dcb8abe86e9c3ce395bc86e3cb1de4d3a80ce4cbba6ef/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 716,
+  "height": 800,
+  "bytes": 73004
+ },
+ "https://images.collections.yale.edu/iiif/2/ycba:5db09939-2249-4ba1-a80f-6c2799ac31ce/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 526,
+  "bytes": 41609
+ },
+ "https://api.nga.gov/iiif/4dc1a054-675f-4efa-bfcc-60d51bc3465d/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 796,
+  "height": 800,
+  "bytes": 190879
+ },
+ "https://api.nga.gov/iiif/329c02b8-9b4b-488b-b62e-f0a5f29635f3/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 639,
+  "height": 800,
+  "bytes": 133634
+ },
+ "https://api.nga.gov/iiif/337092d8-1346-4470-a92a-43ef385cf982/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 528,
+  "bytes": 125606
+ },
+ "https://api.nga.gov/iiif/823405e0-599f-4fd8-ae71-4d901edc36b0/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 603,
+  "bytes": 158215
+ },
+ "https://api.nga.gov/iiif/bb8d8019-7d4b-4b27-8098-436ff7b1d3f6/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 565,
+  "bytes": 157840
+ },
+ "https://api.nga.gov/iiif/e5c0853d-e3ac-49c2-884e-c0ac3b0af597/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 564,
+  "bytes": 90225
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/3aa3750b831e4661ae5b723424f9757423cfa541cae07887b66b798527252b02/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 697,
+  "bytes": 114414
+ },
+ "https://api.nga.gov/iiif/77ce7a38-bde7-476e-8ae9-e17f4d254355/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 656,
+  "height": 800,
+  "bytes": 134386
+ },
+ "https://api.nga.gov/iiif/2fea780a-c6e3-4953-ba5e-3754defaa429/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 623,
+  "bytes": 86383
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/c433069ca0a747750569c9adbe2e803154b707bc0143401c2503f9c43ab7862a/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 567,
+  "bytes": 73322
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/82816972834cbc58eed9febb6b33d28175ae8f5c6f57d54bd6eb2f2be109ed1e/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 443,
+  "height": 800,
+  "bytes": 48013
+ },
+ "https://api.nga.gov/iiif/6ef2731f-05c7-422c-be03-c49b37112e66/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 538,
+  "height": 800,
+  "bytes": 109061
+ },
+ "https://images.collections.yale.edu/iiif/2/ycba:6e961789-58ac-49de-a51e-5c7f268c7f5f/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 590,
+  "bytes": 83476
+ },
+ "https://api.nga.gov/iiif/56561c9f-5aad-45e5-9381-651ee5f350f1/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 478,
+  "height": 800,
+  "bytes": 74707
+ },
+ "https://api.nga.gov/iiif/aff699f3-2ce5-4b10-b58d-0736f1ae3760/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 465,
+  "bytes": 84320
+ },
+ "https://nationalmuseumse.iiifhosting.com/iiif/f7717f26724b6e5bd0f07686191a8a1c931e8c170973b3846128a1970c68787/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 598,
+  "bytes": 114471
+ },
+ "https://images.collections.yale.edu/iiif/2/ycba:be6bc54a-e5ad-4cee-8301-0139a589dc12/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 574,
+  "height": 800,
+  "bytes": 62667
+ },
+ "https://images.collections.yale.edu/iiif/2/ycba:1b5a3185-cdac-4406-9c75-3116a09af7de/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 636,
+  "bytes": 59923
+ },
+ "https://images.collections.yale.edu/iiif/2/ycba:5c758a3b-fd32-4b78-9c54-2586ade51dfb/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 485,
+  "height": 800,
+  "bytes": 42794
+ },
+ "https://api.nga.gov/iiif/abac5ab8-6568-474c-ae3e-b3efc68c05d2/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 638,
+  "bytes": 116842
+ },
+ "https://api.nga.gov/iiif/d8d0df0b-2006-41f0-b111-b3981ac66be5/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 651,
+  "bytes": 101160
+ },
+ "https://api.nga.gov/iiif/1b266771-5762-4ce0-8968-688cae2ba81e/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 543,
+  "height": 800,
+  "bytes": 229655
+ },
+ "https://api.nga.gov/iiif/e66c8f60-ee91-46eb-9f70-a87ea34b76d4/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 446,
+  "bytes": 135740
+ },
+ "https://api.nga.gov/iiif/2b5b08d7-4766-4cb4-a6f6-ee700bca403a/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 639,
+  "height": 800,
+  "bytes": 126173
+ },
+ "https://api.nga.gov/iiif/5e05c5ff-2c26-433f-bff3-efb08b20e273/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 633,
+  "height": 800,
+  "bytes": 163166
+ },
+ "https://api.nga.gov/iiif/d33bbc5c-8152-4af1-9778-c3fc63020877/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 611,
+  "height": 800,
+  "bytes": 128190
+ },
+ "https://api.nga.gov/iiif/0aa7a4e2-0231-4bb2-9f8a-90e754c58807/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 649,
+  "height": 800,
+  "bytes": 122906
+ },
+ "https://images.collections.yale.edu/iiif/2/ycba:6cbafe5f-ed68-4612-a853-641705a7d42d/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 637,
+  "bytes": 55110
+ },
+ "https://api.nga.gov/iiif/f3f169ed-f227-47a7-b90d-3edc68f36a7e/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 590,
+  "height": 800,
+  "bytes": 130619
+ },
+ "https://api.nga.gov/iiif/45a4dd03-e781-4f96-8a29-2efb9f075acd/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 637,
+  "bytes": 128212
+ },
+ "https://api.nga.gov/iiif/b648ebba-7bc6-45ab-a41d-7fd20b0918ea/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 582,
+  "height": 800,
+  "bytes": 115564
+ },
+ "https://api.nga.gov/iiif/35db881d-fdfe-416d-bb2c-68907ec39b34/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 616,
+  "height": 800,
+  "bytes": 153264
+ },
+ "https://api.nga.gov/iiif/a747d251-bb1f-404b-a167-26bd03611006/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 639,
+  "bytes": 123157
+ },
+ "https://images.collections.yale.edu/iiif/2/ycba:bf53ae57-4e8f-4e47-8876-923a97eb0d18/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 587,
+  "bytes": 52464
+ },
+ "https://openaccess-cdn.clevelandart.org/1985.317/1985.317_web.jpg": {
+  "ok": true,
+  "width": 900,
+  "height": 600,
+  "bytes": 213763
  }
 }
