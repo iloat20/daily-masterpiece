@@ -50,7 +50,7 @@ private class SystemDefaultClock : Clock() {
 class DailyRepository( private val paintings: PaintingSource, private val poems: PoemSource, private val history: HistorySource, private val seedReady: Deferred<Unit>, private val clock: Clock = SystemDefaultClock(),
     private val computeDispatcher: CoroutineDispatcher = Dispatchers.Default
 ) {
-    private data class Snapshot(val paintings: List<Painting>, val order: List<Int>)
+    private data class Snapshot(val paintings: List<Painting>, val year: Int, val order: List<Int>)
     private val snapshotMutex = Mutex()
     @Volatile
     private var snapshot: Snapshot? = null
@@ -61,20 +61,27 @@ class DailyRepository( private val paintings: PaintingSource, private val poems:
     suspend fun hasData(): Boolean {
         seedReady.await()
         return snapshot() != null }
-    private suspend fun snapshot(): Snapshot? = withContext(computeDispatcher) {
+    private suspend fun snapshot(): Snapshot? = withContext(computeDispatcher) { snapshotFor(LocalDate.now(clock).year) }
+
+    /** Each calendar year hangs the year its own way; the base year keeps the printed order. */
+    private suspend fun snapshotFor(year: Int): Snapshot? = withContext(computeDispatcher) {
         snapshotMutex.withLock {
-            snapshot ?: run {
+            snapshot?.takeIf { it.year == year } ?: run {
                 val all = paintings.all()
                 if (all.isEmpty()) {
                     null
                 } else {
-                    Snapshot(all, DailySchedule.order(all)).also { snapshot = it } } } } }
+                    Snapshot(all, year, DailySchedule.order(all, year)).also { snapshot = it } } } } }
     suspend fun pickFor(epochDay: Long): DailyPick = picks(listOf(epochDay)).single()
     suspend fun picks(epochDays: List<Long>): List<DailyPick> = withContext(computeDispatcher) {
         seedReady.await()
-        val s = checkNotNull(snapshot()) { "seed data is empty; cannot pick a daily painting" }
-        val n = s.order.size
-        val paintings = epochDays.map { day -> s.paintings[s.order[DailySelector.paintingIndex(day, n)]] }
+        val base = checkNotNull(snapshot()) { "seed data is empty; cannot pick a daily painting" }
+        val n = base.order.size
+        val ordersByYear = mutableMapOf(base.year to base.order)
+        val paintings = epochDays.map { day ->
+            val year = LocalDate.ofEpochDay(day).year
+            val order = ordersByYear.getOrPut(year) { DailySchedule.order(base.paintings, year) }
+            base.paintings[order[DailySelector.paintingIndex(day, n)]] }
         val poemsById = poems.byIndexes(paintings.map { it.id }.distinct())
         epochDays.mapIndexed { index, epochDay ->
             val painting = paintings[index]

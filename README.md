@@ -4,13 +4,13 @@
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.20.0 (versionCode 50)
+- 包名 `com.dailymasterpiece.app` · 版本 2.21.0 (versionCode 51)
 - minSdk 26 / targetSdk 37 / compileSdk 37.2 · Kotlin 2.5.0-RC2（AGP 9.6 alpha07 内建 Kotlin）+ Jetpack Compose
 
 ## 下载
 
-- 当前版本 APK：[DailyMasterpiece-v2.20.0-arm64.apk](releases/DailyMasterpiece-v2.20.0-arm64.apk)（arm64-v8a，Android 8.0+）
-- SHA-256：`e50efe4ff41992b3e9cf257708d2fe49248789a5f01d942c7085b7796ff9f440`
+- 当前版本 APK：[DailyMasterpiece-v2.21.0-arm64.apk](releases/DailyMasterpiece-v2.21.0-arm64.apk)（arm64-v8a，Android 8.0+）
+- SHA-256：`59bdf6c4cb8c6a777e21bd126e029ba516090289cb3f0a3b7aef8d464365f0af`
 - 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.20.0-arm64.apk`。
 
 ## 功能
@@ -174,7 +174,7 @@ https://collectionapi.metmuseum.org/api/collection/v1/iiif/{objectID}/main-image
 ### 自动更新：每月一号推一次，不用重新发版
 
 - `scripts/publish_content.mjs` 把随包的每日数据与十二个展厅打成三份 JSON（`paintings.json` / `poems.json` / `exhibitions.json`）外加一份 `manifest.json`：版本号是发布时间戳，每份都带 SHA-256 与字节数。默认发布当年，`--year=2027` 可提前一年；策展数据一改，下个月的推送就带新内容。
-- 日期与画作的对应关系不随机重排：每一幅画与那句诗、那段赏析是配套策展的（赏析里会点出画名），平移会拆散它们，也会让「冬至的库因吉」落到夏天。所以一个策展年份会逐年复用，自动更新负责把它送到设备；真正换一批新画要重跑策展脚本，不是排班能替代的。展厅同理：顺序与月份固定，`forCalendarMonth` 按当月取展。
+- 2026 是手工排定的底版，2027 起由 App 自己重挂（`domain/Rehang.kt`）：在同一季候内换位（12–2 月、3–5 月、6–8 月、9–11 月四段），所以雪景不会落到七月、夏河不会进将临期；诗句按画 id 绑定，换位后仍与画同行。五枚固定日不动——立冬 11/7、大雪 12/7、冬至 12/21、平安夜 12/24、跨年 12/31 各留原本写给它的那幅；重挂还会避开「同一位画家连着两天」，用的是同一套节奏。全程离线、无随机漂移：同一年在任何设备上都挂成同一种样子，跨年才换。展厅同理：顺序与月份固定，`forCalendarMonth` 按当月取展。
 - 分发走两个仓库：策展仓库（私有，包含源码与脚本）里的 `content` 分支留档，公开的 `daily-masterpiece-content` 只放这四份 JSON。App 默认按顺序试 `fastly.jsdelivr.net` → `gcore.jsdelivr.net` → `raw.githubusercontent.com` 三个镜像，谁来应答就由谁来发那三份文件（manifest 里只写文件名，不写死主机）——国内直连 raw.githubusercontent 会被重置，jsDelivr 可读，所以镜像顺序是有讲究的。
 - `.github/workflows/content.yml` 每月 1 日 10:23（北京时间）跑一次，重建这一年并强推到策展仓库的 `content` 分支；仓库设置里加上 `CONTENT_REPO_TOKEN`（对公开内容仓库有写权限的 token）就会同时镜像过去，没加则跳过镜像、不影响本地数据。换内容后想立刻刷新 CDN，请求一次 `https://purge.jsdelivr.net/gh/iloat20/daily-masterpiece-content@content/manifest.json` 即可。
 - App 端 `ContentUpdater` 在启动时与每周（WorkManager，需联网）检查 manifest：只有版本更高才下载，逐份校验 SHA-256、字节数与结构（365 天、12 展、每展 ≥8 件、标题含主题），任何一步失败都保持旧内容；写入用临时文件改名，装好后重导 Room、清空搜索与展厅缓存，界面下一次读取就是新一年。
