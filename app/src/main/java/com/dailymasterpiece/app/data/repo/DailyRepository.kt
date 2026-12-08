@@ -7,6 +7,7 @@ import com.dailymasterpiece.app.data.db.Poem
 import com.dailymasterpiece.app.data.db.PoemDao
 import com.dailymasterpiece.app.domain.DailySchedule
 import com.dailymasterpiece.app.domain.DailySelector
+import com.dailymasterpiece.app.domain.EditionIds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -50,38 +51,52 @@ private class SystemDefaultClock : Clock() {
 class DailyRepository( private val paintings: PaintingSource, private val poems: PoemSource, private val history: HistorySource, private val seedReady: Deferred<Unit>, private val clock: Clock = SystemDefaultClock(),
     private val computeDispatcher: CoroutineDispatcher = Dispatchers.Default
 ) {
-    private data class Snapshot(val paintings: List<Painting>, val year: Int, val order: List<Int>)
-    private val snapshotMutex = Mutex()
+    /** 一年一池。缺某年时退回最近的一年，跨年那一刻也有画可看。 */
+    private data class Cache(val pools: Map<Int, List<Painting>>, val years: List<Int>) {
+        fun poolYear(requested: Int): Int = when {
+            pools.containsKey(requested) -> requested
+            years.any { it <= requested } -> years.last { it <= requested }
+            else -> years.first()
+        }
+    }
+    private val cacheMutex = Mutex()
+    private val orderMutex = Mutex()
     @Volatile
-    private var snapshot: Snapshot? = null
+    private var cache: Cache? = null
+    private val orders = mutableMapOf<Int, List<Int>>()
 
-    /** The seeded year changed under us; the next pick rebuilds from the database. */
-    fun invalidateCache() { snapshot = null }
+    /** The seeded years changed under us; the next pick rebuilds from the database. */
+    fun invalidateCache() {
+        cache = null
+        orders.clear()
+    }
     fun todayEpochDay(): Long = LocalDate.now(clock).toEpochDay()
     suspend fun hasData(): Boolean {
         seedReady.await()
-        return snapshot() != null }
-    private suspend fun snapshot(): Snapshot? = withContext(computeDispatcher) { snapshotFor(LocalDate.now(clock).year) }
-
-    /** Each calendar year hangs the year its own way; the base year keeps the printed order. */
-    private suspend fun snapshotFor(year: Int): Snapshot? = withContext(computeDispatcher) {
-        snapshotMutex.withLock {
-            snapshot?.takeIf { it.year == year } ?: run {
+        return cache() != null }
+    /** Pools keyed by the year in the id, built once per database generation. */
+    private suspend fun cache(): Cache? = withContext(computeDispatcher) {
+        cacheMutex.withLock {
+            cache ?: run {
                 val all = paintings.all()
-                if (all.isEmpty()) {
-                    null
-                } else {
-                    Snapshot(all, year, DailySchedule.order(all, year)).also { snapshot = it } } } } }
+                if (all.isEmpty()) null
+                else Cache(
+                    all.groupBy { EditionIds.yearOf(it.id) },
+                    all.map { EditionIds.yearOf(it.id) }.distinct().sorted()
+                ).also { cache = it } } } }
+    /** Each calendar year hangs its own pool its own way; the base year keeps the printed order. */
+    private suspend fun orderFor(poolYear: Int, pool: List<Painting>): List<Int> = orderMutex.withLock {
+        orders.getOrPut(poolYear) { DailySchedule.order(pool, poolYear) }
+    }
     suspend fun pickFor(epochDay: Long): DailyPick = picks(listOf(epochDay)).single()
     suspend fun picks(epochDays: List<Long>): List<DailyPick> = withContext(computeDispatcher) {
         seedReady.await()
-        val base = checkNotNull(snapshot()) { "seed data is empty; cannot pick a daily painting" }
-        val n = base.order.size
-        val ordersByYear = mutableMapOf(base.year to base.order)
+        val base = checkNotNull(cache()) { "seed data is empty; cannot pick a daily painting" }
         val paintings = epochDays.map { day ->
-            val year = LocalDate.ofEpochDay(day).year
-            val order = ordersByYear.getOrPut(year) { DailySchedule.order(base.paintings, year) }
-            base.paintings[order[DailySelector.paintingIndex(day, n)]] }
+            val year = base.poolYear(EditionIds.yearOfDay(day))
+            val pool = base.pools.getValue(year)
+            val order = orderFor(year, pool)
+            pool[order[DailySelector.paintingIndex(day, pool.size)]] }
         val poemsById = poems.byIndexes(paintings.map { it.id }.distinct())
         epochDays.mapIndexed { index, epochDay ->
             val painting = paintings[index]
@@ -89,6 +104,6 @@ class DailyRepository( private val paintings: PaintingSource, private val poems:
             DailyPick(epochDay, DailySelector.issueLabel(epochDay), painting, poem) } }
     suspend fun allImageUrls(): List<String> = withContext(computeDispatcher) {
         seedReady.await()
-        snapshot()?.paintings?.map { it.commonsUrl }?.distinct().orEmpty() }
+        cache()?.pools?.values?.flatMap { pool -> pool.map { it.commonsUrl } }?.distinct().orEmpty() }
     suspend fun markViewed(epochDay: Long, paintingId: Int) = history.upsert(DailyHistory(epochDay, paintingId, clock.millis()))
     suspend fun history(): List<DailyHistory> = history.all() }
