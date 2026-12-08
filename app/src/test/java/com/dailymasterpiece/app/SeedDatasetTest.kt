@@ -1,5 +1,6 @@
 package com.dailymasterpiece.app
 
+import com.dailymasterpiece.app.domain.EditionIds
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -22,11 +23,12 @@ class SeedDatasetTest {
         assertEquals(365, p.size)
         assertEquals(365, q.size)
         p.forEachIndexed { i, e ->
-            assertEquals(i, e.jsonObject["id"]!!.jsonPrimitive.content.toInt())
+            assertEquals(EditionIds.id(2026, i), e.jsonObject["id"]!!.jsonPrimitive.content.toInt())
         }
         q.forEachIndexed { i, e ->
-            assertEquals(i, e.jsonObject["id"]!!.jsonPrimitive.content.toInt())
-            assertEquals(i, e.jsonObject["pairIndex"]!!.jsonPrimitive.content.toInt())
+            val id = EditionIds.id(2026, i)
+            assertEquals(id, e.jsonObject["id"]!!.jsonPrimitive.content.toInt())
+            assertEquals(id, e.jsonObject["pairIndex"]!!.jsonPrimitive.content.toInt())
         }
     }
 

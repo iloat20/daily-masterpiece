@@ -15,6 +15,8 @@ interface PaintingDao {
     suspend fun byIds(ids: List<Int>): List<Painting>
     @Query("SELECT COUNT(*) FROM paintings")
     suspend fun count(): Int
+    @Query("SELECT COUNT(*) FROM paintings WHERE id BETWEEN :from AND :to")
+    suspend fun countInYear(from: Int, to: Int): Int
     @Query("DELETE FROM paintings")
     suspend fun deleteAll()
     @Insert(onConflict = OnConflictStrategy.REPLACE)
