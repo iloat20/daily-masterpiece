@@ -83,7 +83,12 @@ const exhibitions = JSON.parse(fs.readFileSync(path.join(assets, 'collections.js
 const rooms = exhibitions.map((room, index) => ({ ...room, month: index + 1 }));
 const exhibitionPart = write('exhibitions.json', JSON.stringify(rooms));
 
-// Older clients read the root trio; keep it pointing at 2026, the bundled year.
+// Older clients read the root trio and still keep 0..364 in their database; keep
+// that shape so their favourites survive. New clients read editions/ and never
+// touch this copy.
+const legacyRows = (text, isPoem) => JSON.stringify(
+  JSON.parse(text).map((row, slot) => (isPoem ? { ...row, id: slot, pairIndex: slot } : { ...row, id: slot }))
+);
 const floor = 2026;
 const floorDir = path.join(outDir, 'editions', String(floor));
 const floorPaintings = floor === year
@@ -96,8 +101,8 @@ const floorPoems = floor === year
   : fs.existsSync(path.join(floorDir, 'poems.json'))
     ? fs.readFileSync(path.join(floorDir, 'poems.json'), 'utf8')
     : fs.readFileSync(path.join(assets, 'seed_poems.json'), 'utf8');
-const legacyPaintings = write('paintings.json', floorPaintings);
-const legacyPoems = write('poems.json', floorPoems);
+const legacyPaintings = write('paintings.json', legacyRows(floorPaintings, false));
+const legacyPoems = write('poems.json', legacyRows(floorPoems, true));
 
 const editions = fs.readdirSync(path.join(outDir, 'editions'), { withFileTypes: true })
   .filter((d) => d.isDirectory() && /^\d{4}$/.test(d.name))
@@ -124,20 +129,22 @@ const editions = fs.readdirSync(path.join(outDir, 'editions'), { withFileTypes: 
   });
 
 if (selfCheck) {
-  // 相邻年份不能是同一批画：这是「每年不一样」的可验证口径。
   const byYear = new Map();
   for (const e of editions) {
     const rows = JSON.parse(fs.readFileSync(path.join(outDir, 'editions', String(e.year), 'paintings.json'), 'utf8'));
     byYear.set(e.year, new Set(rows.map((r) => `${r.artist}|${r.title}`)));
   }
+  // 相邻两年（year-1、year-2）都不能是同一批画：这是「每年不一样」的可验证口径。
   for (const e of editions) {
-    const prev = byYear.get(e.year - 1);
-    if (!prev) continue;
     const now = byYear.get(e.year);
-    const overlap = [...now].filter((k) => prev.has(k));
-    if (overlap.length) throw new Error(`${e.year} repeats ${overlap.length} work(s) from ${e.year - 1}: ${overlap.slice(0, 3).join('; ')}`);
+    for (const back of [1, 2]) {
+      const prev = byYear.get(e.year - back);
+      if (!prev) continue;
+      const overlap = [...now].filter((k) => prev.has(k));
+      if (overlap.length) throw new Error(`${e.year} repeats ${overlap.length} work(s) from ${e.year - back}: ${overlap.slice(0, 3).join('; ')}`);
+    }
   }
-  console.log(`self-check: ${editions.length} edition(s), ${SLOTS} days each, no year repeats its predecessor`);
+  console.log(`self-check: ${editions.length} edition(s), ${SLOTS} days each, no repeats within two years`);
 }
 
 const version = Date.now();

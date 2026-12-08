@@ -56,6 +56,8 @@ class ContentUpdater(
                 store.installEdition(edition, paintings, poems)
                 installed++
             }
+            // 所有年份都落盘后才认这份清单，半途失败下次还会重试。
+            store.markManifestVersion(manifest.version)
             Log.i(TAG, "content ${manifest.version}: $installed edition(s) installed")
             installed > 0
         }.onFailure { Log.w(TAG, "content check failed: ${it.message}") }.getOrDefault(false)

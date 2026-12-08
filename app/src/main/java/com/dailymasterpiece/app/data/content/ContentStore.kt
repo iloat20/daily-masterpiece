@@ -44,16 +44,19 @@ class ContentStore(context: Context) {
             putLong(versionKey(edition.year), edition.version)
         }
     }
-    /** 特展与开关是全局的，不分年份；跟着整份清单的版本走。 */
+    /** 特展与开关是全局的，不分年份；清单版本等所有年份装完再记。 */
     fun installExhibitions(manifest: ContentManifest, exhibitions: ByteArray) {
         dir.mkdirs()
         write(File(dir, "exhibitions.json"), exhibitions)
         prefs.edit {
-            putLong(KEY_VERSION, manifest.version)
-            // 开关跟内容一起装，旧开关不会活过下一次内容更新。
             putString(KEY_FLAGS, flagJson.encodeToString(flagMap, manifest.flags))
         }
     }
+    /**
+     * 只有当年份都落盘后才抬高清单版本。否则一次下载失败会被记成「已是最新」，
+     * 新的一年要等到下一份清单才可能到达。
+     */
+    fun markManifestVersion(version: Long) = prefs.edit { putLong(KEY_VERSION, version) }
     /** 旧三件套路径：把它当作 2026 那一版的一次安装，仍供老内容仓库使用。 */
     fun install(manifest: ContentManifest, paintings: ByteArray, poems: ByteArray, exhibitions: ByteArray) {
         if (manifest.version <= installedVersion()) return
@@ -63,6 +66,7 @@ class ContentStore(context: Context) {
             poems
         )
         installExhibitions(manifest, exhibitions)
+        markManifestVersion(manifest.version)
     }
     /** 最近一次安装的远端开关；没有内容或清单没写时为空表。 */
     fun flags(): Map<String, String> {
@@ -70,12 +74,13 @@ class ContentStore(context: Context) {
         return runCatching { flagJson.decodeFromString(flagMap, raw) }.getOrDefault(emptyMap())
     }
     fun clear() {
+        val years = installedYears()
         dir.deleteRecursively()
         prefs.edit {
             remove(KEY_VERSION)
             remove(KEY_FLAGS)
             remove(KEY_YEARS)
-            installedYears().forEach { remove(versionKey(it)) }
+            years.forEach { remove(versionKey(it)) }
         }
     }
     private fun editionFile(year: Int, name: String) = File(dir, "editions/$year/$name")
