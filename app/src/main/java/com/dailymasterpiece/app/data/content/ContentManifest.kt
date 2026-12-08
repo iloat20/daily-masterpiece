@@ -1,5 +1,6 @@
 package com.dailymasterpiece.app.data.content
 import kotlinx.serialization.Serializable
+import com.dailymasterpiece.app.domain.EditionIds
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -27,6 +28,17 @@ data class ContentPart(
      */
     val path: String = ""
 ) { val fileName: String get() = path.ifBlank { url.substringAfterLast('/') } }
+/**
+ * One year's daily bundle. The year is explicit rather than inferred from the
+ * URL so a renamed folder cannot silently re-label a year's paintings.
+ */
+@Serializable
+data class ContentEdition(
+    val year: Int,
+    val version: Long,
+    val paintings: ContentPart,
+    val poems: ContentPart
+)
 @Serializable
 data class ContentManifest(
     val version: Long,
@@ -34,6 +46,10 @@ data class ContentManifest(
     val paintings: ContentPart,
     val poems: ContentPart,
     val exhibitions: ContentPart,
+    /**
+     * 每年一册。缺省为空时仍按旧的三件套走，让老客户端与老内容仓库继续可用。
+     */
+    val editions: List<ContentEdition> = emptyList(),
     /**
      * 远端灰度开关：发布方改一个键就能关掉某条行为，不必等发版。
      * 只认文档里列过的键（见 [ContentFlags]），未知键忽略。
@@ -54,7 +70,13 @@ object ContentRules {
     }.getOrNull()
     private fun ContentManifest.isSane(): Boolean =
         version in VERSION_FLOOR..99_999_999_999_999L &&
-            listOf(paintings, poems, exhibitions).all { it.isSane() }
+            listOf(paintings, poems, exhibitions).all { it.isSane() } &&
+            editions.map { it.year }.distinct().size == editions.size &&
+            editions.all { it.isSane() }
+    private fun ContentEdition.isSane(): Boolean =
+        year >= EditionIds.BASE_YEAR &&
+            version in VERSION_FLOOR..99_999_999_999_999L &&
+            paintings.isSane() && poems.isSane()
     private fun ContentPart.isSane(): Boolean =
         sha256.length == 64 && sha256.all { it.isDigit() || it in 'a'..'f' } &&
             (url.startsWith("https://") || path.isNotBlank())
