@@ -1,7 +1,7 @@
 {
   "versionName": "2.25.0",
   "versionCode": 55,
-  "commit": "87008f553ffce4086d455192d87f220a2c528ce4",
+  "commit": "d5b4c2a29de6c66dd460aca29b620af286658411",
   "dirty": false,
   "apk": {
     "name": "app-arm64-v8a-release.apk",
