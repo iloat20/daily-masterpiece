@@ -46,6 +46,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.dailymasterpiece.app.data.img.CommonsImage
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 @Composable
@@ -95,6 +96,7 @@ private fun ZoomableArtwork(
     var sharpWanted by remember(url) { mutableStateOf(false) }
     var sharpLoaded by remember(url) { mutableStateOf(false) }
     var sharpFailed by remember(url) { mutableStateOf(false) }
+    var showThumb by remember(url) { mutableStateOf(false) }
     var loading by remember(url) { mutableStateOf(true) }
     var failed by remember(url) { mutableStateOf(false) }
     val currentOnTap by rememberUpdatedState(onTap)
@@ -117,6 +119,18 @@ private fun ZoomableArtwork(
             .memoryCachePolicy(CachePolicy.DISABLED).crossfade(220)
             .build() }
     val sharpAlpha by animateFloatAsState( targetValue = if (sharpLoaded) 1f else 0f, animationSpec = tween(220), label = "sharp" )
+    // 慢网先铺一张 320px 小图，底图落位后淡入盖住；快速命中缓存时 220ms 内就结束，
+    // 这张小图根本不会发起请求，不会给每次打开详情都添一次多余下载。
+    LaunchedEffect(url, loading, failed) {
+        if (!loading || failed) {
+            showThumb = false
+            return@LaunchedEffect }
+        delay(THUMB_DELAY_MS)
+        if (loading && !failed) showThumb = true }
+    val thumbRequest = remember(url) {
+        ImageRequest.Builder(context).data(CommonsImage.sizedUrl(url, THUMB_WIDTH)).size(THUMB_WIDTH)
+            .crossfade(120)
+            .build() }
     val minScale = if (nativeSize) nativeScale else ZoomMath.MIN_SCALE
     val maxScale = if (nativeSize) maxOf(MAX_SCALE, nativeScale) else MAX_SCALE
     // Native mode starts at 1 image pixel = 1 screen pixel. The base bitmap is
@@ -202,6 +216,9 @@ private fun ZoomableArtwork(
                 translationX = offset.x
                 translationY = offset.y }
         ) {
+            if (showThumb) {
+                AsyncImage( model = thumbRequest, contentDescription = null, contentScale = ContentScale.Fit,
+                    filterQuality = FilterQuality.Low, modifier = Modifier.matchParentSize() ) }
             AsyncImage( model = baseRequest, contentDescription = contentDescription, contentScale = ContentScale.Fit, filterQuality = FilterQuality.Medium, modifier = Modifier.matchParentSize(),
                 onLoading = { loading = true; failed = false },
                 onSuccess = {
@@ -243,3 +260,5 @@ private fun ZoomableArtwork(
 private const val MAX_SCALE = 4f
 private const val SHARP_AT = 1.5f
 private const val NATIVE_WIDTH = 2048
+private const val THUMB_WIDTH = 320
+private const val THUMB_DELAY_MS = 220L

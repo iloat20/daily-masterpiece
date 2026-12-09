@@ -165,6 +165,7 @@ app/src/main/java/com/dailymasterpiece/app/domain/Rehang.kt:object:Rehang
 app/src/main/java/com/dailymasterpiece/app/notify/DailyNotifier.kt:object:DailyNotifier
 app/src/main/java/com/dailymasterpiece/app/notify/DailyPushReceiver.kt:class:DailyPushReceiver
 app/src/main/java/com/dailymasterpiece/app/notify/NotificationWorker.kt:class:NotificationWorker
+app/src/main/java/com/dailymasterpiece/app/prewarm/DailyPrewarm.kt:class:DailyPrewarmWorker
 app/src/main/java/com/dailymasterpiece/app/ui/common/ArtworkScale.kt:fun:artworkContentScale
 app/src/main/java/com/dailymasterpiece/app/ui/common/CachedArtworkImage.kt:fun:CachedArtworkImage
 app/src/main/java/com/dailymasterpiece/app/ui/common/Components.kt:fun:DownloadButton

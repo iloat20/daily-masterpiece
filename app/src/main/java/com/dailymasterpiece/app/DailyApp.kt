@@ -12,6 +12,7 @@ import coil3.size.Precision
 import com.dailymasterpiece.app.data.content.ContentRefresh
 import com.dailymasterpiece.app.data.db.SeedImporter
 import com.dailymasterpiece.app.notify.DailyNotifier
+import com.dailymasterpiece.app.prewarm.DailyPrewarm
 import com.dailymasterpiece.app.widget.WidgetArt
 import com.dailymasterpiece.app.widget.WidgetSchedule
 import android.net.ConnectivityManager
@@ -91,7 +92,11 @@ class DailyApp : Application(), SingletonImageLoader.Factory {
             runCatching { WidgetSchedule.refreshIfStale(this@DailyApp) }
                 .onFailure { Log.e(TAG, "failed to queue widget refresh", it) }
             runCatching { WidgetSchedule.ensureDaily(this@DailyApp) }
-                .onFailure { Log.e(TAG, "failed to schedule the nightly widget refresh", it) } } }
+                .onFailure { Log.e(TAG, "failed to schedule the nightly widget refresh", it) }
+            runCatching { DailyPrewarm.schedule(this@DailyApp) }
+                .onFailure { Log.e(TAG, "failed to schedule the nightly image pre-warm", it) }
+            runCatching { DailyPrewarm.prewarmIfStale(this@DailyApp) }
+                .onFailure { Log.e(TAG, "failed to queue the image pre-warm", it) } } }
     private fun observeExhibitionNetwork() {
         val cache = container.exhibitionImages
         val daily = container.dailyImages
