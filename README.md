@@ -4,14 +4,14 @@
 
 > **本项目不用于商业用途，仅供个人学习与研究。** 代码以 MIT 发布，但作者本人不将其上架、不收费、不接广告，也不用于任何经营行为；图像与馆藏元数据的权利仍归各馆，详见 [NOTICE.md](NOTICE.md)。
 
-- 包名 `com.dailymasterpiece.app` · 版本 2.26.0 (versionCode 56)
+- 包名 `com.dailymasterpiece.app` · 版本 2.27.0 (versionCode 57)
 - minSdk 26 / targetSdk 37 / compileSdk 37.2 · Kotlin 2.5.0-RC2（AGP 9.6 alpha07 内建 Kotlin）+ Jetpack Compose
 
 ## 下载
 
-- 当前版本 APK：[DailyMasterpiece-v2.26.0-arm64.apk](releases/DailyMasterpiece-v2.26.0-arm64.apk)（arm64-v8a，4.4 MB，Android 8.0+）
-- SHA-256：`686ae1075aa2a8df1ed3065283f84abd941f8b907c9d188e62a63a573513d274`
-- 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.26.0-arm64.apk`。
+- 当前版本 APK：[DailyMasterpiece-v2.27.0-arm64.apk](releases/DailyMasterpiece-v2.27.0-arm64.apk)（arm64-v8a，4.3 MB，Android 8.0+）
+- SHA-256：`6d8510b37bdd922709976c1eb5768cc6b678bc3ca0827e4412f64e86723cebad`
+- 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.27.0-arm64.apk`。
 
 ## 功能
 
@@ -317,9 +317,9 @@ curl -L -o nga.zip https://codeload.github.com/NationalGalleryOfArt/opendata/zip
 
 | 版本 | 主要变化 |
 |---|---|
+| 2.27.0 | 取图提前到换日之前：每天 20:10 在不计费网络把今天起共 4 天主图写进 Coil 磁盘缓存（冷启动再补一次），零点翻到新画不再等下载；详情底图超过 220ms 未到时先铺 320px 小图，缓存命中快于 220ms 则不发起多余请求。 |
 | 2.26.0 | 每日画作改为**年度策展池**：年份编进作品 id（`year*1000+slot`），Room 升 v3 把画、诗、收藏、历史整体平移，旧收藏仍指原画；内容清单新增 `editions`，`content/editions/<year>/` 分年下发、增量导入、缺版回退；`publish_edition.mjs` 带 2026 自检（诗画对齐、相邻两年零重合），2027 起读 `curated/pool-<year>.json`。顺带修掉重挂诊断跨测试残留。 |
 | 2.25.0 | 把「agent 能自己判断对错」落成可执行的门禁：`scripts/agent/checks.mjs` 查禁用写法 / 死代码 / public API 基线，属性测试覆盖照片栏几何与取图判定，`WidgetFetchPolicy` 抽成纯函数做穷举模型检查，重挂加运行时后置条件（结构破损退回底版）并把 2027 的顺序钉成快照指纹；小组件失败事件落 `trace.jsonl` 可回放，远端 `flags` 提供 `widget.auto_heal` 灰度开关；顺手修掉 2027 起季末同画家连排（维米尔）——向后搜索补位。 |
-| 2.24.0 | 详情页的诗只说自己的话：删掉诗句下方那段「配对说明 / 赏析」灰字，诗句区只剩正文与出处，往下 26dp 直接接下载按钮；分享卡与诗句透传不变。 |
 
 ## 已知限制
 
