@@ -10,7 +10,7 @@
 ## 下载
 
 - 当前版本 APK：[DailyMasterpiece-v2.27.0-arm64.apk](releases/DailyMasterpiece-v2.27.0-arm64.apk)（arm64-v8a，4.3 MB，Android 8.0+）
-- SHA-256：`6d8510b37bdd922709976c1eb5768cc6b678bc3ca0827e4412f64e86723cebad`
+- SHA-256：`0b84d669459b0f5921aa24a19853b75afe10ffdf7b217dbb2212fb07b2aa26af`
 - 安装：手机直接下载安装，或连接设备后执行 `adb install -r releases/DailyMasterpiece-v2.27.0-arm64.apk`。
 
 ## 功能
