@@ -188,6 +188,9 @@ app/src/main/java/com/dailymasterpiece/app/ui/common/Layout.kt:val:GalleryWidth
 app/src/main/java/com/dailymasterpiece/app/ui/common/Layout.kt:val:GalleryWidth
 app/src/main/java/com/dailymasterpiece/app/ui/common/Layout.kt:val:GalleryWidth
 app/src/main/java/com/dailymasterpiece/app/ui/common/Layout.kt:val:LocalGalleryWidth
+app/src/main/java/com/dailymasterpiece/app/ui/common/PaintingShape.kt:class:WindowShape
+app/src/main/java/com/dailymasterpiece/app/ui/common/PaintingShape.kt:fun:windowShapeOf
+app/src/main/java/com/dailymasterpiece/app/ui/common/PaintingShape.kt:val:OvalWindowShape
 app/src/main/java/com/dailymasterpiece/app/ui/common/Wings.kt:class:Wing
 app/src/main/java/com/dailymasterpiece/app/ui/common/Wings.kt:object:Wings
 app/src/main/java/com/dailymasterpiece/app/ui/common/ZoomMath.kt:object:ZoomMath

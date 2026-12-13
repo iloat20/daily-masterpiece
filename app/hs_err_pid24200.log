@@ -1,0 +1,243 @@
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (mmap) failed to map 234881024 bytes. Error detail: G1 virtual space
+# Possible reasons:
+#   The system is out of physical RAM or swap space
+#   This process is running with CompressedOops enabled, and the Java Heap may be blocking the growth of the native heap
+# Possible solutions:
+#   Reduce memory load on the system
+#   Increase physical memory or swap space
+#   Check if swap backing store is full
+#   Decrease Java heap size (-Xmx/-Xms)
+#   Decrease number of Java threads
+#   Decrease Java thread stack sizes (-Xss)
+#   Set larger code cache with -XX:ReservedCodeCacheSize=
+#   JVM is running with Unscaled Compressed Oops mode in which the Java heap is
+#     placed in the first 4GB address space. The Java Heap base address is the
+#     maximum limit for the native heap growth. Please use -XX:HeapBaseMinAddress
+#     to set the Java Heap base and to place the Java Heap above 4GB virtual address.
+# This output file may be truncated or incomplete.
+#
+#  Out of Memory Error (os_windows.cpp:3630), pid=24200, tid=6184
+#
+# JRE version:  (17.0.21+9) (build )
+# Java VM: OpenJDK 64-Bit Server VM (17.0.21+9, mixed mode, sharing, tiered, compressed oops, compressed class ptrs, g1 gc, windows-amd64)
+# No core dump will be written. Minidumps are not enabled by default on client versions of Windows
+#
+
+---------------  S U M M A R Y ------------
+
+Command Line: -Djava.awt.headless=true -Djava.library.path=C:\tools\jdk17\bin;C:\WINDOWS\Sun\Java\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\connector_runtime\shims;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\connector_runtime\tool_prefix\bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\connector_runtime\tool_prefix;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\connector_runtime\artifacts;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\e5758022-300a-41fe-b3f4-b2ee602bb363\override_dlcs\bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\e5758022-300a-41fe-b3f4-b2ee602bb363\override_dlcs;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\e5758022-300a-41fe-b3f4-b2ee602bb363\override\bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\e5758022-300a-41fe-b3f4-b2ee602bb363\override;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\node_modules\.bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\python\Scripts;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\python;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\node;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\pwsh;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\nodejs\;C:\Prog-Dorg.gradle.internal.worker.tmpdir=C:\Users\Administrator\Downloads\work\milan\app\build\tmp\testDebugUnitTest\work --add-opens=java.base/java.io=ALL-UNNAMED -Xmx512m -Dfile.encoding=UTF-8 -Duser.country=CN -Duser.language=zh -Duser.variant -ea worker.org.gradle.process.internal.worker.GradleWorkerMain 'Gradle Test Executor 9'
+
+Host: AMD Ryzen 5 5600G with Radeon Graphics         , 12 cores, 13G,  Windows 11 , 64 bit Build 26100 (10.0.26100.9974)
+Time: Sun Dec 13 17:12:40 2026  Windows 11 , 64 bit Build 26100 (10.0.26100.9974) elapsed time: 0.063920 seconds (0d 0h 0m 0s)
+
+---------------  T H R E A D  ---------------
+
+Current thread (0x000001bc6d91df10):  JavaThread "Unknown thread" [_thread_in_vm, id=6184, stack(0x0000008e61200000,0x0000008e61300000)]
+
+Stack: [0x0000008e61200000,0x0000008e61300000]
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+V  [jvm.dll+0x688ab9]
+V  [jvm.dll+0x83e645]
+V  [jvm.dll+0x8400be]
+V  [jvm.dll+0x840743]
+V  [jvm.dll+0x248b8f]
+V  [jvm.dll+0x685879]
+V  [jvm.dll+0x67a63a]
+V  [jvm.dll+0x309027]
+V  [jvm.dll+0x310616]
+V  [jvm.dll+0x360afe]
+V  [jvm.dll+0x360d3d]
+V  [jvm.dll+0x2e00ac]
+V  [jvm.dll+0x2e0fb8]
+V  [jvm.dll+0x81150b]
+V  [jvm.dll+0x36e781]
+V  [jvm.dll+0x7f00b5]
+V  [jvm.dll+0x3f436b]
+V  [jvm.dll+0x3f5e51]
+C  [jli.dll+0x52dc]
+C  [ucrtbase.dll+0x2cd30]
+C  [KERNEL32.DLL+0x2dda7]
+C  [ntdll.dll+0xc9c5c]
+
+
+---------------  P R O C E S S  ---------------
+
+Threads class SMR info:
+_java_thread_list=0x00007ffaf61ecf98, length=0, elements={
+}
+
+Java Threads: ( => current thread )
+
+Other Threads:
+  0x000001bc6d94b7b0 GCTaskThread "GC Thread#0" [stack: 0x0000008e61300000,0x0000008e61400000] [id=11220]
+  0x000001bc76fe2c10 ConcurrentGCThread "G1 Main Marker" [stack: 0x0000008e61400000,0x0000008e61500000] [id=8520]
+  0x000001bc76fe2ef0 ConcurrentGCThread "G1 Conc#0" [stack: 0x0000008e61500000,0x0000008e61600000] [id=16732]
+
+[error occurred during error reporting (printing all threads), id 0xc0000005, EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007ffaf59a0bd7]
+
+VM state: not at safepoint (not fully initialized)
+
+VM Mutex/Monitor currently owned by a thread:  ([mutex/lock_event])
+[0x000001bc6d91a600] Heap_lock - owner thread: 0x000001bc6d91df10
+
+Heap address: 0x00000000e0000000, size: 512 MB, Compressed Oops mode: 32-bit
+
+CDS archive(s) mapped at: [0x0000000000000000-0x0000000000000000-0x0000000000000000), size 0, SharedBaseAddress: 0x0000000800000000, ArchiveRelocationMode: 1.
+Narrow klass base: 0x0000000000000000, Narrow klass shift: 0, Narrow klass range: 0x0
+
+GC Precious Log:
+<Empty>
+
+Heap:
+ garbage-first heap   total 0K, used 0K [0x00000000e0000000, 0x0000000100000000)
+  region size 1024K, 0 young (0K), 0 survivors (0K)
+
+[error occurred during error reporting (printing heap information), id 0xc0000005, EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007ffaf5d920f9]
+
+GC Heap History (0 events):
+No events
+
+Dll operation events (1 events):
+Event: 0.019 Loaded shared library C:\tools\jdk17\bin\java.dll
+
+Deoptimization events (0 events):
+No events
+
+Classes loaded (0 events):
+No events
+
+Classes unloaded (0 events):
+No events
+
+Classes redefined (0 events):
+No events
+
+Internal exceptions (0 events):
+No events
+
+VM Operations (0 events):
+No events
+
+Memory protections (0 events):
+No events
+
+Nmethod flushes (0 events):
+No events
+
+Events (0 events):
+No events
+
+
+Dynamic libraries:
+0x00007ff67d290000 - 0x00007ff67d29e000 	C:\tools\jdk17\bin\java.exe
+0x00007ffb671b0000 - 0x00007ffb6741c000 	C:\WINDOWS\SYSTEM32\ntdll.dll
+0x00007ffb65fc0000 - 0x00007ffb6608b000 	C:\WINDOWS\System32\KERNEL32.DLL
+0x00007ffb64760000 - 0x00007ffb64b69000 	C:\WINDOWS\System32\KERNELBASE.dll
+0x00007ffb3e3f0000 - 0x00007ffb3e4b8000 	C:\Users\Administrator\AppData\Local\Doubao\Application\app\sbox\x64\aiep_sbox.dll
+0x00007ffb64480000 - 0x00007ffb645cc000 	C:\WINDOWS\System32\ucrtbase.dll
+0x00007ffb36f90000 - 0x00007ffb36fae000 	C:\tools\jdk17\bin\VCRUNTIME140.dll
+0x00007ffb37320000 - 0x00007ffb37338000 	C:\tools\jdk17\bin\jli.dll
+0x00007ffb64f00000 - 0x00007ffb650de000 	C:\WINDOWS\System32\USER32.dll
+0x00007ffb64670000 - 0x00007ffb64697000 	C:\WINDOWS\System32\win32u.dll
+0x00007ffb521d0000 - 0x00007ffb52461000 	C:\WINDOWS\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.26100.9818_none_3e071914e3359bdd\COMCTL32.dll
+0x00007ffb65760000 - 0x00007ffb6578b000 	C:\WINDOWS\System32\GDI32.dll
+0x00007ffb65130000 - 0x00007ffb651d9000 	C:\WINDOWS\System32\msvcrt.dll
+0x00007ffb64350000 - 0x00007ffb64479000 	C:\WINDOWS\System32\gdi32full.dll
+0x00007ffb64d00000 - 0x00007ffb64da3000 	C:\WINDOWS\System32\msvcp_win.dll
+0x00007ffb38420000 - 0x00007ffb384b0000 	C:\Users\Administrator\AppData\Local\Doubao\Application\app\sbox\x64\aiep_ipc.dll
+0x00007ffb650f0000 - 0x00007ffb65121000 	C:\WINDOWS\System32\IMM32.DLL
+0x00007ffb58f20000 - 0x00007ffb5916c000 	C:\WINDOWS\SYSTEM32\dbghelp.dll
+0x00007ffb658d0000 - 0x00007ffb65c75000 	C:\WINDOWS\System32\combase.dll
+0x00007ffb66090000 - 0x00007ffb661a8000 	C:\WINDOWS\System32\RPCRT4.dll
+0x00007ffb651e0000 - 0x00007ffb652ba000 	C:\WINDOWS\System32\OLEAUT32.dll
+0x00007ffb55830000 - 0x00007ffb5586b000 	C:\WINDOWS\SYSTEM32\dbgcore.DLL
+0x00007ffb4d180000 - 0x00007ffb4d18c000 	C:\tools\jdk17\bin\vcruntime140_1.dll
+0x00007ffb28250000 - 0x00007ffb282dd000 	C:\tools\jdk17\bin\msvcp140.dll
+0x00007ffaf56b0000 - 0x00007ffaf6321000 	C:\tools\jdk17\bin\server\jvm.dll
+0x00007ffb65400000 - 0x00007ffb654bc000 	C:\WINDOWS\System32\ADVAPI32.dll
+0x00007ffb65350000 - 0x00007ffb653f8000 	C:\WINDOWS\System32\sechost.dll
+0x00007ffb652c0000 - 0x00007ffb65340000 	C:\WINDOWS\System32\WS2_32.dll
+0x00007ffb641c0000 - 0x00007ffb6421e000 	C:\WINDOWS\SYSTEM32\POWRPROF.dll
+0x00007ffb5d100000 - 0x00007ffb5d136000 	C:\WINDOWS\SYSTEM32\WINMM.dll
+0x00007ffb5d140000 - 0x00007ffb5d14b000 	C:\WINDOWS\SYSTEM32\VERSION.dll
+0x00007ffb64180000 - 0x00007ffb64195000 	C:\WINDOWS\SYSTEM32\UMPDC.dll
+0x00007ffb62fb0000 - 0x00007ffb62fcb000 	C:\WINDOWS\SYSTEM32\kernel.appcore.dll
+0x00007ffb48f80000 - 0x00007ffb48f8a000 	C:\tools\jdk17\bin\jimage.dll
+0x00007ffb64db0000 - 0x00007ffb64e5c000 	C:\WINDOWS\System32\bcryptPrimitives.dll
+0x00007ffb629f0000 - 0x00007ffb62b3c000 	C:\WINDOWS\SYSTEM32\dnsapi.dll
+0x00007ffb63370000 - 0x00007ffb6337d000 	C:\WINDOWS\SYSTEM32\DSPARSE.dll
+0x00007ffb62960000 - 0x00007ffb62993000 	C:\WINDOWS\SYSTEM32\IPHLPAPI.DLL
+0x00007ffb658c0000 - 0x00007ffb658ca000 	C:\WINDOWS\System32\NSI.dll
+0x00007ffb2c500000 - 0x00007ffb2c525000 	C:\tools\jdk17\bin\java.dll
+
+dbghelp: loaded successfully - version: 4.0.5 - missing functions: none
+symbol engine: initialized successfully - sym options: 0x614 - pdb path: .;C:\tools\jdk17\bin;C:\WINDOWS\SYSTEM32;C:\Users\Administrator\AppData\Local\Doubao\Application\app\sbox\x64;C:\WINDOWS\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.26100.9818_none_3e071914e3359bdd;C:\tools\jdk17\bin\server
+
+VM Arguments:
+jvm_args: -Djava.awt.headless=true -Djava.library.path=C:\tools\jdk17\bin;C:\WINDOWS\Sun\Java\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\connector_runtime\shims;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\connector_runtime\tool_prefix\bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\connector_runtime\tool_prefix;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\connector_runtime\artifacts;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\e5758022-300a-41fe-b3f4-b2ee602bb363\override_dlcs\bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\e5758022-300a-41fe-b3f4-b2ee602bb363\override_dlcs;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\e5758022-300a-41fe-b3f4-b2ee602bb363\override\bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\e5758022-300a-41fe-b3f4-b2ee602bb363\override;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\node_modules\.bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\python\Scripts;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\python;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\node;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\pwsh;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\nodejs\;C:\Prog-Dorg.gradle.internal.worker.tmpdir=C:\Users\Administrator\Downloads\work\milan\app\build\tmp\testDebugUnitTest\work --add-opens=java.base/java.io=ALL-UNNAMED -Xmx512m -Dfile.encoding=UTF-8 -Duser.country=CN -Duser.language=zh -Duser.variant -ea 
+java_command: worker.org.gradle.process.internal.worker.GradleWorkerMain 'Gradle Test Executor 9'
+java_class_path (initial): C:\\Users\\Administrator\\.gradle\\caches\\9.9.3\\workerMain\\gradle-worker.jar;C:\\Users\\Administrator\\Downloads\\work\\milan\\app\\build\\intermediates\\built_in_kotlinc\\debugUnitTest\\compileDebugUnitTestKotlin\\classes;C:\\Users\\Administrator\\Downloads\\work\\milan\\app\\build\\intermediates\\java_res\\debugUnitTest\\extractDebugUnitTestJavaRes\\out;C:\\Users\\Administrator\\Downloads\\work\\milan\\app\\build\\intermediates\\runtime_app_classes_jar\\debug\\bundleDebugClassesToRuntimeJar\\classes.jar;C:\\Users\\Administrator\\.gradle\\caches\\modules-2\\files-2.1\\androidx.glance\\glance-appwidget-external-protobuf\\1.3.0-alpha02\\3d66c2fc88bcb39f4de189b7a146b35b3d24f0db\\glance-appwidget-external-protobuf-1.3.0-alpha02.jar;C:\\Users\\Administrator\\.gradle\\caches\\modules-2\\files-2.1\\androidx.glance\\glance-appwidget-proto\\1.3.0-alpha02\\72e80539993acb19caf413e050718e354e760e7f\\glance-appwidget-proto-1.3.0-alpha02.jar;C:\\Users\\Administrator\\.gradle\\caches\\9.9.3\\transforms\\3d4261469c045fe30c9ecdfe781db330\\transformed\\glance-1.3.0-alpha02-runtime.jar;C:\\Users\\Administrator\\.gradle\\caches\\9.9.3\\transforms\\692d2dd0ce51e808a47c14b3d1152ce4\\transformed\\glance-appwidget-1.3.0-alpha02-runtime.jar;C:\\Users\\Administrator\\.gradle\\caches\\9.9.3\\transforms\\1bacc1cbe5199914d2271d7ce9772d29\\transformed\\work-runtime-ktx-2.12.0-runtime.jar;C:\\Users\\Administrator\\.gradle\\caches\\9.9.3\\transforms\\98a9bf74b8923093b9c85b82027f0f25\\transformed\\work-runtime-2.12.0-runtime.jar;C:\\Users\\Administrator\\.gradle\\caches\\modules-2\\files-2.1\\androidx.room\\room-migration-jvm\\2.8.5\\3f02f7f50c633d49f483c3635a9a83aee75e99ed\\room-migration-jvm-2.8.5.jar;C:\\Users\\Administrator\\.gradle\\caches\\modules-2\\files-2.1\\androidx.room\\room-common-jvm\\2.8.5\\3aeefef6615720bec8c860dd0786b48552ef3300\\room-common-jvm-2.8.5.jar;C:\\Users\\Administrator\\.gradle\\caches\\9.9.3\\transforms\\4adf990edddbf1d4fb1e0243533693c5\
+Launcher Type: SUN_STANDARD
+
+[Global flags]
+     intx CICompilerCount                          = 4                                         {product} {ergonomic}
+     uint ConcGCThreads                            = 3                                         {product} {ergonomic}
+     uint G1ConcRefinementThreads                  = 10                                        {product} {ergonomic}
+   size_t G1HeapRegionSize                         = 1048576                                   {product} {ergonomic}
+    uintx GCDrainStackTargetSize                   = 64                                        {product} {ergonomic}
+   size_t InitialHeapSize                          = 234881024                                 {product} {ergonomic}
+   size_t MarkStackSize                            = 4194304                                   {product} {ergonomic}
+   size_t MaxHeapSize                              = 536870912                                 {product} {command line}
+   size_t MinHeapDeltaBytes                        = 1048576                                   {product} {ergonomic}
+   size_t MinHeapSize                              = 8388608                                   {product} {ergonomic}
+    uintx NonNMethodCodeHeapSize                   = 5839372                                {pd product} {ergonomic}
+    uintx NonProfiledCodeHeapSize                  = 122909434                              {pd product} {ergonomic}
+    uintx ProfiledCodeHeapSize                     = 122909434                              {pd product} {ergonomic}
+    uintx ReservedCodeCacheSize                    = 251658240                              {pd product} {ergonomic}
+     bool SegmentedCodeCache                       = true                                      {product} {ergonomic}
+   size_t SoftMaxHeapSize                          = 536870912                              {manageable} {ergonomic}
+     bool UseCompressedClassPointers               = true                           {product lp64_product} {ergonomic}
+     bool UseCompressedOops                        = true                           {product lp64_product} {ergonomic}
+     bool UseG1GC                                  = true                                      {product} {ergonomic}
+     bool UseLargePagesIndividualAllocation        = false                                  {pd product} {ergonomic}
+
+Logging:
+Log output configuration:
+ #0: stdout all=warning uptime,level,tags
+ #1: stderr all=off uptime,level,tags
+
+Environment Variables:
+JAVA_HOME=C:\tools\jdk17
+PATH=C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\connector_runtime\shims;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\connector_runtime\tool_prefix\bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\connector_runtime\tool_prefix;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\connector_runtime\artifacts;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\e5758022-300a-41fe-b3f4-b2ee602bb363\override_dlcs\bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\e5758022-300a-41fe-b3f4-b2ee602bb363\override_dlcs;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\e5758022-300a-41fe-b3f4-b2ee602bb363\override\bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\sandbox_envs_dir\envs\e5758022-300a-41fe-b3f4-b2ee602bb363\override;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\node_modules\.bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\python\Scripts;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\python;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\node;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\bin;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0;C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\pwsh;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\nodejs\;C:\Program Files\Git LFS;C:\Program Files\Git\cmd;C:\Users\Administrator\AppData\Local\pnpm\bin;C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Scripts\;C:\Users\Administrator\AppData\Local\Programs\Python\Python312\;C:\Users\Administrator\AppData\Local\codegraph\current\bin;C:\Users\Administrator\.local\bin;C:\Users\Administrator\nodejs-v22\node-v22.14.0-win-x64;C:\Users\Administrator\.cargo\bin;C:\Users\Administrator\scoop\shims;C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps;C:\Users\Administrator\AppData\Local\Programs\WindClaw\resources\cli;C:\Users\Administrator\.bun\bin;C:\Users\Administrator\.dotnet\tools;C:\Users\Administrator\AppData\Roaming\npm;C:\tools\jdk17\bin;C:\tools\gradle-8.9\bin;C:\tools\android-sdk\cmdline-tools\latest\bin;C:\tools\android-sdk\platform-tools;C:\Users\Administrator\AppData\Local\Microsoft\PowerShell\7
+USERNAME=Administrator
+OS=Windows_NT
+PROCESSOR_IDENTIFIER=AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD
+TMP=C:\Users\ADMINI~1\AppData\Local\Temp
+TEMP=C:\Users\ADMINI~1\AppData\Local\Temp
+
+
+
+Periodic native trim disabled
+
+
+---------------  S Y S T E M  ---------------
+
+OS:
+ Windows 11 , 64 bit Build 26100 (10.0.26100.9974)
+OS uptime: 2 days 6:51 hours
+Hyper-V role detected
+
+CPU: total 12 (initial active 12) (12 cores per cpu, 2 threads per core) family 25 model 80 stepping 0 microcode 0xa500014, cx8, cmov, fxsr, ht, mmx, 3dnowpref, sse, sse2, sse3, ssse3, sse4a, sse4.1, sse4.2, popcnt, lzcnt, tsc, tscinvbit, avx, avx2, aes, erms, clmul, bmi1, bmi2, adx, sha, fma, vzeroupper, clflush, clflushopt, hv
+Processor Information for all 12 processors :
+  Max Mhz: 3901, Current Mhz: 3901, Mhz Limit: 3901
+
+Memory: 4k page, system-wide physical 14225M (1469M free)
+TotalPageFile size 22417M (AvailPageFile size 210M)
+current process WorkingSet (physical memory assigned to process): 14M, peak: 14M
+current process commit charge ("private bytes"): 65M, peak: 289M
+
+vm_info: OpenJDK 64-Bit Server VM (17.0.21+9) for windows-amd64 JRE (17.0.21+9), built on Oct 22 2026 12:59:05 by "admin" with MS VC++ 17.12 (VS2022)
+
+END.

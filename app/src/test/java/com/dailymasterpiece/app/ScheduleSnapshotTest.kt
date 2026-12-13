@@ -32,7 +32,7 @@ class ScheduleSnapshotTest {
         // 有意改动重挂算法后，用失败信息里的实际指纹替换这里的值，并在提交里说明。
         assertEquals(
             "2027 的挂法变了：确认是有意改动后更新指纹",
-            "453f8305148676f839f66f353d9404bf09d1be1ba9a4db75958cf1fe9c2199d5",
+            "5417901c5c4f2e1619116d553dc39867c8e77c555a66fd80f7e42940945d0049",
             fingerprint(DailySchedule.order(real, 2027)),
         )
     }

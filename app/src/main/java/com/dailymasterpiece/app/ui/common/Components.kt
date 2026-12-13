@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -89,17 +90,18 @@ fun SourceBadge(text: String, modifier: Modifier = Modifier) {
  * 框条与卡纸仍是各自独立的 light 层，画作最后绘制——光只落在装裱上，不落在画布上。
  */
 @Composable
-fun PaintingMount( modifier: Modifier = Modifier, height: Int = 260, contentAspect: Float? = null, content: @Composable BoxScope.() -> Unit
+fun PaintingMount( modifier: Modifier = Modifier, height: Int = 260, contentAspect: Float? = null,
+                   windowShape: WindowShape = WindowShape.Rect, content: @Composable BoxScope.() -> Unit
 ) {
     val aspect = contentAspect?.takeIf { it > 0f }
     if (aspect == null) {
-        PaintingMountBody( modifier.fillMaxWidth().height(height.dp), content )
+        PaintingMountBody( modifier.fillMaxWidth().height(height.dp), windowShape, content )
     } else {
         BoxWithConstraints(modifier.fillMaxWidth()) {
             val inset = MOUNT_INSET * 2
             val windowWidth = (maxWidth - inset).coerceAtLeast(1.dp)
             val outerHeight = windowWidth / aspect + inset
-            PaintingMountBody( Modifier.fillMaxWidth().height(outerHeight), content
+            PaintingMountBody( Modifier.fillMaxWidth().height(outerHeight), windowShape, content
             ) } } }
 /** 框条 / 金线 / 卡纸的单边宽度，合计就是画作窗口相对外框的内缩。
  *  2026-12-05 收两档：28dp → 20.2dp → 14dp。框只做「托住画」的活，不许喧宾夺主。 */
@@ -114,7 +116,7 @@ private val WOOD_INNER = Color(0xFF1B1510)
 private val WOOD_DARK = Color(0xFF050404)
 
 @Composable
-private fun PaintingMountBody( modifier: Modifier, content: @Composable BoxScope.() -> Unit
+private fun PaintingMountBody( modifier: Modifier, windowShape: WindowShape, content: @Composable BoxScope.() -> Unit
 ) {
     val c = LocalThemeColors.current
     val frameLight = Modifier.galleryLight( shape = RoundedCornerShape(2.dp), intensity = 0.68f, specularShininess = 16f, diffuseAlpha = 0.10f, bevelWidth = 3.dp )
@@ -132,8 +134,14 @@ private fun PaintingMountBody( modifier: Modifier, content: @Composable BoxScope
         Box(Modifier.matchParentSize().padding(FRAME_BAND + FRAME_SLIP)) {
             Box( Modifier.matchParentSize().background(c.matBoard).then(matLight) ) {
                 Canvas(Modifier.matchParentSize()) { drawMatBevel(c) } } }
-        // 画作最后绘制
-        Box(Modifier.matchParentSize().padding(MOUNT_INSET)) { content() } } }
+        // 画作最后绘制；圆形画与椭圆画在这里收成圆窗，四角那块馆拍背板才不会露出来
+        Box(Modifier.matchParentSize().padding(MOUNT_INSET).clip(windowShape.composeShape())) { content() } } }
+/** 窗口形状：矩形是默认，圆形画用内切圆，椭圆画按窗口长宽比取椭圆。 */
+private fun WindowShape.composeShape(): androidx.compose.ui.graphics.Shape = when (this) {
+    WindowShape.Rect -> RectangleShape
+    WindowShape.Circle -> CircleShape
+    WindowShape.Oval -> OvalWindowShape
+}
 /** 四条框条的剖面：垂直于每条边做「迎光—基色—反光」渐变。 */
 private fun DrawScope.drawWoodBands() {
     val w = size.width

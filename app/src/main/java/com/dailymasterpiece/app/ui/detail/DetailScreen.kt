@@ -64,6 +64,7 @@ import com.dailymasterpiece.app.ui.common.galleryBrush
 import com.dailymasterpiece.app.ui.common.institutionShortName
 import com.dailymasterpiece.app.ui.common.pagePadding
 import com.dailymasterpiece.app.ui.common.rememberGalleryWriteGate
+import com.dailymasterpiece.app.ui.common.windowShapeOf
 import com.dailymasterpiece.app.ui.theme.GalleryType
 import com.dailymasterpiece.app.ui.theme.GoogleSans
 import com.dailymasterpiece.app.ui.theme.LocalThemeColors
@@ -197,7 +198,8 @@ fun DetailScreen(
                         height = if (width.isExpanded) 300.dp else 190.dp, onImageLoaded = onImageLoaded )
                 } else {
                     GalleryLightPool(Modifier.matchParentSize())
-                    PaintingMount( modifier = Modifier.fillMaxWidth(), contentAspect = contentAspect
+                    PaintingMount( modifier = Modifier.fillMaxWidth(), contentAspect = contentAspect,
+                        windowShape = windowShapeOf(p.accession)
                     ) {
                         ArtworkViewer( p.commonsUrl, contentDescription = p.title, modifier = Modifier.fillMaxSize(), fill = true,
                             onAspect = {
