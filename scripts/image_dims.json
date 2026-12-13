@@ -2758,5 +2758,23 @@
   "width": 900,
   "height": 600,
   "bytes": 213763
+ },
+ "https://api.nga.gov/iiif/24f75bef-6596-4eac-8470-719b2f9876ec/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 643,
+  "bytes": 157008
+ },
+ "https://api.nga.gov/iiif/a188a0aa-aac6-422c-9645-7d4112c3af7d/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 533,
+  "bytes": 112742
+ },
+ "https://api.nga.gov/iiif/f7896300-10dd-4eec-ae25-bf689ce99015/full/!800,800/0/default.jpg": {
+  "ok": true,
+  "width": 800,
+  "height": 643,
+  "bytes": 163919
  }
 }
