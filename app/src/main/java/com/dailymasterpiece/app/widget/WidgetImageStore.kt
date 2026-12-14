@@ -423,12 +423,10 @@ internal fun urlFingerprint(url: String): String = runCatching {
 internal fun keepWidgetCacheFile(name: String, ageMillis: Long, keepToken: String): Boolean {
     val part = name.contains(".part")
     val source = "src_${keepToken}_v$WIDGET_RENDER_VERSION"
-    val cropPrefix = "${keepToken}_"
-    val cropSuffix = "_v$WIDGET_RENDER_VERSION.jpg"
     val warmSuffix = "_v$WIDGET_RENDER_VERSION.img"
+    // 面板改成整块位图之后不再产出裁图文件；旧版本留下的 *.<w>x<h>_v*.jpg 一律不保。
     return (part && ageMillis in 0 until WIDGET_PART_TTL_MS) ||
         (!part && name.startsWith(source)) ||
-        (!part && name.startsWith("next_") && name.endsWith(warmSuffix)) ||
-        (!part && name.startsWith(cropPrefix) && name.endsWith(cropSuffix)) }
+        (!part && name.startsWith("next_") && name.endsWith(warmSuffix)) }
 internal enum class WidgetFetchState { READY, FETCHING, OFFLINE, TIMEOUT, HTTP, NOT_IMAGE, ERROR }
 internal data class WidgetFetchRecord( val state: WidgetFetchState, val detail: String, val atMillis: Long, )

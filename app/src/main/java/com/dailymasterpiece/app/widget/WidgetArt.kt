@@ -5,7 +5,6 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
-import android.graphics.RectF
 import android.graphics.Shader
 import androidx.core.graphics.createBitmap
 import kotlin.math.max
@@ -16,28 +15,6 @@ internal object WidgetArt {
     private val wallCache = object : LinkedHashMap<String, Bitmap>(WALL_CACHE_LIMIT, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>?): Boolean =
             size > WALL_CACHE_LIMIT }
-    fun photo(source: Bitmap, width: Int, height: Int, fit: Boolean = false): Bitmap {
-        val out = createBitmap(width, height)
-        val canvas = Canvas(out)
-        canvas.drawColor(0xFF0B0B0D.toInt())
-        val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
-        // fit = 不裁切：整幅画落在面板里，四周留墙色；否则按比例铺满并居中裁切。
-        val scale = if (fit) {
-            min(width / source.width.toFloat(), height / source.height.toFloat())
-        } else {
-            max(width / source.width.toFloat(), height / source.height.toFloat())
-        }
-        val drawnW = source.width * scale
-        val drawnH = source.height * scale
-        val left = (width - drawnW) / 2f
-        val top = (height - drawnH) / 2f
-        canvas.drawBitmap(source, null, RectF(left, top, left + drawnW, top + drawnH), paint)
-        val seamWidth = width * 0.14f
-        val seam = Paint(Paint.DITHER_FLAG).apply {
-            shader = LinearGradient( width - seamWidth, 0f, width.toFloat(), 0f, intArrayOf(0x00000000, 0x40000000), null, Shader.TileMode.CLAMP
-            ) }
-        canvas.drawRect(width - seamWidth, 0f, width.toFloat(), height.toFloat(), seam)
-        return out }
     fun wall(width: Int, height: Int, density: Float): Bitmap {
         val key = "${width}x${height}@$density"
         synchronized(wallCache) {
@@ -80,18 +57,4 @@ internal object WidgetArt {
         return out }
     fun trimMemory() {
         synchronized(wallCache) { wallCache.clear() } }
-    fun placeholder(width: Int, height: Int, density: Float): Bitmap {
-        val out = createBitmap(width, height)
-        val canvas = Canvas(out)
-        val back = Paint().apply {
-            shader = LinearGradient( 0f, 0f, width.toFloat(), height.toFloat(), intArrayOf(0xFF1C1C1E.toInt(), 0xFF0B0B0D.toInt()), null, Shader.TileMode.CLAMP
-            ) }
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), back)
-        val inset = 12f * density
-        val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = max(1f, density)
-            color = 0x33C9A35C }
-        canvas.drawRect(inset, inset, width - inset, height - inset, frame)
-        return out }
     private const val MORTAR = 0xFF07080A.toInt() }

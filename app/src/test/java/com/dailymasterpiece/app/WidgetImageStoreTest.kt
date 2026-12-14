@@ -19,14 +19,19 @@ class WidgetImageStoreTest {
     private val token = artKey(7, "https://example.org/old.jpg")
 
     @Test
-    fun keepsTheCurrentArtworkSourceAndCropButNotAnotherArtwork() {
+    fun keepsTheCurrentArtworkSourceButNotAnotherArtwork() {
         assertTrue(keepWidgetCacheFile("src_${token}_v$v.img", 0L, token))
-        assertTrue(keepWidgetCacheFile("${token}_500x300_v$v.jpg", 0L, token))
         assertTrue(keepWidgetCacheFile("next_9_v$v.img", 0L, token))
 
         val other = artKey(6, "https://example.org/other.jpg")
         assertFalse(keepWidgetCacheFile("src_${other}_v$v.img", 0L, token))
-        assertFalse(keepWidgetCacheFile("${other}_500x300_v$v.jpg", 0L, token))
+    }
+
+    @Test
+    fun oldPerSizeCropsArePrunedOnceThePanelIsOneBitmap() {
+        // 面板改成整块位图后不再写裁图；沿用下来的 *.<w>x<h>_v*.jpg 只会白占盘。
+        assertFalse(keepWidgetCacheFile("${token}_500x300_v$v.jpg", 0L, token))
+        assertFalse(keepWidgetCacheFile("${token}_500x300_fit_$v.jpg", 0L, token))
     }
 
     @Test
