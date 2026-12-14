@@ -152,6 +152,7 @@ internal object WidgetPanel {
         typeface = Typeface.create(Typeface.SANS_SERIF, if (bold) Typeface.BOLD else Typeface.NORMAL)
     }
 
+    @android.annotation.SuppressLint("WrongConstant")
     private fun block(text: String, textDensity: Float, sp: Float, width: Int, maxLines: Int, color: Int, bold: Boolean, ellipsize: Boolean): StaticLayout {
         val paint = linePaint(textDensity, sp, color, bold)
         return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
