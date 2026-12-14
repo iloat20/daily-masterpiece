@@ -29,7 +29,12 @@
              bind the receiver and the panel stays on its loading layout. -->
         <receiver android:name=".widget.ArtworkWidgetReceiver"
             android:label="@string/widget_artwork_label" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <!-- 装上/更新完就重绘一次：系统不会替我们刷 widget。 -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_artwork_info"/>
         </receiver>
         <!-- The daily push: an AlarmManager trigger wakes this receiver, which

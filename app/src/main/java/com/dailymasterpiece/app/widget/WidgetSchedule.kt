@@ -115,10 +115,23 @@ internal object WidgetSchedule {
             widgetPickIsFresh( cachedDay = snapshot.dayEpoch, cachedStamp = snapshot.datasetStamp, todayEpoch = today, currentStamp = WidgetSnapshot.currentStamp(context),
             ) && WidgetImageStore.hasSource(context, snapshot.paintingId, snapshot.imageUrl)
         if (ready) {
+            // 数据没变不代表画面没变：换了画、装了新包、或者上一次渲染的图是旧槽位
+            // 留下的，都要靠一次 updateAll 覆盖掉。命中裁图缓存时它只是解码一次，很便宜。
+            foregroundScope.launch { runCatchingCancellable { ArtworkWidget().updateAll(context) } }
             prewarmIfNeeded(context)
         } else {
             refreshNow(context, userInitiated = foreground)
             refreshInline(context) } }
+
+    /**
+     * 安装更新/开机后立刻把桌面重绘一次：系统不会主动刷 widget，宿主会一直保留
+     * 上一次的 RemoteViews（图旧、文字也旧），于是"装了新包桌面还是老样子"。
+     */
+    fun refreshAfterInstall(context: Context) {
+        if (!hasWidgets(context)) return
+        foregroundScope.launch { runCatchingCancellable { ArtworkWidget().updateAll(context) } }
+        refreshNow(context, userInitiated = true)
+        refreshInline(context) }
     fun refreshInline(context: Context) {
         if (!hasWidgets(context)) return
         // compareAndSet, not a volatile read-then-write: two onResume callbacks

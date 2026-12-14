@@ -26,7 +26,7 @@ import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import kotlin.math.max
 import kotlin.math.roundToInt
-internal const val WIDGET_RENDER_VERSION = 11
+internal const val WIDGET_RENDER_VERSION = 12
 private const val WIDGET_PART_TTL_MS = 10L * 60 * 1000
 internal object WidgetImageStore {
     const val SOURCE_PX = 800
@@ -233,6 +233,14 @@ internal object WidgetImageStore {
                 false
             } finally {
                 warmMutex.unlock() } }
+
+    /**
+     * 首页（[DailyImageCache]）已经按 url 缓存原件：直接借它，小组件与详情页看到的
+     * 就永远是同一张图，而不必再等一次 800px 下载。缓存按地址命名，换画即换文件。
+     */
+    fun decodeDaily(context: Context, url: String): Bitmap? {
+        val file = DailyImageCache.cachedFile(context, url)?.takeIf { it.isFile && it.length() > 0L } ?: return null
+        return runCatching { decode(file) }.getOrNull() }
 
     fun decodeSource(context: Context, paintingId: Int, url: String): Bitmap? {
         val file = sourceFile(context, paintingId, url).takeIf { it.isFile }

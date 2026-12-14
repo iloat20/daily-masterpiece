@@ -182,7 +182,9 @@ class ArtworkWidget : GlanceAppWidget() {
         if (target.isFile) {
             BitmapFactory.decodeFile(target.absolutePath)?.let { return it }
             target.delete() }
-        val source = WidgetImageStore.decodeSource(context, snapshot.paintingId, snapshot.imageUrl)
+        // 先借首页那份按 url 缓存的原件：同一张画、同一个文件，不会出现"字新图旧"。
+        val source = WidgetImageStore.decodeDaily(context, snapshot.imageUrl)
+            ?: WidgetImageStore.decodeSource(context, snapshot.paintingId, snapshot.imageUrl)
         if (source == null) {
             WidgetImageStore.dropSource(context, snapshot.paintingId, snapshot.imageUrl)
         } else {
@@ -220,6 +222,15 @@ class ArtworkWidget : GlanceAppWidget() {
         return Frame(max(width, 1), max(height, 1), metrics.density, metrics.density * fontScale) } }
 class ArtworkWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = ArtworkWidget()
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        // 覆盖安装与开机之后，主屏上留的还是上一版渲染出来的那张砖：
+        // 标题可能已经是新画，图却还是旧的。这里主动重绘一次，不等下一次翻转。
+        when (intent.action) {
+            Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_BOOT_COMPLETED ->
+                runCatching { WidgetSchedule.refreshAfterInstall(context) }
+                    .onFailure { Log.w(TAG, "post-install widget refresh skipped", it) }
+            else -> Unit } }
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         WidgetSchedule.ensureDaily(context)
