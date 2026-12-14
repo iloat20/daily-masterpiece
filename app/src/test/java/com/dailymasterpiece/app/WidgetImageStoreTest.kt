@@ -3,6 +3,7 @@ package com.dailymasterpiece.app
 import com.dailymasterpiece.app.widget.FetchGate
 import com.dailymasterpiece.app.widget.WIDGET_RENDER_VERSION
 import com.dailymasterpiece.app.widget.WidgetFetchState
+import com.dailymasterpiece.app.widget.artKey
 import com.dailymasterpiece.app.widget.backgroundDeferState
 import com.dailymasterpiece.app.widget.backgroundFetchAllowed
 import com.dailymasterpiece.app.widget.decideFetchGate
@@ -15,15 +16,29 @@ import org.junit.Test
 
 class WidgetImageStoreTest {
     private val v = WIDGET_RENDER_VERSION
+    private val token = artKey(7, "https://example.org/old.jpg")
 
     @Test
-    fun keepsTheCurrentPaintingSourceAndCropButNotAnotherPainting() {
-        assertTrue(keepWidgetCacheFile("src_7_v$v.img", 0L, 7))
-        assertTrue(keepWidgetCacheFile("7_500x300_v$v.jpg", 0L, 7))
-        assertTrue(keepWidgetCacheFile("next_9_v$v.img", 0L, 7))
+    fun keepsTheCurrentArtworkSourceAndCropButNotAnotherArtwork() {
+        assertTrue(keepWidgetCacheFile("src_${token}_v$v.img", 0L, token))
+        assertTrue(keepWidgetCacheFile("${token}_500x300_v$v.jpg", 0L, token))
+        assertTrue(keepWidgetCacheFile("next_9_v$v.img", 0L, token))
 
-        assertFalse(keepWidgetCacheFile("src_6_v$v.img", 0L, 7))
-        assertFalse(keepWidgetCacheFile("6_500x300_v$v.jpg", 0L, 7))
+        val other = artKey(6, "https://example.org/other.jpg")
+        assertFalse(keepWidgetCacheFile("src_${other}_v$v.img", 0L, token))
+        assertFalse(keepWidgetCacheFile("${other}_500x300_v$v.jpg", 0L, token))
+    }
+
+    @Test
+    fun theSameSlotWithANewPaintingGetsANewCacheToken() {
+        // 槽位号不变、换画：缓存键必须变，否则小组件会一直复用上一张的旧照片。
+        val slot = 2026337
+        val before = artKey(slot, "https://api.nga.gov/iiif/lococo-vase/full/!800,800/0/default.jpg")
+        val after = artKey(slot, "https://api.nga.gov/iiif/pissarro-louvre-rainy/full/!800,800/0/default.jpg")
+        assertFalse("换画必须换缓存键", before == after)
+        assertEquals(before, artKey(slot, "https://api.nga.gov/iiif/lococo-vase/full/!800,800/0/default.jpg"))
+        assertTrue(keepWidgetCacheFile("src_${after}_v$v.img", 0L, after))
+        assertFalse("old painting's source must be pruned", keepWidgetCacheFile("src_${before}_v$v.img", 0L, after))
     }
 
     @Test
@@ -31,13 +46,13 @@ class WidgetImageStoreTest {
         val fresh = 9L * 60 * 1000
         val stale = 11L * 60 * 1000
 
-        assertTrue(keepWidgetCacheFile("src_7_v$v.img.part", fresh, 7))
-        assertTrue(keepWidgetCacheFile("src_7_v$v.img.part-app", fresh, 7))
-        assertFalse("a killed process must not leave this forever", keepWidgetCacheFile("src_7_v$v.img.part", stale, 7))
-        assertFalse(keepWidgetCacheFile("src_7_v$v.img.part-app", stale, 7))
+        assertTrue(keepWidgetCacheFile("src_${token}_v$v.img.part", fresh, token))
+        assertTrue(keepWidgetCacheFile("src_${token}_v$v.img.part-app", fresh, token))
+        assertFalse("a killed process must not leave this forever", keepWidgetCacheFile("src_${token}_v$v.img.part", stale, token))
+        assertFalse(keepWidgetCacheFile("src_${token}_v$v.img.part-app", stale, token))
 
-        assertTrue(keepWidgetCacheFile("next_9_v$v.img.part", fresh, 7))
-        assertFalse(keepWidgetCacheFile("next_9_v$v.img.part", stale, 7))
+        assertTrue(keepWidgetCacheFile("next_9_v$v.img.part", fresh, token))
+        assertFalse(keepWidgetCacheFile("next_9_v$v.img.part", stale, token))
     }
 
     @Test

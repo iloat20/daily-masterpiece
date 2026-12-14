@@ -113,7 +113,7 @@ internal object WidgetSchedule {
         val today = LocalDate.now(context.appClock()).toEpochDay()
         val ready = snapshot != null &&
             widgetPickIsFresh( cachedDay = snapshot.dayEpoch, cachedStamp = snapshot.datasetStamp, todayEpoch = today, currentStamp = WidgetSnapshot.currentStamp(context),
-            ) && WidgetImageStore.hasSource(context, snapshot.paintingId)
+            ) && WidgetImageStore.hasSource(context, snapshot.paintingId, snapshot.imageUrl)
         if (ready) {
             prewarmIfNeeded(context)
         } else {
@@ -127,7 +127,7 @@ internal object WidgetSchedule {
         foregroundScope.launch {
             try {
                 val snapshot = resolveTodaySnapshot(context) ?: return@launch
-                if (WidgetImageStore.hasSource(context, snapshot.paintingId)) {
+                if (WidgetImageStore.hasSource(context, snapshot.paintingId, snapshot.imageUrl)) {
                     runCatchingCancellable { ArtworkWidget().updateAll(context) }
                     return@launch }
                 WidgetImageStore.ensure( context, snapshot.paintingId, snapshot.imageUrl, INLINE_FETCH_BUDGET_MS )
@@ -141,8 +141,8 @@ internal object WidgetSchedule {
             try {
                 val snapshot = resolveTodaySnapshot(context) ?: return@launch
                 if (snapshot.paintingId != paintingId) return@launch
-                if (WidgetImageStore.hasSource(context, paintingId)) return@launch
-                val record = WidgetImageStore.storeFromApp(context, paintingId, source)
+                if (WidgetImageStore.hasSource(context, paintingId, snapshot.imageUrl)) return@launch
+                val record = WidgetImageStore.storeFromApp(context, paintingId, snapshot.imageUrl, source)
                 if (record.state == WidgetFetchState.READY) {
                     runCatchingCancellable { ArtworkWidget().updateAll(context) } }
             } catch (e: CancellationException) {
@@ -153,8 +153,9 @@ internal object WidgetSchedule {
         if (!hasWidgets(context)) return
         val tomorrow = LocalDate.now(context.appClock()).plusDays(1).toEpochDay()
         val id = WidgetSnapshot.prewarmId(context)
-        val warmed = id >= 0 && widgetPrewarmIsFresh( warmDay = WidgetSnapshot.prewarmDay(context), warmStamp = WidgetSnapshot.prewarmStamp(context), targetDay = tomorrow,
-            currentStamp = WidgetSnapshot.currentStamp(context), ) && WidgetImageStore.hasPrewarm(context, id)
+        val url = WidgetSnapshot.prewarmUrl(context)
+        val warmed = id >= 0 && url.isNotBlank() && widgetPrewarmIsFresh( warmDay = WidgetSnapshot.prewarmDay(context), warmStamp = WidgetSnapshot.prewarmStamp(context), targetDay = tomorrow,
+            currentStamp = WidgetSnapshot.currentStamp(context), ) && WidgetImageStore.hasPrewarm(context, id, url)
         if (!warmed) prewarmNow(context) }
     fun prewarmNow(context: Context) {
         if (!hasWidgets(context)) return
@@ -205,8 +206,9 @@ internal suspend fun prewarmNext(context: Context): Boolean {
     val targetDay = LocalDate.now(context.appClock()).plusDays(1).toEpochDay()
     val cachedDay = WidgetSnapshot.prewarmDay(context)
     val cachedId = WidgetSnapshot.prewarmId(context)
-    if (cachedId >= 0 && widgetPrewarmIsFresh( warmDay = cachedDay, warmStamp = WidgetSnapshot.prewarmStamp(context), targetDay = targetDay, currentStamp = WidgetSnapshot.currentStamp(context),
-        ) && WidgetImageStore.hasPrewarm(context, cachedId)
+    val cachedUrl = WidgetSnapshot.prewarmUrl(context)
+    if (cachedId >= 0 && cachedUrl.isNotBlank() && widgetPrewarmIsFresh( warmDay = cachedDay, warmStamp = WidgetSnapshot.prewarmStamp(context), targetDay = targetDay, currentStamp = WidgetSnapshot.currentStamp(context),
+        ) && WidgetImageStore.hasPrewarm(context, cachedId, cachedUrl)
     ) {
         return true }
     val snapshot = resolveTomorrowSnapshot(context) ?: return false

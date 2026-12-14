@@ -74,7 +74,7 @@ class ArtworkWidget : GlanceAppWidget() {
         var painting: Bitmap? = null
         if (snapshot != null) {
             val aspect = withContext(Dispatchers.IO) {
-                runCatching { WidgetImageStore.sourceAspect(context, snapshot.paintingId) }.getOrNull() }
+                runCatching { WidgetImageStore.sourceAspect(context, snapshot.paintingId, snapshot.imageUrl) }.getOrNull() }
             photoWidth = photoWidthFor(frame, aspect, maxPhotoWidth, cropAllowed)
             painting = withContext(Dispatchers.Default) {
                 runCatching { photoFor(context, snapshot, photoWidth, frame.height, fit = !cropAllowed) }.getOrNull() }
@@ -82,7 +82,7 @@ class ArtworkWidget : GlanceAppWidget() {
                 fetch = withContext(Dispatchers.IO) {
                     WidgetImageStore.fetchForRender(context, snapshot.paintingId, snapshot.imageUrl) }
                 val fetchedAspect = withContext(Dispatchers.IO) {
-                    runCatching { WidgetImageStore.sourceAspect(context, snapshot.paintingId) }.getOrNull() }
+                    runCatching { WidgetImageStore.sourceAspect(context, snapshot.paintingId, snapshot.imageUrl) }.getOrNull() }
                 photoWidth = photoWidthFor(frame, fetchedAspect, maxPhotoWidth, cropAllowed)
                 painting = withContext(Dispatchers.Default) {
                     runCatching { photoFor(context, snapshot, photoWidth, frame.height, fit = !cropAllowed) }.getOrNull() } } }
@@ -176,24 +176,26 @@ class ArtworkWidget : GlanceAppWidget() {
     private fun photoWidthFor(frame: Frame, aspect: Float?, maxPhotoWidth: Int, cropAllowed: Boolean): Int =
         photoBoxWidth(frame.width, frame.height, aspect, cropAllowed)
     private fun photoFor(context: Context, snapshot: WidgetSnapshot, width: Int, height: Int, fit: Boolean): Bitmap? {
-        val target = cacheFile(context, snapshot.paintingId, width, height, fit)
+        // 缓存按"槽位 + 图片地址指纹"取键：同一个槽位换了画，键就变，旧照片不会被复用。
+        val token = artKey(snapshot.paintingId, snapshot.imageUrl)
+        val target = cacheFile(context, token, width, height, fit)
         if (target.isFile) {
             BitmapFactory.decodeFile(target.absolutePath)?.let { return it }
             target.delete() }
-        val source = WidgetImageStore.decodeSource(context, snapshot.paintingId)
+        val source = WidgetImageStore.decodeSource(context, snapshot.paintingId, snapshot.imageUrl)
         if (source == null) {
-            WidgetImageStore.dropSource(context, snapshot.paintingId)
+            WidgetImageStore.dropSource(context, snapshot.paintingId, snapshot.imageUrl)
         } else {
             val composed = try {
                 WidgetArt.photo(source, width, height, fit = fit)
             } finally {
                 if (!source.isRecycled) source.recycle() }
-            writeCrop(target, composed)
+            writeCrop(target, token, composed)
             return composed }
         return widgetDir(context).listFiles()
-            ?.firstOrNull { it.name.startsWith("${snapshot.paintingId}_") }
+            ?.firstOrNull { it.name.startsWith("${token}_") }
             ?.let { BitmapFactory.decodeFile(it.absolutePath) } }
-    private fun writeCrop(target: File, bitmap: Bitmap) {
+    private fun writeCrop(target: File, token: String, bitmap: Bitmap) {
         try {
             val tmp = File(target.parentFile, target.name + ".part")
             tmp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
@@ -202,7 +204,7 @@ class ArtworkWidget : GlanceAppWidget() {
                 tmp.renameTo(target) }
             target.parentFile?.listFiles()
                 ?.filter {
-                    it.name.startsWith("${target.name.substringBefore('_')}_") &&
+                    it.name.startsWith("${token}_") &&
                         it != target && !it.name.contains(".part") }
                 ?.forEach { it.delete() }
         } catch (_: Exception) {
@@ -228,8 +230,8 @@ class ArtworkWidgetReceiver : GlanceAppWidgetReceiver() {
         WidgetSchedule.cancelDaily(context) } }
 private fun widgetDir(context: Context): File =
     File(context.noBackupFilesDir, "widget").apply { mkdirs() }
-private fun cacheFile(context: Context, paintingId: Int, width: Int, height: Int, fit: Boolean = false): File =
-    File(widgetDir(context), "${paintingId}_${width}x${height}${if (fit) "_fit" else ""}_v$WIDGET_RENDER_VERSION.jpg")
+private fun cacheFile(context: Context, token: String, width: Int, height: Int, fit: Boolean = false): File =
+    File(widgetDir(context), "${token}_${width}x${height}${if (fit) "_fit" else ""}_v$WIDGET_RENDER_VERSION.jpg")
 /**
  * 照片栏宽度（像素）。可裁切的作品在 [52%, 70%] 之间按画布比例取值并居中裁切；
  * 不可裁切（NGL 的 CC BY-NC-ND）的作品严格按比例，宁可窄一点也不切构图。

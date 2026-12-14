@@ -22,6 +22,7 @@ import okhttp3.Request
 import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -44,17 +45,17 @@ internal object WidgetImageStore {
     private val workerClient by lazy { client(10, TimeUnit.SECONDS) }
     private fun dir(context: Context): File =
         File(context.noBackupFilesDir, "widget").apply { mkdirs() }
-    fun sourceFile(context: Context, paintingId: Int): File =
-        File(dir(context), "src_${paintingId}_v$WIDGET_RENDER_VERSION.img")
-    fun prewarmFile(context: Context, paintingId: Int): File =
-        File(dir(context), "next_${paintingId}_v$WIDGET_RENDER_VERSION.img")
-    fun hasSource(context: Context, paintingId: Int): Boolean =
-        sourceFile(context, paintingId).let { it.isFile && it.length() > 0L }
-    fun hasPrewarm(context: Context, paintingId: Int): Boolean =
-        prewarmFile(context, paintingId).let { it.isFile && it.length() > 0L }
-    fun dropSource(context: Context, paintingId: Int) {
+    fun sourceFile(context: Context, paintingId: Int, url: String): File =
+        File(dir(context), "src_${artKey(paintingId, url)}_v$WIDGET_RENDER_VERSION.img")
+    fun prewarmFile(context: Context, paintingId: Int, url: String): File =
+        File(dir(context), "next_${artKey(paintingId, url)}_v$WIDGET_RENDER_VERSION.img")
+    fun hasSource(context: Context, paintingId: Int, url: String): Boolean =
+        sourceFile(context, paintingId, url).let { it.isFile && it.length() > 0L }
+    fun hasPrewarm(context: Context, paintingId: Int, url: String): Boolean =
+        prewarmFile(context, paintingId, url).let { it.isFile && it.length() > 0L }
+    fun dropSource(context: Context, paintingId: Int, url: String) {
         try {
-            sourceFile(context, paintingId).delete()
+            sourceFile(context, paintingId, url).delete()
         } catch (_: Exception) {
             // Best effort: a surviving stale file is re-validated by decodeSource.
         } }
@@ -95,16 +96,16 @@ internal object WidgetImageStore {
         return record }
     suspend fun fetchForRender( context: Context, paintingId: Int, url: String,
     ): WidgetFetchRecord {
-        if (hasSource(context, paintingId)) return record(context, WidgetFetchState.READY)
-        if (adoptDaily(context, url, sourceFile(context, paintingId))) {
-            pruneOthers(context, paintingId)
+        if (hasSource(context, paintingId, url)) return record(context, WidgetFetchState.READY)
+        if (adoptDaily(context, url, sourceFile(context, paintingId, url))) {
+            pruneOthers(context, artKey(paintingId, url))
             return record(context, WidgetFetchState.READY) }
         val last = lastFetch(context)
         val now = context.appClock().millis()
         val since = now - (last?.atMillis ?: 0L)
         // 判定交给纯函数，模型检查穷举它；这里只负责执行结论。
         when (WidgetFetchPolicy.decide(
-            hasSource = hasSource(context, paintingId),
+            hasSource = hasSource(context, paintingId, url),
             last = last?.state,
             sinceMs = since,
             online = online(context),
@@ -114,11 +115,11 @@ internal object WidgetImageStore {
             else -> Unit
         }
         return ensure(context, paintingId, url, RENDER_FETCH_BUDGET_MS, renderPath = true) }
-    suspend fun storeFromApp(context: Context, paintingId: Int, source: Bitmap): WidgetFetchRecord =
+    suspend fun storeFromApp(context: Context, paintingId: Int, url: String, source: Bitmap): WidgetFetchRecord =
         withContext(Dispatchers.IO) {
-            if (hasSource(context, paintingId)) return@withContext record(context, WidgetFetchState.READY)
+            if (hasSource(context, paintingId, url)) return@withContext record(context, WidgetFetchState.READY)
             try {
-                val target = sourceFile(context, paintingId)
+                val target = sourceFile(context, paintingId, url)
                 val software = if (source.config == Bitmap.Config.HARDWARE) {
                     source.copy(Bitmap.Config.ARGB_8888, false) ?: return@withContext record(context, WidgetFetchState.ERROR, "hardware copy")
                 } else {
@@ -140,7 +141,7 @@ internal object WidgetImageStore {
                 if (!promote(tmp, target)) {
                     tmp.delete()
                     return@withContext record(context, WidgetFetchState.ERROR, "rename") }
-                pruneOthers(context, paintingId)
+                pruneOthers(context, artKey(paintingId, url))
                 record(context, WidgetFetchState.READY)
             } catch (e: IOException) {
                 Log.w(TAG, "could not store the app's painting $paintingId", e)
@@ -152,7 +153,7 @@ internal object WidgetImageStore {
         return source.scale( (source.width * scale).roundToInt().coerceAtLeast(1), (source.height * scale).roundToInt().coerceAtLeast(1) ) }
     suspend fun ensure( context: Context, paintingId: Int, url: String, budgetMs: Long = WORKER_FETCH_BUDGET_MS, renderPath: Boolean = false, requireUnmetered: Boolean = false,
     ): WidgetFetchRecord {
-        if (hasSource(context, paintingId)) return record(context, WidgetFetchState.READY)
+        if (hasSource(context, paintingId, url)) return record(context, WidgetFetchState.READY)
         // 等锁要在预算内等，不能试一下就退回 FETCHING：那会把「正在取」记成终态，
         // 之后每一帧都显示「取图中…」，而 worker 重试耗尽后也没人再来。
         val done = withTimeoutOrNull(budgetMs.coerceAtLeast(MIN_CALL_MS)) {
@@ -163,10 +164,10 @@ internal object WidgetImageStore {
 
     private suspend fun downloadToday( context: Context, paintingId: Int, url: String, renderPath: Boolean, requireUnmetered: Boolean,
     ): WidgetFetchRecord {
-        if (hasSource(context, paintingId)) return record(context, WidgetFetchState.READY)
-        val target = sourceFile(context, paintingId)
+        if (hasSource(context, paintingId, url)) return record(context, WidgetFetchState.READY)
+        val target = sourceFile(context, paintingId, url)
         if (adoptDaily(context, url, target)) {
-            pruneOthers(context, paintingId)
+            pruneOthers(context, artKey(paintingId, url))
             return record(context, WidgetFetchState.READY) }
         // 后台 worker / 定时预取：计费网络下不下载，保留上一张已就绪图，
         // 状态停在可重试的离线档，既不标 READY 也不判永久失败；主动路径放行移动数据。
@@ -179,10 +180,10 @@ internal object WidgetImageStore {
             FetchGate.OFFLINE -> return record(context, WidgetFetchState.OFFLINE)
             FetchGate.PROCEED -> {}
         }
-        if (hasSource(context, paintingId)) return record(context, WidgetFetchState.READY)
-        val warmed = prewarmFile(context, paintingId)
+        if (hasSource(context, paintingId, url)) return record(context, WidgetFetchState.READY)
+        val warmed = prewarmFile(context, paintingId, url)
         if (warmed.isFile && warmed.length() > 0L && warmed.renameTo(target)) {
-            pruneOthers(context, paintingId)
+            pruneOthers(context, artKey(paintingId, url))
             return record(context, WidgetFetchState.READY) }
         if (warmed.isFile) warmed.delete()
         val candidates = CommonsImage.widgetCandidates(url, SOURCE_PX)
@@ -194,7 +195,7 @@ internal object WidgetImageStore {
         )
         val record = when (attempt) {
             is Attempt.Ok -> {
-                pruneOthers(context, paintingId)
+                pruneOthers(context, artKey(paintingId, url))
                 record(context, WidgetFetchState.READY) }
             is Attempt.Http -> record(context, WidgetFetchState.HTTP, attempt.code.toString())
             Attempt.NotImage -> record(context, WidgetFetchState.NOT_IMAGE)
@@ -207,18 +208,18 @@ internal object WidgetImageStore {
 
     suspend fun prewarm(context: Context, paintingId: Int, url: String): Boolean =
         withContext(Dispatchers.IO) {
-            if (hasSource(context, paintingId) || hasPrewarm(context, paintingId)) {
+            if (hasSource(context, paintingId, url) || hasPrewarm(context, paintingId, url)) {
                 return@withContext true }
-            val target = prewarmFile(context, paintingId)
+            val target = prewarmFile(context, paintingId, url)
             if (adoptDaily(context, url, target)) {
                 dir(context).listFiles()
                     ?.filter { it.name.startsWith("next_") && it != target }
                     ?.forEach { it.delete() }
                 return@withContext true }
             // 预热是明天的事，今天的事优先；拿不到预热锁就直接放弃，不插队。
-            if (!warmMutex.tryLock()) return@withContext hasPrewarm(context, paintingId)
+            if (!warmMutex.tryLock()) return@withContext hasPrewarm(context, paintingId, url)
             try {
-                if (hasSource(context, paintingId) || hasPrewarm(context, paintingId)) {
+                if (hasSource(context, paintingId, url) || hasPrewarm(context, paintingId, url)) {
                     return@withContext true }
                 // 预热明日画作纯属后台预取：移动数据下不消耗流量，等下一个非计费窗口。
                 if (!unmetered(context)) return@withContext false
@@ -233,9 +234,9 @@ internal object WidgetImageStore {
             } finally {
                 warmMutex.unlock() } }
 
-    fun decodeSource(context: Context, paintingId: Int): Bitmap? {
-        val file = sourceFile(context, paintingId).takeIf { it.isFile }
-            ?: prewarmFile(context, paintingId).takeIf { it.isFile } ?: return null
+    fun decodeSource(context: Context, paintingId: Int, url: String): Bitmap? {
+        val file = sourceFile(context, paintingId, url).takeIf { it.isFile }
+            ?: prewarmFile(context, paintingId, url).takeIf { it.isFile } ?: return null
         val decoded = runCatching { decode(file) }
             .onFailure { Log.w(TAG, "cached source unreadable for painting $paintingId", it) }
             .getOrNull()
@@ -243,9 +244,9 @@ internal object WidgetImageStore {
         // make hasSource() true forever and suppress every re-download.
         if (decoded == null) file.delete()
         return decoded }
-    fun sourceAspect(context: Context, paintingId: Int): Float? {
-        val file = sourceFile(context, paintingId).takeIf { it.isFile && it.length() > 0L }
-            ?: prewarmFile(context, paintingId).takeIf { it.isFile && it.length() > 0L } ?: return null
+    fun sourceAspect(context: Context, paintingId: Int, url: String): Float? {
+        val file = sourceFile(context, paintingId, url).takeIf { it.isFile && it.length() > 0L }
+            ?: prewarmFile(context, paintingId, url).takeIf { it.isFile && it.length() > 0L } ?: return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         return runCatching {
             BitmapFactory.decodeFile(file.absolutePath, bounds)
@@ -349,11 +350,11 @@ internal object WidgetImageStore {
         val state = backgroundDeferState(previous?.state)
         return if (state == WidgetFetchState.READY && previous != null) previous
         else record(context, state, DETAIL_METERED) }
-    private fun pruneOthers(context: Context, keepPaintingId: Int) {
+    private fun pruneOthers(context: Context, keepToken: String) {
         val now = context.appClock().millis()
         try {
             dir(context).listFiles()?.forEach { file ->
-                if (!keepWidgetCacheFile(file.name, now - file.lastModified(), keepPaintingId)) {
+                if (!keepWidgetCacheFile(file.name, now - file.lastModified(), keepToken)) {
                     file.delete() } }
         } catch (_: Exception) {
             // Stale crops only cost disk until the next prune.
@@ -396,10 +397,25 @@ internal fun decideFetchGate(
 internal fun backgroundDeferState(previous: WidgetFetchState?): WidgetFetchState =
     if (previous == WidgetFetchState.READY) WidgetFetchState.READY else WidgetFetchState.OFFLINE
 
-internal fun keepWidgetCacheFile(name: String, ageMillis: Long, keepPaintingId: Int): Boolean {
+/**
+ * 画作在小组件缓存里的身份 = 槽位号 + 图片地址指纹。
+ *
+ * 槽位号（paintingId）只表示"一年的第几天"，策展换画时同一个槽位的 id 不变；
+ * 若缓存文件只按 id 命名，换画之后小组件会把上一张的照片当作有效缓存一直复用，
+ * 于是标题已经换成新画、图还是旧的。把地址指纹并进文件名，换画即换缓存。
+ */
+internal fun artKey(paintingId: Int, url: String): String = "${paintingId}_${urlFingerprint(url)}"
+
+/** 地址的 8 位指纹：同一张画（同一地址）稳定，换画（换地址）必变。 */
+internal fun urlFingerprint(url: String): String = runCatching {
+    MessageDigest.getInstance("SHA-256").digest(url.toByteArray(Charsets.UTF_8))
+        .take(4).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+}.getOrDefault("00000000")
+
+internal fun keepWidgetCacheFile(name: String, ageMillis: Long, keepToken: String): Boolean {
     val part = name.contains(".part")
-    val source = "src_${keepPaintingId}_v$WIDGET_RENDER_VERSION"
-    val cropPrefix = "${keepPaintingId}_"
+    val source = "src_${keepToken}_v$WIDGET_RENDER_VERSION"
+    val cropPrefix = "${keepToken}_"
     val cropSuffix = "_v$WIDGET_RENDER_VERSION.jpg"
     val warmSuffix = "_v$WIDGET_RENDER_VERSION.img"
     return (part && ageMillis in 0 until WIDGET_PART_TTL_MS) ||

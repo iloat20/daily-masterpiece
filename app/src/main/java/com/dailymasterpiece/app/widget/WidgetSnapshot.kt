@@ -32,6 +32,7 @@ internal data class WidgetSnapshot( val dayEpoch: Long, val paintingId: Int, val
         private const val KEY_PREWARM_DAY = "prewarm_day"
         private const val KEY_PREWARM_ID = "prewarm_id"
         private const val KEY_PREWARM_STAMP = "prewarm_stamp"
+        private const val KEY_PREWARM_URL = "prewarm_url"
         fun of(pick: DailyPick, datasetStamp: String): WidgetSnapshot = WidgetSnapshot( dayEpoch = pick.epochDay, paintingId = pick.painting.id, title = pick.painting.title, artist = pick.painting.artist,
             museum = pick.painting.museum, year = pick.painting.year, imageUrl = pick.painting.commonsUrl, datasetStamp = datasetStamp, )
         fun read(context: Context): WidgetSnapshot? {
@@ -57,11 +58,13 @@ internal data class WidgetSnapshot( val dayEpoch: Long, val paintingId: Int, val
         fun prewarmDay(context: Context): Long = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_PREWARM_DAY, 0L)
         fun prewarmId(context: Context): Int = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_PREWARM_ID, -1)
         fun prewarmStamp(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PREWARM_STAMP, null).orEmpty()
+        fun prewarmUrl(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PREWARM_URL, null).orEmpty()
         fun writePrewarm(context: Context, snapshot: WidgetSnapshot) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
                 putLong(KEY_PREWARM_DAY, snapshot.dayEpoch)
                 putInt(KEY_PREWARM_ID, snapshot.paintingId)
                 putString(KEY_PREWARM_STAMP, snapshot.datasetStamp)
+                putString(KEY_PREWARM_URL, snapshot.imageUrl)
             } }
         fun currentStamp(context: Context): String =
             "${BuildConfig.VERSION_CODE}:${SeedImporter.importedDigest(context).orEmpty()}" } }
