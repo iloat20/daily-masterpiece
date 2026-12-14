@@ -1,22 +1,40 @@
 {
-  "version": 1796692805041,
-  "generated": "2026-12-08",
+  "version": 1797137102374,
+  "generated": "2026-12-13",
   "paintings": {
     "url": "https://raw.githubusercontent.com/iloat20/daily-masterpiece/content/paintings.json",
     "path": "paintings.json",
-    "sha256": "84ee5029af0f6d306ed4ef215a1669e653f1e41a851b2ec007b4e52cf8de6000",
-    "bytes": 345173
+    "sha256": "b83bcaec709415bb66a42b3ff9c331af38df8500f2574347b07d65741d849ca5",
+    "bytes": 345049
   },
   "poems": {
     "url": "https://raw.githubusercontent.com/iloat20/daily-masterpiece/content/poems.json",
     "path": "poems.json",
-    "sha256": "2e522d522efe4953cb80d6095a6f3202feac6ea48fdbc5632fd5ed3661e0869d",
-    "bytes": 106524
+    "sha256": "55942f0609245fec4fa7000ab39e12d82f33b8a947670d82a5afb92e9f5c6181",
+    "bytes": 106548
   },
   "exhibitions": {
     "url": "https://raw.githubusercontent.com/iloat20/daily-masterpiece/content/exhibitions.json",
     "path": "exhibitions.json",
     "sha256": "13ad23d36ee2df569ec2ae6e7ba8a81a49379b022da3b015a0492b1f580094fe",
     "bytes": 108235
-  }
+  },
+  "editions": [
+    {
+      "year": 2026,
+      "version": 1128944512185,
+      "paintings": {
+        "url": "https://raw.githubusercontent.com/iloat20/daily-masterpiece/content/editions/2026/paintings.json",
+        "path": "editions/2026/paintings.json",
+        "sha256": "1e05b11cb95f90347fab1fdfc3295abd3efff74a97b9071895072e966a0f6b3e",
+        "bytes": 346619
+      },
+      "poems": {
+        "url": "https://raw.githubusercontent.com/iloat20/daily-masterpiece/content/editions/2026/poems.json",
+        "path": "editions/2026/poems.json",
+        "sha256": "c124589f606024feceb71384810f33a5fcb6a1fe3a8b99cd3c0d1a4c2c14763a",
+        "bytes": 109688
+      }
+    }
+  ]
 }
