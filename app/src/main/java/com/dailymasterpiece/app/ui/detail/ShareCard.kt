@@ -29,6 +29,7 @@ object ShareCard {
     private const val MARGIN = 84f
     private const val FRAME = 14f
     private const val MAT = 26f
+    private const val VERSE_TOP_GAP = 34f
     private val DATE = DateTimeFormatter.ofPattern("yyyy.MM.dd")
     fun render( painting: Painting, poem: Poem?, palette: ThemeColors, artwork: Bitmap?, date: LocalDate, regular: Typeface = Typeface.SANS_SERIF, bold: Typeface = Typeface.DEFAULT_BOLD, mark: Bitmap? = null
     ): Bitmap {
@@ -100,7 +101,7 @@ object ShareCard {
             layout(source, metaPaint, contentWidth.toInt(), 1)
         } else null
         val verseHeight = if (verseLines != null) {
-            1.4f + 40f + 30f + verseLines.height + 16f + (sourceLayout?.height ?: 0)
+            1.4f + VERSE_TOP_GAP + verseLines.height + 16f + (sourceLayout?.height ?: 0)
         } else 0f
         val hasVerse = verseLines != null
         // 描述高度取「实测高度」与「守卫上界」的较小值：超限也不会生成超高画布。
@@ -119,7 +120,7 @@ object ShareCard {
             ) }
         canvas.drawRect(0f, 0f, WIDTH.toFloat(), height, bg)
         var y = 108f
-        text( canvas, "每日一画", MARGIN, y, paint(palette.accent, 34f, regular, letterSpacing = 0.18f) )
+        text( canvas, "米兰", MARGIN, y, paint(palette.accent, 34f, regular, letterSpacing = 0.18f) )
         val datePaint = paint(palette.muted, 26f, regular)
         text(canvas, date.format(DATE), WIDTH - MARGIN, y, datePaint, alignRight = true)
         y += 34f
@@ -158,15 +159,11 @@ object ShareCard {
             val verseTop = height - 168f - verseHeight
             var vy = verseTop
             rule(canvas, MARGIN, vy, WIDTH - MARGIN, palette.matte, 1.4f, 0.4f)
-            vy += 40f
-            text( canvas, "今日诗句", MARGIN, vy, paint(palette.muted, 24f, regular, letterSpacing = 0.22f) )
-            vy += 30f
+            vy += VERSE_TOP_GAP
             canvas.withTranslation(MARGIN, vy) { verseLines.draw(canvas) }
             vy += verseLines.height + 16f
             sourceLayout?.let {
                 canvas.withTranslation(MARGIN, vy) { it.draw(canvas) } } }
-        rule(canvas, MARGIN, height - 118f, WIDTH - MARGIN, palette.matte, 1.2f, 0.3f)
-        text( canvas, "每天一件，慢慢看", MARGIN, height - 72f, paint(palette.muted, 24f, regular, letterSpacing = 0.08f) )
         // 分享卡右下角不再是旧的红底「画」印，改用和启动图标同一笔墨环，只换成暖白，压在暗底上。
         val markCx = WIDTH - MARGIN - 28f
         val markCy = height - 68f
