@@ -57,7 +57,7 @@ class ShareComposer(
             if (poem != null && poem.line.isNotBlank()) {
                 append("\n\n“").append(poem.line).append("”")
                 append(" —— ").append(poem.dynasty).append("·").append(poem.author) }
-            append("\n\n每日一画") }
+            append("\n\n米兰") }
         return Intent(Intent.ACTION_SEND).apply {
             type = "image/jpeg"
             putExtra(Intent.EXTRA_STREAM, uri)
