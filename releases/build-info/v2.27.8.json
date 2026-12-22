@@ -1,0 +1,16 @@
+{
+  "versionName": "2.27.8",
+  "versionCode": 65,
+  "commit": "9fb5e50dd07f9a6ed1408864014a0055fb474a36",
+  "dirty": true,
+  "apk": {
+    "name": "app-arm64-v8a-release.apk",
+    "bytes": 4516014,
+    "sha256": "1807b43ed467f0a933876738588b435eace7733f8a47dc889be0de6af8636536"
+  },
+  "toolchain": {
+    "gradle": "9.9.4",
+    "jdk": "JAVA_HOME set",
+    "node": "v22.23.2"
+  }
+}

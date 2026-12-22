@@ -31,7 +31,7 @@ val hasReleaseSigning = releaseStoreFile != null && releaseStoreFile.exists() &&
 android {
     namespace = "com.dailymasterpiece.app"
     // Compose 1.14 alpha and Navigation3 1.3 alpha ship AAR metadata that
-    // requires compileSdk 37.2; targetSdk is 36 — see defaultConfig.
+    // requires compileSdk 37.2; targetSdk is 37 (Android 17) — see defaultConfig.
     compileSdk = 37
     compileSdkMinor = 2
     defaultConfig {
@@ -60,8 +60,8 @@ android {
         //  - MediaStore: saving uses IS_PENDING + RELATIVE_PATH (API 29+); the
         //    pre-Q branch stays behind the WRITE_EXTERNAL_STORAGE cap.
         targetSdk = 37
-        versionCode = 64
-        versionName = "2.27.7"
+        versionCode = 65
+        versionName = "2.27.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Empty when no key is configured: the Smithsonian hall hides itself
         // instead of opening an empty room.
