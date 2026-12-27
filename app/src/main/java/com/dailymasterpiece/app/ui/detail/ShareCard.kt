@@ -25,11 +25,13 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.ceil
 object ShareCard {
     const val WIDTH = 1080
-    const val HEIGHT = 1920
     private const val MARGIN = 84f
     private const val FRAME = 14f
     private const val MAT = 26f
     private const val VERSE_TOP_GAP = 34f
+    private const val VERSE_BLOCK_GAP = 44f
+    private const val VERSE_BOTTOM_GAP = 150f
+    private const val NO_VERSE_BOTTOM_GAP = 120f
     private val DATE = DateTimeFormatter.ofPattern("yyyy.MM.dd")
     fun render( painting: Painting, poem: Poem?, palette: ThemeColors, artwork: Bitmap?, date: LocalDate, regular: Typeface = Typeface.SANS_SERIF, bold: Typeface = Typeface.DEFAULT_BOLD, mark: Bitmap? = null
     ): Bitmap {
@@ -109,9 +111,16 @@ object ShareCard {
             minOf(layout.height.toFloat(), descriptionPlan?.heightPx ?: layout.height.toFloat())
         } ?: 0f
         val descriptionNoteHeight = if (descriptionPlan?.overflowed == true) DESCRIPTION_NOTE_HEIGHT else 0f
-        val tailHeight = if (hasVerse) 168f + verseHeight else 150f
-        val posterHeight = maxOf( HEIGHT.toFloat(), bodyTop + bodyHeight + descriptionNoteHeight + 32f + tailHeight
-        ).let { ceil(it).toInt() }
+        // 画布高度跟着内容走：诗句紧接简介，不再把诗句钉在固定 1920 高的底部，
+        // 否则短简介与诗句之间会空出一大片。
+        val bodyEnd = bodyTop + bodyHeight + descriptionNoteHeight
+        val verseTop = if (hasVerse) bodyEnd + VERSE_BLOCK_GAP else 0f
+        val contentBottom = if (hasVerse) {
+            verseTop + verseHeight + VERSE_BOTTOM_GAP
+        } else {
+            bodyEnd + NO_VERSE_BOTTOM_GAP
+        }
+        val posterHeight = ceil(maxOf(contentBottom, frameRect.bottom + 160f)).toInt()
         val height = posterHeight.toFloat()
         val bitmap = createBitmap(WIDTH, posterHeight)
         val canvas = Canvas(bitmap)
@@ -156,7 +165,6 @@ object ShareCard {
                 bodyTop + bodyHeight + DESCRIPTION_NOTE_HEIGHT - 10f,
                 paint(palette.muted, DESCRIPTION_NOTE_SIZE, regular) ) }
         if (verseLines != null) {
-            val verseTop = height - 168f - verseHeight
             var vy = verseTop
             rule(canvas, MARGIN, vy, WIDTH - MARGIN, palette.matte, 1.4f, 0.4f)
             vy += VERSE_TOP_GAP
