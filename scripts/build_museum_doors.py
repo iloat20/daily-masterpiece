@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the nineteen museum-door thumbnails shipped in the APK.
+"""Build the twenty museum-door thumbnails shipped in the APK.
 
 The Explore page's museum rail used to be a row of text chips: a reader could
 not see which collection a wing held until they tapped the chip and waited for
@@ -151,6 +151,12 @@ DOORS = [
         "Selbstbildnis im Pelzrock / Albrecht Dürer",
         "Albrecht Dürer",
         "https://cdn.thenetexperts.info/image/authenticated/s--XBh_ShAg--/q_60/w_400/artworks/ALBRECHT-DUERER-1471_SELBSTBILDNIS-IM-PELZROCK-537_1400482_CC-BY-SA_BSTGS.jpg",
+    ),
+    (
+        "capodimonte",
+        "Pope Paul III with his Grandsons Alessandro and Ottavio Farnese / Titian",
+        "Titian",
+        "https://www.wga.hu/art/t/tiziano/10/3/4paul3.jpg",
     ),
 ]
 

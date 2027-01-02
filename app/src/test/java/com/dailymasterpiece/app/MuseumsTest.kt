@@ -112,6 +112,20 @@ class MuseumsTest {
     }
 
     @Test
+    fun capodimontePrefixResolvesMuseumRightsBadgeAndWgaLink() {
+        // Capodimonte images come from the Web Gallery of Art, which allows
+        // personal/educational use only; the detail page links back to WGA.
+        val id = "capodimonte-t.tiziano.10.3.4paul3"
+        assertEquals(Museums.CAPODIMONTE, Museums.forId(id))
+        assertEquals("那不勒斯卡波迪蒙特博物馆", Museums.CAPODIMONTE)
+        assertEquals("Web Gallery of Art 图像 · 仅个人研习", Museums.rightsForId(id))
+        assertFalse(Museums.isOpenAccess(id))
+        assertEquals("CAPODIMONTE", Museums.shortName(Museums.CAPODIMONTE))
+        assertEquals("https://www.wga.hu/html/t/tiziano/10/3/4paul3.html", Museums.sourceUrlFor(id))
+        assertEquals("capodimonte", Discovery.wingOf(Museums.CAPODIMONTE))
+    }
+
+    @Test
     fun rightsFollowTheNoticeTable() {
         // Getty is CC BY (attribution required), 故宫 / Tretyakov are museum
         // copyright — none of them may inherit the blanket "公共领域" line.

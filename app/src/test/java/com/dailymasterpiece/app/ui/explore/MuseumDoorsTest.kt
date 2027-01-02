@@ -41,6 +41,7 @@ class MuseumDoorsTest {
         assertTrue(ExploreRepository.SOURCE_LOUVRE in visible)         // 560 works
         assertTrue(ExploreRepository.SOURCE_WHITNEY in visible)
         assertTrue(ExploreRepository.SOURCE_PINAKOTHEK in visible)
+        assertTrue(ExploreRepository.SOURCE_CAPODIMONTE in visible)
     }
 
     @Test

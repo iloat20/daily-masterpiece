@@ -89,9 +89,10 @@ class WhitneyPinakothekIndexTest {
             listOf(
                 ExploreRepository.SOURCE_PUSHKIN,
                 ExploreRepository.SOURCE_WHITNEY,
-                ExploreRepository.SOURCE_PINAKOTHEK
+                ExploreRepository.SOURCE_PINAKOTHEK,
+                ExploreRepository.SOURCE_CAPODIMONTE
             ),
-            sources.takeLast(3)
+            sources.takeLast(4)
         )
     }
 }

@@ -38,6 +38,12 @@ class WingsTest {
     }
 
     @Test
+    fun capodimonteIsInTheSwitcher() {
+        assertTrue(ExploreRepository.SOURCE_CAPODIMONTE in Wings.all.map { it.key })
+        assertEquals("卡波迪蒙特", Wings.all.single { it.key == ExploreRepository.SOURCE_CAPODIMONTE }.name)
+    }
+
+    @Test
     fun everyWingHasAUniqueKeyAndLabel() {
         assertEquals(Wings.all.size, Wings.all.map { it.key }.distinct().size)
         assertEquals(Wings.all.size, Wings.all.map { it.name }.distinct().size)

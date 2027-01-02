@@ -121,6 +121,7 @@ app/src/main/java/com/dailymasterpiece/app/data/repo/ArtworkRepository.kt:class:
 app/src/main/java/com/dailymasterpiece/app/data/repo/ArtworkRepository.kt:class:FlowQualitySource
 app/src/main/java/com/dailymasterpiece/app/data/repo/ArtworkRepository.kt:interface:Downloader
 app/src/main/java/com/dailymasterpiece/app/data/repo/ArtworkRepository.kt:interface:QualitySource
+app/src/main/java/com/dailymasterpiece/app/data/repo/CapodimonteIndex.kt:class:CapodimonteIndex
 app/src/main/java/com/dailymasterpiece/app/data/repo/CollectionIndex.kt:class:ArtCollection
 app/src/main/java/com/dailymasterpiece/app/data/repo/CollectionIndex.kt:class:CollectionIndex
 app/src/main/java/com/dailymasterpiece/app/data/repo/DailyRepository.kt:class:DailyPick
