@@ -161,7 +161,7 @@ fun ExploreScreen( key: ExploreKey, sharedTransitionScope: SharedTransitionScope
                                 ) {
                                     CATS.forEach { cat -> CategoryTab(cat, cat == s.category) { vm.onIntent(ExploreIntent.CategorySelected(cat)) } } }
                             } else {
-                                Text( "全馆检索 · ${Wings.all.size} 家博物馆", color = c.muted, style = GalleryType.label, maxLines = 1, modifier = Modifier.weight(1f)
+                                Text( "全馆检索 · ${ExploreRepository.SEARCH_ALL_SOURCES.size} 家博物馆", color = c.muted, style = GalleryType.label, maxLines = 1, modifier = Modifier.weight(1f)
                                 ) }
                             Spacer(Modifier.width(12.dp))
                             Text(
@@ -191,7 +191,7 @@ fun ExploreScreen( key: ExploreKey, sharedTransitionScope: SharedTransitionScope
                             EmptyNotice(
                                 text = when {
                                     s.query.isBlank() -> "此处暂无藏品"
-                                    else -> "${Wings.all.size} 家博物馆都没有找到「${s.query.trim()}」"
+                                    else -> "${ExploreRepository.SEARCH_ALL_SOURCES.size} 家博物馆都没有找到「${s.query.trim()}」"
                                 }, action = if (s.degraded) "重新检索" else null,
                                 onAction = if (s.degraded) ({ vm.onIntent(ExploreIntent.Refresh) }) else null
                             ) } } else -> itemsIndexed( s.items,

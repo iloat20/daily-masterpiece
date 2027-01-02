@@ -260,8 +260,8 @@ class ExploreRepositoryTest {
         assertEquals(setOf("11", "va-O1"), final.items.map { it.id }.toSet())
         assertFalse(final.degraded)
         assertEquals(
-            "the search fan-out must stay in lockstep with the switcher",
-            Wings.all.map { it.key },
+            "the search fan-out must cover the switcher plus the search-only WGA halls",
+            Wings.all.map { it.key } + ExploreRepository.SEARCH_ONLY_SOURCES,
             ExploreRepository.SEARCH_ALL_SOURCES
         )
     }

@@ -60,7 +60,8 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
     private val staedelIndex: StaedelIndex? = null, private val pushkinIndex: PushkinIndex? = null,
     private val louvreIndex: LouvreIndex? = null,
     private val nationalGalleryIndex: NationalGalleryIndex? = null,
-    private val whitneyIndex: WhitneyIndex? = null, private val pinakothekIndex: PinakothekIndex? = null, private val capodimonteIndex: CapodimonteIndex? = null
+    private val whitneyIndex: WhitneyIndex? = null, private val pinakothekIndex: PinakothekIndex? = null, private val capodimonteIndex: CapodimonteIndex? = null,
+    private val wgaIndex: WgaIndex? = null
 ) {
     /** 单调值，不是壁钟：壁钟倒退会让节流永久停摆，见 [Elapsed]。 */
     @Volatile
@@ -110,7 +111,7 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         SOURCE_WHITNEY -> whitneyIndex?.browse(limit) ?: emptyList()
         SOURCE_PINAKOTHEK -> pinakothekIndex?.browse(limit) ?: emptyList()
         SOURCE_CAPODIMONTE -> capodimonteIndex?.browse(limit) ?: emptyList()
-        else -> refresh(limit) }
+        else -> if (source in WgaIndex.SOURCES) wgaIndex?.browse(source, limit) ?: emptyList() else refresh(limit) }
     private fun mergeCurated( source: String, curated: List<ExploreItem>, live: List<ExploreItem>, limit: Int
     ): List<ExploreItem> {
         val ids = HashSet<String>()
@@ -180,7 +181,7 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
                 SOURCE_WHITNEY -> whitneyIndex?.search(term, limit) ?: emptyList()
                 SOURCE_PINAKOTHEK -> pinakothekIndex?.search(term, limit) ?: emptyList()
                 SOURCE_CAPODIMONTE -> capodimonteIndex?.search(term, limit) ?: emptyList()
-                else -> searchCleveland(term, limit) }
+                else -> if (source in WgaIndex.SOURCES) wgaIndex?.search(source, term, limit) ?: emptyList() else searchCleveland(term, limit) }
             if (items.isEmpty()) {
                 ExploreResult(emptyList())
             } else {
@@ -580,8 +581,29 @@ class ExploreRepository( private val api: ClevelandApi, private val dao: Explore
         const val SOURCE_WHITNEY = "whitney"
         const val SOURCE_PINAKOTHEK = "pinakothek"
         const val SOURCE_CAPODIMONTE = "capodimonte"
+        const val SOURCE_HERMITAGE = "hermitage"
+        const val SOURCE_PRADO = "prado"
+        const val SOURCE_UFFIZI = "uffizi"
+        const val SOURCE_SMB = "smb"
+        const val SOURCE_ORSAY = "orsay"
+        const val SOURCE_KHM = "khm"
+        const val SOURCE_THYSSEN = "thyssen"
+        const val SOURCE_ACCADEMIA = "accademia"
+        const val SOURCE_PITTI = "pitti"
+        const val SOURCE_DRESDEN = "dresden"
+        const val SOURCE_BRERA = "brera"
+        const val SOURCE_MFA = "mfa"
+        const val SOURCE_BORGHESE = "borghese"
+        const val SOURCE_ARTIC = "artic"
+        const val SOURCE_MAURITSHUIS = "mauritshuis"
+        const val SOURCE_VANGOGH = "vangogh"
+        /** Search-only halls backed by the WGA catalogue: no museum door, global search only. */
+        val SEARCH_ONLY_SOURCES = listOf( SOURCE_HERMITAGE, SOURCE_PRADO, SOURCE_UFFIZI, SOURCE_SMB, SOURCE_ORSAY, SOURCE_KHM,
+            SOURCE_THYSSEN, SOURCE_ACCADEMIA, SOURCE_PITTI, SOURCE_DRESDEN, SOURCE_BRERA, SOURCE_MFA, SOURCE_BORGHESE, SOURCE_ARTIC,
+            SOURCE_MAURITSHUIS, SOURCE_VANGOGH )
         val SEARCH_ALL_SOURCES = listOf( SOURCE_CLEVELAND, SOURCE_VA, SOURCE_RIJKS, SOURCE_GETTY, SOURCE_MET, SOURCE_TRETYAKOV, SOURCE_DPM, SOURCE_NGA, SOURCE_NATIONALMUSEUM, SOURCE_MIA,
-            SOURCE_SMK, SOURCE_SI, SOURCE_YALE, SOURCE_STAEDEL, SOURCE_LOUVRE, SOURCE_NGL, SOURCE_PUSHKIN, SOURCE_WHITNEY, SOURCE_PINAKOTHEK, SOURCE_CAPODIMONTE )
+            SOURCE_SMK, SOURCE_SI, SOURCE_YALE, SOURCE_STAEDEL, SOURCE_LOUVRE, SOURCE_NGL, SOURCE_PUSHKIN, SOURCE_WHITNEY, SOURCE_PINAKOTHEK, SOURCE_CAPODIMONTE ) +
+            SEARCH_ONLY_SOURCES
         private const val SEARCH_ALL_TIMEOUT_MS = 15_000L
         val PICTORIAL_TYPES = listOf("Painting", "Print", "Drawing")
         private const val VA_MAX_PAGE = 60

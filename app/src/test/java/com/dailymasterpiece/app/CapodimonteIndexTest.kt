@@ -83,8 +83,10 @@ class CapodimonteIndexTest {
     @Test
     fun capodimonteIsTheTwentiethHallInGlobalSearch() {
         val sources = ExploreRepository.SEARCH_ALL_SOURCES
-        assertEquals(ExploreRepository.SOURCE_CAPODIMONTE, sources.last())
-        assertEquals(20, sources.size)
+        // The 20 door halls come first; the search-only WGA halls follow.
+        assertEquals(19, sources.indexOf(ExploreRepository.SOURCE_CAPODIMONTE))
+        assertEquals(20, sources.take(20).size)
+        assertTrue(ExploreRepository.SEARCH_ONLY_SOURCES.none { it in sources.take(20) })
     }
 
     @Test

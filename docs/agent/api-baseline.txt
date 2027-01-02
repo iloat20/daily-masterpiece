@@ -153,6 +153,7 @@ app/src/main/java/com/dailymasterpiece/app/data/repo/SettingsRepository.kt:class
 app/src/main/java/com/dailymasterpiece/app/data/repo/SettingsRepository.kt:class:SettingsRepository
 app/src/main/java/com/dailymasterpiece/app/data/repo/StaedelIndex.kt:class:StaedelIndex
 app/src/main/java/com/dailymasterpiece/app/data/repo/StaticPaintingIndex.kt:class:StaticPaintingIndex
+app/src/main/java/com/dailymasterpiece/app/data/repo/WgaIndex.kt:class:WgaIndex
 app/src/main/java/com/dailymasterpiece/app/data/repo/WhitneyIndex.kt:class:WhitneyIndex
 app/src/main/java/com/dailymasterpiece/app/data/repo/YaleIndex.kt:class:YaleIndex
 app/src/main/java/com/dailymasterpiece/app/data/search/SearchIndex.kt:class:SearchIndex

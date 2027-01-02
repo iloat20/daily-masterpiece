@@ -20,12 +20,32 @@ object Museums {
     const val WHITNEY = "惠特尼美国艺术博物馆"
     const val PINAKOTHEK = "巴伐利亚州立绘画收藏馆"
     const val CAPODIMONTE = "那不勒斯卡波迪蒙特博物馆"
+    const val HERMITAGE = "艾尔米塔什博物馆（冬宫）"
+    const val PRADO = "普拉多博物馆"
+    const val UFFIZI = "乌菲齐美术馆"
+    const val SMB = "柏林国家博物馆"
+    const val ORSAY = "奥赛博物馆"
+    const val KHM = "维也纳艺术史博物馆"
+    const val THYSSEN = "提森-博内米萨博物馆"
+    const val ACCADEMIA = "威尼斯学院美术馆"
+    const val PITTI = "皮蒂宫（帕拉蒂娜画廊）"
+    const val DRESDEN = "德累斯顿历代大师画廊"
+    const val BRERA = "布雷拉画廊"
+    const val MFA = "波士顿美术博物馆"
+    const val BORGHESE = "博尔盖塞美术馆"
+    const val ARTIC = "芝加哥艺术博物馆"
+    const val MAURITSHUIS = "莫瑞泰斯皇家美术馆"
+    const val VANGOGH = "梵高博物馆"
     const val OPEN_ACCESS = "开放馆藏"
     const val DAILY = "每日一画"
     private val byIdPrefix = mapOf( "cleveland" to CLEVELAND, "met" to MET, "va" to VA, "rijks" to RIJKS, "getty" to GETTY, "smk" to SMK, "dpm" to DPM, "nga" to NGA, "ngaidx" to NGA, "si" to SI, "mia" to MIA,
         "tretyakov" to TRETYAKOV, "yale" to YALE, "nationalmuseum" to NATIONALMUSEUM, "daily" to DAILY,
         "staedel" to STAEDEL, "pushkin" to PUSHKIN, "louvre" to LOUVRE, "ngl" to NGL,
-        "whitney" to WHITNEY, "pinakothek" to PINAKOTHEK, "capodimonte" to CAPODIMONTE )
+        "whitney" to WHITNEY, "pinakothek" to PINAKOTHEK, "capodimonte" to CAPODIMONTE,
+        "hermitage" to HERMITAGE, "prado" to PRADO, "uffizi" to UFFIZI, "smb" to SMB, "orsay" to ORSAY,
+        "khm" to KHM, "thyssen" to THYSSEN, "accademia" to ACCADEMIA, "pitti" to PITTI, "dresden" to DRESDEN,
+        "brera" to BRERA, "mfa" to MFA, "borghese" to BORGHESE, "artic" to ARTIC, "mauritshuis" to MAURITSHUIS,
+        "vangogh" to VANGOGH )
     fun forId(id: String): String {
         if (!id.contains('-')) return CLEVELAND
         val prefix = id.substringBefore('-')
@@ -38,20 +58,24 @@ object Museums {
         DPM, TRETYAKOV, PUSHKIN, LOUVRE, WHITNEY -> "馆方版权 · 仅个人研习"
         NGL -> "CC BY-NC-ND 4.0 · 需署名 The National Gallery, London"
         PINAKOTHEK -> "CC BY-SA 3.0 · 需署名 Bayerische Staatsgemäldesammlungen"
-        CAPODIMONTE -> "Web Gallery of Art 图像 · 仅个人研习"
+        CAPODIMONTE, HERMITAGE, PRADO, UFFIZI, SMB, ORSAY, KHM, THYSSEN, ACCADEMIA, PITTI, DRESDEN,
+        BRERA, MFA, BORGHESE, ARTIC, MAURITSHUIS, VANGOGH -> "Web Gallery of Art 图像 · 仅个人研习"
         NATIONALMUSEUM -> "公有领域图像 · Nationalmuseum"
         STAEDEL -> "CC0 元数据 · 公有领域图像"
         CLEVELAND, MET, RIJKS, NGA, SMK, SI, MIA -> "开放数据 · CC0"
         else -> "开放数据 · 权利见馆方" }
     fun isOpenAccess(id: String): Boolean = when (forId(id)) {
-        DPM, TRETYAKOV, PUSHKIN, LOUVRE, WHITNEY, CAPODIMONTE, OPEN_ACCESS -> false
+        DPM, TRETYAKOV, PUSHKIN, LOUVRE, WHITNEY, CAPODIMONTE, HERMITAGE, PRADO, UFFIZI, SMB, ORSAY, KHM,
+        THYSSEN, ACCADEMIA, PITTI, DRESDEN, BRERA, MFA, BORGHESE, ARTIC, MAURITSHUIS, VANGOGH, OPEN_ACCESS -> false
         else -> true }
-    /** 条款要求回链条目永久链接的来源（卢浮宫/Rmn-GP）；其余无此要求返回 null。 */
+    private val WGA_PREFIXES = setOf( "capodimonte", "hermitage", "prado", "uffizi", "smb", "orsay", "khm",
+        "thyssen", "accademia", "pitti", "dresden", "brera", "mfa", "borghese", "artic", "mauritshuis", "vangogh" )
+    /** 条款要求回链条目永久链接的来源（卢浮宫/Rmn-GP、WGA 图片源）；其余无此要求返回 null。 */
     fun sourceUrlFor(id: String): String? = when {
         id.startsWith("louvre-") -> "https://collections.louvre.fr/ark:/53355/" + id.removePrefix("louvre-")
         id.startsWith("whitney-") -> "https://whitney.org/collection/works/" + id.removePrefix("whitney-")
         id.startsWith("pinakothek-") -> "https://www.sammlung.pinakothek.de/en/artwork/" + id.removePrefix("pinakothek-")
-        id.startsWith("capodimonte-") -> "https://www.wga.hu/html/" + id.removePrefix("capodimonte-").replace('.', '/') + ".html"
+        id.substringBefore('-') in WGA_PREFIXES -> "https://www.wga.hu/html/" + id.substringAfter('-').replace('.', '/') + ".html"
         else -> null }
     fun shortName(museum: String): String = when {
         museum.contains("大都会") -> "THE MET"
@@ -74,5 +98,21 @@ object Museums {
         museum.contains("惠特尼") -> "WHITNEY"
         museum.contains("巴伐利亚") -> "PINAKOTHEK"
         museum.contains("卡波迪蒙特") -> "CAPODIMONTE"
+        museum.contains("艾尔米塔什") || museum.contains("冬宫") -> "HERMITAGE"
+        museum.contains("普拉多") -> "PRADO"
+        museum.contains("乌菲齐") -> "UFFIZI"
+        museum.contains("柏林国家博物馆") -> "SMB"
+        museum.contains("奥赛") -> "ORSAY"
+        museum.contains("维也纳艺术史") -> "KHM"
+        museum.contains("提森") -> "THYSSEN"
+        museum.contains("威尼斯学院") -> "ACCADEMIA"
+        museum.contains("皮蒂宫") -> "PITTI"
+        museum.contains("德累斯顿") -> "DRESDEN"
+        museum.contains("布雷拉") -> "BRERA"
+        museum.contains("波士顿") -> "MFA BOSTON"
+        museum.contains("博尔盖塞") -> "BORGHESE"
+        museum.contains("芝加哥") -> "ART INSTITUTE"
+        museum.contains("莫瑞泰斯") -> "MAURITSHUIS"
+        museum.contains("梵高博物馆") -> "VAN GOGH"
         museum.contains("每日") -> "DAILY"
         else -> "OPEN ACCESS" } }

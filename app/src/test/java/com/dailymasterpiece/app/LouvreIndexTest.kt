@@ -91,7 +91,7 @@ class LouvreIndexTest {
                 ExploreRepository.SOURCE_WHITNEY,
                 ExploreRepository.SOURCE_PINAKOTHEK,
                 ExploreRepository.SOURCE_CAPODIMONTE
-            ),
+            ) + ExploreRepository.SEARCH_ONLY_SOURCES,
             sources.dropWhile { it != ExploreRepository.SOURCE_STAEDEL }
         )
     }

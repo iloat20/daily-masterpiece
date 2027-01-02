@@ -1,0 +1,16 @@
+{
+  "versionName": "2.29.0",
+  "versionCode": 68,
+  "commit": "75598f41683f0b6bb99015a3c87b611daceb45b8",
+  "dirty": true,
+  "apk": {
+    "name": "app-arm64-v8a-release.apk",
+    "bytes": 4736557,
+    "sha256": "ac09319bacdc9b08eb7d203cd96eb46746e952c8d46f47455bb7b860661bacca"
+  },
+  "toolchain": {
+    "gradle": "9.9.4",
+    "jdk": "JAVA_HOME set",
+    "node": "v22.23.2"
+  }
+}

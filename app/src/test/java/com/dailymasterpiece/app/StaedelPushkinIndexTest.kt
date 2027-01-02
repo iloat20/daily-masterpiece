@@ -118,7 +118,7 @@ class StaedelPushkinIndexTest {
                 ExploreRepository.SOURCE_WHITNEY,
                 ExploreRepository.SOURCE_PINAKOTHEK,
                 ExploreRepository.SOURCE_CAPODIMONTE
-            ),
+            ) + ExploreRepository.SEARCH_ONLY_SOURCES,
             ExploreRepository.SEARCH_ALL_SOURCES.dropWhile { it != ExploreRepository.SOURCE_STAEDEL }
         )
     }

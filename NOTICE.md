@@ -7,7 +7,7 @@
 
 ## 一、仓库里的图像：44 张低清封面 + 20 张博物馆门图 + 其余全是 JSON
 
-`app/src/main/assets/` 下的数据文件都是 JSON；仓库里的位图是 **`covers/` 里的 44 张 256px 封面**（合计约 347 KB，`scripts/build_cover_thumbnails.mjs` 下载、`scripts/optimize_bundled_images.py` 缩放并转为 WebP），用于让特展条在首次启动、未连 Wi-Fi 时也有画面；另有 **`res/drawable-nodpi/museum_*.webp` 20 张 360px 博物馆门图**（约 321 KB，`scripts/build_museum_doors.py` 生成），注册的二十家馆各一张代表作，用于让门排首帧就有画面。博物馆准入不再看馆藏规模：只要馆里有画就设门，未配置 `SI_API_KEY` 时显示 19 扇，配置后 20 扇；版权声明逐馆保留，不随门图增删。它们都是低清入口/占位图，真正的 640px 展墙图仍在运行时下载。
+`app/src/main/assets/` 下的数据文件都是 JSON；仓库里的位图是 **`covers/` 里的 44 张 256px 封面**（合计约 347 KB，`scripts/build_cover_thumbnails.mjs` 下载、`scripts/optimize_bundled_images.py` 缩放并转为 WebP），用于让特展条在首次启动、未连 Wi-Fi 时也有画面；另有 **`res/drawable-nodpi/museum_*.webp` 20 张 360px 博物馆门图**（约 321 KB，`scripts/build_museum_doors.py` 生成），注册的二十家馆各一张代表作，用于让门排首帧就有画面。博物馆准入不再看馆藏规模：只要馆里有画就设门，未配置 `SI_API_KEY` 时显示 19 扇，配置后 20 扇；版权声明逐馆保留，不随门图增删。它们都是低清入口/占位图，真正的 640px 展墙图仍在运行时下载。另有 16 家知名博物馆只进入全馆检索、不设门图：其索引 `wga_paintings.json` 来自 Web Gallery of Art 公开目录，同样只存元数据并热链 WGA 作品页与图像 URL。
 
 | 文件 | 条数 | 内容 |
 |---|---|---|
@@ -25,13 +25,14 @@
 | `whitney_paintings.json` | 1,000 | 惠特尼美国艺术博物馆绘画索引（id / 标题 / 作者 / 年代 / 材质 / 藏号 / `whitneymedia.org` 图片 URL 与宽高），来自馆方匿名检索接口，馆方与艺术家版权、仅个人研习 |
 | `pinakothek_paintings.json` | 1,000 | 巴伐利亚州立绘画收藏馆（老绘画陈列馆等）绘画索引（作品 hash / 标题 / 作者 / 年代 / 材质 / 藏号 / 部门 / `cdn.thenetexperts.info` 全尺寸图片 URL 与宽高），只收文件名带 CC 标记的图像，CC BY-SA 3.0 |
 | `capodimonte_paintings.json` | 66 | 那不勒斯卡波迪蒙特博物馆（Museo Nazionale di Capodimonte）绘画索引（id / 标题 / 作者 / 年代 / 材质 / 馆名 / `www.wga.hu` 作品页与图片 URL 及宽高），来自 Web Gallery of Art 公开目录；WGA 仅允许教育与个人用途、不得再分发，全链路标为仅个人研习 |
+| `wga_paintings.json` | 3,209 | 16 家仅检索博物馆（艾尔米塔什/冬宫、普拉多、乌菲齐、柏林国家博物馆、奥赛、维也纳艺术史博物馆、提森-博内米萨、威尼斯学院美术馆、皮蒂宫、德累斯顿历代大师画廊、布雷拉、波士顿美术博物馆、博尔盖塞、芝加哥艺术博物馆、莫瑞泰斯、梵高博物馆）的绘画索引（id / 标题 / 作者 / 年代 / 材质 / 馆名 / `www.wga.hu` 作品页与图片 URL），来自 Web Gallery of Art 公开目录；WGA 仅允许教育与个人用途、不得再分发，全链路标为仅个人研习；只参与全馆检索，不设门图 |
 | `met_mirror.json` | 6 | 大都会名作指向 Wikimedia Commons 同名公版扫描件的兜底记录 |
 | `covers/*.webp` | 44 | 12 个流派特展的封面低清版（256px，各展约 7 张）。IIIF 馆取 256px 档，只提供固定尺寸的馆在本地等比缩至 256px |
 | `res/drawable-nodpi/museum_*.webp` | 20 | 二十家注册馆门图（360px），门排默认显示 19 扇（配置 `SI_API_KEY` 后 20 扇）；按下表逐馆署名 |
 
 随包封面说明：本项目**不用于商业用途，仅供个人学习**，页面上仍逐馆标注来源，但未就随包低清封面向馆方单独取得授权。**故宫两张封面的版权归故宫博物院**，仅作个人研习使用；**特列季亚科夫与克利夫兰**没有进入随包封面。高清原图一律不随包，仍在查看详情 / 下载时按需联网。
 
-**二十张博物馆门图**同样是低清入口，门排默认显示其中十九扇（配置 Smithsonian Key 后二十扇；馆藏规模不再影响准入，瑞典国立 187 件、普希金 55 件、卢浮宫 560 件、卡波迪蒙特 66 件同样设门），按馆署名如下（详细条款见第二节逐馆归因）：
+**二十张博物馆门图**同样是低清入口，门排默认显示其中十九扇（配置 Smithsonian Key 后二十扇；馆藏规模不再影响准入，瑞典国立 187 件、普希金 55 件、卢浮宫 560 件、卡波迪蒙特 66 件同样设门），按馆署名如下（详细条款见第二节逐馆归因）。全馆检索接口在二十家设门馆之外，另含 16 家仅检索馆（艾尔米塔什/冬宫、普拉多、乌菲齐、柏林国家博物馆、奥赛、维也纳艺术史博物馆、提森-博内米萨、威尼斯学院美术馆、皮蒂宫、德累斯顿历代大师画廊、布雷拉、波士顿美术博物馆、博尔盖塞、芝加哥艺术博物馆、莫瑞泰斯、梵高博物馆）；它们没有门图、不出现在门排，只在全馆检索与详情页出现，图像同样来自 WGA、仅个人研习。
 
 特列季亚科夫展厅另有一张运行时加载的 **《第聂伯河上的月夜》1882 年复作**（104 × 143 cm，馆方 API id 10935，`cdn.tretyakov.ru`），用于固定馆首；其权利沿用特列季亚科夫「馆方版权 · 仅个人研习」。1880 年原作藏俄罗斯国家博物馆，本项目未把复作标成原作，也未新增该馆源。
 
@@ -62,13 +63,13 @@
 
 > 普希金造型艺术博物馆的 55 件与卢浮宫的 560 件过去因馆藏规模或条款被拦在门排之外；自 2.18.0 起准入只看馆里有没有画，两馆都设门。馆方条款：普希金仅限非商业用途，图像长边不超过 800px，须标明属馆方官方资源并附对象页完整链接；卢浮宫的商业用途须另获 Rmn-GP 书面授权。本项目非商业、逐件注明馆名与来源页。
 
-未进包的封面只剩**克利夫兰**一家，原因是技术性的：其 CDN 没有 256px 档（`_web` 单张 653 KB）。SMK 的封面不在随包封面集内。博物馆门图覆盖注册的二十家馆（克利夫兰、故宫与其余老馆，加施泰德、伦敦国家美术馆、卢浮宫、普希金、惠特尼、巴伐利亚州立绘画收藏馆与那不勒斯卡波迪蒙特博物馆）。其余图片全部在运行时**直接向各馆服务器请求**（多为 IIIF 的 640px / 800px 缩略图，详情页按需取高清）。
+未进包的封面只剩**克利夫兰**一家，原因是技术性的：其 CDN 没有 256px 档（`_web` 单张 653 KB）。SMK 的封面不在随包封面集内。博物馆门图覆盖注册的二十家馆（克利夫兰、故宫与其余老馆，加施泰德、伦敦国家美术馆、卢浮宫、普希金、惠特尼、巴伐利亚州立绘画收藏馆与那不勒斯卡波迪蒙特博物馆）。全馆检索共用 36 家来源（20 家设门馆 + 16 家仅检索馆）。其余图片全部在运行时**直接向各馆服务器请求**（多为 IIIF 的 640px / 800px 缩略图，详情页按需取高清）。
 
 ---
 
 ## 二、逐馆归因
 
-以下按各馆公开页面整理（2026-11 核对，2026-12 增补施泰德、卢浮宫、伦敦国家美术馆、普希金、惠特尼与巴伐利亚州立绘画收藏馆，2027-01 增补那不勒斯卡波迪蒙特博物馆），**具体以馆方最新条款为准**。
+以下按各馆公开页面整理（2026-11 核对，2026-12 增补施泰德、卢浮宫、伦敦国家美术馆、普希金、惠特尼与巴伐利亚州立绘画收藏馆，2027-01 增补那不勒斯卡波迪蒙特博物馆与 16 家 WGA 仅检索馆），**具体以馆方最新条款为准**。
 
 | 机构 | 接入方式 | 图像与数据权利状态 | 条款 |
 |---|---|---|---|
@@ -90,6 +91,7 @@
 | 惠特尼美国艺术博物馆<br>Whitney Museum of American Art | `whitney.org/api/artworks` 匿名检索接口（`classification=Paintings`，2,626 件）+ `whitneymedia.org` 图片 | 接口无版权字段；**馆方与艺术家版权**，未提供开放许可。本项目仅作个人研习引用，详情页回链 `whitney.org/collection/works/<id>` | [whitney.org · image use](https://whitney.org/visit/image-use) |
 | 巴伐利亚州立绘画收藏馆<br>Bayerische Staatsgemäldesammlungen（Pinakothek） | `sammlung.pinakothek.de/api/search` 匿名检索接口（`Malerei` + 有图，11,706 件）+ `cdn.thenetexperts.info` 全尺寸图 | 图像文件名带馆方许可标记，索引只收 **CC BY-SA 3.0 / CC0**；须署名 Bayerische Staatsgemäldesammlungen，详情页回链对象页 | [sammlung.pinakothek.de](https://www.sammlung.pinakothek.de/en/terms-of-use) |
 | 那不勒斯卡波迪蒙特博物馆<br>Museo Nazionale di Capodimonte（Museo e Real Bosco di Capodimonte，Naples） | `wga.hu/database/download/data_txt.zip` 公开文本目录筛出 `LOCATION` 含 Capodimonte 的 `painting`，去掉细节图与重复标题后 66 件；作品页 `www.wga.hu/html/…` 与图片 `www.wga.hu/art/…`，逐张核验图片 200/206 与真实尺寸。馆方官网、意大利文化部目录与 Wikimedia Commons 在构建网络不可达（2027-01-02 实测） | **Web Gallery of Art 数据库受版权保护**；其条款规定图像与文档仅限教育与个人用途，未经权利人授权不得以任何形式分发。本项目仅存元数据并热链 WGA 作品页与图片 URL，不随包高清图，全链路标为仅个人研习，详情页回链 WGA 作品页 | [wga.hu · legal](https://www.wga.hu/legal.html) |
+| 16 家仅检索博物馆<br>Hermitage · Prado · Uffizi · Staatliche Museen zu Berlin · Orsay · KHM · Thyssen · Accademia · Pitti · Dresden · Brera · MFA Boston · Borghese · Art Institute of Chicago · Mauritshuis · Van Gogh Museum | 同一 WGA 公开文本目录按 `LOCATION` 精确匹配、`FORM=painting`、去细节图与同作者同标题重复后，`scripts/build_wga_museums.py` 生成 `wga_paintings.json`（3,209 件）；大馆按作者排序均匀抽样至 250 件、小馆全收；图页路径 `/html/<rel>.html` → 图片 `/art/<rel>.jpg` 逐件校验，并每馆均匀抽样核对图片 200/206 与真实尺寸（2027-01-02 实测）。直接馆网 API 多有 403/429/超时，统一借 WGA 目录。只进全馆检索，不设门图，不进每日轮播与特展 | **Web Gallery of Art 数据库受版权保护**；其条款规定图像与文档仅限教育与个人用途，未经权利人授权不得以任何形式分发。本项目仅存元数据并热链 WGA 作品页与图片 URL，不随包高清图，全链路标为仅个人研习，详情页回链 WGA 作品页 | [wga.hu · legal](https://www.wga.hu/legal.html) |
 
 各条目在数据集中的分布（`seed / 特展`，2.19.0 起）：
 
@@ -133,8 +135,9 @@
 | `met_mirror.json` | Wikimedia Commons 公版扫描件 | 公有领域；仅为图片域不可达时的兜底 |
 | `covers/*.webp` | 特展的 256px 封面缩略图，共 44 张（约 347 KB），来自华盛顿国家美术馆、伦敦国家美术馆、施泰德、普希金、克利夫兰与巴伐利亚 | 多数 CC0 / 公有领域；伦敦国家美术馆为 **CC BY-NC-ND 4.0**（仅等比缩小、未裁切，非商业展示，署名 Photo © The National Gallery, London）；惠特尼为馆方版权，仅个人研习 |
 | `res/drawable-nodpi/museum_*.webp` | 二十家设门馆各一件代表作，360px 缩略图（见第一节表；门排默认显示 19 扇，配置后 20 扇） | 多数 CC0 / 公有领域（Getty 为 CC BY 4.0，巴伐利亚为 CC BY-SA 3.0）；**故宫、特列季亚科夫、卢浮宫、普希金与惠特尼为馆方版权，那不勒斯卡波迪蒙特为 Web Gallery of Art 图像**，仅个人研习 / 非商业使用、不得再分发 |
+| `wga_paintings.json` | 16 家仅检索博物馆的 3,209 件绘画元数据（不含图像字节） | 来自 **Web Gallery of Art** 公开目录；数据库受版权保护，条款仅允许教育与个人用途、未经授权不得再分发。本项目仅存元数据并热链，标为仅个人研习，不随包高清图 |
 
-再分发时请保留本文件与各馆署名。故宫、特列季亚科夫、普希金、卢浮宫、惠特尼与卡波迪蒙特的条目**不在开放许可范围内**（卡波迪蒙特的图像来自 Web Gallery of Art，仅限个人研习），若要公开发布或商业使用，请自行取得馆方或权利人授权或删除这些条目。
+再分发时请保留本文件与各馆署名。故宫、特列季亚科夫、普希金、卢浮宫、惠特尼、卡波迪蒙特，以及 `wga_paintings.json` 中 16 家仅检索馆的条目**不在开放许可范围内**（卡波迪蒙特与这 16 家仅检索馆的图像来自 Web Gallery of Art，仅限个人研习），若要公开发布或商业使用，请自行取得馆方或权利人授权或删除这些条目。
 
 ### 作品简介的文本来源
 

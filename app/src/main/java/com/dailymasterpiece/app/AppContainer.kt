@@ -34,6 +34,7 @@ import com.dailymasterpiece.app.data.repo.NationalGalleryIndex
 import com.dailymasterpiece.app.data.repo.PushkinIndex
 import com.dailymasterpiece.app.data.repo.WhitneyIndex
 import com.dailymasterpiece.app.data.repo.CapodimonteIndex
+import com.dailymasterpiece.app.data.repo.WgaIndex
 import com.dailymasterpiece.app.data.repo.PinakothekIndex
 import com.dailymasterpiece.app.data.repo.RoomHistorySource
 import com.dailymasterpiece.app.data.repo.RoomPaintingSource
@@ -92,6 +93,7 @@ class AppContainer(app: Application, val appScope: CoroutineScope, val clock: Cl
             whitneyIndex = WhitneyIndex.fromAssets(applicationContext),
             pinakothekIndex = PinakothekIndex.fromAssets(applicationContext),
             capodimonteIndex = CapodimonteIndex.fromAssets(applicationContext),
+            wgaIndex = WgaIndex.fromAssets(applicationContext),
             clock = clock
         ) }
     val contentStore by lazy { ContentStore(applicationContext) }

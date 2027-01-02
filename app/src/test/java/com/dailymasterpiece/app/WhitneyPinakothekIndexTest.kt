@@ -92,7 +92,7 @@ class WhitneyPinakothekIndexTest {
                 ExploreRepository.SOURCE_PINAKOTHEK,
                 ExploreRepository.SOURCE_CAPODIMONTE
             ),
-            sources.takeLast(4)
+            sources.filterNot { it in ExploreRepository.SEARCH_ONLY_SOURCES }.takeLast(4)
         )
     }
 }
